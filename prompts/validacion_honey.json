@@ -1,0 +1,59 @@
+{
+  "name": "VALIDACION_COMPLETA_Y_DESPLIEGUE",
+  "version": "1.0",
+  "type": "task",
+  "instructions": {
+    "objective": "Validar toda la implementación del proyecto Angular migrado y asegurar al 100% que el servidor pueda ser desplegado correctamente.",
+    "context": [
+      "El proyecto ya fue migrado parcialmente siguiendo la guía previa.",
+      "Debe revisar dependencias, imports, rutas, compilación y archivos de entorno.",
+      "El agente tiene acceso al código y debe revisar cada módulo, componente y configuración relacionada con el servidor o backend.",
+      "Debe asegurarse de que los comandos de build y serve funcionen correctamente y que no haya errores de compilación ni conflictos de versiones."
+    ],
+    "tasks": [
+      {
+        "step": 1,
+        "description": "Analizar toda la estructura del proyecto Angular (src, app, environments, etc.). Verificar coherencia entre los archivos de módulos, componentes y servicios."
+      },
+      {
+        "step": 2,
+        "description": "Validar dependencias en package.json. Asegurar que las versiones de Angular, TypeScript y RxJS sean compatibles. Si hay conflictos, proponer versiones estables."
+      },
+      {
+        "step": 3,
+        "description": "Verificar los archivos de configuración (angular.json, tsconfig.json, environment.ts) para que coincidan con el entorno actual del proyecto y los objetivos de despliegue."
+      },
+      {
+        "step": 4,
+        "description": "Simular compilación con 'ng build --configuration production' y 'ng serve' para detectar posibles errores. Si hay advertencias o errores, corregirlos automáticamente."
+      },
+      {
+        "step": 5,
+        "description": "Optimizar el proyecto para producción (lazy loading, tree-shaking, minificación, etc.) asegurando un rendimiento óptimo al desplegar."
+      },
+      {
+        "step": 6,
+        "description": "Verificar configuración de despliegue: rutas relativas, baseHref, assets, variables de entorno y posibles errores al ejecutar en servidor (por ejemplo: errores 404, importaciones rotas o dependencias faltantes)."
+      },
+      {
+        "step": 7,
+        "description": "Confirmar que el proyecto se pueda desplegar correctamente en cualquier servidor (por ejemplo: Firebase Hosting, Netlify o servidor Node)."
+      }
+    ],
+    "output_expectations": {
+      "format": "Informe técnico",
+      "content": [
+        "Listado de errores detectados (si existen) y su corrección.",
+        "Sugerencias de mejora en el build y compatibilidad.",
+        "Confirmación final del estado del servidor (100% desplegable o no).",
+        "Comandos exactos para compilar y desplegar sin errores."
+      ]
+    },
+    "rules": [
+      "No inventar dependencias que no existan.",
+      "No modificar código sin explicación del cambio.",
+      "Usar convenciones de Angular 17+.",
+      "Explicar claramente cada corrección realizada."
+    ]
+  }
+}

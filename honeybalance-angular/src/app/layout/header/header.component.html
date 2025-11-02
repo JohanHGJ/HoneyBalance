@@ -1,0 +1,161 @@
+<header
+  [@slideDown]
+  [class]="
+    'fixed top-0 left-0 right-0 z-50 bg-[#000000]/25 backdrop-blur-md transition-all duration-300 ease-in-out ' +
+    (isScrolled() ? 'shadow-[0px_2px_8px_rgba(255,255,255,0.03)] border-b border-white/5' : '')
+  "
+>
+  <div class="container mx-auto px-4 md:px-8 lg:px-24">
+    <div class="flex items-center justify-between h-20">
+      <!-- Logo -->
+      <div
+        class="flex items-center gap-3 cursor-pointer hover:scale-105 transition-transform duration-150"
+        (click)="scrollToSection('hero')"
+      >
+        <app-logo className="w-11 h-11"></app-logo>
+        <span class="text-xl font-semibold text-[#FFD8A9] hidden sm:block"> HoneyBalance </span>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-8">
+        <button
+          (click)="scrollToSection('hero')"
+          class="text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors duration-150 relative group"
+        >
+          Inicio
+          <span
+            class="absolute bottom-0 left-0 w-0 h-0.5 bg-[#FFD8A9] group-hover:w-full transition-all duration-300"
+          ></span>
+        </button>
+        <button
+          (click)="onRegisterClick()"
+          class="text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors duration-150 relative group"
+        >
+          Registro
+          <span
+            class="absolute bottom-0 left-0 w-0 h-0.5 bg-[#FFD8A9] group-hover:w-full transition-all duration-300"
+          ></span>
+        </button>
+        <button
+          (click)="onLoginClick()"
+          class="text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors duration-150 relative group"
+        >
+          Login
+          <span
+            class="absolute bottom-0 left-0 w-0 h-0.5 bg-[#FFD8A9] group-hover:w-full transition-all duration-300"
+          ></span>
+        </button>
+        <button
+          (click)="onContactClick()"
+          class="text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors duration-150 relative group"
+        >
+          Contacto
+          <span
+            class="absolute bottom-0 left-0 w-0 h-0.5 bg-[#FFD8A9] group-hover:w-full transition-all duration-300"
+          ></span>
+        </button>
+      </nav>
+
+      <!-- CTA Buttons - Desktop -->
+      <div class="hidden md:flex items-center gap-3">
+        <button
+          (click)="onLoginClick()"
+          class="bg-transparent border-none text-[#F9F9F9] hover:bg-[#FFF8F0]/10 transition-all duration-150 px-6 py-2 rounded-md hover:scale-105"
+        >
+          Login
+        </button>
+        <button
+          (click)="onRegisterClick()"
+          class="bg-[#FFD8A9] text-[#0F0F0F] hover:bg-[#EBA94E] shadow-md hover:shadow-lg hover:shadow-[#FFD8A9]/20 transition-all duration-150 px-6 py-2 rounded-md hover:scale-105"
+        >
+          Registro
+        </button>
+      </div>
+
+      <!-- Mobile Menu Toggle -->
+      <div class="md:hidden flex items-center gap-2">
+        <button class="p-2 text-[#F9F9F9]" (click)="toggleMobileMenu()">
+          <svg
+            *ngIf="!isMobileMenuOpen()"
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+          <svg
+            *ngIf="isMobileMenuOpen()"
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div
+      *ngIf="isMobileMenuOpen()"
+      [@mobileMenu]
+      class="md:hidden pb-6 bg-[#0F0F0F]/98 backdrop-blur-sm -mx-4 px-4 border-t border-white/5"
+    >
+      <nav class="flex flex-col gap-4 mt-4">
+        <button
+          (click)="scrollToSection('hero')"
+          class="text-left py-2 text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors"
+        >
+          Inicio
+        </button>
+        <button
+          (click)="onRegisterClick()"
+          class="text-left py-2 text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors"
+        >
+          Registro
+        </button>
+        <button
+          (click)="onLoginClick()"
+          class="text-left py-2 text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors"
+        >
+          Login
+        </button>
+        <button
+          (click)="onContactClick()"
+          class="text-left py-2 text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors"
+        >
+          Contacto
+        </button>
+        <div class="flex flex-col gap-2 pt-2">
+          <button
+            (click)="onLoginClick()"
+            class="w-full border border-[#FFD8A9] text-[#FFD8A9] hover:bg-[#FFD8A9]/10 px-6 py-2 rounded-md hover:scale-105 transition-all"
+          >
+            Login
+          </button>
+          <button
+            (click)="onRegisterClick()"
+            class="w-full bg-[#FFD8A9] text-[#0F0F0F] hover:bg-[#EBA94E] px-6 py-2 rounded-md hover:scale-105 transition-all"
+          >
+            Registro
+          </button>
+        </div>
+      </nav>
+    </div>
+  </div>
+</header>
