@@ -241,6 +241,12 @@ ng g pipe nombre-pipe                    # Nuevo pipe
 - [ ] RegisterModal con validaciones
 - [ ] ContactModal con validaciones
 
+### Preparación para próximos pasos (equipo)
+
+- [ ] Implementar `AnimatedBackgroundComponent` en `src/app/shared/components/animated-background/animated-background.component.ts` (stub creado).
+- [ ] Añadir validaciones avanzadas utilizando contratos en `src/app/shared/validation/validation.types.ts`.
+- [ ] Integrar mensajes por campo en los formularios de los modales.
+
 ### Funcionalidad
 
 - [ ] Navegación entre modales

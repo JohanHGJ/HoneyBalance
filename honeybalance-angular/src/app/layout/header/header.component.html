@@ -16,11 +16,11 @@
         <span class="text-xl font-semibold text-[#FFD8A9] hidden sm:block"> HoneyBalance </span>
       </div>
 
-      <!-- Desktop Navigation -->
-      <nav class="hidden md:flex items-center gap-8">
+      <!-- Desktop Navigation (centrado) -->
+      <nav class="hidden md:flex items-center gap-8" role="navigation" aria-label="Navegación principal">
         <button
-          (click)="scrollToSection('hero')"
-          class="text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors duration-150 relative group"
+          (click)="scrollToTop()"
+          class="text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors duration-150 relative group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD8A9]/60 rounded"
         >
           Inicio
           <span
@@ -28,26 +28,8 @@
           ></span>
         </button>
         <button
-          (click)="onRegisterClick()"
-          class="text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors duration-150 relative group"
-        >
-          Registro
-          <span
-            class="absolute bottom-0 left-0 w-0 h-0.5 bg-[#FFD8A9] group-hover:w-full transition-all duration-300"
-          ></span>
-        </button>
-        <button
-          (click)="onLoginClick()"
-          class="text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors duration-150 relative group"
-        >
-          Login
-          <span
-            class="absolute bottom-0 left-0 w-0 h-0.5 bg-[#FFD8A9] group-hover:w-full transition-all duration-300"
-          ></span>
-        </button>
-        <button
-          (click)="onContactClick()"
-          class="text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors duration-150 relative group"
+          (click)="scrollToContactSection()"
+          class="text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors duration-150 relative group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD8A9]/60 rounded"
         >
           Contacto
           <span
@@ -116,28 +98,28 @@
       [@mobileMenu]
       class="md:hidden pb-6 bg-[#0F0F0F]/98 backdrop-blur-sm -mx-4 px-4 border-t border-white/5"
     >
-      <nav class="flex flex-col gap-4 mt-4">
+      <nav class="flex flex-col gap-4 mt-4" role="navigation" aria-label="Navegación móvil">
         <button
-          (click)="scrollToSection('hero')"
-          class="text-left py-2 text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors"
+          (click)="scrollToTop()"
+          class="text-left py-2 text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD8A9]/60 rounded"
         >
           Inicio
         </button>
         <button
           (click)="onRegisterClick()"
-          class="text-left py-2 text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors"
+          class="text-left py-2 text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD8A9]/60 rounded"
         >
           Registro
         </button>
         <button
           (click)="onLoginClick()"
-          class="text-left py-2 text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors"
+          class="text-left py-2 text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD8A9]/60 rounded"
         >
           Login
         </button>
         <button
-          (click)="onContactClick()"
-          class="text-left py-2 text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors"
+          (click)="scrollToContactSection()"
+          class="text-left py-2 text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD8A9]/60 rounded"
         >
           Contacto
         </button>

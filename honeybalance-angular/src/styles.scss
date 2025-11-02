@@ -7,6 +7,19 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Estilos para los contenedores de diálogos (Angular Material) */
+.custom-dialog-container .mat-mdc-dialog-surface {
+  background-color: #0f0f0f !important;
+  color: #f9f9f9 !important;
+  border: 1px solid rgba(249, 249, 249, 0.1) !important;
+  border-radius: 0.75rem !important;
+  box-shadow: 0 10px 40px rgba(255, 216, 169, 0.12) !important;
+}
+
+.cdk-overlay-backdrop.cdk-overlay-dark-backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
 /* Global Styles */
 * {
   margin: 0;

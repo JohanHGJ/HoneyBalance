@@ -2,6 +2,10 @@ import { Component, OnInit, OnDestroy, HostListener, signal } from '@angular/cor
 import { CommonModule } from '@angular/common';
 import { trigger, transition, style, animate } from '@angular/animations';
 import { LogoComponent } from '../../shared/components/logo/logo.component';
+import { ModalService } from '../../core/services/modal.service';
+import { LoginModalComponent } from '../modals/login-modal/login-modal.component';
+import { RegisterModalComponent } from '../modals/register-modal/register-modal.component';
+import { ContactModalComponent } from '../modals/contact-modal/contact-modal.component';
 
 @Component({
   selector: 'app-header',
@@ -28,6 +32,7 @@ import { LogoComponent } from '../../shared/components/logo/logo.component';
 export class HeaderComponent implements OnInit, OnDestroy {
   isScrolled = signal(false);
   isMobileMenuOpen = signal(false);
+  constructor(private modalService: ModalService) {}
 
   @HostListener('window:scroll')
   onWindowScroll() {
@@ -50,18 +55,32 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.isMobileMenuOpen.set(!this.isMobileMenuOpen());
   }
 
+  // Nuevo: scroll suave al top
+  scrollToTop(): void {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    this.isMobileMenuOpen.set(false);
+  }
+
+  // Nuevo: scroll a sección de contacto o al final de la página
+  scrollToContactSection(): void {
+    const contactEl = document.getElementById('contact') || document.getElementById('contact-section');
+    if (contactEl) {
+      contactEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+    this.isMobileMenuOpen.set(false);
+  }
+
   onLoginClick(): void {
-    // TODO: Implement modal service call
-    console.log('Login clicked');
+    this.modalService.openLogin(LoginModalComponent);
   }
 
   onRegisterClick(): void {
-    // TODO: Implement modal service call
-    console.log('Register clicked');
+    this.modalService.openRegister(RegisterModalComponent);
   }
 
   onContactClick(): void {
-    // TODO: Implement modal service call
-    console.log('Contact clicked');
+    this.modalService.openContact(ContactModalComponent);
   }
 }

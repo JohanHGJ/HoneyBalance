@@ -205,7 +205,72 @@ Ver [DEVELOPMENT_GUIDE.md](./DEVELOPMENT_GUIDE.md) para detalles.
 
 ---
 
-## 🤝 Contribución
+## � Receta: Integrar AnimatedBackground en Hero
+
+Esta receta deja listo cómo integrar el componente `AnimatedBackground` cuando el equipo implemente la parte visual.
+
+1) Ubicación del stub
+- Archivo: `src/app/shared/components/animated-background/animated-background.component.ts`
+- API disponible (inputs):
+   - `intensity`: 'low' | 'medium' | 'high' (por defecto: 'medium')
+   - `colorA`: string (por defecto: `#FFD8A9`)
+   - `colorB`: string (por defecto: `#EBA94E`)
+   - `blur`: boolean (por defecto: `true`)
+
+2) Importar en el componente objetivo (ej. Hero)
+
+TypeScript (añadir a `imports`):
+
+```ts
+import { AnimatedBackgroundComponent } from '../../shared/components/animated-background/animated-background.component';
+
+@Component({
+   // ...
+   standalone: true,
+   imports: [CommonModule, AnimatedBackgroundComponent],
+   // ...
+})
+export class HeroComponent {}
+```
+
+3) Usar en la plantilla (colocar al fondo del section)
+
+Recomendaciones de layout: el contenedor que envuelve el fondo debe ser `relative` y el background `absolute` para no afectar el flujo.
+
+```html
+<section class="relative min-h-[80vh] flex items-center justify-center pt-20">
+   <!-- Fondo animado (no interactivo) -->
+   <app-animated-background
+      class="absolute inset-0"
+      [intensity]="'medium'"
+      [colorA]="'#FFD8A9'"
+      [colorB]="'#EBA94E'"
+      [blur]="true"
+   ></app-animated-background>
+
+   <!-- Contenido -->
+   <div class="relative z-10 container mx-auto px-4 md:px-8 lg:px-24 py-12 md:py-20">
+      <!-- ... contenido del hero ... -->
+   </div>
+</section>
+```
+
+4) Notas de implementación visual (para el equipo)
+- Agregar figuras con `position: absolute` dentro del template del componente.
+- Usar utilidades Tailwind (`blur-3xl`, `rounded-full`, `opacity`, `animate-[keyframes]`).
+- Exponer presets por `intensity` (cantidad/tamaño/velocidad de elementos) y por colores (`colorA/colorB`).
+- Mantener `pointer-events: none` para no bloquear interacción del contenido.
+
+5) Rendimiento
+- Limitar número de elementos y animaciones.
+- Considerar `prefers-reduced-motion` para accesibilidad.
+- Evaluar usar `will-change: transform` con moderación.
+
+Con esto, cuando el equipo implemente la parte visual del componente, sólo tendrá que editar su template y estilos internos, sin tocar el resto de la app.
+
+---
+
+## �🤝 Contribución
 
 Para contribuir al proyecto:
 
