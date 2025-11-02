@@ -7,7 +7,6 @@ import { LogoComponent } from '../../shared/components/logo/logo.component';
   standalone: true,
   imports: [CommonModule, LogoComponent],
   templateUrl: './footer.component.html',
-  styleUrls: ['./footer.component.scss'],
 })
 export class FooterComponent {
   currentYear = new Date().getFullYear();

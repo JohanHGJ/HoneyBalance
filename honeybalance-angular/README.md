@@ -208,6 +208,31 @@ Ver [DEVELOPMENT_GUIDE.md](./DEVELOPMENT_GUIDE.md) para detalles.
 ## � Receta: Integrar AnimatedBackground en Hero
 
 Esta receta deja listo cómo integrar el componente `AnimatedBackground` cuando el equipo implemente la parte visual.
+---
+
+## Migración de Componentes
+
+Este proyecto fue migrado a arquitectura basada en Standalone Components (Angular 17+), sin AppModule.
+
+- Componentes migrados/confirmados como standalone:
+   - Layout: `HeaderComponent`, `FooterComponent`
+   - Home: `HeroComponent`, `FeaturesComponent`, `WhyUseComponent`, `HowItWorksComponent`, `TestimonialsComponent`, `CtaSectionComponent`, `HomeComponent`
+   - Modales: `LoginModalComponent`, `RegisterModalComponent`, `ContactModalComponent`
+   - Compartidos: `LogoComponent`, `AnimatedBackgroundComponent` (stub)
+
+- Módulos eliminados/obsoletos: No hay módulos en uso. Bootstrap con `bootstrapApplication(App, appConfig)` en `src/main.ts`.
+
+- Limpieza realizada:
+   - Se retiraron archivos SCSS vacíos y referencias en: `App`, `Header`, `Footer`, `Home`.
+   - Estilos vía TailwindCSS en plantillas.
+
+- Verificación de compilación:
+   - `ng build` -> PASS (advertencia de budget inicial conocida; no afecta funcionalidad).
+
+La navegación y los modales siguen funcionando como antes, manteniendo la identidad visual (paleta miel/negro) y animaciones.
+
+---
+
 
 1) Ubicación del stub
 - Archivo: `src/app/shared/components/animated-background/animated-background.component.ts`

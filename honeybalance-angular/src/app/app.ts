@@ -8,7 +8,6 @@ import { MatDialogModule } from '@angular/material/dialog';
   selector: 'app-root',
   imports: [RouterOutlet, HeaderComponent, FooterComponent, MatDialogModule],
   templateUrl: './app.html',
-  styleUrl: './app.scss',
 })
 export class App {
   title = 'HoneyBalance';

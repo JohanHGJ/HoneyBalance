@@ -12,7 +12,6 @@ import { ContactModalComponent } from '../modals/contact-modal/contact-modal.com
   standalone: true,
   imports: [CommonModule, LogoComponent],
   templateUrl: './header.component.html',
-  styleUrls: ['./header.component.scss'],
   animations: [
     trigger('slideDown', [
       transition(':enter', [
