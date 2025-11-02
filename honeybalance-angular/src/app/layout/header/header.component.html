@@ -10,10 +10,14 @@
       <!-- Logo -->
       <div
         class="flex items-center gap-3 cursor-pointer hover:scale-105 transition-transform duration-150"
-        (click)="scrollToSection('hero')"
+        (click)="scrollToTop()"
       >
         <app-logo className="w-11 h-11"></app-logo>
-        <span class="text-xl font-semibold text-[#FFD8A9] hidden sm:block"> HoneyBalance </span>
+        <span
+          class="text-[#FFD8A9] font-semibold text-base md:text-lg max-[340px]:hidden"
+        >
+          HoneyBalance
+        </span>
       </div>
 
       <!-- Desktop Navigation (centrado) -->
@@ -106,10 +110,10 @@
           Inicio
         </button>
         <button
-          (click)="onRegisterClick()"
+          (click)="scrollToContactSection()"
           class="text-left py-2 text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD8A9]/60 rounded"
         >
-          Registro
+          Contacto
         </button>
         <button
           (click)="onLoginClick()"
@@ -118,25 +122,11 @@
           Login
         </button>
         <button
-          (click)="scrollToContactSection()"
+          (click)="onRegisterClick()"
           class="text-left py-2 text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD8A9]/60 rounded"
         >
-          Contacto
+          Registro
         </button>
-        <div class="flex flex-col gap-2 pt-2">
-          <button
-            (click)="onLoginClick()"
-            class="w-full border border-[#FFD8A9] text-[#FFD8A9] hover:bg-[#FFD8A9]/10 px-6 py-2 rounded-md hover:scale-105 transition-all"
-          >
-            Login
-          </button>
-          <button
-            (click)="onRegisterClick()"
-            class="w-full bg-[#FFD8A9] text-[#0F0F0F] hover:bg-[#EBA94E] px-6 py-2 rounded-md hover:scale-105 transition-all"
-          >
-            Registro
-          </button>
-        </div>
       </nav>
     </div>
   </div>
