@@ -121,6 +121,78 @@ src/app/
 
 ---
 
+## 🧠 Migración de Estado y Lógica
+
+Esta fase implementa el Punto 6 de la guía de migración (estado, formularios, efectos RxJS y API) en arquitectura standalone.
+
+### Servicios actualizados/creados
+
+- `core/services/modal.service.ts`
+   - Mantiene Angular Material `MatDialog` para UI.
+   - Añade estado global con `BehaviorSubject` por modal (`login`, `register`, `contact`).
+   - Expone `loginOpen$`, `registerOpen$`, `contactOpen$` para reaccionar en otros componentes.
+
+- `core/services/scroll.service.ts` (nuevo)
+   - `scrollY$` y `scrolled$` basados en `fromEvent(window,'scroll')` + `throttleTime(50)`.
+   - Helpers `scrollToElement`, `scrollToTop`, `scrollToY`.
+
+- `core/services/api.service.ts` (nuevo)
+   - Endpoints: `login`, `register`, `contact` usando `HttpClient`.
+   - Manejo de errores con `catchError` y notificación mediante `ToastService`.
+   - Interfaces: `LoginRequest/LoginResponse`, `RegisterRequest/RegisterResponse`, `ContactRequest`.
+
+- `core/services/auth.service.ts` (nuevo)
+   - Centraliza la lógica de autenticación: `login`, `register`, `logout`.
+   - Expone estado reactivo (`state$`) con `isAuthenticated`, `token`, `user`.
+   - Persiste token en `localStorage` y emite toasts de éxito.
+
+### Formularios Reactivos
+
+- `LoginModalComponent`, `RegisterModalComponent`, `ContactModalComponent` usan Reactive Forms con validaciones:
+   - `required`, `email`, `minLength(6)` donde aplica.
+   - Estados de error visibles con clases Tailwind.
+   - Botón deshabilitado mientras el formulario es inválido o durante `loading`.
+   - Toggle de visibilidad de contraseña (login y register).
+   - Submit: `Login/Register` usan `AuthService` (toasts de éxito centralizados); `Contact` usa `ApiService`.
+
+### Efectos con RxJS
+
+- `HeaderComponent` ahora consume `ScrollService.scrolled$` convertido a señal con `toSignal` para marcar `isScrolled` sin `HostListener` manual.
+   - Optimizado con `throttleTime` para evitar trabajo innecesario durante scroll.
+
+### HTTP Client
+
+- Configuración en `app.config.ts` agregando `provideHttpClient()`.
+- `provideAnimations()` y `provideToastr()` ya estaban configurados; se mantienen.
+
+### Auth Enhancements
+
+- Interceptor HTTP: `core/interceptors/auth.interceptor.ts`
+   - Adjunta `Authorization: Bearer <token>` automáticamente a todas las peticiones.
+   - Maneja 401/403 sin afectar la UI (listo para ampliar con refresh/redirect).
+   - Registrado en `app.config.ts` usando `HTTP_INTERCEPTORS` junto con `provideHttpClient(withInterceptorsFromDi())`.
+
+- AuthService `getUser()` con caché: `core/services/auth.service.ts`
+   - Retorna el usuario actual como `Observable<User | null>`.
+   - Evita solicitudes duplicadas (cachea resultado e in-flight request con `shareReplay`).
+   - Se limpia correctamente en `logout()` y al perder token.
+
+### Verificación
+
+- Build: PASS (ver notas de entorno si PowerShell bloquea scripts: usar `npx`/Node o habilitar `ExecutionPolicy`).
+- Flujos de usuario: Login/Registro/Contacto realizan validación y disparan llamadas a API (endpoints de ejemplo `/api/...`).
+   - Interceptor adjunta token en requests; `getUser()` disponible para consumo reactivo.
+
+### Commits sugeridos
+
+- `chore: migrate ModalService and Reactive Forms`
+- `feat(core): add ScrollService and ApiService`
+- `refactor(layout): Header uses ScrollService (RxJS + toSignal)`
+- `feat(modals): integrate ApiService + loading + password toggle`
+- `docs: add Migración de Estado y Lógica to README`
+
+---
+
 ## 🎨 Paleta de Colores
 
 ```scss

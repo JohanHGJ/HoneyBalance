@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, HostListener, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { trigger, transition, style, animate } from '@angular/animations';
 import { LogoComponent } from '../../shared/components/logo/logo.component';
@@ -6,6 +6,8 @@ import { ModalService } from '../../core/services/modal.service';
 import { LoginModalComponent } from '../modals/login-modal/login-modal.component';
 import { RegisterModalComponent } from '../modals/register-modal/register-modal.component';
 import { ContactModalComponent } from '../modals/contact-modal/contact-modal.component';
+import { ScrollService } from '../../core/services/scroll.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-header',
@@ -29,25 +31,23 @@ import { ContactModalComponent } from '../modals/contact-modal/contact-modal.com
   ],
 })
 export class HeaderComponent implements OnInit, OnDestroy {
+  // Derivamos el estado de scroll desde RxJS usando señales
   isScrolled = signal(false);
   isMobileMenuOpen = signal(false);
-  constructor(private modalService: ModalService) {}
+  constructor(private modalService: ModalService, private scrollService: ScrollService) {}
 
-  @HostListener('window:scroll')
-  onWindowScroll() {
-    this.isScrolled.set(window.scrollY > 20);
+  ngOnInit(): void {
+    // Conecta ScrollService.scrolled$ a una signal reactiva
+    const scrolledSig = toSignal(this.scrollService.scrolled$, { initialValue: false });
+    // Mantiene actualizado isScrolled sin listeners manuales
+    this.isScrolled = scrolledSig as unknown as typeof this.isScrolled;
   }
-
-  ngOnInit(): void {}
 
   ngOnDestroy(): void {}
 
   scrollToSection(id: string): void {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      this.isMobileMenuOpen.set(false);
-    }
+    this.scrollService.scrollToElement(id, { behavior: 'smooth', block: 'start' });
+    this.isMobileMenuOpen.set(false);
   }
 
   toggleMobileMenu(): void {
@@ -56,7 +56,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   // Nuevo: scroll suave al top
   scrollToTop(): void {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    this.scrollService.scrollToTop('smooth');
     this.isMobileMenuOpen.set(false);
   }
 
@@ -66,7 +66,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     if (contactEl) {
       contactEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
-      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      this.scrollService.scrollToY(document.body.scrollHeight, 'smooth');
     }
     this.isMobileMenuOpen.set(false);
   }

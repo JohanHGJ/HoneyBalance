@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { ToastService } from '../../../core/services/toast.service';
+import { ApiService } from '../../../core/services/api.service';
+import { finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'app-contact-modal',
@@ -43,10 +45,11 @@ import { ToastService } from '../../../core/services/toast.service';
 
         <button
           type="submit"
-          [disabled]="contactForm.invalid"
-          class="w-full bg-[#FFD8A9] text-[#0F0F0F] py-2 rounded-lg hover:bg-[#EBA94E] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          [disabled]="contactForm.invalid || loading"
+          class="w-full bg-[#FFD8A9] text-[#0F0F0F] py-2 rounded-lg hover:bg-[#EBA94E] disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
         >
-          Enviar
+          <span *ngIf="!loading">Enviar</span>
+          <span *ngIf="loading" class="inline-block animate-pulse">Enviando...</span>
         </button>
       </form>
     </div>
@@ -56,6 +59,7 @@ export class ContactModalComponent {
   private fb = inject(FormBuilder);
   private dialogRef = inject(MatDialogRef<ContactModalComponent>);
   private toastService = inject(ToastService);
+  private api = inject(ApiService);
 
   contactForm = this.fb.group({
     name: ['', Validators.required],
@@ -63,10 +67,28 @@ export class ContactModalComponent {
     message: ['', [Validators.required, Validators.minLength(10)]],
   });
 
+  loading = false;
+
   onSubmit() {
     if (this.contactForm.valid) {
-      this.toastService.success('Mensaje enviado');
-      this.dialogRef.close(true);
+      this.loading = true;
+      this.api
+        .contact({
+          name: (this.contactForm.get('name')?.value as string) ?? '',
+          email: (this.contactForm.get('email')?.value as string) ?? '',
+          message: (this.contactForm.get('message')?.value as string) ?? '',
+        })
+        .pipe(finalize(() => (this.loading = false)))
+        .subscribe({
+          next: () => {
+            this.toastService.success('Mensaje enviado');
+            this.dialogRef.close(true);
+          },
+          error: () => {
+            // Error toasteado por ApiService
+            this.contactForm.markAllAsTouched();
+          },
+        });
     } else {
       this.toastService.error('Revisa los datos del formulario');
       this.contactForm.markAllAsTouched();
