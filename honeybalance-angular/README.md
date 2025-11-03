@@ -1,6 +1,6 @@
 # 🍯 HoneyBalance - Versión Angular
 
-**Transformación completa de React + Vite a Angular 17+**
+**Transformación completa de React + Vite a Angular 20+**
 
 Este proyecto es la versión Angular de HoneyBalance, una plataforma de gestión financiera para pequeños negocios y emprendimientos caseros.
 
@@ -14,11 +14,12 @@ Este proyecto es la versión Angular de HoneyBalance, una plataforma de gestión
 | **Servicios Core**        | ✅ Completos | 100%     |
 | **Layout**                | ✅ Completo  | 100%     |
 | **Home Básico**           | ✅ Completo  | 80%      |
-| **Modales**               | ⏳ Pendiente | 0%       |
+| **Modales**               | ✅ Completo  | 100%     |
+| **Auth Interceptor**      | ✅ Completo  | 100%     |
 | **Componentes Avanzados** | ⏳ Pendiente | 30%      |
 | **Documentación**         | ✅ Completa  | 100%     |
 
-**Progreso Total: 80%** 🎯
+**Progreso Total: 85%** 🎯
 
 ---
 
@@ -55,15 +56,29 @@ src/app/
 ├── core/              # Servicios singleton
 │   └── services/
 │       ├── modal.service.ts
-│       └── toast.service.ts
+│       ├── toast.service.ts
+│       ├── scroll.service.ts
+│       ├── api.service.ts
+│       └── auth.service.ts
+│
+│   └── interceptors/
+│       └── auth.interceptor.ts
 ├── shared/            # Componentes reutilizables
 │   └── components/
-│       └── logo/
+│       ├── logo/
+│       └── animated-background/
+│   └── validation/
+│       └── validation.types.ts
+│   └── animations.ts
 ├── features/          # Módulos por funcionalidad
 │   └── home/
 └── layout/            # Estructura de la app
     ├── header/
-    └── footer/
+   ├── footer/
+   └── modals/
+      ├── login-modal/
+      ├── register-modal/
+      └── contact-modal/
 ```
 
 ---
@@ -72,21 +87,25 @@ src/app/
 
 ### Implementadas ✅
 
-- Angular 17+ con Standalone Components
+- Angular 20.x con Standalone Components
 - Tailwind CSS configurado con paleta personalizada
 - Angular Material + CDK
 - Sistema de routing con lazy loading
-- Servicios de modales y notificaciones
+- Servicios de modales, notificaciones, scroll y API
+- Autenticación centralizada con AuthService
+- Interceptor HTTP (Bearer) para adjuntar token
 - Header responsivo con scroll effect
 - Footer con redes sociales
 - Animaciones básicas
 
 ### Pendientes ⏳
 
-- Modales de Login, Register, Contact
 - Componentes avanzados de Home
 - Iconos Lucide integrados
 - Animaciones parallax
+- AuthGuard y protección de rutas
+- Configuración de environments para apiUrl
+- (Opcional) Refresh token
 - Tests unitarios
 - Build optimizado
 
@@ -96,8 +115,8 @@ src/app/
 
 | Categoría          | Tecnología          |
 | ------------------ | ------------------- |
-| **Framework**      | Angular 17+         |
-| **Lenguaje**       | TypeScript 5+       |
+| **Framework**      | Angular 20.x        |
+| **Lenguaje**       | TypeScript 5.9      |
 | **Estilos**        | Tailwind CSS + SCSS |
 | **UI Components**  | Angular Material    |
 | **Iconos**         | Lucide Angular      |
@@ -111,12 +130,9 @@ src/app/
 
 | Documento                                            | Descripción                        |
 | ---------------------------------------------------- | ---------------------------------- |
-| [EXECUTIVE_SUMMARY.md](./EXECUTIVE_SUMMARY.md)       | 📊 Resumen ejecutivo del proyecto  |
-| [TRANSFORMATION_LOG.md](./TRANSFORMATION_LOG.md)     | 📝 Log detallado de transformación |
 | [DEVELOPMENT_GUIDE.md](./DEVELOPMENT_GUIDE.md)       | 🛠️ Guía para continuar desarrollo  |
-| [react-angular-map.md](./react-angular-map.md)       | 🔄 Equivalencias React ↔ Angular   |
 | [validation_checklist.md](./validation_checklist.md) | ✅ Checklist de validación         |
-| [FILE_INDEX.md](./FILE_INDEX.md)                     | 📁 Índice de archivos              |
+| [VALIDATION_REPORT.md](./VALIDATION_REPORT.md)       | � Reporte de validación           |
 | [src/app/README.md](./src/app/README.md)             | 🏗️ Arquitectura del proyecto       |
 
 ---
@@ -177,6 +193,108 @@ Esta fase implementa el Punto 6 de la guía de migración (estado, formularios, 
    - Evita solicitudes duplicadas (cachea resultado e in-flight request con `shareReplay`).
    - Se limpia correctamente en `logout()` y al perder token.
 
+---
+
+## 🔐 Cómo consumir AuthService (snippets rápidos)
+
+### 1) Estado de autenticación (state$)
+
+TypeScript (componente standalone):
+
+```ts
+import { Component, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { AuthService } from 'src/app/core/services/auth.service';
+
+@Component({
+   selector: 'app-mini-auth-status',
+   standalone: true,
+   imports: [CommonModule],
+   template: `
+      <ng-container *ngIf="auth.state$ | async as s">
+         <p *ngIf="s.isAuthenticated; else loggedOut" class="text-green-400">
+            Sesión iniciada {{ s.user?.name ? '(' + s.user.name + ')' : '' }}
+         </p>
+         <ng-template #loggedOut>
+            <p class="text-yellow-400">Sesión no iniciada</p>
+         </ng-template>
+      </ng-container>
+   `,
+})
+export class MiniAuthStatusComponent {
+   auth = inject(AuthService);
+}
+```
+
+### 2) Cargar usuario con caché (getUser())
+
+Uso típico (servicio/guard/efecto) sin tocar la UI:
+
+```ts
+import { Injectable, inject } from '@angular/core';
+import { AuthService } from 'src/app/core/services/auth.service';
+import { map } from 'rxjs/operators';
+
+@Injectable({ providedIn: 'root' })
+export class ExampleGuardLike {
+   private auth = inject(AuthService);
+
+   canActivate() {
+      return this.auth.getUser().pipe(
+         map(user => !!user) // true si hay usuario autenticado
+      );
+   }
+}
+```
+
+Para forzar refresco del usuario (ignora caché):
+
+```ts
+this.auth.getUser({ forceRefresh: true }).subscribe();
+```
+
+### 3) Cerrar sesión
+
+```ts
+auth.logout(); // Limpia token y estado; emite toast informativo
+```
+
+### 4) 🛡️ AuthGuard (standalone) para rutas protegidas
+
+Guard funcional listo para usar en `app.routes.ts` sin tocar la UI:
+
+```ts
+// src/app/core/guards/auth.guard.ts (ejemplo)
+import { inject } from '@angular/core';
+import { CanActivateFn, Router, UrlTree } from '@angular/router';
+import { AuthService } from 'src/app/core/services/auth.service';
+import { map } from 'rxjs/operators';
+
+export const authGuard: CanActivateFn = () => {
+   const auth = inject(AuthService);
+   const router = inject(Router);
+   return auth.getUser().pipe(
+      map(user => (user ? true : router.parseUrl('/')) as boolean | UrlTree)
+   );
+};
+```
+
+Uso en rutas (standalone):
+
+```ts
+// src/app/app.routes.ts
+import { Routes } from '@angular/router';
+import { authGuard } from 'src/app/core/guards/auth.guard';
+
+export const routes: Routes = [
+   {
+      path: 'dashboard',
+      canActivate: [authGuard],
+      loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent),
+   },
+];
+```
+
 ### Verificación
 
 - Build: PASS (ver notas de entorno si PowerShell bloquea scripts: usar `npx`/Node o habilitar `ExecutionPolicy`).
@@ -190,6 +308,8 @@ Esta fase implementa el Punto 6 de la guía de migración (estado, formularios, 
 - `refactor(layout): Header uses ScrollService (RxJS + toSignal)`
 - `feat(modals): integrate ApiService + loading + password toggle`
 - `docs: add Migración de Estado y Lógica to README`
+- `feat: add AuthInterceptor to attach Bearer token`
+- `feat: add getUser() with caching in AuthService`
 
 ---
 
@@ -239,13 +359,14 @@ ng lint                     # Ejecutar linter
 
 ```json
 {
-  "@angular/core": "^18.x",
-  "@angular/material": "^18.x",
-  "@angular/cdk": "^18.x",
-  "@angular/animations": "^18.x",
-  "tailwindcss": "^3.x",
-  "ngx-toastr": "latest",
-  "lucide-angular": "latest"
+   "@angular/core": "^20.3.0",
+   "@angular/material": "^20.2.11",
+   "@angular/cdk": "^20.2.11",
+   "@angular/animations": "^20.3.9",
+   "rxjs": "~7.8.0",
+   "tailwindcss": "^3.4.x",
+   "ngx-toastr": "^19.1.0",
+   "lucide-angular": "^0.552.0"
 }
 ```
 
@@ -255,23 +376,23 @@ ng lint                     # Ejecutar linter
 
 ### Prioridad Alta
 
-1. **Implementar Modales** (3 horas)
-
-   - LoginModal con formulario reactivo
-   - RegisterModal con validaciones
-   - ContactModal
-   - Conectar con ModalService
-
-2. **Completar Home** (3 horas)
+1. **Completar Home** (3 horas)
    - Hero con parallax
    - Features con iconos
    - Componentes restantes
 
+2. **Protección de rutas** (2 horas)
+   - Implementar `AuthGuard` usando `AuthService.state$` y/o `getUser()`
+   - Redirecciones básicas para rutas privadas
+
 ### Prioridad Media
 
-3. **Mejorar Animaciones** (2 horas)
-4. **Testing** (2 horas)
-5. **Optimización** (1 hora)
+3. **Environments y configuración** (1 hora)
+   - Definir `apiUrl` por entorno
+
+4. **Mejorar Animaciones** (2 horas)
+5. **Testing** (2 horas)
+6. **Optimización** (1 hora)
 
 Ver [DEVELOPMENT_GUIDE.md](./DEVELOPMENT_GUIDE.md) para detalles.
 
@@ -284,7 +405,7 @@ Esta receta deja listo cómo integrar el componente `AnimatedBackground` cuando 
 
 ## Migración de Componentes
 
-Este proyecto fue migrado a arquitectura basada en Standalone Components (Angular 17+), sin AppModule.
+Este proyecto fue migrado a arquitectura basada en Standalone Components (Angular 20+), sin AppModule.
 
 - Componentes migrados/confirmados como standalone:
    - Layout: `HeaderComponent`, `FooterComponent`
@@ -412,11 +533,11 @@ Para preguntas o sugerencias sobre el proyecto, consulta la documentación o abr
 │  🍯 HoneyBalance Angular                    │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  │
 │                                             │
-│  ✅ Base Funcional Completa (80%)          │
+│  ✅ Base Funcional Completa (85%)          │
 │                                             │
-│  📦 Componentes: 4/10                       │
-│  🔧 Servicios: 2/2                         │
-│  📝 Documentación: 7 archivos              │
+│  📦 Componentes: 15                         │
+│  🔧 Servicios: 5                           │
+│  📝 Documentación: 4 archivos              │
 │                                             │
 │  🚀 Listo para desarrollo continuo         │
 └─────────────────────────────────────────────┘
