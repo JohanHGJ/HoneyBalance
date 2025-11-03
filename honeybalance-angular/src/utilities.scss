@@ -1,0 +1,112 @@
+/* ===== BOTONES ===== */
+.btn-primary {
+  @apply bg-peach text-gray-900 hover:bg-accent;
+  @apply shadow-md hover:shadow-lg;
+  @apply px-6 py-3 rounded-lg;
+  @apply transition-all duration-150 ease-in-out;
+  @apply font-medium;
+  @apply disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.btn-outline {
+  @apply border-2 border-peach text-peach;
+  @apply hover:bg-peach/10;
+  @apply px-6 py-3 rounded-lg;
+  @apply transition-all duration-150;
+  @apply font-medium;
+}
+
+.btn-ghost {
+  @apply text-gray-700 hover:bg-gray-100;
+  @apply px-4 py-2 rounded-lg;
+  @apply transition-all duration-150;
+}
+
+.btn-link {
+  @apply text-peach hover:text-accent;
+  @apply underline-offset-4 hover:underline;
+  @apply transition-colors;
+}
+
+/* ===== TARJETAS ===== */
+.card {
+  @apply bg-white border border-gray-200;
+  @apply rounded-2xl p-8;
+  @apply shadow-sm hover:shadow-xl;
+  @apply transition-all duration-300;
+}
+
+.card-feature {
+  @apply card;
+  @apply hover:shadow-peach;
+}
+
+/* ===== INPUTS ===== */
+.input-field {
+  @apply w-full px-4 py-3;
+  @apply border border-gray-300 rounded-lg;
+  @apply bg-white text-gray-900;
+  @apply placeholder:text-gray-400;
+  @apply focus:border-primary focus:ring-2 focus:ring-primary/20;
+  @apply outline-none transition-all;
+}
+
+.input-error {
+  @apply border-red-500;
+  @apply focus:border-red-500 focus:ring-red-500/20;
+}
+
+/* ===== CONTAINERS ===== */
+.section-container {
+  @apply container mx-auto px-4 md:px-8 lg:px-24 py-20;
+}
+
+.container-narrow {
+  @apply max-w-4xl mx-auto px-4;
+}
+
+/* ===== GRADIENTES ===== */
+.gradient-hero {
+  @apply bg-gradient-to-b from-gray-50 to-white;
+}
+
+.gradient-peach {
+  @apply bg-gradient-to-br from-peach to-accent;
+}
+
+.gradient-overlay {
+  @apply absolute inset-0 bg-gradient-to-t from-peach/20 to-transparent;
+}
+
+/* ===== SOMBRAS ===== */
+.shadow-peach {
+  box-shadow: 0 10px 40px rgba(255, 216, 169, 0.3);
+}
+
+.shadow-peach-sm {
+  box-shadow: 0 4px 12px rgba(255, 216, 169, 0.2);
+}
+
+/* ===== BADGES ===== */
+.badge {
+  @apply inline-flex items-center gap-1;
+  @apply px-3 py-1 rounded-full;
+  @apply text-sm font-medium;
+}
+
+.badge-primary {
+  @apply badge bg-peach/20 text-peach;
+}
+
+.badge-secondary {
+  @apply badge bg-secondary/20 text-secondary;
+}
+
+/* ===== DIVIDERS ===== */
+.divider {
+  @apply h-px bg-border;
+}
+
+.divider-vertical {
+  @apply w-px bg-border;
+}
