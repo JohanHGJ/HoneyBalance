@@ -11,51 +11,85 @@ import { finalize } from 'rxjs/operators';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, MatDialogModule],
   template: `
-    <div class="p-6">
-      <h2 class="text-2xl font-bold mb-4 text-[#FFD8A9]">Iniciar Sesión</h2>
+    <div
+      class="relative p-8 bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl border border-[#FFD8A9]/20 shadow-2xl"
+    >
+      <!-- Decorative glow effects -->
+      <div
+        class="absolute -top-20 -right-20 w-40 h-40 bg-[#FFD8A9]/10 rounded-full blur-3xl pointer-events-none"
+      ></div>
+      <div
+        class="absolute -bottom-20 -left-20 w-40 h-40 bg-[#EBA94E]/10 rounded-full blur-3xl pointer-events-none"
+      ></div>
 
-      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-4">
-        <div>
-          <label class="block text-sm font-medium mb-2 text-[#F9F9F9]">Email</label>
-          <input
-            type="email"
-            formControlName="email"
-            class="w-full px-4 py-2 rounded-lg bg-[#1C1C1C] text-[#F9F9F9] placeholder-white/40 border border-[#F9F9F9]/10 focus:outline-none focus:ring-2 focus:ring-[#FFD8A9]/40"
-            placeholder="tu@email.com"
-          />
-          <p *ngIf="email?.invalid && (email?.dirty || email?.touched)" class="text-red-400 text-xs mt-1">
-            Ingresa un email válido.
-          </p>
-        </div>
-
-        <div>
-          <label class="block text-sm font-medium mb-2 text-[#F9F9F9]">Contraseña</label>
-          <div class="relative">
-            <input
-              [type]="showPassword ? 'text' : 'password'"
-              formControlName="password"
-              class="w-full px-4 py-2 rounded-lg bg-[#1C1C1C] text-[#F9F9F9] placeholder-white/40 border border-[#F9F9F9]/10 focus:outline-none focus:ring-2 focus:ring-[#FFD8A9]/40 pr-12"
-              placeholder="••••••••"
-            />
-            <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 text-[#F9F9F9]/70 hover:text-[#FFD8A9]"
-              (click)="togglePassword()" aria-label="Mostrar u ocultar contraseña">
-              {{ showPassword ? 'Ocultar' : 'Mostrar' }}
-            </button>
-          </div>
-          <p *ngIf="password?.invalid && (password?.dirty || password?.touched)" class="text-red-400 text-xs mt-1">
-            La contraseña es obligatoria.
-          </p>
-        </div>
-
-        <button
-          type="submit"
-          [disabled]="loginForm.invalid || loading"
-          class="w-full bg-[#FFD8A9] text-[#0F0F0F] py-2 rounded-lg hover:bg-[#EBA94E] disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+      <div class="relative">
+        <h2
+          class="text-3xl font-bold mb-2 bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent"
         >
-          <span *ngIf="!loading">Entrar</span>
-          <span *ngIf="loading" class="inline-block animate-pulse">Procesando...</span>
-        </button>
-      </form>
+          Iniciar Sesión
+        </h2>
+        <p class="text-[#F9F9F9]/60 mb-6 text-sm">Bienvenido de vuelta a HoneyBalance</p>
+
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-5">
+          <div>
+            <label class="block text-sm font-medium mb-2 text-[#FFD8A9]/90">Email</label>
+            <input
+              type="email"
+              formControlName="email"
+              class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] placeholder-[#F9F9F9]/30 border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm"
+              placeholder="tu@email.com"
+            />
+            <p
+              *ngIf="email?.invalid && (email?.dirty || email?.touched)"
+              class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1"
+            >
+              <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
+              Ingresa un email válido
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-2 text-[#FFD8A9]/90">Contraseña</label>
+            <div class="relative">
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                formControlName="password"
+                class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] placeholder-[#F9F9F9]/30 border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm pr-12"
+                placeholder="••••••••"
+              />
+              <button
+                type="button"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-[#F9F9F9]/50 hover:text-[#FFD8A9] transition-colors text-xs font-medium"
+                (click)="togglePassword()"
+                aria-label="Mostrar u ocultar contraseña"
+              >
+                {{ showPassword ? 'Ocultar' : 'Mostrar' }}
+              </button>
+            </div>
+            <p
+              *ngIf="password?.invalid && (password?.dirty || password?.touched)"
+              class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1"
+            >
+              <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
+              La contraseña es obligatoria
+            </p>
+          </div>
+
+          <button
+            type="submit"
+            [disabled]="loginForm.invalid || loading"
+            class="w-full bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] text-[#0F0F0F] py-3 rounded-xl font-semibold hover:shadow-lg hover:shadow-[#FFD8A9]/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none transition-all duration-300 flex items-center justify-center gap-2 mt-6"
+          >
+            <span *ngIf="!loading">Entrar</span>
+            <span *ngIf="loading" class="inline-flex items-center gap-2">
+              <span
+                class="inline-block w-4 h-4 border-2 border-[#0F0F0F]/30 border-t-[#0F0F0F] rounded-full animate-spin"
+              ></span>
+              Procesando...
+            </span>
+          </button>
+        </form>
+      </div>
     </div>
   `,
 })

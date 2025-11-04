@@ -9,33 +9,33 @@
 /* ===== VARIABLES CSS - MODO CLARO ===== */
 :root {
   /* Colores base */
-  --background: #FFFFFF;
-  --foreground: #1E1E1E;
-  --card: #FFFFFF;
-  --card-foreground: #1E1E1E;
-  --popover: #FFFFFF;
-  --popover-foreground: #1E1E1E;
-  
+  --background: #ffffff;
+  --foreground: #1e1e1e;
+  --card: #ffffff;
+  --card-foreground: #1e1e1e;
+  --popover: #ffffff;
+  --popover-foreground: #1e1e1e;
+
   /* Colores de marca HoneyBalance */
-  --primary: #F6C667;           /* Miel suave */
-  --primary-foreground: #1E1E1E;
-  --secondary: #C9D6A5;         /* Verde oliva claro */
-  --secondary-foreground: #1E1E1E;
-  --accent: #EBA94E;            /* Caramelo suave */
-  --accent-foreground: #1E1E1E;
-  --peach: #FFD8A9;             /* Melocotón */
-  
+  --primary: #f6c667; /* Miel suave */
+  --primary-foreground: #1e1e1e;
+  --secondary: #c9d6a5; /* Verde oliva claro */
+  --secondary-foreground: #1e1e1e;
+  --accent: #eba94e; /* Caramelo suave */
+  --accent-foreground: #1e1e1e;
+  --peach: #ffd8a9; /* Melocotón */
+
   /* Colores UI */
-  --muted: #F5F5F5;
-  --muted-foreground: #6B7280;
+  --muted: #f5f5f5;
+  --muted-foreground: #6b7280;
   --border: rgba(0, 0, 0, 0.1);
   --input: rgba(0, 0, 0, 0.05);
-  --ring: #F6C667;
-  
+  --ring: #f6c667;
+
   /* Destructive */
-  --destructive: #DC2626;
-  --destructive-foreground: #FFFFFF;
-  
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+
   /* Radius */
   --radius: 0.75rem;
 }
@@ -96,6 +96,30 @@ p {
 
 .animate-fade-in-up {
   animation: fadeInUp 0.6s ease-out;
+}
+
+/* ===== ANGULAR MATERIAL DIALOG CUSTOMIZATION ===== */
+.cdk-overlay-backdrop {
+  background: rgba(15, 15, 15, 0.85) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+
+.custom-dialog-container {
+  .mat-mdc-dialog-container {
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 1rem !important;
+    padding: 0 !important;
+    overflow: visible !important;
+
+    .mat-mdc-dialog-surface {
+      background: transparent !important;
+      box-shadow: none !important;
+      border-radius: 1rem !important;
+      overflow: visible !important;
+    }
+  }
 }
 
 /* ===== SCROLL BAR (Opcional) ===== */

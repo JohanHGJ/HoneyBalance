@@ -8,13 +8,16 @@ import { fadeInUp } from '../../../../shared/animations';
   imports: [CommonModule],
   animations: [fadeInUp],
   template: `
-    <section class="py-20 bg-[#0F0F0F]">
+    <section class="min-h-[100vh] flex items-center py-20 bg-[#0F0F0F]">
       <div class="container mx-auto px-4 md:px-8 lg:px-24">
         <div [@fadeInUp] class="grid md:grid-cols-2 gap-10 items-center">
           <div>
-            <h2 class="text-2xl md:text-3xl font-bold text-[#F9F9F9] mb-4">¿Por qué usar HoneyBalance?</h2>
+            <h2 class="text-2xl md:text-3xl font-bold text-[#F9F9F9] mb-4">
+              ¿Por qué usar HoneyBalance?
+            </h2>
             <p class="text-[#F9F9F9]/80 mb-4">
-              Está pensado para emprendedores que buscan simplicidad sin sacrificar claridad financiera.
+              Está pensado para emprendedores que buscan simplicidad sin sacrificar claridad
+              financiera.
             </p>
             <ul class="space-y-3 text-[#F9F9F9]/90">
               <li class="flex items-start gap-3">

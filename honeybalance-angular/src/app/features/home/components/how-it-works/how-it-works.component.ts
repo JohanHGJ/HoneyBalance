@@ -8,7 +8,7 @@ import { fadeInUp } from '../../../../shared/animations';
   imports: [CommonModule],
   animations: [fadeInUp],
   template: `
-    <section class="py-20 bg-[#1C1C1C]">
+    <section class="min-h-[100vh] flex items-center py-20 bg-[#1C1C1C]">
       <div class="container mx-auto px-4 md:px-8 lg:px-24">
         <div [@fadeInUp] class="text-center mb-12">
           <h2 class="text-2xl md:text-3xl font-bold text-[#F9F9F9] mb-4">¿Cómo funciona?</h2>
@@ -20,7 +20,9 @@ import { fadeInUp } from '../../../../shared/animations';
           <div class="bg-[#0F0F0F] rounded-xl p-6 border border-[#F9F9F9]/10">
             <div class="text-[#FFD8A9] font-bold mb-2">Paso 1</div>
             <h3 class="text-[#F9F9F9] font-semibold mb-2">Registra tus ventas</h3>
-            <p class="text-[#F9F9F9]/75">Carga tus ventas diarias para ver tus ingresos claramente.</p>
+            <p class="text-[#F9F9F9]/75">
+              Carga tus ventas diarias para ver tus ingresos claramente.
+            </p>
           </div>
           <div class="bg-[#0F0F0F] rounded-xl p-6 border border-[#F9F9F9]/10">
             <div class="text-[#FFD8A9] font-bold mb-2">Paso 2</div>
