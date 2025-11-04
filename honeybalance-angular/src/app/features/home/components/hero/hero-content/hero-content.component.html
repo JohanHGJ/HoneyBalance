@@ -1,0 +1,72 @@
+<div class="container relative z-10 mx-auto px-4 md:px-8 lg:px-24 py-12 md:py-20">
+  <div 
+    class="grid md:grid-cols-2 gap-12 items-center"
+    [style.opacity]="contentOpacity"
+  >
+    <!-- Left Column - Content -->
+    <div class="space-y-6 animate-slide-in-left">
+      <div class="animate-fade-in-up">
+        <h1 class="text-[#F9F9F9] mb-4">
+          Finanzas simples, decisiones inteligentes
+        </h1>
+        <p class="text-[#F9F9F9] opacity-80 max-w-lg">
+          Organiza tus ingresos, gastos e inventario con
+          facilidad. HoneyBalance simplifica tus números
+          para que te enfoques en crecer.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-4 animate-fade-in-up-delayed">
+        <!-- Botón Usar ahora -->
+        <div class="hover-lift-scale">
+          <button
+            (click)="registerClick.emit()"
+            class="inline-flex items-center justify-center gap-2 bg-[#FFD8A9] text-[#0F0F0F] hover:bg-[#EBA94E] shadow-lg hover:shadow-[#FFD8A9]/30 transition-all duration-150 px-8 py-3 rounded-lg text-base font-medium group"
+          >
+            Usar ahora
+            <svg 
+              xmlns="http://www.w3.org/2000/svg" 
+              width="16" 
+              height="16" 
+              viewBox="0 0 24 24" 
+              fill="none" 
+              stroke="currentColor" 
+              stroke-width="2"
+              class="w-4 h-4 group-hover:translate-x-1 transition-transform"
+            >
+              <path d="M5 12h14"/>
+              <path d="m12 5 7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Botón Ver cómo funciona -->
+        <div class="hover-lift">
+          <button
+            (click)="scrollToHowItWorks()"
+            class="inline-flex items-center justify-center border-2 border-[#FFD8A9] text-[#FFD8A9] hover:text-[#EBA94E] hover:bg-[#FFD8A9]/10 transition-all duration-150 px-8 py-3 rounded-lg text-base font-medium"
+          >
+            Ver cómo funciona
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column - Image -->
+    <div 
+      class="relative animate-slide-in-right"
+      [style.transform]="'translateY(' + (scrollY * 0.1) + 'px)'"
+      style="transition: transform 0.1s ease-out"
+    >
+      <div class="relative rounded-2xl overflow-hidden shadow-2xl">
+        <img
+          [src]="dashboardImageUrl"
+          alt="HoneyBalance Dashboard"
+          class="w-full h-auto"
+          loading="eager"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#FFD8A9] opacity-20 to-transparent"></div>
+      </div>
+    </div>
+  </div>
+</div>

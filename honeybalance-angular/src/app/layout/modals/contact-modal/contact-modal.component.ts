@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { TextFieldModule } from '@angular/cdk/text-field';
 import { ToastService } from '../../../core/services/toast.service';
 import { ApiService } from '../../../core/services/api.service';
 import { finalize } from 'rxjs/operators';
@@ -9,49 +10,95 @@ import { finalize } from 'rxjs/operators';
 @Component({
   selector: 'app-contact-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatDialogModule],
+  imports: [CommonModule, ReactiveFormsModule, MatDialogModule, TextFieldModule],
   template: `
-    <div class="p-6">
-      <h2 class="text-2xl font-bold mb-4 text-[#FFD8A9]">Contacto</h2>
+    <div
+      class="relative p-8 bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl border border-[#FFD8A9]/20 shadow-2xl"
+    >
+      <!-- Decorative glow effects -->
+      <div
+        class="absolute -top-20 -right-20 w-40 h-40 bg-[#FFD8A9]/10 rounded-full blur-3xl pointer-events-none"
+      ></div>
+      <div
+        class="absolute -bottom-20 -left-20 w-40 h-40 bg-[#EBA94E]/10 rounded-full blur-3xl pointer-events-none"
+      ></div>
 
-      <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" class="space-y-4">
-        <div>
-          <label class="block text-sm font-medium mb-2 text-[#F9F9F9]">Nombre</label>
-          <input
-            type="text"
-            formControlName="name"
-            class="w-full px-4 py-2 rounded-lg bg-[#1C1C1C] text-[#F9F9F9] placeholder-white/40 border border-[#F9F9F9]/10 focus:outline-none focus:ring-2 focus:ring-[#FFD8A9]/40"
-            placeholder="Tu nombre"
-          />
-        </div>
-        <div>
-          <label class="block text-sm font-medium mb-2 text-[#F9F9F9]">Email</label>
-          <input
-            type="email"
-            formControlName="email"
-            class="w-full px-4 py-2 rounded-lg bg-[#1C1C1C] text-[#F9F9F9] placeholder-white/40 border border-[#F9F9F9]/10 focus:outline-none focus:ring-2 focus:ring-[#FFD8A9]/40"
-            placeholder="tu@email.com"
-          />
-        </div>
-        <div>
-          <label class="block text-sm font-medium mb-2 text-[#F9F9F9]">Mensaje</label>
-          <textarea
-            rows="4"
-            formControlName="message"
-            class="w-full px-4 py-2 rounded-lg bg-[#1C1C1C] text-[#F9F9F9] placeholder-white/40 border border-[#F9F9F9]/10 focus:outline-none focus:ring-2 focus:ring-[#FFD8A9]/40"
-            placeholder="¿Cómo podemos ayudarte?"
-          ></textarea>
-        </div>
-
-        <button
-          type="submit"
-          [disabled]="contactForm.invalid || loading"
-          class="w-full bg-[#FFD8A9] text-[#0F0F0F] py-2 rounded-lg hover:bg-[#EBA94E] disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+      <div class="relative">
+        <h2
+          class="text-3xl font-bold mb-2 bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent"
         >
-          <span *ngIf="!loading">Enviar</span>
-          <span *ngIf="loading" class="inline-block animate-pulse">Enviando...</span>
-        </button>
-      </form>
+          Contacto
+        </h2>
+        <p class="text-[#F9F9F9]/60 mb-6 text-sm">Cuéntanos en qué podemos ayudarte</p>
+
+        <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" class="space-y-5">
+          <div>
+            <label class="block text-sm font-medium mb-2 text-[#FFD8A9]/90">Nombre</label>
+            <input
+              type="text"
+              formControlName="name"
+              class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] placeholder-[#F9F9F9]/30 border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm"
+              placeholder="Tu nombre"
+            />
+            <p
+              *ngIf="name?.invalid && (name?.dirty || name?.touched)"
+              class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1"
+            >
+              <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
+              El nombre es obligatorio
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-2 text-[#FFD8A9]/90">Email</label>
+            <input
+              type="email"
+              formControlName="email"
+              class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] placeholder-[#F9F9F9]/30 border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm"
+              placeholder="tu@email.com"
+            />
+            <p
+              *ngIf="email?.invalid && (email?.dirty || email?.touched)"
+              class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1"
+            >
+              <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
+              Ingresa un email válido
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-2 text-[#FFD8A9]/90">Mensaje</label>
+            <textarea
+              cdkAutosizeMinRows="3"
+              cdkAutosizeMaxRows="10"
+              formControlName="message"
+              class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] placeholder-[#F9F9F9]/30 border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm resize-none"
+              placeholder="¿Cómo podemos ayudarte?"
+            ></textarea>
+            <p
+              *ngIf="message?.invalid && (message?.dirty || message?.touched)"
+              class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1"
+            >
+              <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
+              El mensaje debe tener al menos 10 caracteres
+            </p>
+          </div>
+
+          <button
+            type="submit"
+            [disabled]="contactForm.invalid || loading"
+            class="w-full bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] text-[#0F0F0F] py-3 rounded-xl font-semibold hover:shadow-lg hover:shadow-[#FFD8A9]/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none transition-all duration-300 flex items-center justify-center gap-2 mt-6"
+          >
+            <span *ngIf="!loading">Enviar</span>
+            <span *ngIf="loading" class="inline-flex items-center gap-2">
+              <span
+                class="inline-block w-4 h-4 border-2 border-[#0F0F0F]/30 border-t-[#0F0F0F] rounded-full animate-spin"
+              ></span>
+              Enviando...
+            </span>
+          </button>
+        </form>
+      </div>
     </div>
   `,
 })
@@ -64,10 +111,20 @@ export class ContactModalComponent {
   contactForm = this.fb.group({
     name: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],
-    message: ['', [Validators.required, Validators.minLength(10)]],
+    message: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(500)]],
   });
 
   loading = false;
+
+  get name() {
+    return this.contactForm.get('name');
+  }
+  get email() {
+    return this.contactForm.get('email');
+  }
+  get message() {
+    return this.contactForm.get('message');
+  }
 
   onSubmit() {
     if (this.contactForm.valid) {

@@ -1,42 +1,31 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { fadeInUp, scaleIn } from '../../../../shared/animations';
 import { AnimatedBackgroundComponent } from './animated-background.component';
+import { HeroContentComponent } from './hero-content/hero-content.component';
+import { ModalService } from '../../../../core/services/modal.service';
+import { RegisterModalComponent } from '../../../../layout/modals/register-modal/register-modal.component';
 
 @Component({
   selector: 'app-hero',
   standalone: true,
-  imports: [CommonModule, AnimatedBackgroundComponent],
+  imports: [CommonModule, AnimatedBackgroundComponent, HeroContentComponent],
   animations: [fadeInUp, scaleIn],
+  styleUrls: ['./hero.component.scss'],
   template: `
     <section id="hero" class="relative min-h-[100vh] flex items-center justify-center pt-20">
       <div class="absolute inset-0 overflow-hidden">
         <app-animated-background></app-animated-background>
       </div>
-      <div class="container mx-auto px-4 md:px-8 lg:px-24 py-12 md:py-20 relative">
-        <div [@fadeInUp] class="text-center">
-          <h1 class="text-3xl md:text-5xl font-extrabold text-[#F9F9F9] mb-4">
-            Finanzas simples, decisiones inteligentes
-          </h1>
-          <p class="text-[#F9F9F9]/80 max-w-2xl mx-auto mb-8">
-            Organiza tus ingresos, gastos e inventario con facilidad. HoneyBalance simplifica tus
-            números para que te enfoques en crecer.
-          </p>
-          <div class="flex items-center justify-center gap-4">
-            <button
-              class="bg-[#FFD8A9] text-[#0F0F0F] hover:bg-[#EBA94E] px-6 py-3 rounded-lg font-semibold transition-all hover:scale-105"
-            >
-              Comenzar ahora
-            </button>
-            <button
-              class="border border-[#FFD8A9] text-[#FFD8A9] hover:bg-[#FFD8A9]/10 px-6 py-3 rounded-lg transition-all hover:scale-105"
-            >
-              Ver demo
-            </button>
-          </div>
-        </div>
-      </div>
+
+      <app-hero-content (registerClick)="onRegisterClick()"></app-hero-content>
     </section>
   `,
 })
-export class HeroComponent {}
+export class HeroComponent {
+  private modal = inject(ModalService);
+
+  onRegisterClick() {
+    this.modal.openRegister(RegisterModalComponent);
+  }
+}
