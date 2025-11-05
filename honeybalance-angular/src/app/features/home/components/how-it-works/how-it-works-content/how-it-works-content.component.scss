@@ -1,0 +1,179 @@
+:host {
+	display: block;
+	/* Fondo con degradado solo para esta sección */
+	background: linear-gradient(to top, #0f0f0f , #1c1c1c 100%);
+    padding-bottom: 15%;
+}
+
+/* ===== ANIMACIÓN FADE IN UP ===== */
+
+@keyframes fadeInUp {
+	from {
+		opacity: 0;
+		transform: translateY(30px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.animate-fade-in-up {
+	animation: fadeInUp 0.6s ease-out;
+}
+
+/* ===== ANIMACIONES SLIDE ALTERNADAS ===== */
+
+@keyframes slideInLeft {
+	from {
+		opacity: 0;
+		transform: translateX(-50px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+@keyframes slideInRight {
+	from {
+		opacity: 0;
+		transform: translateX(50px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+.animate-slide-in-left {
+	animation: slideInLeft 0.6s ease-out both;
+	animation-delay: var(--animation-delay, 0s);
+}
+
+.animate-slide-in-right {
+	animation: slideInRight 0.6s ease-out both;
+	animation-delay: var(--animation-delay, 0s);
+}
+
+/* ===== STEP NUMBER ANIMATION ===== */
+
+@keyframes scaleIn {
+	from {
+		transform: scale(0);
+		opacity: 0;
+	}
+	to {
+		transform: scale(1);
+		opacity: 1;
+	}
+}
+
+.step-number {
+	animation: scaleIn 0.4s ease-out both;
+	animation-delay: var(--animation-delay, 0s);
+}
+
+/* ===== ICON CIRCLE ===== */
+
+.icon-circle {
+	width: 8rem;
+	height: 8rem;
+	border-radius: 50%;
+	background: linear-gradient(135deg, #FFD8A9 0%, #EBA94E 100%);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 20px 25px rgba(255, 216, 169, 0.2);
+	transition: transform 0.3s ease-out;
+}
+
+.icon-circle:hover {
+	animation: spinScale 0.8s ease-out forwards;
+}
+
+@keyframes spinScale {
+	0% {
+		transform: scale(1) rotate(0deg);
+	}
+	100% {
+		transform: scale(1.1) rotate(360deg);
+	}
+}
+
+.icon-circle svg {
+	width: 4rem;
+	height: 4rem;
+	background-color: #48e;
+	transition: transform 0.6s ease-out;
+}
+
+
+
+/* ===== CONNECTOR LINE ===== */
+
+@keyframes lineGrow {
+	from {
+		height: 0;
+	}
+	to {
+		height: 4rem;
+	}
+}
+
+.connector-line {
+	position: absolute;
+	left: 50%;
+	transform: translateX(-50%);
+	width: 2px;
+	background: linear-gradient(to bottom, #FFD8A9 0%, rgba(255, 216, 169, 0.3) 100%);
+	top: calc(100% - 4rem);
+	display: none;
+	animation: lineGrow 0.4s ease-out both;
+	animation-delay: var(--animation-delay, 0s);
+  
+	@media (min-width: 768px) {
+		display: block;
+	}
+}
+
+/* ===== LAST STEP ===== */
+
+.last-step {
+	margin-bottom: 0 !important;
+}
+
+/* ===== RESPONSIVE ===== */
+
+@media (max-width: 768px) {
+	.animate-slide-in-left,
+	.animate-slide-in-right {
+		animation: fadeInUp 0.5s ease-out both;
+	}
+  
+	.icon-circle {
+		width: 6rem;
+		height: 6rem;
+    
+		svg {
+			width: 3rem;
+			height: 3rem;
+		}
+	}
+  
+	.step-number span {
+		font-size: 3rem;
+	}
+}
+
+/* ===== OPTIMIZACIÓN GPU ===== */
+
+.icon-circle,
+.connector-line,
+.animate-slide-in-left,
+.animate-slide-in-right,
+.step-number {
+	will-change: transform;
+	transform: translateZ(0);
+	backface-visibility: hidden;
+}

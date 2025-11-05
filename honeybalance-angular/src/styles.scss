@@ -122,6 +122,21 @@ p {
   }
 }
 
+/* ===== HONEYBALANCE DIALOG PANEL (ajuste al contenido, sin scroll interno) ===== */
+.hb-dialog-panel {
+  .mat-mdc-dialog-container {
+    padding: 0 !important;
+    overflow: visible !important;
+    max-height: none !important;
+  }
+  .mat-mdc-dialog-surface {
+    padding: 0 !important;
+    overflow: visible !important;
+    max-height: none !important;
+    background: transparent !important; /* deja que el contenido defina el fondo */
+  }
+}
+
 /* ===== SCROLL BAR (Opcional) ===== */
 ::-webkit-scrollbar {
   width: 10px;

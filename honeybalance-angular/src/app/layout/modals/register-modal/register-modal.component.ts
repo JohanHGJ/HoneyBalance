@@ -14,6 +14,15 @@ import { finalize } from 'rxjs/operators';
     <div
       class="relative p-8 bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl border border-[#FFD8A9]/20 shadow-2xl"
     >
+      <!-- Close (X) button - mismo estilo que Login -->
+      <button
+        type="button"
+        (click)="close()"
+        aria-label="Cerrar"
+        class="absolute top-2 right-2 w-7 h-7 rounded-lg text-[#F9F9F9]/70 text-[20px] hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center"
+      >
+        x
+      </button>
       <!-- Decorative glow effects -->
       <div
         class="absolute -top-20 -right-20 w-40 h-40 bg-[#FFD8A9]/10 rounded-full blur-3xl pointer-events-none"
@@ -201,5 +210,10 @@ export class RegisterModalComponent {
 
   togglePassword() {
     this.showPassword = !this.showPassword;
+  }
+
+  // Cerrar modal (utilizado por el botón X)
+  close() {
+    this.dialogRef.close();
   }
 }

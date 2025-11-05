@@ -1,0 +1,151 @@
+:host {
+	display: block;
+}
+
+/* ===== ANIMACIÓN SCALE IN ===== */
+
+@keyframes scaleIn {
+	from {
+		opacity: 0;
+		transform: scale(0.95);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+.animate-scale-in {
+	animation: scaleIn 0.6s ease-out;
+}
+
+/* ===== ANIMACIÓN FADE IN UP ===== */
+
+@keyframes fadeInUp {
+	from {
+		opacity: 0;
+		transform: translateY(20px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.animate-fade-in-up {
+	animation: fadeInUp 0.6s ease-out both;
+	animation-delay: var(--animation-delay, 0s);
+}
+
+/* ===== SPARKLES ICON ANIMATION ===== */
+
+@keyframes sparkleRotate {
+	0%, 100% {
+		transform: rotate(0deg);
+	}
+	25% {
+		transform: rotate(10deg);
+	}
+	75% {
+		transform: rotate(-10deg);
+	}
+}
+
+.sparkles-icon {
+	animation: sparkleRotate 2s ease-in-out infinite;
+	animation-delay: 3s;
+	display: inline-block;
+  
+	svg {
+		display: block;
+	}
+}
+
+/* ===== BENEFIT ITEMS ANIMATION ===== */
+
+@keyframes slideInFromLeft {
+	from {
+		opacity: 0;
+		transform: translateX(-20px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+.benefit-item {
+	animation: slideInFromLeft 0.4s ease-out both;
+	animation-delay: var(--animation-delay, 0s);
+}
+
+/* ===== CTA BUTTON ===== */
+
+.cta-button {
+	display: inline-block;
+	cursor: pointer;
+	border: none;
+	transition: all 0.15s ease-out;
+  
+	&:hover {
+		transform: scale(1.05) translateY(-2px);
+	}
+  
+	&:active {
+		transform: scale(0.98);
+	}
+  
+	&:focus {
+		outline: none;
+		box-shadow: 0 0 0 3px rgba(255, 216, 169, 0.3);
+	}
+}
+
+/* ===== DECORATIVE BLUR CIRCLES ===== */
+
+.blur-3xl {
+	filter: blur(60px);
+}
+
+/* ===== BACKDROP BLUR ===== */
+
+.backdrop-blur-sm {
+	backdrop-filter: blur(4px);
+}
+
+/* ===== GRADIENT BACKGROUND ===== */
+
+.bg-gradient-to-br {
+	background-image: linear-gradient(to bottom right, var(--tw-gradient-stops));
+}
+
+/* ===== RESPONSIVE ===== */
+
+@media (max-width: 768px) {
+	.animate-scale-in {
+		animation-duration: 0.5s;
+	}
+  
+	.sparkles-icon svg {
+		width: 36px;
+		height: 36px;
+	}
+  
+	.cta-button {
+		padding: 0.75rem 2rem;
+		font-size: 1rem;
+		width: 100%;
+	}
+}
+
+/* ===== OPTIMIZACIÓN GPU ===== */
+
+.animate-scale-in,
+.animate-fade-in-up,
+.benefit-item,
+.sparkles-icon,
+.cta-button {
+	will-change: transform;
+	transform: translateZ(0);
+	backface-visibility: hidden;
+}
