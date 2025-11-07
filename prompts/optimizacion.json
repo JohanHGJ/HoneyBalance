@@ -1,0 +1,75 @@
+{
+  "prompt_name": "optimizacion-animaciones",
+  "description": "Optimiza el rendimiento de las animaciones y el layout shift sin alterar el diseño visual del proyecto Angular.",
+  "context": {
+    "project_type": "Angular Frontend",
+    "restrictions": [
+      "No modificar elementos visuales ni estructura HTML.",
+      "No crear, eliminar ni hacer push de ramas o commits en Git.",
+      "No generar README ni archivos adicionales.",
+      "Mantener todos los efectos visuales actuales intactos."
+    ]
+  },
+  "objectives": {
+    "1": {
+      "title": "Identificación de secciones",
+      "details": "El agente debe analizar cada sección del proyecto y reconocer los componentes que contienen animaciones o transiciones visibles."
+    },
+    "2": {
+      "title": "Optimización de animaciones por scroll",
+      "details": "Modificar el comportamiento de las animaciones para que solo se activen cuando el usuario haga scroll hasta la sección correspondiente.",
+      "requirements": [
+        "Usar IntersectionObserver o una directiva Angular personalizada.",
+        "Asegurar que cada animación se ejecute solo una vez cuando sea visible.",
+        "Evitar la ejecución simultánea de todas las animaciones al cargar la página."
+      ]
+    },
+    "3": {
+      "title": "Corrección de tiempos y Layout Shifts",
+      "details": "Optimizar la estabilidad visual ajustando los tiempos de transición sin alterar la apariencia.",
+      "affected_elements": [
+        {
+          "selector": "div.hidden.md:flex.items-center.gap-3.ng-tns-c3397740515-0",
+          "layout_shift_score": 0.5770
+        },
+        {
+          "selector": "footer.bg-[#0D0D0D].text-white.pt-16.pb-8.shadow-[0_-4px_24px_rgba(255,216,169,0.15)]",
+          "layout_shift_score": 0.0251
+        },
+        {
+          "selector": "div.container.relative.z-10.mx-auto.px-4.md:px-8.lg:px-24.py-12.md:py-20",
+          "layout_shift_score": 0.0251
+        }
+      ],
+      "validation": [
+        "Reducir el CLS sin eliminar animaciones.",
+        "Mantener la fluidez y estética actual.",
+        "No alterar clases Tailwind ni estilos originales."
+      ]
+    },
+    "4": {
+      "title": "Validaciones previas",
+      "details": "El agente debe ejecutar múltiples comprobaciones antes de entregar el resultado final.",
+      "checks": [
+        "Confirmar que las animaciones se disparan solo al hacer scroll.",
+        "Verificar que no haya desplazamientos bruscos ni pérdida de contenido.",
+        "Asegurar que la estructura y funcionalidad no fueron alteradas."
+      ]
+    },
+    "5": {
+      "title": "Informe final",
+      "details": "El agente debe entregar un resumen técnico claro.",
+      "requirements": [
+        "Mostrar los archivos o líneas modificadas.",
+        "Explicar brevemente cada cambio realizado y su propósito.",
+        "Indicar si hubo mejoras en el Layout Shift Score."
+      ]
+    }
+  },
+  "execution": {
+    "mode": "local",
+    "allow_git_operations": false,
+    "output_format": "summary + diff",
+    "validation_rounds": 3
+  }
+}
