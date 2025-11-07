@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { AnimateOnScrollDirective } from '../../../../../shared/directives/animate-on-scroll.directive';
 
 export interface Feature {
   icon: string;
@@ -11,7 +12,7 @@ export interface Feature {
 @Component({
   selector: 'app-features-content',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, AnimateOnScrollDirective],
   templateUrl: './features-content.component.html',
   styleUrls: ['./features-content.component.scss'],
 })

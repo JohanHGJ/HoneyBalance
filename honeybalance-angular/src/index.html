@@ -1,13 +1,18 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>HoneybalanceAngular</title>
-  <base href="/">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
-</head>
-<body>
-  <app-root></app-root>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>HoneybalanceAngular</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  </head>
+  <body>
+    <!-- Placeholder de reserva para evitar CLS antes del bootstrap de Angular.
+       Angular reemplaza el contenido interno de <app-root> en el arranque,
+       por lo que este bloque sólo existe durante la carga inicial. -->
+    <app-root>
+      <div style="height: 580px"></div>
+    </app-root>
+  </body>
 </html>

@@ -9,25 +9,21 @@
 
   <!-- Steps -->
   <div class="max-w-5xl mx-auto">
-    <div 
+    <div
       *ngFor="let step of steps; let i = index; let isLast = last; trackBy: trackByIndex"
       class="relative"
     >
-      <div 
+      <div
         class="grid md:grid-cols-2 gap-8 items-center mb-16"
         [class.last-step]="isLast"
         [ngClass]="{ 'animate-slide-in-left': isEven(i), 'animate-slide-in-right': !isEven(i) }"
-        [style.--animation-delay]="(i * 0.2) + 's'"
+        [style.--animation-delay]="i * 0.2 + 's'"
+        appAnimateOnScroll
+        [threshold]="0.2"
       >
         <!-- Content - alternates sides on desktop -->
-        <div 
-          class="space-y-4"
-          [ngClass]="{ 'md:order-1': isEven(i), 'md:order-2': !isEven(i) }"
-        >
-          <div 
-            class="inline-block step-number"
-            [style.--animation-delay]="(i * 0.2 + 0.2) + 's'"
-          >
+        <div class="space-y-4" [ngClass]="{ 'md:order-1': isEven(i), 'md:order-2': !isEven(i) }">
+          <div class="inline-block step-number" [style.--animation-delay]="i * 0.2 + 0.2 + 's'">
             <span class="text-[#FFD8A9] opacity-40 text-6xl font-bold">{{ step.step }}</span>
           </div>
           <h3 class="text-[#F9F9F9]">{{ step.title }}</h3>
@@ -35,7 +31,7 @@
         </div>
 
         <!-- Icon -->
-        <div 
+        <div
           class="flex justify-center"
           [ngClass]="{ 'md:order-2': isEven(i), 'md:order-1': !isEven(i) }"
         >
@@ -46,10 +42,10 @@
       </div>
 
       <!-- Connector line - except for last item -->
-      <div 
+      <div
         *ngIf="!isLast"
         class="connector-line"
-        [style.--animation-delay]="(i * 0.2 + 0.4) + 's'"
+        [style.--animation-delay]="i * 0.2 + 0.4 + 's'"
       ></div>
     </div>
   </div>

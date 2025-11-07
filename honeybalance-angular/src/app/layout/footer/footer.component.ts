@@ -10,6 +10,7 @@ import { ModalService } from '../../core/services/modal.service';
   standalone: true,
   imports: [CommonModule, LogoComponent, MatDialogModule],
   templateUrl: './footer.component.html',
+  styleUrl: './footer.component.scss',
 })
 export class FooterComponent {
   private modalService = inject(ModalService);

@@ -1,97 +1,107 @@
 <div class="container relative z-10 mx-auto px-4 md:px-8 lg:px-24">
-	<!-- Título y Descripción -->
-	<div class="text-center mb-16 animate-fade-in-up">
-		<h2 class="text-[#F9F9F9] mb-4">¿Por qué usar HoneyBalance?</h2>
-		<p class="text-[#F9F9F9] opacity-80 max-w-2xl mx-auto">
-			Diseñado específicamente para pequeños negocios que buscan simplicidad y eficiencia.
-		</p>
-	</div>
+  <!-- Título y Descripción -->
+  <div class="text-center mb-16 animate-fade-in-up">
+    <h2 class="text-[#F9F9F9] mb-4">¿Por qué usar HoneyBalance?</h2>
+    <p class="text-[#F9F9F9] opacity-80 max-w-2xl mx-auto">
+      Diseñado específicamente para pequeños negocios que buscan simplicidad y eficiencia.
+    </p>
+  </div>
 
-	<!-- Grid de Razones -->
-	<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-		<div 
-			*ngFor="let reason of reasons; let i = index; trackBy: trackByIndex"
-			class="group reason-card"
-			[style.--animation-delay]="(i * 0.1) + 's'"
-		>
-			<div class="bg-[#1C1C1C] rounded-2xl p-6 shadow-md hover:shadow-lg hover:shadow-[#FFD8A9]/10 transition-all duration-300 border border-[#F9F9F9]/10 h-full hover-lift">
-        
-				<!-- Icono -->
-				<div 
-					class="w-14 h-14 rounded-xl mb-5 flex items-center justify-center icon-container"
-					[style.background-color]="reason.color + '30'"
-				>
-					<!-- Zap Icon -->
-					<svg 
-						*ngIf="reason.icon === 'zap'"
-						xmlns="http://www.w3.org/2000/svg" 
-						width="28" 
-						height="28" 
-						viewBox="0 0 24 24" 
-						fill="none"
-						[attr.stroke]="reason.color"
-						stroke-width="2"
-						stroke-linecap="round" 
-						stroke-linejoin="round"
-					>
-						<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>
-					</svg>
+  <!-- Grid de Razones -->
+  <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div
+      *ngFor="let reason of reasons; let i = index; trackBy: trackByIndex"
+      class="group reason-card"
+      [style.--animation-delay]="i * 0.1 + 's'"
+      appAnimateOnScroll
+      [threshold]="0.15"
+    >
+      <div
+        class="bg-[#1C1C1C] rounded-2xl p-6 shadow-md hover:shadow-lg hover:shadow-[#FFD8A9]/10 transition-all duration-300 border border-[#F9F9F9]/10 h-full hover-lift"
+      >
+        <!-- Icono -->
+        <div
+          class="w-14 h-14 rounded-xl mb-5 flex items-center justify-center icon-container"
+          [style.background-color]="reason.color + '30'"
+        >
+          <!-- Zap Icon -->
+          <svg
+            *ngIf="reason.icon === 'zap'"
+            xmlns="http://www.w3.org/2000/svg"
+            width="28"
+            height="28"
+            viewBox="0 0 24 24"
+            fill="none"
+            [attr.stroke]="reason.color"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"
+            />
+          </svg>
 
-					<!-- Dollar Sign Icon -->
-					<svg 
-						*ngIf="reason.icon === 'dollar-sign'"
-						xmlns="http://www.w3.org/2000/svg" 
-						width="28" 
-						height="28" 
-						viewBox="0 0 24 24" 
-						fill="none"
-						stroke-width="2"
-						stroke-linecap="round" 
-						stroke-linejoin="round"
-					>
-						<line [attr.stroke]="reason.color" x1="12" x2="12" y1="2" y2="22"/>
-						<path [attr.stroke]="reason.color" d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-					</svg>
+          <!-- Dollar Sign Icon -->
+          <svg
+            *ngIf="reason.icon === 'dollar-sign'"
+            xmlns="http://www.w3.org/2000/svg"
+            width="28"
+            height="28"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line [attr.stroke]="reason.color" x1="12" x2="12" y1="2" y2="22" />
+            <path
+              [attr.stroke]="reason.color"
+              d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"
+            />
+          </svg>
 
-					<!-- Smartphone Icon -->
-					<svg 
-						*ngIf="reason.icon === 'smartphone'"
-						xmlns="http://www.w3.org/2000/svg" 
-						width="28" 
-						height="28" 
-						viewBox="0 0 24 24" 
-						fill="none"
-						stroke-width="2"
-						stroke-linecap="round" 
-						stroke-linejoin="round"
-					>
-						<rect [attr.stroke]="reason.color" width="14" height="20" x="5" y="2" rx="2" ry="2"/>
-						<path [attr.stroke]="reason.color" d="M12 18h.01"/>
-					</svg>
+          <!-- Smartphone Icon -->
+          <svg
+            *ngIf="reason.icon === 'smartphone'"
+            xmlns="http://www.w3.org/2000/svg"
+            width="28"
+            height="28"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect [attr.stroke]="reason.color" width="14" height="20" x="5" y="2" rx="2" ry="2" />
+            <path [attr.stroke]="reason.color" d="M12 18h.01" />
+          </svg>
 
-					<!-- Heart Icon -->
-					<svg 
-						*ngIf="reason.icon === 'heart'"
-						xmlns="http://www.w3.org/2000/svg" 
-						width="28" 
-						height="28" 
-						viewBox="0 0 24 24" 
-						fill="none"
-						[attr.stroke]="reason.color"
-						stroke-width="2"
-						stroke-linecap="round" 
-						stroke-linejoin="round"
-					>
-						<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
-					</svg>
-				</div>
+          <!-- Heart Icon -->
+          <svg
+            *ngIf="reason.icon === 'heart'"
+            xmlns="http://www.w3.org/2000/svg"
+            width="28"
+            height="28"
+            viewBox="0 0 24 24"
+            fill="none"
+            [attr.stroke]="reason.color"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
+            />
+          </svg>
+        </div>
 
-				<!-- Título -->
-				<h3 class="text-[#F9F9F9] mb-2">{{ reason.title }}</h3>
-        
-				<!-- Descripción -->
-				<p class="text-[#F9F9F9] opacity-80 text-sm">{{ reason.description }}</p>
-			</div>
-		</div>
-	</div>
+        <!-- Título -->
+        <h3 class="text-[#F9F9F9] mb-2">{{ reason.title }}</h3>
+
+        <!-- Descripción -->
+        <p class="text-[#F9F9F9] opacity-80 text-sm">{{ reason.description }}</p>
+      </div>
+    </div>
+  </div>
 </div>

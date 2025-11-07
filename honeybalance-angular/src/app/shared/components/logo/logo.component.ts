@@ -13,6 +13,9 @@ import { CommonModule } from '@angular/common';
       [style.filter]="
         'brightness(0) saturate(100%) invert(85%) sepia(15%) saturate(800%) hue-rotate(330deg) brightness(105%) contrast(100%)'
       "
+      loading="eager"
+      fetchpriority="high"
+      decoding="async"
     />
   `,
   styles: [],

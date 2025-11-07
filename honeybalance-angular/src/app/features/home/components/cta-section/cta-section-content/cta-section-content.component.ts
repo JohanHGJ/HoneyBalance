@@ -1,13 +1,14 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ButtonComponent } from '../../../../../shared/components/button/button.component';
+import { AnimateOnScrollDirective } from '../../../../../shared/directives/animate-on-scroll.directive';
 
 @Component({
   selector: 'app-cta-section-content',
   standalone: true,
-  imports: [CommonModule, ButtonComponent],
+  imports: [CommonModule, ButtonComponent, AnimateOnScrollDirective],
   templateUrl: './cta-section-content.component.html',
-  styleUrls: ['./cta-section-content.component.scss']
+  styleUrls: ['./cta-section-content.component.scss'],
 })
 export class CtaSectionContentComponent {
   @Output() registerClick = new EventEmitter<void>();

@@ -13,15 +13,17 @@
         (click)="scrollToTop()"
       >
         <app-logo className="w-11 h-11"></app-logo>
-        <span
-          class="text-[#FFD8A9] font-semibold text-base md:text-lg max-[340px]:hidden"
-        >
+        <span class="text-[#FFD8A9] font-semibold text-base md:text-lg max-[340px]:hidden">
           HoneyBalance
         </span>
       </div>
 
       <!-- Desktop Navigation (centrado) -->
-      <nav class="hidden md:flex items-center gap-8" role="navigation" aria-label="Navegación principal">
+      <nav
+        class="hidden md:flex items-center gap-8"
+        role="navigation"
+        aria-label="Navegación principal"
+      >
         <button
           (click)="scrollToTop()"
           class="text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors duration-150 relative group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD8A9]/60 rounded"
@@ -43,16 +45,16 @@
       </nav>
 
       <!-- CTA Buttons - Desktop -->
-      <div class="hidden md:flex items-center gap-3">
+      <div class="hidden md:flex items-center gap-3 min-w-[200px]">
         <button
           (click)="onLoginClick()"
-          class="bg-transparent border-none text-[#F9F9F9] hover:bg-[#FFF8F0]/10 transition-all duration-150 px-6 py-2 rounded-md hover:scale-105"
+          class="bg-transparent border-none text-[#F9F9F9] hover:bg-[#FFF8F0]/10 transition-all duration-150 px-6 py-2 rounded-md hover:scale-105 min-w-[80px]"
         >
           Login
         </button>
         <button
           (click)="onRegisterClick()"
-          class="bg-[#FFD8A9] text-[#0F0F0F] hover:bg-[#EBA94E] shadow-md hover:shadow-lg hover:shadow-[#FFD8A9]/20 transition-all duration-150 px-6 py-2 rounded-md hover:scale-105"
+          class="bg-[#FFD8A9] text-[#0F0F0F] hover:bg-[#EBA94E] shadow-md hover:shadow-lg hover:shadow-[#FFD8A9]/20 transition-all duration-150 px-6 py-2 rounded-md hover:scale-105 min-w-[100px]"
         >
           Registro
         </button>

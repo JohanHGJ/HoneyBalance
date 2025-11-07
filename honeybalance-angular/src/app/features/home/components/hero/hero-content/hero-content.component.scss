@@ -1,5 +1,37 @@
 :host {
   display: block;
+  contain: layout style;
+  /* Reserva intrínseca para evitar que el hero empuje el footer al pintar */
+  content-visibility: auto;
+  contain-intrinsic-size: 600px; /* coincide con min-h-[600px] del HTML */
+}
+
+// Estabilizar container
+.container {
+  will-change: auto;
+}
+
+// Prevenir layout shifts en grid
+.grid {
+  content-visibility: auto;
+}
+
+// Optimizar imágenes - SOLO prevenir CLS sin romper diseño
+img {
+  display: block;
+  will-change: auto;
+
+  // Solo aplicar aspect-ratio si la imagen ya tiene aspect-[4/3] en el HTML
+  &[class*='aspect-'] {
+    object-fit: cover;
+  }
+}
+
+// Optimizar botones
+button {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translateZ(0);
 }
 
 /* ===== ANIMACIONES DE ENTRADA ===== */

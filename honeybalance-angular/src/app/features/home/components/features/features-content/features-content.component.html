@@ -1,95 +1,100 @@
 <div class="container relative z-10 mx-auto px-4 md:px-8 lg:px-24">
-	<!-- Título y Descripción -->
-	<div class="text-center mb-16 animate-fade-in-up">
-		<h2 class="text-[#F9F9F9] mb-4">¿Qué es HoneyBalance?</h2>
-		<p class="text-[#F9F9F9] opacity-80 max-w-2xl mx-auto">
-			Una plataforma diseñada para simplificar la gestión financiera de pequeños negocios
-			y emprendimientos caseros.
-		</p>
-	</div>
+  <!-- Título y Descripción -->
+  <div class="text-center mb-16 animate-fade-in-up">
+    <h2 class="text-[#F9F9F9] mb-4">¿Qué es HoneyBalance?</h2>
+    <p class="text-[#F9F9F9] opacity-80 max-w-2xl mx-auto">
+      Una plataforma diseñada para simplificar la gestión financiera de pequeños negocios y
+      emprendimientos caseros.
+    </p>
+  </div>
 
-	<!-- Grid de Features -->
-		<div class="grid md:grid-cols-3 gap-8">
-		<div 
-			*ngFor="let feature of features; let i = index; trackBy: trackByIndex"
-			class="group feature-card"
-				[style.--animation-delay]="(i * 0.15) + 's'"
-				[style.--progress-delay]="(i * 0.15 + 0.3) + 's'"
-		>
-			<div class="bg-[#0F0F0F] rounded-2xl p-8 shadow-md hover:shadow-xl hover:shadow-[#FFD8A9]/10 transition-all duration-300 border border-[#F9F9F9]/10 h-full hover-lift">
-        
-				<!-- Icono -->
-				<div 
-					class="w-16 h-16 rounded-xl mb-6 flex items-center justify-center icon-container"
-					[style.background-color]="feature.color + '30'"
-				>
-					<!-- Trending Up Icon -->
-					<svg 
-						*ngIf="feature.icon === 'trending-up'"
-						xmlns="http://www.w3.org/2000/svg" 
-						width="32" 
-						height="32" 
-						viewBox="0 0 24 24" 
-						fill="none" 
-						[attr.stroke]="feature.color"
-						stroke-width="2"
-						stroke-linecap="round" 
-						stroke-linejoin="round"
-					>
-						<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
-						<polyline points="16 7 22 7 22 13"/>
-					</svg>
+  <!-- Grid de Features -->
+  <div class="grid md:grid-cols-3 gap-8">
+    <div
+      *ngFor="let feature of features; let i = index; trackBy: trackByIndex"
+      class="group feature-card"
+      [style.--animation-delay]="i * 0.15 + 's'"
+      [style.--progress-delay]="i * 0.15 + 0.3 + 's'"
+      appAnimateOnScroll
+      [threshold]="0.15"
+    >
+      <div
+        class="bg-[#0F0F0F] rounded-2xl p-8 shadow-md hover:shadow-xl hover:shadow-[#FFD8A9]/10 transition-all duration-300 border border-[#F9F9F9]/10 h-full hover-lift"
+      >
+        <!-- Icono -->
+        <div
+          class="w-16 h-16 rounded-xl mb-6 flex items-center justify-center icon-container"
+          [style.background-color]="feature.color + '30'"
+        >
+          <!-- Trending Up Icon -->
+          <svg
+            *ngIf="feature.icon === 'trending-up'"
+            xmlns="http://www.w3.org/2000/svg"
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            fill="none"
+            [attr.stroke]="feature.color"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+            <polyline points="16 7 22 7 22 13" />
+          </svg>
 
-					<!-- Receipt Icon -->
-					<svg 
-						*ngIf="feature.icon === 'receipt'"
-						xmlns="http://www.w3.org/2000/svg" 
-						width="32" 
-						height="32" 
-						viewBox="0 0 24 24" 
-						fill="none" 
-						[attr.stroke]="feature.color"
-						stroke-width="2"
-						stroke-linecap="round" 
-						stroke-linejoin="round"
-					>
-						<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/>
-						<path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/>
-						<path d="M12 17.5v-11"/>
-					</svg>
+          <!-- Receipt Icon -->
+          <svg
+            *ngIf="feature.icon === 'receipt'"
+            xmlns="http://www.w3.org/2000/svg"
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            fill="none"
+            [attr.stroke]="feature.color"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+            <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+            <path d="M12 17.5v-11" />
+          </svg>
 
-					<!-- Package Icon -->
-					<svg 
-						*ngIf="feature.icon === 'package'"
-						xmlns="http://www.w3.org/2000/svg" 
-						width="32" 
-						height="32" 
-						viewBox="0 0 24 24" 
-						fill="none" 
-						[attr.stroke]="feature.color"
-						stroke-width="2"
-						stroke-linecap="round" 
-						stroke-linejoin="round"
-					>
-						<path d="m7.5 4.27 9 5.15"/>
-						<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
-						<path d="m3.3 7 8.7 5 8.7-5"/>
-						<path d="M12 22V12"/>
-					</svg>
-				</div>
+          <!-- Package Icon -->
+          <svg
+            *ngIf="feature.icon === 'package'"
+            xmlns="http://www.w3.org/2000/svg"
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            fill="none"
+            [attr.stroke]="feature.color"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="m7.5 4.27 9 5.15" />
+            <path
+              d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"
+            />
+            <path d="m3.3 7 8.7 5 8.7-5" />
+            <path d="M12 22V12" />
+          </svg>
+        </div>
 
-				<!-- Título -->
-				<h3 class="text-[#F9F9F9] mb-3">{{ feature.title }}</h3>
-        
-				<!-- Descripción -->
-				<p class="text-[#F9F9F9] opacity-80">{{ feature.description }}</p>
+        <!-- Título -->
+        <h3 class="text-[#F9F9F9] mb-3">{{ feature.title }}</h3>
 
-				<!-- Línea de progreso animada -->
-						<div 
-							class="h-1 rounded-full mt-6 progress-line"
-							[style.background-color]="feature.color"
-						></div>
-			</div>
-		</div>
-	</div>
+        <!-- Descripción -->
+        <p class="text-[#F9F9F9] opacity-80">{{ feature.description }}</p>
+
+        <!-- Línea de progreso animada -->
+        <div
+          class="h-1 rounded-full mt-6 progress-line"
+          [style.background-color]="feature.color"
+        ></div>
+      </div>
+    </div>
+  </div>
 </div>

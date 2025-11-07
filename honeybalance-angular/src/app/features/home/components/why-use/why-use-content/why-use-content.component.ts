@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { AnimateOnScrollDirective } from '../../../../../shared/directives/animate-on-scroll.directive';
 
 export interface Reason {
   icon: string;
@@ -11,7 +12,7 @@ export interface Reason {
 @Component({
   selector: 'app-why-use-content',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, AnimateOnScrollDirective],
   templateUrl: './why-use-content.component.html',
   styleUrls: ['./why-use-content.component.scss'],
 })
@@ -20,13 +21,15 @@ export class WhyUseContentComponent {
     {
       icon: 'zap',
       title: 'Fácil de usar',
-      description: 'Interfaz intuitiva diseñada para que cualquiera pueda usarla sin complicaciones.',
+      description:
+        'Interfaz intuitiva diseñada para que cualquiera pueda usarla sin complicaciones.',
       color: '#FFD8A9',
     },
     {
       icon: 'dollar-sign',
       title: 'Totalmente gratis',
-      description: 'Sin costos ocultos, sin suscripciones. Acceso total a todas las funcionalidades.',
+      description:
+        'Sin costos ocultos, sin suscripciones. Acceso total a todas las funcionalidades.',
       color: '#F6C667',
     },
     {
