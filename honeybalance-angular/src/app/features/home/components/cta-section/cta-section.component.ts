@@ -12,11 +12,8 @@ import { RegisterModalComponent } from '../../../../layout/modals/register-modal
   imports: [CommonModule, CtaSectionContentComponent],
   animations: [scaleIn],
   template: `
-  <section class="relative pt-20 pb-0 bg-[#1C1C1C] overflow-hidden">
-      <!-- Aquí iría tu OptimizedBackground si lo necesitas -->
-      <!-- <app-optimized-background></app-optimized-background> -->
-
-      <!-- Esta es la sección que migramos -->
+    <section class="relative pt-16 md:pt-20 pb-0 bg-[#1C1C1C] overflow-hidden">
+      <!-- Contenido presentacional -->
       <app-cta-section-content (registerClick)="handleRegister()"></app-cta-section-content>
     </section>
   `,
@@ -24,12 +21,12 @@ import { RegisterModalComponent } from '../../../../layout/modals/register-modal
 export class CtaSectionComponent {
   private dialog = inject(MatDialog);
   private overlay = inject(Overlay);
+
   handleRegister(): void {
     this.dialog.open(RegisterModalComponent, {
       panelClass: 'custom-dialog-container',
       width: '100%',
       maxWidth: '480px',
-      // Bloquea el scroll del fondo mientras está abierta la modal
       scrollStrategy: this.overlay.scrollStrategies.block(),
       autoFocus: false,
       restoreFocus: false,

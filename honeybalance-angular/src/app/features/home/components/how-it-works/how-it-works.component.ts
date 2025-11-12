@@ -10,7 +10,7 @@ import { HowItWorksContentComponent } from './how-it-works-content/how-it-works-
   animations: [fadeInUp],
   template: `
     <!-- Uso del hijo presentacional -->
-    <section id="how-it-works" class="relative py-20 bg-[#1C1C1C] overflow-hidden">
+    <section id="how-it-works" class="relative py-16 md:py-20 bg-[#1C1C1C] overflow-hidden">
       <app-how-it-works-content></app-how-it-works-content>
     </section>
   `,

@@ -13,7 +13,7 @@ import { RegisterModalComponent } from '../../../../layout/modals/register-modal
   animations: [fadeInUp, scaleIn],
   styleUrls: ['./hero.component.scss'],
   template: `
-    <section id="hero" class="relative min-h-[100vh] flex items-center justify-center pt-20">
+    <section id="hero" class="relative min-h-[100vh] flex items-center justify-center py-16 md:py-20">
       <div class="absolute inset-0 overflow-hidden">
         <app-animated-background></app-animated-background>
       </div>

@@ -9,11 +9,11 @@
     <div class="flex items-center justify-between h-20">
       <!-- Logo -->
       <div
-        class="flex items-center gap-3 cursor-pointer hover:scale-105 transition-transform duration-150"
+        class="flex items-center gap-3 transition-transform duration-150"
         (click)="scrollToTop()"
       >
         <app-logo className="w-11 h-11"></app-logo>
-        <span class="text-[#FFD8A9] font-semibold text-base md:text-lg max-[340px]:hidden">
+        <span class="font-titulo text-[#FFD8A9] text-[16px] max-[340px]:hidden">
           HoneyBalance
         </span>
       </div>
@@ -29,6 +29,15 @@
           class="text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors duration-150 relative group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD8A9]/60 rounded"
         >
           Inicio
+          <span
+            class="absolute bottom-0 left-0 w-0 h-0.5 bg-[#FFD8A9] group-hover:w-full transition-all duration-300"
+          ></span>
+        </button>
+        <button
+          (click)="scrollToSection('reports-bugs')"
+          class="text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors duration-150 relative group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD8A9]/60 rounded"
+        >
+          Reportes
           <span
             class="absolute bottom-0 left-0 w-0 h-0.5 bg-[#FFD8A9] group-hover:w-full transition-all duration-300"
           ></span>
@@ -110,6 +119,12 @@
           class="text-left py-2 text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD8A9]/60 rounded"
         >
           Inicio
+        </button>
+        <button
+          (click)="scrollToSection('reports-bugs')"
+          class="text-left py-2 text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD8A9]/60 rounded"
+        >
+          Reportes
         </button>
         <button
           (click)="scrollToContactSection()"

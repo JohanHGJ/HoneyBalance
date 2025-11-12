@@ -4,9 +4,28 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap');
+/* Google Fonts no utilizado: eliminado para reducir carga */
 
-/* ===== VARIABLES CSS - MODO CLARO ===== */
+/* ===== CUSTOM FONTS ===== */
+/* Fuentes no utilizadas eliminadas: Doodlebean, Sunny Smiles, Avento Regular, Piala Regular, Sublime Regular */
+
+@font-face {
+  font-family: 'Titulo';
+  src: url('/Fonts/Sublime-Regular.ttf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+} 
+
+@font-face {
+  font-family: 's';
+  src: url('/Fonts/Avento Regular.ttf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+} 
+
+/* ===== VARIABLES CSS - MODO CLARO ===== */  
 :root {
   /* Colores base */
   --background: #ffffff;
@@ -48,19 +67,23 @@
 }
 
 body {
-  font-family: 'Inter', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Titulo';
   background-color: var(--background);
   color: var(--foreground);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-size: 14px;
 }
 
 html {
   scroll-behavior: smooth;
+  margin-bottom: 0;
+  padding-bottom: 0;
 }
 
 /* ===== TIPOGRAFÍA ===== */
 h1 {
+  font-family: 's';
   font-size: 2.5rem;
   font-weight: 600;
   line-height: 1.2;
@@ -80,6 +103,61 @@ h3 {
 
 p {
   color: var(--muted-foreground);
+}
+
+/* ===== UTILITIES ===== */
+
+/* ===== FORM CONTROLS TWEAKS ===== */
+/* Color de las opciones del select del modal de reportes */
+.hb-report-select option {
+  color: #f9f9f9cc; /* mantener color de la letra */
+  background-color: #000000 !important; /* todo el fondo en negro */
+  border-color: #000000 !important;
+  outline-color: #000000 !important;
+  box-shadow: none !important;
+}
+
+/* Estados de las opciones: también en negro */
+.hb-report-select option:hover,
+.hb-report-select option:focus,
+.hb-report-select option:checked {
+  background-color: #000000 !important;
+}
+
+
+/* Flecha del select: mismo color que el placeholder */
+.hb-report-select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  padding-right: 2.5rem; /* espacio para la flecha */
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 14px 14px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='rgba(249,249,249,0.3)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+/* Ocultar flecha nativa en IE/Edge clásico */
+.hb-report-select::-ms-expand {
+  display: none;
+}
+
+/* Evitar parpadeo de color al abrir el select (forzar fondo negro) */
+.hb-report-select,
+.hb-report-select:focus,
+.hb-report-select:focus-visible,
+.hb-report-select:active {
+  background-color: rgba(15, 15, 15, 0.5) !important; /* mismo color que los demás inputs */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-titulo {
+  font-family: 'Titulo';
+}
+
+/* Alias usado en el footer */
+.font-indigo {
+  font-family: 'Titulo';
 }
 
 /* ===== ANIMACIONES ===== */
@@ -123,19 +201,7 @@ p {
 }
 
 /* ===== HONEYBALANCE DIALOG PANEL (ajuste al contenido, sin scroll interno) ===== */
-.hb-dialog-panel {
-  .mat-mdc-dialog-container {
-    padding: 0 !important;
-    overflow: visible !important;
-    max-height: none !important;
-  }
-  .mat-mdc-dialog-surface {
-    padding: 0 !important;
-    overflow: visible !important;
-    max-height: none !important;
-    background: transparent !important; /* deja que el contenido defina el fondo */
-  }
-}
+/* .hb-dialog-panel no se utiliza actualmente; eliminado para simplificar */
 
 /* ===== SCROLL BAR (Opcional) ===== */
 ::-webkit-scrollbar {
@@ -153,4 +219,83 @@ p {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent);
+}
+
+/* ===== MAT-SELECT: Apariencia consistente con inputs del modal ===== */
+/* Trigger cerrado con el mismo look & feel */
+.hb-select-trigger.mat-mdc-select {
+  display: block;
+  width: 100%;
+  background-color: rgba(15, 15, 15, 0.5);
+  color: #F9F9F9;
+  border: 1px solid rgba(255, 216, 169, 0.2);
+  border-radius: 0.75rem;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+/* Padding interno del trigger y espacio para la flecha */
+.hb-select-trigger .mat-mdc-select-trigger {
+  padding: 0.75rem 2.5rem 0.75rem 1rem;
+}
+
+/* Placeholder y valor */
+.hb-select-trigger.mat-mdc-select.mat-mdc-select-empty .mat-mdc-select-placeholder {
+  color: rgba(249, 249, 249, 0.3);
+}
+.hb-select-trigger .mat-mdc-select-value {
+  color: #F9F9F9;
+}
+
+/* Flecha del select: mismo color que el placeholder cuando está vacío */
+.hb-select-trigger .mat-mdc-select-arrow {
+  color: rgba(249, 249, 249, 0.3);
+  transition: color 0.2s ease;
+}
+.hb-select-trigger.mat-mdc-select:not(.mat-mdc-select-empty) .mat-mdc-select-arrow {
+  color: #F9F9F9;
+}
+
+/* Estados de foco (ring + borde) */
+.hb-select-trigger.mat-mdc-select.cdk-focused,
+.hb-select-trigger.mat-mdc-select.cdk-program-focused,
+.hb-select-trigger.mat-mdc-select:focus-visible {
+  outline: none;
+  border-color: rgba(255, 216, 169, 0.6);
+  box-shadow: 0 0 0 4px rgba(255, 216, 169, 0.2);
+}
+
+/* Panel del desplegable con el mismo estilo que el modal */
+.hb-select-panel {
+  background: linear-gradient(135deg, rgba(15, 15, 15, 0.95), rgba(28, 28, 28, 0.9), rgba(15, 15, 15, 0.95));
+  border: 1px solid rgba(255, 216, 169, 0.2);
+  border-radius: 0.75rem !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 216, 169, 0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 0.25rem;
+}
+
+.hb-select-panel .mat-mdc-option {
+  color: #F9F9F9;
+  border-radius: 0.5rem;
+}
+
+.hb-select-panel .mat-mdc-option:hover,
+.hb-select-panel .mat-mdc-option.mat-mdc-option-active {
+  background: rgba(255, 216, 169, 0.08);
+}
+
+.hb-select-panel .mat-mdc-option.mat-mdc-option-selected {
+  background: rgba(255, 216, 169, 0.12);
+  color: #ffffff;
+}
+
+/* Scrollbar del panel (opcional) */
+.hb-select-panel::-webkit-scrollbar {
+  width: 8px;
+}
+.hb-select-panel::-webkit-scrollbar-thumb {
+  background: rgba(255, 216, 169, 0.4);
+  border-radius: 4px;
 }

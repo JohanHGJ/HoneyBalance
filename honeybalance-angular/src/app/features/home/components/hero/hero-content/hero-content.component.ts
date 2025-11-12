@@ -17,7 +17,7 @@ export class HeroContentComponent {
 
   scrollY = 0;
   contentOpacity = 1;
-  dashboardImageUrl = 'https://images.unsplash.com/photo-1748609278627-4b0e483b9b70?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxmaW5hbmNpYWwlMjBkYXNoYm9hcmQlMjBhbmFseXRpY3N8ZW58MXx8fHwxNzYxODMxOTI0fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral';
+  dashboardImageUrl = 'image.webp';
 
   constructor() {
     this.scroll.scrollY$

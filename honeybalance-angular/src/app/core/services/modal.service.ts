@@ -10,15 +10,18 @@ export class ModalService {
   private loginModalRef?: MatDialogRef<any>;
   private registerModalRef?: MatDialogRef<any>;
   private contactModalRef?: MatDialogRef<any>;
+  private reportModalRef?: MatDialogRef<any>;
 
   // Estado global reactivo
   private readonly loginOpenSubject = new BehaviorSubject<boolean>(false);
   private readonly registerOpenSubject = new BehaviorSubject<boolean>(false);
   private readonly contactOpenSubject = new BehaviorSubject<boolean>(false);
+  private readonly reportOpenSubject = new BehaviorSubject<boolean>(false);
 
   readonly loginOpen$ = this.loginOpenSubject.asObservable();
   readonly registerOpen$ = this.registerOpenSubject.asObservable();
   readonly contactOpen$ = this.contactOpenSubject.asObservable();
+  readonly reportOpen$ = this.reportOpenSubject.asObservable();
 
   constructor(private dialog: MatDialog) {}
 
@@ -64,6 +67,20 @@ export class ModalService {
     return this.contactModalRef;
   }
 
+  openReport(component: ComponentType<any>): MatDialogRef<any> {
+    this.closeAll();
+    this.reportModalRef = this.dialog.open(component, {
+      width: '520px',
+      maxWidth: '95vw',
+      panelClass: 'custom-dialog-container',
+      autoFocus: false,
+      restoreFocus: false,
+    });
+    this.reportOpenSubject.next(true);
+    this.reportModalRef.afterClosed().subscribe(() => this.reportOpenSubject.next(false));
+    return this.reportModalRef;
+  }
+
   closeLogin(): void {
     this.loginModalRef?.close();
     this.loginOpenSubject.next(false);
@@ -79,10 +96,16 @@ export class ModalService {
     this.contactOpenSubject.next(false);
   }
 
+  closeReport(): void {
+    this.reportModalRef?.close();
+    this.reportOpenSubject.next(false);
+  }
+
   closeAll(): void {
     this.dialog.closeAll();
     this.loginOpenSubject.next(false);
     this.registerOpenSubject.next(false);
     this.contactOpenSubject.next(false);
+    this.reportOpenSubject.next(false);
   }
 }

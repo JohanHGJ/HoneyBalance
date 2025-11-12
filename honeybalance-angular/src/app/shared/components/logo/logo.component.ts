@@ -24,5 +24,5 @@ export class LogoComponent {
   @Input() className: string = 'w-12 h-12';
   @Input() variant: 'auto' | 'light' | 'dark' = 'auto';
 
-  logoSrc = '/logo.png';
+  logoSrc = '/logo-landing.webp';
 }
