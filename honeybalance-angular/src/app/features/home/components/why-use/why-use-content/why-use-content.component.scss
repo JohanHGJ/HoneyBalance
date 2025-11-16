@@ -16,7 +16,7 @@
 }
 
 /* Pausa por defecto y corre con .in-view */
-.animate-fade-in-up { animation: fadeInUp 0.6s ease-out both; animation-play-state: paused; }
+.animate-fade-in-up { animation: fadeInUp 0.75s ease-out both; animation-play-state: paused; }
 .in-view.animate-fade-in-up { animation-play-state: running; }
 
 /* ===== ANIMACIÓN PARA CARDS ===== */
@@ -32,7 +32,7 @@
 	}
 }
 
-.reason-card { animation: cardFadeInUp 0.6s ease-out both; animation-delay: var(--animation-delay, 0s); animation-play-state: paused; }
+.reason-card { animation: cardFadeInUp 0.7s ease-out both; animation-delay: var(--animation-delay, 0s); animation-play-state: paused; }
 .in-view.reason-card { animation-play-state: running; }
 
 /* ===== HOVER LIFT EFFECT ===== */
@@ -64,14 +64,14 @@
 @media (max-width: 1024px) {
 	/* En tablet, 2 columnas */
 	.reason-card {
-		animation-duration: 0.5s;
+		animation-duration: 0.6s;
 	}
 }
 
 @media (max-width: 768px) {
 	/* En móvil, 1 columna */
 	.reason-card {
-		animation-duration: 0.5s;
+		animation-duration: 0.6s;
 	}
 }
 

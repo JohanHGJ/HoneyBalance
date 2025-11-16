@@ -15,9 +15,9 @@
 	}
 }
 
-.animate-fade-in-up {
-	animation: fadeInUp 0.6s ease-out;
-}
+/* Pausar por defecto; correr en .in-view */
+.animate-fade-in-up { animation: fadeInUp 0.75s ease-out both; animation-play-state: paused; }
+.in-view.animate-fade-in-up { animation-play-state: running; }
 
 /* ===== ANIMACIÓN PARA CARDS ===== */
 
@@ -32,10 +32,8 @@
 	}
 }
 
-.testimonial-card {
-	animation: cardFadeInUp 0.6s ease-out both;
-	animation-delay: var(--animation-delay, 0s);
-}
+.testimonial-card { animation: cardFadeInUp 0.7s ease-out both; animation-delay: var(--animation-delay, 0s); animation-play-state: paused; }
+.in-view.testimonial-card { animation-play-state: running; }
 
 /* ===== HOVER LIFT EFFECT ===== */
 
@@ -64,9 +62,10 @@
 	position: absolute;
 	top: -1rem;
 	right: -1rem;
-	animation: quoteBadgeAppear 0.4s ease-out both;
+	animation: quoteBadgeAppear 0.6s ease-out both;
 	animation-delay: var(--animation-delay, 0s);
 }
+.in-view .quote-badge { animation-play-state: running; }
 
 /* ===== STARS STYLING ===== */
 
@@ -84,7 +83,7 @@
 
 @media (max-width: 768px) {
 	.testimonial-card {
-		animation-duration: 0.5s;
+		animation-duration: 0.6s;
 	}
   
 	.quote-badge {

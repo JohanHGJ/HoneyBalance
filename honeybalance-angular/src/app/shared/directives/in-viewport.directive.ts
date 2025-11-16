@@ -1,4 +1,4 @@
-import { Directive, ElementRef, Input, OnDestroy, OnInit, Renderer2 } from '@angular/core';
+import { Directive, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, Renderer2 } from '@angular/core';
 
 @Directive({
   selector: '[appInViewport]',
@@ -8,6 +8,9 @@ export class InViewportDirective implements OnInit, OnDestroy {
   @Input('appInViewportThreshold') threshold: number | number[] = 0.2;
   @Input('appInViewportOnce') once = true;
   @Input('appInViewportClass') inViewClass = 'in-view';
+  @Input('appInViewportRootMargin') rootMargin?: string;
+  @Output('appInViewportEntered') entered = new EventEmitter<IntersectionObserverEntry>();
+  @Output('appInViewportExited') exited = new EventEmitter<IntersectionObserverEntry>();
 
   private observer?: IntersectionObserver;
   private isInView = false;
@@ -17,6 +20,7 @@ export class InViewportDirective implements OnInit, OnDestroy {
   ngOnInit(): void {
     const opts: IntersectionObserverInit = {
       threshold: this.threshold as number | number[],
+      rootMargin: this.rootMargin,
     };
 
     this.observer = new IntersectionObserver((entries) => {
@@ -26,6 +30,7 @@ export class InViewportDirective implements OnInit, OnDestroy {
             this.renderer.addClass(this.el.nativeElement, this.inViewClass);
             this.isInView = true;
           }
+          this.entered.emit(entry);
           if (this.once && this.observer) {
             this.observer.unobserve(this.el.nativeElement);
           }
@@ -34,6 +39,7 @@ export class InViewportDirective implements OnInit, OnDestroy {
             this.renderer.removeClass(this.el.nativeElement, this.inViewClass);
             this.isInView = false;
           }
+          this.exited.emit(entry);
         }
       }
     }, opts);

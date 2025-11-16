@@ -1,8 +1,6 @@
 :host {
 	display: block;
-	/* Fondo con degradado solo para esta sección */
-	background: linear-gradient(to top, #0f0f0f , #1c1c1c 100%);
-    padding-bottom: 15%;
+	padding-bottom: 15%;
 }
 
 /* ===== ANIMACIÓN FADE IN UP ===== */
@@ -19,7 +17,7 @@
 }
 
 /* Animaciones pausadas por defecto, corren con .in-view */
-.animate-fade-in-up { animation: fadeInUp 0.6s ease-out both; animation-play-state: paused; }
+.animate-fade-in-up { animation: fadeInUp 1.2s ease-out both; animation-play-state: paused; opacity: 0; }
 .in-view.animate-fade-in-up { animation-play-state: running; }
 
 /* ===== ANIMACIONES SLIDE ALTERNADAS ===== */
@@ -46,13 +44,15 @@
 	}
 }
 
-.animate-slide-in-left,
+.animate-slide-in-left, 
 .animate-slide-in-right,
 .step-number,
 .connector-line { animation-play-state: paused; }
+.animate-slide-in-left, .animate-slide-in-right { opacity: 0; }
+.step-number { opacity: 0; }
 
-.animate-slide-in-left { animation: slideInLeft 0.6s ease-out both; animation-delay: var(--animation-delay, 0s); }
-.animate-slide-in-right { animation: slideInRight 0.6s ease-out both; animation-delay: var(--animation-delay, 0s); }
+.animate-slide-in-left { animation: slideInLeft 1.2s ease-out both; animation-delay: var(--animation-delay, 0s); }
+.animate-slide-in-right { animation: slideInRight 1.2s ease-out both; animation-delay: var(--animation-delay, 0s); }
 .in-view.animate-slide-in-left,
 .in-view.animate-slide-in-right { animation-play-state: running; }
 
@@ -69,7 +69,7 @@
 	}
 }
 
-.step-number { animation: scaleIn 0.4s ease-out both; animation-delay: var(--animation-delay, 0s); }
+.step-number { animation: scaleIn 0.8s ease-out both; animation-delay: var(--animation-delay, 0s); }
 .in-view .step-number { animation-play-state: running; }
 
 /* ===== ICON CIRCLE ===== */
@@ -107,6 +107,11 @@
 }
 
 
+.step-sentinel {
+	height: 1px;
+}
+
+
 
 /* ===== CONNECTOR LINE ===== */
 
@@ -127,14 +132,14 @@
 	background: linear-gradient(to bottom, #FFD8A9 0%, rgba(255, 216, 169, 0.3) 100%);
 	top: calc(100% - 4rem);
 	display: none;
-	animation: lineGrow 0.4s ease-out both;
+	animation: lineGrow 0.6s ease-out both;
 	animation-delay: var(--animation-delay, 0s);
   
 	@media (min-width: 768px) {
 		display: block;
 	}
 }
-.in-view .connector-line { animation-play-state: running; }
+.in-view.connector-line { animation-play-state: running; }
 
 /* ===== LAST STEP ===== */
 
@@ -147,7 +152,7 @@
 @media (max-width: 768px) {
 	.animate-slide-in-left,
 	.animate-slide-in-right {
-		animation: fadeInUp 0.5s ease-out both;
+		animation: fadeInUp 0.9s ease-out both;
 	}
   
 	.icon-circle {

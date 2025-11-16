@@ -12,7 +12,7 @@ import { RegisterModalComponent } from '../../../../layout/modals/register-modal
   imports: [CommonModule, CtaSectionContentComponent],
   animations: [scaleIn],
   template: `
-    <section class="relative pt-16 md:pt-20 pb-0 bg-[#1C1C1C] overflow-hidden">
+    <section class="relative pt-16 md:pt-20 pb-0 section-bg overflow-hidden" style="--section-bg-to:#18140E">
       <!-- Contenido presentacional -->
       <app-cta-section-content (registerClick)="handleRegister()"></app-cta-section-content>
     </section>

@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StarRatingComponent } from '../star-rating/star-rating.component';
 import { QuoteIconComponent } from '../quote-icon/quote-icon.component';
-import { AnimateOnScrollDirective } from '../../../../../shared/directives/animate-on-scroll.directive';
+import { InViewportDirective } from '../../../../../shared/directives/in-viewport.directive';
 
 interface Testimonial {
   rating: number;
@@ -15,7 +15,7 @@ interface Testimonial {
 @Component({
   selector: 'app-testimonials-content',
   standalone: true,
-  imports: [CommonModule, StarRatingComponent, QuoteIconComponent, AnimateOnScrollDirective],
+  imports: [CommonModule, StarRatingComponent, QuoteIconComponent, InViewportDirective],
   templateUrl: './testimonials-content.component.html',
   styleUrls: ['./testimonials-content.component.scss'],
 })

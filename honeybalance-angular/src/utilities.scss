@@ -78,6 +78,15 @@
   @apply absolute inset-0 bg-gradient-to-t from-peach/20 to-transparent;
 }
 
+/* Gradiente de sección reutilizable (dirección y stops como en "Cómo funciona") */
+.section-bg {
+  background: linear-gradient(
+    to top,
+    var(--section-bg-from, #0F0F0F),
+    var(--section-bg-to, #1C1C1C)
+  );
+}
+
 /* ===== SOMBRAS ===== */
 .shadow-peach {
   box-shadow: 0 10px 40px rgba(255, 216, 169, 0.3);

@@ -1,6 +1,6 @@
 <div class="container relative z-10 mx-auto px-4 md:px-8 lg:px-24">
   <!-- Título y Descripción -->
-  <div class="text-center mb-16 animate-fade-in-up">
+  <div class="text-center mb-16 animate-fade-in-up" appInViewport [appInViewportThreshold]="0.2" [appInViewportOnce]="true">
     <h2 class="text-[#FFF8F0] mb-4">Lo que dicen nuestros usuarios</h2>
     <p class="text-[#FFF8F0] opacity-80 max-w-2xl mx-auto">
       Emprendedores reales compartiendo su experiencia con HoneyBalance.
@@ -13,8 +13,9 @@
       *ngFor="let testimonial of testimonials; let i = index; trackBy: trackByIndex"
       class="group testimonial-card"
       [style.--animation-delay]="i * 0.15 + 's'"
-      appAnimateOnScroll
-      [threshold]="0.15"
+      appInViewport
+      [appInViewportThreshold]="0.15"
+      [appInViewportOnce]="true"
     >
       <div
         class="bg-[#0F0F0F] rounded-2xl p-8 shadow-md hover:shadow-xl hover:shadow-[#D4A11A]/10 transition-all duration-300 border border-[#FFF8F0]/10 h-full relative hover-lift"

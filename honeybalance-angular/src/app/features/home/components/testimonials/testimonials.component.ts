@@ -9,7 +9,7 @@ import { TestimonialsContentComponent } from './testimonials-content/testimonial
   imports: [CommonModule, TestimonialsContentComponent],
   animations: [fadeInUp, scaleIn],
   template: `
-  <section class="relative py-16 md:py-20 bg-[#1C1C1C] overflow-hidden">
+  <section class="relative py-16 md:py-20 section-bg overflow-hidden" style="--section-bg-from:#0E0E0E; --section-bg-to:#1E1E1E">
 
       <!-- Esta es la sección que migramos -->
       <app-testimonials-content></app-testimonials-content>

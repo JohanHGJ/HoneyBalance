@@ -76,10 +76,10 @@ button {
   animation-play-state: paused;
 }
 
-.animate-slide-in-left { animation: slideInLeft 0.8s ease-out both; }
-.animate-slide-in-right { animation: slideInRight 0.8s ease-out 0.3s both; }
-.animate-fade-in-up { animation: fadeInUp 0.8s ease-out 0.2s both; }
-.animate-fade-in-up-delayed { animation: fadeInUp 0.8s ease-out 0.4s both; }
+.animate-slide-in-left { animation: slideInLeft 0.75s ease-out both; }
+.animate-slide-in-right { animation: slideInRight 0.75s ease-out 0.3s both; }
+.animate-fade-in-up { animation: fadeInUp 0.75s ease-out 0.2s both; }
+.animate-fade-in-up-delayed { animation: fadeInUp 0.75s ease-out 0.4s both; }
 
 .in-view.animate-slide-in-left,
 .in-view.animate-slide-in-right,

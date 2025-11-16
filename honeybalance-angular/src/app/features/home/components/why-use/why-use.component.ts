@@ -9,7 +9,7 @@ import { WhyUseContentComponent } from './why-use-content/why-use-content.compon
   imports: [CommonModule, WhyUseContentComponent],
   animations: [fadeInUp],
   template: `
-    <section class="py-16 md:py-20 bg-[#0F0F0F]">
+    <section class="py-16 md:py-20 section-bg" style="--section-bg-to:#171717">
       <app-why-use-content />
     </section>
   `,

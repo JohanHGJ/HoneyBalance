@@ -19,7 +19,6 @@ import {
     WhyUseComponent,
     HowItWorksComponent,
     TestimonialsComponent,
-    CtaSectionComponent,
   ],
   templateUrl: './home.component.html',
 })

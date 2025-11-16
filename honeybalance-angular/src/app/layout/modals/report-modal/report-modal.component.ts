@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { trigger, state, style, transition, animate } from '@angular/animations';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -10,8 +11,20 @@ import { ToastService } from '../../../core/services/toast.service';
   selector: 'app-report-modal',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, MatDialogModule, TextFieldModule, MatSelectModule],
+  animations: [
+    trigger('fadeScale', [
+      state('in', style({ opacity: 1, transform: 'scale(1)' })),
+      state('out', style({ opacity: 0, transform: 'scale(0.92)' })),
+      transition('void => in', [
+        style({ opacity: 0, transform: 'scale(0.92)' }),
+        animate('400ms ease-in-out'),
+      ]),
+      transition('in => out', [animate('400ms ease-in-out')]),
+    ]),
+  ],
   template: `
     <div
+      [@fadeScale]="'in'"
       class="relative p-8 bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl border border-[#FFD8A9]/20 shadow-2xl"
     >
       <button
@@ -32,7 +45,7 @@ import { ToastService } from '../../../core/services/toast.service';
 
       <div class="relative">
         <h2
-          class="text-3xl font-bold mb-2 bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent"
+          class="text-3xl font-bold mb-2 leading-normal pb-1 bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent"
         >
           Reportes y bugs
         </h2>

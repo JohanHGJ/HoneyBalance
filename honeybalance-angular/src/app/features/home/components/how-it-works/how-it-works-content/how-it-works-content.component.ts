@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, AfterViewInit, ElementRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StepIconComponent } from '../step-icon/step-icon.component';
 import { InViewportDirective } from '../../../../../shared/directives/in-viewport.directive';
@@ -17,7 +17,10 @@ interface Step {
   templateUrl: './how-it-works-content.component.html',
   styleUrls: ['./how-it-works-content.component.scss'],
 })
-export class HowItWorksContentComponent {
+export class HowItWorksContentComponent implements AfterViewInit {
+  private hostEl = inject(ElementRef<HTMLElement>);
+  // Montaje perezoso por paso: sólo renderiza el paso cuando entra en viewport
+  mounted: boolean[] = [];
   steps: Step[] = [
     {
       step: '01',
@@ -46,5 +49,36 @@ export class HowItWorksContentComponent {
 
   isEven(index: number): boolean {
     return index % 2 === 0;
+  }
+
+  onTitleEntered(): void {
+    // Título en viewport; no requiere montaje.
+  }
+
+  onStepSentinelEntered(index: number): void {
+    if (!this.mounted[index]) {
+      this.mounted[index] = true;
+      // Asegurar referencia inmutable si fuera necesario para CD
+      this.mounted = [...this.mounted];
+    }
+  }
+
+  // Evita saltos al recargar estando cerca del footer y scrollear hacia arriba:
+  // si la página inicia por debajo de esta sección, montamos todo de una vez
+  ngAfterViewInit(): void {
+    try {
+      const y = window.scrollY || window.pageYOffset || 0;
+      const el = this.hostEl.nativeElement;
+      const section = el.closest('section');
+      const sectionTop = (section as HTMLElement)?.getBoundingClientRect().top ?? el.getBoundingClientRect().top;
+      const absSectionTop = y + sectionTop;
+
+      // Umbral: si hemos cargado 300px por debajo del inicio de la sección, monta todo
+      if (y > absSectionTop + 300) {
+        this.mounted = this.steps.map(() => true);
+      }
+    } catch {
+      // Silenciar en SSR/no-window context
+    }
   }
 }

@@ -46,7 +46,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {}
 
   scrollToSection(id: string): void {
-    this.scrollService.scrollToElement(id, { behavior: 'smooth', block: 'start' });
+    // Usar scroll robusto con offset de header y reintentos
+    (this.scrollService as any).scrollToElementId
+      ? (this.scrollService as any).scrollToElementId(id, { behavior: 'smooth', retries: 3 })
+      : this.scrollService.scrollToElement(id, { behavior: 'smooth', block: 'start' });
     this.isMobileMenuOpen.set(false);
   }
 
@@ -62,11 +65,17 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   // Nuevo: scroll a sección de contacto o al final de la página
   scrollToContactSection(): void {
-    const contactEl = document.getElementById('contact') || document.getElementById('contact-section');
-    if (contactEl) {
-      contactEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Ancla directa al id del footer con reintentos; fallback al fondo
+    const s = this.scrollService as any;
+    if (s.scrollToElementId) {
+      s.scrollToElementId('contact', { behavior: 'smooth', retries: 3 });
     } else {
-      this.scrollService.scrollToY(document.body.scrollHeight, 'smooth');
+      const contactEl = document.getElementById('contact') || document.getElementById('contact-section');
+      if (contactEl) {
+        contactEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        this.scrollService.scrollToY(document.body.scrollHeight, 'smooth');
+      }
     }
     this.isMobileMenuOpen.set(false);
   }

@@ -3,8 +3,6 @@
 // Prevenir layout shifts
 :host {
   display: block;
-  contain: layout style;
-  min-height: 580px;
 }
 
 footer {
@@ -58,16 +56,10 @@ app-logo {
 }
 
 // Estabilizar el grid principal para prevenir shifts
-.grid.md\\:grid-cols-4 {
-  min-height: 320px; // Coincide con min-h-[320px] del HTML
-  contain: layout style;
-}
+/* Eliminado grid.md:grid-cols-4 vacío */
 
 // Estabilizar párrafo de descripción con min-height
-.max-w-md {
-  min-height: 72px; // Coincide con min-h-[72px] del HTML
-  contain: layout;
-}
+/* Eliminado .max-w-md vacío */
 
 // Estabilizar iconos SVG
 svg {
@@ -76,10 +68,7 @@ svg {
 }
 
 // Estabilizar contenedores de iconos sociales
-.flex.gap-4.h-10 {
-  min-height: 40px; // 2.5rem (h-10)
-  contain: layout;
-}
+/* Eliminado .flex.gap-4.h-10 vacío */
 
 // Prevenir shifts en botones de redes sociales
 .w-10.h-10.rounded-full {
@@ -128,10 +117,7 @@ ul {
 }
 
 // Estabilizar bottom bar de manera más sutil
-div:last-child {
-  min-height: 80px;
-  contain: layout;
-}
+/* Eliminado div:last-child vacío */
 
 /* === CLS MITIGATION (ADITIVO) ===
    Objetivo: Reservar espacio estable para el footer antes de que Tailwind y fuentes web terminen de cargar.
@@ -144,26 +130,13 @@ div:last-child {
    - Añadir contain: layout style paint para aislar cálculos y evitar reflow externo.
    - Mantener min-height existente y NO modificar colores/tipografías.
 */
-app-footer,
-app-footer > footer {
-  content-visibility: auto;
-  contain: layout style paint;
-  contain-intrinsic-size: 580px 620px; /* Rango de reserva para evitar expansión súbita (hero + fuentes) */
-  /* Nota: No se usa height fija para permitir crecimiento natural si contenido excede */
-}
+/* Eliminadas reglas vacías app-footer y app-footer > footer */
 
 /* Bottom bar: reservar altura mínima estable evitando cambios por carga tardía de fuentes */
-app-footer .border-t.border-white\/10.pt-8.min-h-\[80px\] {
-  content-visibility: auto;
-  contain: layout paint;
-  contain-intrinsic-size: 80px;
-}
+/* Eliminada regla vacía bottom bar */
 
 /* Asegurar caja estable de íconos SVG (aunque ya tienen width/height definidos en HTML) */
-app-footer svg[width][height] {
-  aspect-ratio: attr(width) / attr(height);
-  /* Esto no altera visualmente, sólo refuerza reserva geométrica */
-}
+/* Eliminada regla vacía svg width/height */
 
 /* === Iteración 2 CLS Footer (aditivo) ===
    Problema: CLS persiste (score reportado 1.0000) => aún hay expansión tardía.
@@ -177,41 +150,18 @@ app-footer svg[width][height] {
    3. Min-height para párrafos y contenedor de enlaces evitando crecimiento vertical súbito.
    4. Ampliar contain-intrinsic-size en footer para cubrir variaciones breakpoints (utilizar rango mayor sin fijar height).
 */
-app-footer {
-  overflow-anchor: none; /* Evita desplazamientos por anclaje de scroll al materializar footer */
-}
+/* Eliminada regla vacía app-footer */
 
-app-footer > footer {
-  contain-intrinsic-size: 580px 620px; /* Permitir margen superior de variación sin shift visual */
-}
+/* Eliminada regla vacía app-footer > footer */
 
 /* Bottom bar contenedor principal */
-app-footer footer .border-t.border-white\/10.pt-8.min-h-\[80px\] {
-  min-height: 80px; /* reafirma min-h existente */
-  contain-intrinsic-size: 80px 96px; /* Reserva máximo esperado si enlaces hacen wrap */
-}
+/* Eliminada regla vacía bottom bar contenedor principal */
 
 /* Flex interno del bottom bar */
-app-footer footer .border-t.border-white\/10.pt-8.min-h-\[80px\] > .flex {
-  min-height: 48px; /* altura mínima estable para fila de enlaces + texto */
-  contain: layout; /* Aísla recalculo de layout interno */
-}
+/* Eliminada regla vacía flex interno bottom bar */
 
 /* Párrafo del copyright: asegurar línea base estable */
-app-footer
-  footer
-  .border-t.border-white\/10.pt-8.min-h-\[80px\]
-  p.text-white\/60.text-sm.leading-relaxed {
-  min-height: 20px; /* 1 línea de texto stable line-height */
-  line-height: 1.4; /* Conserva lectura, estabiliza altura */
-  contain: layout;
-}
+/* Eliminada regla vacía párrafo copyright */
 
 /* Contenedor de enlaces legales: reservar altura para 1 línea en desktop y wrap eventual en mobile */
-app-footer
-  footer
-  .border-t.border-white\/10.pt-8.min-h-\[80px\]
-  .flex.gap-6.text-sm.flex-wrap.justify-center {
-  min-height: 20px; /* línea inicial */
-  contain: layout;
-}
+/* Eliminada regla vacía contenedor enlaces legales */
