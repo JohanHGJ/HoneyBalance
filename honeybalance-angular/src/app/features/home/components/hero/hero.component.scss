@@ -84,3 +84,36 @@
     animation-duration: 0.6s;
   }
 }
+
+/* === Glow Hero Overlay === */
+.hero-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 900px;
+  height: 900px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at center,
+    rgba(255,216,169,0.45) 0%,
+    rgba(235,169,78,0.25) 30%,
+    rgba(0,0,0,0) 68%);
+  filter: blur(85px) brightness(1.15);
+  mix-blend-mode: screen;
+  animation: glowPulse 8s ease-in-out infinite;
+  animation-play-state: running;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+@keyframes glowPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.75; }
+  40% { transform: translate(-50%, -50%) scale(1.05); opacity: 0.95; }
+  60% { transform: translate(-50%, -50%) scale(1.02); opacity: 0.9; }
+}
+
+@media (max-width: 1024px) {
+  .hero-glow { width: 720px; height: 720px; filter: blur(70px); }
+}
+@media (max-width: 640px) {
+  .hero-glow { width: 520px; height: 520px; filter: blur(60px) brightness(1.12); }
+}

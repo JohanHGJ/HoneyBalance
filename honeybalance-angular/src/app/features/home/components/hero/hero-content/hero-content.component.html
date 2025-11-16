@@ -1,19 +1,23 @@
-<div class="container relative z-10 mx-auto px-4 md:px-8 lg:px-24 py-12 md:py-20 min-h-[600px]">
-  <div
-    class="grid md:grid-cols-2 gap-12 items-center min-h-[500px]"
-    [style.opacity]="contentOpacity"
-  >
-    <!-- Left Column - Content -->
-    <div class="space-y-6 animate-slide-in-left min-h-[300px]">
-      <div class="animate-fade-in-up">
-        <h1 class="text-[#F9F9F9] mb-4 leading-tight">Finanzas simples, decisiones inteligentes</h1>
-        <p class="text-[#F9F9F9] opacity-80 max-w-lg leading-relaxed">
+<div class="container relative z-10 mx-auto px-4 md:px-8 lg:px-24 py-12 md:py-20 min-h-[500px]">
+  <div class="flex items-center justify-center min-h-[400px]" [style.opacity]="contentOpacity">
+    <div
+      class="w-full max-w-3xl mx-auto text-center space-y-6 animate-fade-in-up"
+      appInViewport
+      [appInViewportThreshold]="0.2"
+      [appInViewportOnce]="true"
+    >
+      <!-- Título y descripción centrados -->
+      <div>
+        <h1 class="text-[#F9F9F9] mb-3 leading-tight text-3xl md:text-5xl font-demo font-light">
+          Finanzas simples, decisiones inteligentes
+        </h1>
+        <p class="text-[#F9F9F9] opacity-80 max-w-2xl mx-auto leading-relaxed">
           Organiza tus ingresos, gastos e inventario con facilidad. HoneyBalance simplifica tus
           números para que te enfoques en crecer.
         </p>
       </div>
 
-      <div class="flex flex-col sm:flex-row gap-4 animate-fade-in-up-delayed min-h-[48px]">
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
         <!-- Botón Usar ahora -->
         <div class="hover-lift-scale">
           <button
@@ -46,28 +50,6 @@
             Ver cómo funciona
           </button>
         </div>
-      </div>
-    </div>
-
-    <!-- Right Column - Image -->
-    <div
-      class="relative animate-slide-in-right"
-      [style.transform]="'translateY(' + scrollY * 0.1 + 'px)'"
-      style="transition: transform 0.1s ease-out"
-    >
-      <div class="relative rounded-2xl overflow-hidden shadow-2xl aspect-[4/3] bg-[#0F0F0F]">
-        <img
-          [src]="dashboardImageUrl"
-          alt="HoneyBalance Dashboard"
-          class="w-full h-full object-cover object-center block"
-          loading="eager"
-          fetchpriority="high"
-          width="1080"
-          height="810"
-        />
-        <div
-          class="absolute inset-0 bg-gradient-to-t from-[#FFD8A9]/20 to-transparent pointer-events-none"
-        ></div>
       </div>
     </div>
   </div>

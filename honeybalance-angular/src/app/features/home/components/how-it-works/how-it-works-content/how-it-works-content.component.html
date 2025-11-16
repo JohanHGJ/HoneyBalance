@@ -1,6 +1,6 @@
 <div class="container relative z-10 mx-auto px-4 md:px-8 lg:px-24">
   <!-- Título y Descripción -->
-  <div class="text-center mb-16 animate-fade-in-up">
+  <div class="text-center mb-16 animate-fade-in-up" appInViewport [appInViewportThreshold]="0.2" [appInViewportOnce]="true">
     <h2 class="text-[#F9F9F9] mb-4">¿Cómo funciona?</h2>
     <p class="text-[#F9F9F9] opacity-80 max-w-2xl mx-auto">
       Tres pasos simples para comenzar a gestionar las finanzas de tu negocio.
@@ -18,8 +18,9 @@
         [class.last-step]="isLast"
         [ngClass]="{ 'animate-slide-in-left': isEven(i), 'animate-slide-in-right': !isEven(i) }"
         [style.--animation-delay]="i * 0.2 + 's'"
-        appAnimateOnScroll
-        [threshold]="0.2"
+        appInViewport
+        [appInViewportThreshold]="0.2"
+        [appInViewportOnce]="true"
       >
         <!-- Content - alternates sides on desktop -->
         <div class="space-y-4" [ngClass]="{ 'md:order-1': isEven(i), 'md:order-2': !isEven(i) }">

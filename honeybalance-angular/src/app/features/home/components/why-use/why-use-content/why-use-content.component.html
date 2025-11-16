@@ -1,6 +1,6 @@
 <div class="container relative z-10 mx-auto px-4 md:px-8 lg:px-24">
   <!-- Título y Descripción -->
-  <div class="text-center mb-16 animate-fade-in-up">
+  <div class="text-center mb-16 animate-fade-in-up" appInViewport [appInViewportThreshold]="0.2" [appInViewportOnce]="true">
     <h2 class="text-[#F9F9F9] mb-4">¿Por qué usar HoneyBalance?</h2>
     <p class="text-[#F9F9F9] opacity-80 max-w-2xl mx-auto">
       Diseñado específicamente para pequeños negocios que buscan simplicidad y eficiencia.
@@ -13,8 +13,9 @@
       *ngFor="let reason of reasons; let i = index; trackBy: trackByIndex"
       class="group reason-card"
       [style.--animation-delay]="i * 0.1 + 's'"
-      appAnimateOnScroll
-      [threshold]="0.15"
+      appInViewport
+      [appInViewportThreshold]="0.15"
+      [appInViewportOnce]="true"
     >
       <div
         class="bg-[#1C1C1C] rounded-2xl p-6 shadow-md hover:shadow-lg hover:shadow-[#FFD8A9]/10 transition-all duration-300 border border-[#F9F9F9]/10 h-full hover-lift"

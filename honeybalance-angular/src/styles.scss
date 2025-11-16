@@ -18,8 +18,16 @@
 } 
 
 @font-face {
-  font-family: 's';
+  font-family: 'sub';
   src: url('/Fonts/Avento Regular.ttf') format('opentype');
+  font-weight: normal;
+  font-style: normal;   
+  font-display: swap;
+} 
+
+@font-face {
+  font-family: 'letra';
+  src: url('/Fonts/Agenor.otf') format('opentype');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -83,10 +91,11 @@ html {
 
 /* ===== TIPOGRAFÍA ===== */
 h1 {
-  font-family: 's';
+  font-family: 'letra';
   font-size: 2.5rem;
-  font-weight: 600;
+  font-weight: 900;
   line-height: 1.2;
+  color: #48e
 }
 
 h2 {
@@ -155,10 +164,10 @@ p {
   font-family: 'Titulo';
 }
 
-/* Alias usado en el footer */
-.font-indigo {
-  font-family: 'Titulo';
+.font-demo {
+  font-family: 'letra';
 }
+
 
 /* ===== ANIMACIONES ===== */
 @keyframes fadeInUp {

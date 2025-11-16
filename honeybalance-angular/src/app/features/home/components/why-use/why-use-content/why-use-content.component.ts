@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AnimateOnScrollDirective } from '../../../../../shared/directives/animate-on-scroll.directive';
+import { InViewportDirective } from '../../../../../shared/directives/in-viewport.directive';
 
 export interface Reason {
   icon: string;
@@ -12,7 +12,7 @@ export interface Reason {
 @Component({
   selector: 'app-why-use-content',
   standalone: true,
-  imports: [CommonModule, AnimateOnScrollDirective],
+  imports: [CommonModule, InViewportDirective],
   templateUrl: './why-use-content.component.html',
   styleUrls: ['./why-use-content.component.scss'],
 })

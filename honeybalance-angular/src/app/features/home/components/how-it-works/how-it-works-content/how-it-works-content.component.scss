@@ -18,9 +18,9 @@
 	}
 }
 
-.animate-fade-in-up {
-	animation: fadeInUp 0.6s ease-out;
-}
+/* Animaciones pausadas por defecto, corren con .in-view */
+.animate-fade-in-up { animation: fadeInUp 0.6s ease-out both; animation-play-state: paused; }
+.in-view.animate-fade-in-up { animation-play-state: running; }
 
 /* ===== ANIMACIONES SLIDE ALTERNADAS ===== */
 
@@ -46,15 +46,15 @@
 	}
 }
 
-.animate-slide-in-left {
-	animation: slideInLeft 0.6s ease-out both;
-	animation-delay: var(--animation-delay, 0s);
-}
+.animate-slide-in-left,
+.animate-slide-in-right,
+.step-number,
+.connector-line { animation-play-state: paused; }
 
-.animate-slide-in-right {
-	animation: slideInRight 0.6s ease-out both;
-	animation-delay: var(--animation-delay, 0s);
-}
+.animate-slide-in-left { animation: slideInLeft 0.6s ease-out both; animation-delay: var(--animation-delay, 0s); }
+.animate-slide-in-right { animation: slideInRight 0.6s ease-out both; animation-delay: var(--animation-delay, 0s); }
+.in-view.animate-slide-in-left,
+.in-view.animate-slide-in-right { animation-play-state: running; }
 
 /* ===== STEP NUMBER ANIMATION ===== */
 
@@ -69,10 +69,8 @@
 	}
 }
 
-.step-number {
-	animation: scaleIn 0.4s ease-out both;
-	animation-delay: var(--animation-delay, 0s);
-}
+.step-number { animation: scaleIn 0.4s ease-out both; animation-delay: var(--animation-delay, 0s); }
+.in-view .step-number { animation-play-state: running; }
 
 /* ===== ICON CIRCLE ===== */
 
@@ -136,6 +134,7 @@
 		display: block;
 	}
 }
+.in-view .connector-line { animation-play-state: running; }
 
 /* ===== LAST STEP ===== */
 

@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StepIconComponent } from '../step-icon/step-icon.component';
-import { AnimateOnScrollDirective } from '../../../../../shared/directives/animate-on-scroll.directive';
+import { InViewportDirective } from '../../../../../shared/directives/in-viewport.directive';
 
 interface Step {
   step: string;
@@ -13,7 +13,7 @@ interface Step {
 @Component({
   selector: 'app-how-it-works-content',
   standalone: true,
-  imports: [CommonModule, StepIconComponent, AnimateOnScrollDirective],
+  imports: [CommonModule, StepIconComponent, InViewportDirective],
   templateUrl: './how-it-works-content.component.html',
   styleUrls: ['./how-it-works-content.component.scss'],
 })

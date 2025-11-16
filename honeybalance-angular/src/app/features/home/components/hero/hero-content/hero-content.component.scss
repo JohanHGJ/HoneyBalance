@@ -68,21 +68,23 @@ button {
   }
 }
 
-.animate-slide-in-left {
-  animation: slideInLeft 0.8s ease-out;
-}
-
-.animate-slide-in-right {
-  animation: slideInRight 0.8s ease-out 0.3s both;
-}
-
-.animate-fade-in-up {
-  animation: fadeInUp 0.8s ease-out 0.2s both;
-}
-
+/* Animaciones se pausan por defecto, corren al tener .in-view */
+.animate-slide-in-left,
+.animate-slide-in-right,
+.animate-fade-in-up,
 .animate-fade-in-up-delayed {
-  animation: fadeInUp 0.8s ease-out 0.4s both;
+  animation-play-state: paused;
 }
+
+.animate-slide-in-left { animation: slideInLeft 0.8s ease-out both; }
+.animate-slide-in-right { animation: slideInRight 0.8s ease-out 0.3s both; }
+.animate-fade-in-up { animation: fadeInUp 0.8s ease-out 0.2s both; }
+.animate-fade-in-up-delayed { animation: fadeInUp 0.8s ease-out 0.4s both; }
+
+.in-view.animate-slide-in-left,
+.in-view.animate-slide-in-right,
+.in-view.animate-fade-in-up,
+.in-view.animate-fade-in-up-delayed { animation-play-state: running; }
 
 /* ===== HOVER EFFECTS ===== */
 .hover-lift-scale {

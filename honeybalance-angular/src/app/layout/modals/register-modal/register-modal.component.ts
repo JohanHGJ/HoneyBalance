@@ -1,17 +1,31 @@
 import { Component, inject } from '@angular/core';
+import { trigger, state, style, transition, animate } from '@angular/animations';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MatDialogModule, MatDialogRef, MatDialog } from '@angular/material/dialog';
 import { ToastService } from '../../../core/services/toast.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { LoginModalComponent } from '../login-modal/login-modal.component';
 import { finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'app-register-modal',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, MatDialogModule],
+  animations: [
+    trigger('fadeScale', [
+      state('in', style({ opacity: 1, transform: 'scale(1)' })),
+      state('out', style({ opacity: 0, transform: 'scale(0.92)' })),
+      transition('void => in', [
+        style({ opacity: 0, transform: 'scale(0.92)' }),
+        animate('400ms ease-in-out'),
+      ]),
+      transition('in => out', [animate('400ms ease-in-out')]),
+    ]),
+  ],
   template: `
     <div
+      [@fadeScale]="closing ? 'out' : 'in'"
       class="relative p-8 bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl border border-[#FFD8A9]/20 shadow-2xl"
     >
       <!-- Close (X) button - mismo estilo que Login -->
@@ -143,6 +157,16 @@ import { finalize } from 'rxjs/operators';
               Procesando...
             </span>
           </button>
+          <p class="text-center text-xs text-[#F9F9F9]/50 mt-3">
+            ¿Ya tienes cuenta?
+            <button
+              type="button"
+              (click)="openLogin()"
+              class="text-[#FFD8A9] font-medium hover:text-[#EBA94E] underline decoration-transparent hover:decoration-[#FFD8A9] transition-colors"
+            >
+              Inicia Sesión aquí
+            </button>
+          </p>
         </form>
       </div>
     </div>
@@ -153,6 +177,7 @@ export class RegisterModalComponent {
   private dialogRef = inject(MatDialogRef<RegisterModalComponent>);
   private toastService = inject(ToastService);
   private auth = inject(AuthService);
+  private dialog = inject(MatDialog);
 
   registerForm = this.fb.group({
     name: ['', Validators.required],
@@ -163,6 +188,7 @@ export class RegisterModalComponent {
 
   loading = false;
   showPassword = false;
+  closing = false; // estado para animación de salida
 
   get name() {
     return this.registerForm.get('name');
@@ -215,5 +241,22 @@ export class RegisterModalComponent {
   // Cerrar modal (utilizado por el botón X)
   close() {
     this.dialogRef.close();
+  }
+
+  openLogin() {
+    if (this.closing) return;
+    this.closing = true;
+    setTimeout(() => {
+      this.dialogRef.close();
+      this.dialog.open(LoginModalComponent, {
+        panelClass: 'custom-dialog-container',
+        width: '100%',
+        maxWidth: '480px',
+        autoFocus: false,
+        restoreFocus: false,
+        enterAnimationDuration: '400ms',
+        exitAnimationDuration: '400ms',
+      });
+    }, 400); // coincide con duración animación
   }
 }

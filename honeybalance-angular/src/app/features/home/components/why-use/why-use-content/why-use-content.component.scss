@@ -15,9 +15,9 @@
 	}
 }
 
-.animate-fade-in-up {
-	animation: fadeInUp 0.6s ease-out;
-}
+/* Pausa por defecto y corre con .in-view */
+.animate-fade-in-up { animation: fadeInUp 0.6s ease-out both; animation-play-state: paused; }
+.in-view.animate-fade-in-up { animation-play-state: running; }
 
 /* ===== ANIMACIÓN PARA CARDS ===== */
 
@@ -32,10 +32,8 @@
 	}
 }
 
-.reason-card {
-	animation: cardFadeInUp 0.6s ease-out both;
-	animation-delay: var(--animation-delay, 0s);
-}
+.reason-card { animation: cardFadeInUp 0.6s ease-out both; animation-delay: var(--animation-delay, 0s); animation-play-state: paused; }
+.in-view.reason-card { animation-play-state: running; }
 
 /* ===== HOVER LIFT EFFECT ===== */
 

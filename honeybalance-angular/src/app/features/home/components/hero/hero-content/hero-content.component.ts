@@ -2,11 +2,12 @@ import { Component, EventEmitter, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ScrollService } from '../../../../../core/services/scroll.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { InViewportDirective } from '../../../../../shared/directives/in-viewport.directive';
 
 @Component({
   selector: 'app-hero-content',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, InViewportDirective],
   templateUrl: './hero-content.component.html',
   styleUrls: ['./hero-content.component.scss'],
 })
@@ -17,7 +18,6 @@ export class HeroContentComponent {
 
   scrollY = 0;
   contentOpacity = 1;
-  dashboardImageUrl = 'image.webp';
 
   constructor() {
     this.scroll.scrollY$

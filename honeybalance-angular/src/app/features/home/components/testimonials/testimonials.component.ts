@@ -10,8 +10,6 @@ import { TestimonialsContentComponent } from './testimonials-content/testimonial
   animations: [fadeInUp, scaleIn],
   template: `
   <section class="relative py-16 md:py-20 bg-[#1C1C1C] overflow-hidden">
-      <!-- Aquí iría tu OptimizedBackground si lo necesitas -->
-      <!-- <app-optimized-background></app-optimized-background> -->
 
       <!-- Esta es la sección que migramos -->
       <app-testimonials-content></app-testimonials-content>

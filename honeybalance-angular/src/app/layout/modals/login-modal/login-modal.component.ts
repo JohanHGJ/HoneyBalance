@@ -1,17 +1,33 @@
 import { Component, inject } from '@angular/core';
+import { trigger, state, style, transition, animate } from '@angular/animations';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MatDialogModule, MatDialogRef, MatDialog } from '@angular/material/dialog';
 import { ToastService } from '../../../core/services/toast.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { RegisterModalComponent } from '../register-modal/register-modal.component';
 import { finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'app-login-modal',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, MatDialogModule],
+  animations: [
+    trigger('fadeScale', [
+      state('in', style({ opacity: 1, transform: 'scale(1)' })),
+      state('out', style({ opacity: 0, transform: 'scale(0.92)' })),
+      // entrada consistente
+      transition('void => in', [
+        style({ opacity: 0, transform: 'scale(0.92)' }),
+        animate('400ms ease-in-out'),
+      ]),
+      // salida consistente
+      transition('in => out', [animate('400ms ease-in-out')]),
+    ]),
+  ],
   template: `
     <div
+      [@fadeScale]="closing ? 'out' : 'in'"
       class="relative p-8 bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl border border-[#FFD8A9]/20 shadow-2xl"
     >
       <!-- Close (X) button - solo en esta modal -->
@@ -82,6 +98,13 @@ import { finalize } from 'rxjs/operators';
               <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
               La contraseña es obligatoria
             </p>
+            <button
+              type="button"
+              (click)="onForgotPassword()"
+              class="mt-2 text-xs font-medium text-[#F9F9F9]/40 hover:text-[#FFD8A9] transition-colors underline decoration-[#F9F9F9]/30 hover:decoration-[#FFD8A9]"
+            >
+              ¿Olvidaste tu contraseña?
+            </button>
           </div>
 
           <button
@@ -89,7 +112,7 @@ import { finalize } from 'rxjs/operators';
             [disabled]="loginForm.invalid || loading"
             class="w-full bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] text-[#0F0F0F] py-3 rounded-xl font-semibold hover:shadow-lg hover:shadow-[#FFD8A9]/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none transition-all duration-300 flex items-center justify-center gap-2 mt-6"
           >
-            <span *ngIf="!loading">Entrar</span>
+            <span *ngIf="!loading">Iniciar Sesión</span>
             <span *ngIf="loading" class="inline-flex items-center gap-2">
               <span
                 class="inline-block w-4 h-4 border-2 border-[#0F0F0F]/30 border-t-[#0F0F0F] rounded-full animate-spin"
@@ -97,6 +120,16 @@ import { finalize } from 'rxjs/operators';
               Procesando...
             </span>
           </button>
+          <p class="text-center text-xs text-[#F9F9F9]/50 mt-3">
+            ¿No tienes cuenta?
+            <button
+              type="button"
+              (click)="openRegister()"
+              class="text-[#FFD8A9] font-medium hover:text-[#EBA94E] underline decoration-transparent hover:decoration-[#FFD8A9] transition-colors"
+            >
+              Regístrate aquí
+            </button>
+          </p>
         </form>
       </div>
     </div>
@@ -107,6 +140,7 @@ export class LoginModalComponent {
   private dialogRef = inject(MatDialogRef<LoginModalComponent>);
   private toastService = inject(ToastService);
   private auth = inject(AuthService);
+  private dialog = inject(MatDialog);
 
   loginForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
@@ -115,6 +149,7 @@ export class LoginModalComponent {
 
   loading = false;
   showPassword = false;
+  closing = false; // estado para animación de salida
 
   get email() {
     return this.loginForm.get('email');
@@ -154,5 +189,30 @@ export class LoginModalComponent {
   // Cerrar modal (utilizado por el botón X)
   close() {
     this.dialogRef.close();
+  }
+
+  onForgotPassword() {
+    // Placeholder: lógica futura para recuperación
+    this.toastService.warning('Funcionalidad de recuperación próximamente');
+  }
+
+  openRegister() {
+    // Dispara animación de salida lenta y luego abre la modal de registro
+    if (this.closing) return;
+    this.closing = true;
+    setTimeout(() => {
+      // Cerramos login al finalizar la animación
+      this.dialogRef.close();
+      // Abrimos registro con duración de entrada personalizada
+      this.dialog.open(RegisterModalComponent, {
+        panelClass: 'custom-dialog-container',
+        width: '100%',
+        maxWidth: '480px',
+        autoFocus: false,
+        restoreFocus: false,
+        enterAnimationDuration: '400ms',
+        exitAnimationDuration: '400ms',
+      });
+    }, 400); // tiempo debe coincidir con la animación (400ms)
   }
 }

@@ -13,9 +13,12 @@ import { RegisterModalComponent } from '../../../../layout/modals/register-modal
   animations: [fadeInUp, scaleIn],
   styleUrls: ['./hero.component.scss'],
   template: `
-    <section id="hero" class="relative min-h-[100vh] flex items-center justify-center py-16 md:py-20">
+    <section id="hero" class="relative min-h-[100vh] flex items-center justify-center py-16 md:py-20 bg-gradient-to-b from-[#0F0F0F] via-[#151515] to-[#1C1C1C] overflow-hidden">
       <div class="absolute inset-0 overflow-hidden">
         <app-animated-background></app-animated-background>
+        <div class="absolute inset-0 pointer-events-none">
+          <div class="hero-glow"></div>
+        </div>
       </div>
 
       <app-hero-content (registerClick)="onRegisterClick()"></app-hero-content>
