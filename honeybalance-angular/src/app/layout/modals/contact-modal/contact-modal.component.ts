@@ -5,7 +5,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { TextFieldModule } from '@angular/cdk/text-field';
 import { ToastService } from '../../../core/services/toast.service';
-import { ApiService } from '../../../core/services/api.service';
+import { MensajesContactoService } from '../../../core/services/mensajes-contacto.service';
 import { finalize } from 'rxjs/operators';
 
 @Component({
@@ -128,7 +128,7 @@ export class ContactModalComponent {
   private fb = inject(FormBuilder);
   private dialogRef = inject(MatDialogRef<ContactModalComponent>);
   private toastService = inject(ToastService);
-  private api = inject(ApiService);
+  private mensajesContactoService = inject(MensajesContactoService);
 
   contactForm = this.fb.group({
     name: ['', Validators.required],
@@ -151,20 +151,21 @@ export class ContactModalComponent {
   onSubmit() {
     if (this.contactForm.valid) {
       this.loading = true;
-      this.api
-        .contact({
-          name: (this.contactForm.get('name')?.value as string) ?? '',
+      this.mensajesContactoService
+        .crear({
+          nombre: (this.contactForm.get('name')?.value as string) ?? '',
           email: (this.contactForm.get('email')?.value as string) ?? '',
-          message: (this.contactForm.get('message')?.value as string) ?? '',
+          mensaje: (this.contactForm.get('message')?.value as string) ?? '',
         })
         .pipe(finalize(() => (this.loading = false)))
         .subscribe({
           next: () => {
-            this.toastService.success('Mensaje enviado');
+            this.toastService.success('Mensaje enviado exitosamente');
             this.dialogRef.close(true);
           },
-          error: () => {
-            // Error toasteado por ApiService
+          error: (error) => {
+            this.toastService.error('Error al enviar el mensaje. Inténtalo nuevamente.');
+            console.error('Error al enviar mensaje:', error);
             this.contactForm.markAllAsTouched();
           },
         });

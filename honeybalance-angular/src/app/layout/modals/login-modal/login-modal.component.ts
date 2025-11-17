@@ -3,6 +3,7 @@ import { trigger, state, style, transition, animate } from '@angular/animations'
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialogModule, MatDialogRef, MatDialog } from '@angular/material/dialog';
+import { Router } from '@angular/router';
 import { ToastService } from '../../../core/services/toast.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { RegisterModalComponent } from '../register-modal/register-modal.component';
@@ -141,6 +142,7 @@ export class LoginModalComponent {
   private toastService = inject(ToastService);
   private auth = inject(AuthService);
   private dialog = inject(MatDialog);
+  private router = inject(Router);
 
   loginForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
@@ -170,6 +172,8 @@ export class LoginModalComponent {
         .subscribe({
           next: () => {
             this.dialogRef.close(true);
+            // Redirigir al dashboard después de login exitoso
+            this.router.navigate(['/dashboard']);
           },
           error: () => {
             // El ApiService ya muestra el toast de error

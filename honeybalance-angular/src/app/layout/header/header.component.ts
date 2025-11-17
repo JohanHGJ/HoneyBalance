@@ -1,13 +1,16 @@
 import { Component, OnInit, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { trigger, transition, style, animate } from '@angular/animations';
 import { LogoComponent } from '../../shared/components/logo/logo.component';
 import { ModalService } from '../../core/services/modal.service';
+import { AuthService } from '../../core/services/auth.service';
 import { LoginModalComponent } from '../modals/login-modal/login-modal.component';
 import { RegisterModalComponent } from '../modals/register-modal/register-modal.component';
 import { ContactModalComponent } from '../modals/contact-modal/contact-modal.component';
 import { ScrollService } from '../../core/services/scroll.service';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-header',
@@ -34,16 +37,38 @@ export class HeaderComponent implements OnInit, OnDestroy {
   // Derivamos el estado de scroll desde RxJS usando señales
   isScrolled = signal(false);
   isMobileMenuOpen = signal(false);
-  constructor(private modalService: ModalService, private scrollService: ScrollService) {}
+  isAuthenticated = signal(false);
+  userName = signal<string>('');
+
+  private authSubscription?: Subscription;
+
+  constructor(
+    private modalService: ModalService,
+    private scrollService: ScrollService,
+    private authService: AuthService,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     // Conecta ScrollService.scrolled$ a una signal reactiva
     const scrolledSig = toSignal(this.scrollService.scrolled$, { initialValue: false });
     // Mantiene actualizado isScrolled sin listeners manuales
     this.isScrolled = scrolledSig as unknown as typeof this.isScrolled;
+
+    // Suscribirse al estado de autenticación
+    this.authSubscription = this.authService.state$.subscribe((state) => {
+      this.isAuthenticated.set(state.isAuthenticated);
+      if (state.user) {
+        this.userName.set(state.user.name || state.user.email);
+      } else {
+        this.userName.set('');
+      }
+    });
   }
 
-  ngOnDestroy(): void {}
+  ngOnDestroy(): void {
+    this.authSubscription?.unsubscribe();
+  }
 
   scrollToSection(id: string): void {
     // Usar scroll robusto con offset de header y reintentos
@@ -70,7 +95,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
     if (s.scrollToElementId) {
       s.scrollToElementId('contact', { behavior: 'smooth', retries: 3 });
     } else {
-      const contactEl = document.getElementById('contact') || document.getElementById('contact-section');
+      const contactEl =
+        document.getElementById('contact') || document.getElementById('contact-section');
       if (contactEl) {
         contactEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
@@ -90,5 +116,16 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   onContactClick(): void {
     this.modalService.openContact(ContactModalComponent);
+  }
+
+  onLogout(): void {
+    this.authService.logout();
+    this.isMobileMenuOpen.set(false);
+    this.router.navigate(['/']);
+  }
+
+  goToDashboard(): void {
+    this.router.navigate(['/dashboard']);
+    this.isMobileMenuOpen.set(false);
   }
 }

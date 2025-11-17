@@ -1,7 +1,14 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { finalize, shareReplay, tap } from 'rxjs/operators';
-import { ApiService, LoginRequest, LoginResponse, RegisterRequest, RegisterResponse, User } from './api.service';
+import {
+  ApiService,
+  LoginRequest,
+  LoginResponse,
+  RegisterRequest,
+  RegisterResponse,
+  User,
+} from './api.service';
 import { ToastService } from './toast.service';
 
 export interface AuthState {
@@ -50,6 +57,28 @@ export class AuthService {
   }
 
   logout(): void {
+    const token = this.getToken();
+
+    // Si existe un token, intentar eliminar la sesión del backend
+    if (token) {
+      // Buscar la sesión por token y eliminarla
+      this.api.getCurrentUser(token).subscribe({
+        next: () => {
+          // La sesión existe, podemos intentar limpiarla
+          // Por ahora solo limpiamos localmente
+          this.clearLocalSession();
+        },
+        error: () => {
+          // Si hay error, igual limpiamos localmente
+          this.clearLocalSession();
+        },
+      });
+    } else {
+      this.clearLocalSession();
+    }
+  }
+
+  private clearLocalSession(): void {
     this.clearToken();
     this.stateSubject.next({ isAuthenticated: false, token: null, user: null });
     this.toast.info('Sesión cerrada');
@@ -80,7 +109,7 @@ export class AuthService {
       return this.userRequest$;
     }
 
-    this.userRequest$ = this.api.getCurrentUser().pipe(
+    this.userRequest$ = this.api.getCurrentUser(state.token).pipe(
       tap((user) => {
         const cur = this.stateSubject.value;
         this.stateSubject.next({ ...cur, user });
