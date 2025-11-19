@@ -20,10 +20,16 @@ export const appConfig: ApplicationConfig = {
     // HTTP Client para llamadas a API
     provideHttpClient(withInterceptorsFromDi()),
     provideToastr({
-      timeOut: 3000,
-      positionClass: 'toast-top-center',
-      preventDuplicates: true,
-      progressBar: true,
+      timeOut: 2800,
+      positionClass: 'toast-top-right',
+      preventDuplicates: true, // Evita notificaciones duplicadas
+      progressBar: false, // Sin barra de progreso (diseño minimalista)
+      closeButton: false, // Se activa por tipo en el servicio
+      tapToDismiss: true, // Permite cerrar con tap/click
+      maxOpened: 3, // Máximo 3 toasts simultáneos
+      autoDismiss: true, // Auto cierre después del tiempo
+      newestOnTop: true, // Más recientes arriba
+      enableHtml: false, // Seguridad: desactiva HTML
     }),
     // Interceptor para adjuntar token Bearer
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },

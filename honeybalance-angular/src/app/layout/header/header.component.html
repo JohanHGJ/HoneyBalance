@@ -73,11 +73,16 @@
 
         <!-- Si está autenticado -->
         <ng-container *ngIf="isAuthenticated()">
-          <button
-            (click)="goToDashboard()"
-            class="bg-transparent border-none text-[#F9F9F9] hover:bg-[#FFF8F0]/10 transition-all duration-150 px-6 py-2 rounded-md hover:scale-105 flex items-center gap-2"
+          <!-- Nombre del usuario -->
+          <div
+            class="flex items-center gap-2 px-4 py-2 bg-[#FFD8A9]/10 rounded-lg border border-[#FFD8A9]/20"
           >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg
+              class="w-5 h-5 text-[#FFD8A9]"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -85,7 +90,15 @@
                 d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
               ></path>
             </svg>
-            <span class="max-w-[100px] truncate">{{ userName() }}</span>
+            <span class="text-[#FFD8A9] font-semibold text-sm max-w-[120px] truncate">{{
+              userName()
+            }}</span>
+          </div>
+          <button
+            (click)="goToDashboard()"
+            class="bg-transparent border border-[#FFD8A9]/40 text-[#FFD8A9] hover:bg-[#FFD8A9]/10 transition-all duration-150 px-5 py-2 rounded-md hover:scale-105"
+          >
+            Dashboard
           </button>
           <button
             (click)="onLogout()"
@@ -178,11 +191,16 @@
 
         <!-- Si está autenticado -->
         <ng-container *ngIf="isAuthenticated()">
-          <button
-            (click)="goToDashboard()"
-            class="text-left py-2 text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD8A9]/60 rounded flex items-center gap-2"
+          <!-- Nombre del usuario móvil -->
+          <div
+            class="flex items-center gap-2 px-4 py-2 bg-[#FFD8A9]/10 rounded-lg border border-[#FFD8A9]/20"
           >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg
+              class="w-5 h-5 text-[#FFD8A9]"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -190,7 +208,13 @@
                 d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
               ></path>
             </svg>
-            <span>{{ userName() }}</span>
+            <span class="text-[#FFD8A9] font-semibold">{{ userName() }}</span>
+          </div>
+          <button
+            (click)="goToDashboard()"
+            class="text-left py-2 text-[#F9F9F9] border border-[#FFD8A9]/40 rounded hover:bg-[#FFD8A9]/10 hover:text-[#FFD8A9] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD8A9]/60"
+          >
+            Ir al Dashboard
           </button>
           <button
             (click)="onLogout()"

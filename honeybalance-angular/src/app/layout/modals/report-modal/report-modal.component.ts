@@ -6,6 +6,9 @@ import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { TextFieldModule } from '@angular/cdk/text-field';
 import { MatSelectModule } from '@angular/material/select';
 import { ToastService } from '../../../core/services/toast.service';
+import { ReportesService } from '../../../core/services/reportes.service';
+import { Reporte } from '../../../core/models/api-models';
+import { finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'app-report-modal',
@@ -109,7 +112,7 @@ import { ToastService } from '../../../core/services/toast.service';
                 La descripción es obligatoria (10-1000 caracteres)
               </p>
               <span class="text-[#F9F9F9]/40 text-xs mt-1.5 ml-auto" aria-live="polite">
-                {{ (description?.value?.length || 0) }}/1000
+                {{ description?.value?.length || 0 }}/1000
               </span>
             </div>
           </div>
@@ -135,9 +138,8 @@ import { ToastService } from '../../../core/services/toast.service';
 export class ReportModalComponent {
   private fb = inject(FormBuilder);
   private dialogRef = inject(MatDialogRef<ReportModalComponent>);
-  private toast = inject(ToastService);
-
-  readonly MAX_PER_DAY = 3;
+  private toastService = inject(ToastService);
+  private reportesService = inject(ReportesService);
 
   reportForm = this.fb.group({
     name: ['', Validators.required],
@@ -147,61 +149,87 @@ export class ReportModalComponent {
 
   loading = false;
 
-  get name() { return this.reportForm.get('name'); }
-  get type() { return this.reportForm.get('type'); }
-  get description() { return this.reportForm.get('description'); }
-
-  private getTodayKey(): string {
-    const today = new Date();
-    const yyyy = today.getFullYear();
-    const mm = String(today.getMonth() + 1).padStart(2, '0');
-    const dd = String(today.getDate()).padStart(2, '0');
-    return `hb_report_${yyyy}-${mm}-${dd}`;
+  get name() {
+    return this.reportForm.get('name');
   }
-
-  private getCount(): number {
-    try {
-      const raw = localStorage.getItem(this.getTodayKey());
-      return raw ? Number(raw) || 0 : 0;
-    } catch {
-      return 0;
-    }
+  get type() {
+    return this.reportForm.get('type');
   }
-
-  private incrementCount(): void {
-    try {
-      const count = this.getCount() + 1;
-      localStorage.setItem(this.getTodayKey(), String(count));
-    } catch {
-      // Ignorar fallos de almacenamiento
-    }
-  }
-
-  private isLimitReached(): boolean {
-    return this.getCount() >= this.MAX_PER_DAY;
+  get description() {
+    return this.reportForm.get('description');
   }
 
   onSubmit() {
+    // Validar campos obligatorios
     if (this.reportForm.invalid) {
-      this.toast.error('Revisa los datos del formulario');
+      if (this.name?.invalid) {
+        this.toastService.error('Por favor ingresa tu nombre');
+      } else if (this.type?.invalid) {
+        this.toastService.error('Por favor selecciona el tipo de reporte');
+      } else if (this.description?.invalid) {
+        if (this.description.errors?.['minlength']) {
+          this.toastService.error('La descripción debe tener al menos 10 caracteres');
+        } else {
+          this.toastService.error('Por favor describe el problema o sugerencia');
+        }
+      } else {
+        this.toastService.error('Por favor completa todos los campos correctamente');
+      }
       this.reportForm.markAllAsTouched();
-      return;
-    }
-
-    if (this.isLimitReached()) {
-      this.toast.warning(`Límite de ${this.MAX_PER_DAY} reportes por día alcanzado`);
       return;
     }
 
     this.loading = true;
 
-    // Envío simulado
-    setTimeout(() => {
-      this.loading = false;
-      this.incrementCount();
-      this.toast.success('Reporte enviado. ¡Gracias por tu ayuda!');
-      this.dialogRef.close(true);
-    }, 800);
+    const formValue = this.reportForm.value;
+
+    const payload: Reporte = {
+      nombre: formValue.name ?? '',
+      tipoReporte: formValue.type ?? 'otro',
+      descripcion: formValue.description ?? '',
+      fechaReporte: new Date().toISOString(),
+      estado: 'Pendiente',
+    };
+
+    console.log('Enviando reporte a la API:', payload);
+
+    this.reportesService
+      .crear(payload)
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+          console.log('Finalizó el proceso de envío');
+        })
+      )
+      .subscribe({
+        next: (response) => {
+          console.log('✅ Reporte enviado con éxito:', response);
+          this.toastService.success('¡Gracias! Tu reporte ha sido enviado correctamente');
+          this.reportForm.reset();
+          this.dialogRef.close(true);
+        },
+        error: (err) => {
+          console.error('❌ Error al enviar reporte:', err);
+
+          // Extraer mensaje específico del backend
+          let errorMessage = 'Error al enviar el reporte';
+
+          if (err.status === 401) {
+            errorMessage = 'Debes iniciar sesión para enviar reportes';
+          } else if (err.status === 400) {
+            errorMessage = err.error?.mensaje || 'Datos del reporte inválidos';
+          } else if (err.status === 500) {
+            errorMessage = 'Error del servidor. Por favor, intenta más tarde';
+          } else if (err.error?.message) {
+            errorMessage = err.error.message;
+          } else if (err.message) {
+            errorMessage = err.message;
+          }
+
+          this.toastService.error(errorMessage);
+          console.error('Detalles del error:', err);
+        },
+      });
   }
 
   close() {

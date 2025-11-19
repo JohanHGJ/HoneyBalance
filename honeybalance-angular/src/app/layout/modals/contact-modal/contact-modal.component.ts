@@ -149,30 +149,62 @@ export class ContactModalComponent {
   }
 
   onSubmit() {
-    if (this.contactForm.valid) {
-      this.loading = true;
-      this.mensajesContactoService
-        .crear({
-          nombre: (this.contactForm.get('name')?.value as string) ?? '',
-          email: (this.contactForm.get('email')?.value as string) ?? '',
-          mensaje: (this.contactForm.get('message')?.value as string) ?? '',
-        })
-        .pipe(finalize(() => (this.loading = false)))
-        .subscribe({
-          next: () => {
-            this.toastService.success('Mensaje enviado exitosamente');
-            this.dialogRef.close(true);
-          },
-          error: (error) => {
-            this.toastService.error('Error al enviar el mensaje. Inténtalo nuevamente.');
-            console.error('Error al enviar mensaje:', error);
-            this.contactForm.markAllAsTouched();
-          },
-        });
-    } else {
-      this.toastService.error('Revisa los datos del formulario');
+    // Validar campos individuales con mensajes específicos
+    if (this.contactForm.invalid) {
+      if (this.name?.invalid) {
+        this.toastService.error('Por favor ingresa tu nombre');
+      } else if (this.email?.invalid) {
+        if (this.email.errors?.['required']) {
+          this.toastService.error('Por favor ingresa tu email');
+        } else if (this.email.errors?.['email']) {
+          this.toastService.error('Por favor ingresa un email válido');
+        }
+      } else if (this.message?.invalid) {
+        if (this.message.errors?.['minlength']) {
+          this.toastService.error('El mensaje debe tener al menos 10 caracteres');
+        } else {
+          this.toastService.error('Por favor escribe tu mensaje');
+        }
+      } else {
+        this.toastService.error('Por favor completa todos los campos correctamente');
+      }
       this.contactForm.markAllAsTouched();
+      return;
     }
+
+    this.loading = true;
+    this.mensajesContactoService
+      .crear({
+        nombre: (this.contactForm.get('name')?.value as string) ?? '',
+        email: (this.contactForm.get('email')?.value as string) ?? '',
+        mensaje: (this.contactForm.get('message')?.value as string) ?? '',
+      })
+      .pipe(finalize(() => (this.loading = false)))
+      .subscribe({
+        next: () => {
+          this.toastService.success('¡Mensaje enviado! Te responderemos pronto');
+          this.contactForm.reset();
+          this.dialogRef.close(true);
+        },
+        error: (err) => {
+          // Extraer mensaje específico del backend
+          let errorMessage = 'Error al enviar el mensaje';
+
+          if (err.status === 400) {
+            errorMessage = err.error?.mensaje || 'Datos del mensaje inválidos';
+          } else if (err.status === 500) {
+            errorMessage = 'Error del servidor. Por favor, intenta más tarde';
+          } else if (err.error?.message) {
+            errorMessage = err.error.message;
+          } else if (err.message) {
+            errorMessage = err.message;
+          }
+
+          this.toastService.error(errorMessage);
+          console.error('Error al enviar mensaje:', err);
+          this.contactForm.markAllAsTouched();
+        },
+      });
   }
 
   // Cerrar modal (utilizado por el botón X)

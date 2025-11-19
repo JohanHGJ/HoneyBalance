@@ -214,18 +214,45 @@ export class RegisterModalComponent {
       this.loading = true;
       this.auth
         .register({
-          name: (this.name?.value as string) ?? '',
+          nombreCompleto: (this.name?.value as string) ?? '',
           email: (this.email?.value as string) ?? '',
-          password: (this.password?.value as string) ?? '',
+          passwordHash: (this.password?.value as string) ?? '',
         })
         .pipe(finalize(() => (this.loading = false)))
         .subscribe({
           next: () => {
+            // Mostrar mensaje de éxito específico
+            this.toastService.success('¡Cuenta creada con éxito! Ya puedes iniciar sesión');
             this.dialogRef.close(true);
+
+            // Abrir modal de login después del registro exitoso
+            setTimeout(() => {
+              this.dialog.open(LoginModalComponent, {
+                panelClass: 'custom-dialog-container',
+                width: '100%',
+                maxWidth: '480px',
+                autoFocus: false,
+                restoreFocus: false,
+              });
+            }, 300);
           },
-          error: () => {
-            // Error toasteado por ApiService
+          error: (err) => {
+            // Extraer mensaje específico del backend
+            let errorMessage = 'Error al crear la cuenta';
+
+            if (err.status === 400) {
+              errorMessage = err.error?.mensaje || 'Datos de registro inválidos';
+            } else if (err.status === 409 || err.error?.mensaje?.includes('existe')) {
+              errorMessage = 'Este email ya está registrado. ¿Quieres iniciar sesión?';
+            } else if (err.status === 500) {
+              errorMessage = 'Error del servidor. Por favor, intenta más tarde';
+            } else if (err.message) {
+              errorMessage = err.message;
+            }
+
+            this.toastService.error(errorMessage);
             this.registerForm.markAllAsTouched();
+            console.error('Error de registro:', err);
           },
         });
     } else {

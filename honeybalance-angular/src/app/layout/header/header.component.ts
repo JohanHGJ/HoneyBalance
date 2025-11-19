@@ -56,10 +56,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.isScrolled = scrolledSig as unknown as typeof this.isScrolled;
 
     // Suscribirse al estado de autenticación
-    this.authSubscription = this.authService.state$.subscribe((state) => {
+    this.authSubscription = this.authService.state$.subscribe((state: any) => {
       this.isAuthenticated.set(state.isAuthenticated);
       if (state.user) {
-        this.userName.set(state.user.name || state.user.email);
+        this.userName.set(state.user.nombreCompleto || state.user.email);
       } else {
         this.userName.set('');
       }
@@ -121,7 +121,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   onLogout(): void {
     this.authService.logout();
     this.isMobileMenuOpen.set(false);
-    this.router.navigate(['/']);
+    // El AuthService ya maneja la navegación y limpieza del estado
   }
 
   goToDashboard(): void {

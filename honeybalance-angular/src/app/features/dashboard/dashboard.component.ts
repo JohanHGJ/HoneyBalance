@@ -3,27 +3,59 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { User } from '../../core/services/api.service';
+import { LogoComponent } from '../../shared/components/logo/logo.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, LogoComponent],
   template: `
     <div class="min-h-screen bg-gradient-to-br from-[#0F0F0F] via-[#1C1C1C] to-[#0F0F0F]">
-      <!-- Header -->
-      <header class="bg-[#1C1C1C]/80 backdrop-blur-xl border-b border-[#FFD8A9]/20">
-        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
-          <h1
-            class="text-2xl font-bold bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent"
-          >
-            HoneyBalance
-          </h1>
-          <button
-            (click)="onLogout()"
-            class="px-6 py-2 bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] text-[#0F0F0F] rounded-lg font-semibold hover:shadow-lg hover:shadow-[#FFD8A9]/30 transition-all"
-          >
-            Cerrar Sesión
-          </button>
+      <!-- Header Privado (Dashboard) -->
+      <header class="bg-[#111111] border-b border-[#FFD8A9]/15 sticky top-0 z-50">
+        <div class="container mx-auto px-4 md:px-8 lg:px-24">
+          <div class="flex items-center justify-between h-20">
+            <!-- Logo + Nombre -->
+            <div class="flex items-center gap-3 cursor-pointer" (click)="goHome()">
+              <app-logo className="w-11 h-11"></app-logo>
+              <span class="font-titulo text-[#FFD8A9] text-lg font-semibold">HoneyBalance</span>
+            </div>
+
+            <!-- Usuario + Botón Cerrar Sesión -->
+            <div class="flex items-center gap-4">
+              <!-- Nombre del usuario -->
+              @if (user) {
+              <div
+                class="hidden md:flex items-center gap-2 px-4 py-2 bg-[#FFD8A9]/10 rounded-lg border border-[#FFD8A9]/20"
+              >
+                <svg
+                  class="w-5 h-5 text-[#FFD8A9]"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                  ></path>
+                </svg>
+                <span class="text-[#FFD8A9] font-semibold text-sm">{{
+                  user.name || user.email
+                }}</span>
+              </div>
+              }
+
+              <!-- Botón Cerrar Sesión -->
+              <button
+                (click)="onLogout()"
+                class="px-6 py-2.5 bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] text-[#0F0F0F] rounded-lg font-semibold hover:shadow-lg hover:shadow-[#FFD8A9]/30 transition-all duration-200 hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD8A9] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111111]"
+              >
+                Cerrar Sesión
+              </button>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -74,8 +106,8 @@ import { User } from '../../core/services/api.service';
           </div>
 
           <!-- User Info Card -->
+          @if (user) {
           <div
-            *ngIf="user"
             class="bg-gradient-to-br from-[#1C1C1C]/80 to-[#0F0F0F]/80 backdrop-blur-xl rounded-2xl border border-[#FFD8A9]/20 p-8"
           >
             <h3 class="text-2xl font-bold text-[#FFD8A9] mb-6">Información del Usuario</h3>
@@ -150,6 +182,7 @@ import { User } from '../../core/services/api.service';
               </div>
             </div>
           </div>
+          }
 
           <!-- Quick Actions -->
           <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -225,7 +258,7 @@ export class DashboardComponent implements OnInit {
   ngOnInit(): void {
     // Obtener el usuario actual
     this.authService.getUser().subscribe({
-      next: (user) => {
+      next: (user: any) => {
         this.user = user;
         if (!user) {
           // Si no hay usuario, redirigir al home

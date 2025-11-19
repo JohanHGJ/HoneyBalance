@@ -1,26 +1,44 @@
 import { Injectable } from '@angular/core';
-import { HttpErrorResponse, HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
+import {
+  HttpErrorResponse,
+  HttpEvent,
+  HttpHandler,
+  HttpInterceptor,
+  HttpRequest,
+} from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { AuthService } from '../services/auth.service';
+import { Router } from '@angular/router';
+import { TokenService } from '../services/token.service';
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
-  constructor(private auth: AuthService) {}
+  constructor(private tokenService: TokenService, private router: Router) {}
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-  const token = this.auth.getToken();
+    // Obtener token
+    const token = this.tokenService.getToken();
 
-    const authReq = token
-      ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
-      : req;
+    // Si existe token y la petición es a la API, agregarlo
+    if (token && req.url.includes('localhost:5291')) {
+      req = req.clone({
+        setHeaders: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+    }
 
-    return next.handle(authReq).pipe(
+    return next.handle(req).pipe(
       catchError((err: HttpErrorResponse) => {
-        if (err.status === 401 || err.status === 403) {
-          // Futuro: refrescar token o redirigir a login
-          // this.auth.logout(); // opcional, evitar tocar UI por ahora
+        // Solo cerrar sesión automáticamente si el error 401 viene de un endpoint de autenticación
+        // o si el error 403 indica que el token es inválido
+        if ((err.status === 401 && req.url.includes('/auth/')) || err.status === 403) {
+          // Token inválido o expirado, limpiar y redirigir
+          console.warn('Token inválido o expirado. Cerrando sesión...');
+          this.tokenService.removeToken();
+          this.router.navigate(['/']);
         }
+        // Para otros 401 (como reportes sin autenticación), simplemente propagar el error
         return throwError(() => err);
       })
     );

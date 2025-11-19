@@ -171,17 +171,35 @@ export class LoginModalComponent {
         .pipe(finalize(() => (this.loading = false)))
         .subscribe({
           next: () => {
+            // Cerrar modal inmediatamente
             this.dialogRef.close(true);
-            // Redirigir al dashboard después de login exitoso
+
+            // Redirigir al dashboard (el toast ya se muestra desde AuthService)
             this.router.navigate(['/dashboard']);
           },
-          error: () => {
-            // El ApiService ya muestra el toast de error
+          error: (err) => {
+            // Extraer mensaje específico del backend
+            let errorMessage = 'Error al iniciar sesión';
+
+            if (err.status === 401) {
+              errorMessage = 'Credenciales inválidas. Verifica tu email y contraseña';
+            } else if (err.status === 404) {
+              errorMessage = 'Usuario no encontrado. ¿Necesitas registrarte?';
+            } else if (err.status === 400) {
+              errorMessage = err.error?.mensaje || 'Datos de login incorrectos';
+            } else if (err.status === 500) {
+              errorMessage = 'Error del servidor. Por favor, intenta más tarde';
+            } else if (err.message) {
+              errorMessage = err.message;
+            }
+
+            this.toastService.error(errorMessage);
             this.loginForm.markAllAsTouched();
+            console.error('Error de login:', err);
           },
         });
     } else {
-      this.toastService.error('Revisa los datos del formulario');
+      this.toastService.error('Por favor completa todos los campos correctamente');
       this.loginForm.markAllAsTouched();
     }
   }

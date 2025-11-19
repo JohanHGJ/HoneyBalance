@@ -4,6 +4,9 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Estilos de ngx-toastr para las notificaciones */
+@import 'ngx-toastr/toastr';
+
 /* Google Fonts no utilizado: eliminado para reducir carga */
 
 /* ===== CUSTOM FONTS ===== */
@@ -15,15 +18,15 @@
   font-weight: normal;
   font-style: normal;
   font-display: swap;
-} 
+}
 
 @font-face {
   font-family: 'sub';
   src: url('/Fonts/Avento Regular.ttf') format('opentype');
   font-weight: normal;
-  font-style: normal;   
+  font-style: normal;
   font-display: swap;
-} 
+}
 
 @font-face {
   font-family: 'letra';
@@ -31,9 +34,9 @@
   font-weight: normal;
   font-style: normal;
   font-display: swap;
-} 
+}
 
-/* ===== VARIABLES CSS - MODO CLARO ===== */  
+/* ===== VARIABLES CSS - MODO CLARO ===== */
 :root {
   /* Colores base */
   --background: #ffffff;
@@ -95,7 +98,7 @@ h1 {
   font-size: 2.5rem;
   font-weight: 900;
   line-height: 1.2;
-  color: #48e
+  color: #48e;
 }
 
 h2 {
@@ -133,7 +136,6 @@ p {
   background-color: #000000 !important;
 }
 
-
 /* Flecha del select: mismo color que el placeholder */
 .hb-report-select {
   -webkit-appearance: none;
@@ -167,7 +169,6 @@ p {
 .font-demo {
   font-family: 'letra';
 }
-
 
 /* ===== ANIMACIONES ===== */
 @keyframes fadeInUp {
@@ -236,7 +237,7 @@ p {
   display: block;
   width: 100%;
   background-color: rgba(15, 15, 15, 0.5);
-  color: #F9F9F9;
+  color: #f9f9f9;
   border: 1px solid rgba(255, 216, 169, 0.2);
   border-radius: 0.75rem;
   backdrop-filter: blur(2px);
@@ -253,7 +254,7 @@ p {
   color: rgba(249, 249, 249, 0.3);
 }
 .hb-select-trigger .mat-mdc-select-value {
-  color: #F9F9F9;
+  color: #f9f9f9;
 }
 
 /* Flecha del select: mismo color que el placeholder cuando está vacío */
@@ -262,7 +263,7 @@ p {
   transition: color 0.2s ease;
 }
 .hb-select-trigger.mat-mdc-select:not(.mat-mdc-select-empty) .mat-mdc-select-arrow {
-  color: #F9F9F9;
+  color: #f9f9f9;
 }
 
 /* Estados de foco (ring + borde) */
@@ -276,7 +277,12 @@ p {
 
 /* Panel del desplegable con el mismo estilo que el modal */
 .hb-select-panel {
-  background: linear-gradient(135deg, rgba(15, 15, 15, 0.95), rgba(28, 28, 28, 0.9), rgba(15, 15, 15, 0.95));
+  background: linear-gradient(
+    135deg,
+    rgba(15, 15, 15, 0.95),
+    rgba(28, 28, 28, 0.9),
+    rgba(15, 15, 15, 0.95)
+  );
   border: 1px solid rgba(255, 216, 169, 0.2);
   border-radius: 0.75rem !important;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 216, 169, 0.05);
@@ -286,7 +292,7 @@ p {
 }
 
 .hb-select-panel .mat-mdc-option {
-  color: #F9F9F9;
+  color: #f9f9f9;
   border-radius: 0.5rem;
 }
 
@@ -307,4 +313,110 @@ p {
 .hb-select-panel::-webkit-scrollbar-thumb {
   background: rgba(255, 216, 169, 0.4);
   border-radius: 4px;
+}
+
+/* ==========================================================================
+   PERSONALIZACIÓN DE TOASTS (NOTIFICACIONES) - MINIMAL DARK THEME
+   ========================================================================== */
+@keyframes toastFadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) translateX(0);
+  }
+}
+
+.toast-container {
+  pointer-events: none; /* Evita bloquear interacción general */
+
+  .ngx-toastr {
+    pointer-events: auto; /* Permite clic en botón cerrar */
+    background: #111 !important; /* Fondo principal oscuro */
+    color: #f5f5f5 !important; /* Texto claro */
+    border: 1px solid rgba(255, 255, 255, 0.08) !important; /* Borde sutil */
+    border-radius: 8px !important; /* Bordes ligeramente redondeados */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important; /* Sombra suave */
+    padding: 14px 16px !important; /* Espaciado interno */
+    font-family: 'letra', sans-serif !important; /* Tipografía base */
+    font-size: 0.85rem !important;
+    line-height: 1.4 !important;
+    width: auto !important;
+    max-width: 380px !important;
+    animation: toastFadeSlideIn 0.35s ease-out both !important; /* Animación fade+slide */
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ngx-toastr .toast-title {
+    font-family: 'sub', sans-serif !important;
+    font-size: 0.95rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.3px !important;
+    margin: 0 0 2px 0 !important;
+    color: #ffffff !important;
+  }
+
+  .ngx-toastr .toast-message {
+    font-size: 0.8rem !important;
+    color: rgba(255, 255, 255, 0.75) !important;
+    margin: 0 !important;
+  }
+
+  .ngx-toastr .toast-close-button {
+    position: absolute !important;
+    top: 6px !important;
+    right: 8px !important;
+    color: rgba(255, 255, 255, 0.4) !important;
+    font-size: 16px !important;
+    font-weight: 400 !important;
+    transition: color 0.2s ease;
+  }
+  .ngx-toastr .toast-close-button:hover {
+    color: #ffffff !important;
+  }
+
+  /* Variante Éxito */
+  .ngx-toastr.toast-success {
+    border-left: 4px solid #ffd8a9 !important; /* Verde suave */
+  }
+  .ngx-toastr.toast-success .toast-title {
+    color: #ffd8a9 !important;
+  }
+
+  /* Variante Error */
+  .ngx-toastr.toast-error {
+    border-left: 4px solid #d9534f !important; /* Rojo apagado */
+  }
+  .ngx-toastr.toast-error .toast-title {
+    color: #d9534f !important;
+  }
+
+  /* Variante Información */
+  .ngx-toastr.toast-info {
+    border-left: 4px solid #eba94e !important; /* Azul grisáceo */
+  }
+  .ngx-toastr.toast-info .toast-title {
+    color: #eba94e !important;
+  }
+
+  /* Variante Advertencia (si se usa) */
+  .ngx-toastr.toast-warning {
+    border-left: 4px solid #f59e0b !important; /* Naranja discreto */
+  }
+  .ngx-toastr.toast-warning .toast-title {
+    color: #f59e0b !important;
+  }
+
+  /* Posicionamiento top-right (si se usa) ajustable */
+  &.toast-top-right {
+    top: 20px !important;
+    right: 16px !important;
+  }
+  &.toast-top-center {
+    top: 20px !important;
+  }
 }
