@@ -34,13 +34,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
   // Derivamos el estado de scroll desde RxJS usando señales
   isScrolled = signal(false);
   isMobileMenuOpen = signal(false);
-  constructor(private modalService: ModalService, private scrollService: ScrollService) {}
+  constructor(private modalService: ModalService, private scrollService: ScrollService) {
+    const scrolledSig = toSignal(this.scrollService.scrolled$, { initialValue: false });
+    this.isScrolled = scrolledSig as unknown as typeof this.isScrolled;
+  }
 
   ngOnInit(): void {
-    // Conecta ScrollService.scrolled$ a una signal reactiva
-    const scrolledSig = toSignal(this.scrollService.scrolled$, { initialValue: false });
-    // Mantiene actualizado isScrolled sin listeners manuales
-    this.isScrolled = scrolledSig as unknown as typeof this.isScrolled;
+    // Inicialización adicional si aplica
   }
 
   ngOnDestroy(): void {}
