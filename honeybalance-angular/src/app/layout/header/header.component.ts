@@ -38,6 +38,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   // Derivamos el estado de scroll desde RxJS usando señales
   isScrolled = signal(false);
   isMobileMenuOpen = signal(false);
+<<<<<<< HEAD
   isAuthenticated = signal(false);
   userName = signal<string>('');
 
@@ -65,6 +66,15 @@ export class HeaderComponent implements OnInit, OnDestroy {
         this.userName.set('');
       }
     });
+=======
+  constructor(private modalService: ModalService, private scrollService: ScrollService) {
+    const scrolledSig = toSignal(this.scrollService.scrolled$, { initialValue: false });
+    this.isScrolled = scrolledSig as unknown as typeof this.isScrolled;
+  }
+
+  ngOnInit(): void {
+    // Inicialización adicional si aplica
+>>>>>>> feature/jorman
   }
 
   ngOnDestroy(): void {

@@ -27,22 +27,17 @@
           class="w-16 h-16 rounded-xl mb-6 flex items-center justify-center icon-container"
           [style.background-color]="feature.color + '30'"
         >
-          <!-- Trending Up Icon -->
-          <svg
+          <!-- Trending Up con Lottie -->
+          <dotlottie-player
             *ngIf="feature.icon === 'trending-up'"
-            xmlns="http://www.w3.org/2000/svg"
-            width="32"
-            height="32"
-            viewBox="0 0 24 24"
-            fill="none"
-            [attr.stroke]="feature.color"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
-            <polyline points="16 7 22 7 22 13" />
-          </svg>
+            src="/assets/animation/dinero.lottie"
+            background="transparent"
+            speed="1"
+            loop
+            autoplay
+            class="w-12 h-12"
+            style="width:3rem;height:3rem"
+          ></dotlottie-player>
 
           <!-- Receipt Icon -->
           <svg
@@ -89,7 +84,7 @@
 
         <!-- Descripción -->
         <p class="text-[#F9F9F9] opacity-80">{{ feature.description }}</p>
-
+        
         <!-- Línea de progreso animada -->
         <div
           class="h-1 rounded-full mt-6 progress-line"

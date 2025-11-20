@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { InViewportDirective } from '../../../../../shared/directives/in-viewport.directive';
+import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 
 export interface Feature {
   icon: string;
@@ -12,7 +13,8 @@ export interface Feature {
 @Component({
   selector: 'app-features-content',
   standalone: true,
-  imports: [CommonModule, InViewportDirective],
+  imports: [CommonModule, InViewportDirective, IconComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './features-content.component.html',
   styleUrls: ['./features-content.component.scss'],
 })

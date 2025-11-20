@@ -31,7 +31,12 @@
     "@angular/material": "^20.2.11",
     "@angular/platform-browser": "^20.3.0",
     "@angular/router": "^20.3.0",
+<<<<<<< HEAD
     "jwt-decode": "^4.0.0",
+=======
+    "@dotlottie/player-component": "^2.7.12",
+    "@lottiefiles/lottie-player": "^2.0.12",
+>>>>>>> feature/jorman
     "lucide-angular": "^0.552.0",
     "ngx-toastr": "^19.1.0",
     "rxjs": "~7.8.0",
