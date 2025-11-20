@@ -4,7 +4,14 @@ import { BehaviorSubject, Observable, throwError } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { TokenService } from './token.service';
-import { LoginRequest, LoginResponse, RegisterRequest } from '../models/auth.models';
+import {
+  LoginRequest,
+  LoginResponse,
+  RegisterRequest,
+  ChangePasswordRequest,
+  ForgotPasswordRequest,
+  ResetPasswordRequest,
+} from '../models/auth.models';
 import { environment } from '../../../environments/environment';
 import { ToastService } from './toast.service';
 
@@ -60,39 +67,49 @@ export class AuthService {
   }
 
   /**
-   * Login de usuario
+   * Login de usuario usando JWT backend
    */
   login(credentials: LoginRequest): Observable<LoginResponse> {
+    console.log('🔐 Enviando credenciales al endpoint JWT:', `${this.API_URL}/login`);
+
+    // Usar el endpoint JWT del backend directamente
     return this.http.post<LoginResponse>(`${this.API_URL}/login`, credentials).pipe(
       tap((response) => {
-        // Guardar token y usuario
-        this.tokenService.setToken(response.token, response.expiresAt, response.user);
+        console.log('✅ Respuesta del backend JWT:', response);
+
+        // Guardar token y usuario (el backend ya validó la contraseña con BCrypt)
+        this.tokenService.setToken(response.token, response.expiresAt, response.usuario);
 
         // Actualizar estado
         this.isAuthenticatedSubject.next(true);
-        this.currentUserSubject.next(response.user);
+        this.currentUserSubject.next(response.usuario);
         this.stateSubject.next({
           isAuthenticated: true,
           token: response.token,
-          user: response.user,
+          user: response.usuario,
         });
 
         // Mostrar toast visible al usuario
-        this.toast.success(`Bienvenido, ${response.user.nombreCompleto}`, '¡Login exitoso!');
-        console.log('Login exitoso:', response.user.nombreCompleto);
+        this.toast.success(`Bienvenido, ${response.usuario.nombreCompleto}`, '¡Login exitoso!');
+        console.log('✅ Login exitoso:', response.usuario.nombreCompleto);
+        console.log('✅ Token guardado:', response.token.substring(0, 20) + '...');
       }),
-      catchError(this.handleError.bind(this))
+      catchError((error) => {
+        console.error('❌ Error en login JWT:', error);
+        return throwError(() => error);
+      })
     );
   }
 
   /**
-   * Registro de usuario
+   * Registro de usuario usando JWT backend
    */
   register(userData: RegisterRequest): Observable<any> {
-    return this.http.post(`${environment.apiBase}/usuarios`, userData).pipe(
-      tap(() => {
-        // No mostrar toast aquí, lo hará el componente
-        console.log('Registro exitoso');
+    console.log('📝 Registrando usuario en:', `${this.API_URL}/register`);
+
+    return this.http.post(`${this.API_URL}/register`, userData).pipe(
+      tap((response) => {
+        console.log('✅ Usuario registrado exitosamente:', response);
       }),
       catchError(this.handleError.bind(this))
     );
@@ -109,9 +126,77 @@ export class AuthService {
 
     // Mostrar toast visible
     this.toast.info('Sesión cerrada correctamente', 'Hasta pronto');
-    console.log('Sesión cerrada');
+    console.log('🚪 Sesión cerrada');
 
     this.router.navigate(['/']);
+  }
+
+  /**
+   * Cambiar contraseña del usuario actual
+   */
+  changePassword(request: ChangePasswordRequest): Observable<void> {
+    console.log('🔑 Cambiando contraseña...');
+
+    return this.http.post<void>(`${this.API_URL}/cambiar-password`, request).pipe(
+      tap(() => {
+        console.log('✅ Contraseña cambiada exitosamente');
+      }),
+      catchError(this.handleError.bind(this))
+    );
+  }
+
+  /**
+   * Refrescar datos del usuario desde el backend
+   */
+  refreshUserData(): Observable<any> {
+    console.log('🔄 Actualizando datos del usuario...');
+
+    return this.http.get(`${this.API_URL}/me`).pipe(
+      tap((user) => {
+        console.log('✅ Datos del usuario actualizados:', user);
+        // Actualizar usuario almacenado
+        this.tokenService.setToken(
+          this.tokenService.getToken()!,
+          localStorage.getItem('honeybalance_token_exp')!,
+          user
+        );
+        this.currentUserSubject.next(user);
+        this.stateSubject.next({
+          isAuthenticated: true,
+          token: this.tokenService.getToken(),
+          user: user,
+        });
+      }),
+      catchError(this.handleError.bind(this))
+    );
+  }
+
+  /**
+   * Solicitar recuperación de contraseña (envía código/token por email)
+   */
+  forgotPassword(email: string): Observable<{ message: string }> {
+    console.log('📧 Solicitando recuperación de contraseña para:', email);
+
+    return this.http.post<{ message: string }>(`${this.API_URL}/forgot-password`, { email }).pipe(
+      tap((response) => {
+        console.log('✅ Solicitud enviada:', response.message);
+      }),
+      catchError(this.handleError.bind(this))
+    );
+  }
+
+  /**
+   * Restablecer contraseña con token
+   */
+  resetPassword(request: ResetPasswordRequest): Observable<{ message: string }> {
+    console.log('🔑 Restableciendo contraseña con token...');
+
+    return this.http.post<{ message: string }>(`${this.API_URL}/reset-password`, request).pipe(
+      tap((response) => {
+        console.log('✅ Contraseña restablecida:', response.message);
+      }),
+      catchError(this.handleError.bind(this))
+    );
   }
 
   /**
@@ -140,7 +225,7 @@ export class AuthService {
    */
   getCurrentUserId(): number | null {
     const userInfo = this.tokenService.getUserInfo();
-    return userInfo ? userInfo.id : null;
+    return userInfo ? userInfo.usuarioId : null;
   }
 
   /**
@@ -178,6 +263,8 @@ export class AuthService {
       token: isValid ? token : null,
       user: isValid ? user : null,
     });
+
+    console.log('🔄 Estado de autenticación actualizado:', { isValid, user: user?.nombreCompleto });
   }
 
   /**
@@ -195,7 +282,12 @@ export class AuthService {
    * Obtener información completa del usuario desde el backend
    */
   getMe(): Observable<any> {
-    return this.http.get(`${this.API_URL}/me`).pipe(catchError(this.handleError.bind(this)));
+    return this.http.get(`${this.API_URL}/me`).pipe(
+      tap((user) => {
+        console.log('👤 Usuario actual desde backend:', user);
+      }),
+      catchError(this.handleError.bind(this))
+    );
   }
 
   /**
@@ -215,6 +307,8 @@ export class AuthService {
         errorMessage = error.error?.mensaje || 'Datos inválidos';
       } else if (error.status === 404) {
         errorMessage = error.error?.mensaje || 'Usuario no encontrado';
+      } else if (error.status === 409) {
+        errorMessage = error.error?.mensaje || 'El email ya está registrado';
       } else if (error.status === 500) {
         errorMessage = 'Error en el servidor. Intente más tarde';
       } else {
@@ -222,8 +316,7 @@ export class AuthService {
       }
     }
 
-    console.error('Error en AuthService:', errorMessage);
-    // No mostrar toast aquí, dejar que el componente lo maneje
+    console.error('❌ Error en AuthService:', errorMessage, error);
     return throwError(() => new Error(errorMessage));
   }
 }

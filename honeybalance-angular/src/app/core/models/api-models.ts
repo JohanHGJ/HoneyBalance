@@ -4,6 +4,7 @@ export interface Usuario {
   email: string;
   passwordHash?: string;
   fechaRegistro?: string; // ISO string
+  sesiones?: Sesion[]; // Incluir sesiones del usuario
 }
 
 export interface Reporte {

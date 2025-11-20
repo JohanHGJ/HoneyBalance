@@ -8,17 +8,32 @@ export interface LoginRequest {
 export interface LoginResponse {
   token: string;
   expiresAt: string;
-  user: {
-    id: number;
+  usuario: {
+    usuarioId: number;
     nombreCompleto: string;
     email: string;
+    fechaRegistro: string;
   };
 }
 
 export interface RegisterRequest {
   nombreCompleto: string;
   email: string;
-  passwordHash: string;
+  password: string;
+}
+
+export interface ChangePasswordRequest {
+  passwordActual: string;
+  passwordNueva: string;
+}
+
+export interface ForgotPasswordRequest {
+  email: string;
+}
+
+export interface ResetPasswordRequest {
+  token: string;
+  newPassword: string;
 }
 
 export interface JwtPayload {

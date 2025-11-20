@@ -8,6 +8,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { LoginModalComponent } from '../modals/login-modal/login-modal.component';
 import { RegisterModalComponent } from '../modals/register-modal/register-modal.component';
 import { ContactModalComponent } from '../modals/contact-modal/contact-modal.component';
+import { ChangePasswordModalComponent } from '../modals/change-password-modal/change-password-modal.component';
 import { ScrollService } from '../../core/services/scroll.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
@@ -122,6 +123,11 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.authService.logout();
     this.isMobileMenuOpen.set(false);
     // El AuthService ya maneja la navegación y limpieza del estado
+  }
+
+  onChangePassword(): void {
+    this.modalService.openLogin(ChangePasswordModalComponent);
+    this.isMobileMenuOpen.set(false);
   }
 
   goToDashboard(): void {

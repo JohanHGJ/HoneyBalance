@@ -216,7 +216,7 @@ export class RegisterModalComponent {
         .register({
           nombreCompleto: (this.name?.value as string) ?? '',
           email: (this.email?.value as string) ?? '',
-          passwordHash: (this.password?.value as string) ?? '',
+          password: (this.password?.value as string) ?? '',
         })
         .pipe(finalize(() => (this.loading = false)))
         .subscribe({

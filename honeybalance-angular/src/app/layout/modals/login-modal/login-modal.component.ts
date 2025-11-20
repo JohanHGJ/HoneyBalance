@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { ToastService } from '../../../core/services/toast.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { RegisterModalComponent } from '../register-modal/register-modal.component';
+import { ForgotPasswordModalComponent } from '../forgot-password-modal/forgot-password-modal.component';
 import { finalize } from 'rxjs/operators';
 
 @Component({
@@ -214,8 +215,19 @@ export class LoginModalComponent {
   }
 
   onForgotPassword() {
-    // Placeholder: lógica futura para recuperación
-    this.toastService.warning('Funcionalidad de recuperación próximamente');
+    // Cerrar login y abrir modal de recuperación
+    if (this.closing) return;
+    this.closing = true;
+    setTimeout(() => {
+      this.dialogRef.close();
+      this.dialog.open(ForgotPasswordModalComponent, {
+        panelClass: 'custom-dialog-container',
+        width: '100%',
+        maxWidth: '500px',
+        enterAnimationDuration: '600ms',
+        exitAnimationDuration: '600ms',
+      });
+    }, 600);
   }
 
   openRegister() {
