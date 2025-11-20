@@ -35,10 +35,9 @@ import { Subscription } from 'rxjs';
   ],
 })
 export class HeaderComponent implements OnInit, OnDestroy {
-  // Derivamos el estado de scroll desde RxJS usando señales
+  // Señales reactivas de estado
   isScrolled = signal(false);
   isMobileMenuOpen = signal(false);
-<<<<<<< HEAD
   isAuthenticated = signal(false);
   userName = signal<string>('');
 
@@ -52,13 +51,14 @@ export class HeaderComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    // Conecta ScrollService.scrolled$ a una signal reactiva
-    const scrolledSig = toSignal(this.scrollService.scrolled$, { initialValue: false });
-    // Mantiene actualizado isScrolled sin listeners manuales
-    this.isScrolled = scrolledSig as unknown as typeof this.isScrolled;
-
-    // Suscribirse al estado de autenticación
-    this.authSubscription = this.authService.state$.subscribe((state: any) => {
+    // Conectar scroll a signal
+    this.isScrolled = toSignal(this.scrollService.scrolled$, { initialValue: false }) as typeof this.isScrolled;
+    // Suscribirse al estado de autenticación (tipado explícito)
+    this.authSubscription = this.authService.state$.subscribe((state: {
+      isAuthenticated: boolean;
+      token: string | null;
+      user: any;
+    }) => {
       this.isAuthenticated.set(state.isAuthenticated);
       if (state.user) {
         this.userName.set(state.user.nombreCompleto || state.user.email);
@@ -66,15 +66,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
         this.userName.set('');
       }
     });
-=======
-  constructor(private modalService: ModalService, private scrollService: ScrollService) {
-    const scrolledSig = toSignal(this.scrollService.scrolled$, { initialValue: false });
-    this.isScrolled = scrolledSig as unknown as typeof this.isScrolled;
-  }
-
-  ngOnInit(): void {
-    // Inicialización adicional si aplica
->>>>>>> feature/jorman
   }
 
   ngOnDestroy(): void {
@@ -82,10 +73,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   scrollToSection(id: string): void {
-    // Usar scroll robusto con offset de header y reintentos
-    (this.scrollService as any).scrollToElementId
-      ? (this.scrollService as any).scrollToElementId(id, { behavior: 'smooth', retries: 3 })
-      : this.scrollService.scrollToElement(id, { behavior: 'smooth', block: 'start' });
+    this.scrollService.scrollToElementId(id, { behavior: 'smooth', retries: 3 });
     this.isMobileMenuOpen.set(false);
   }
 
@@ -93,27 +81,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.isMobileMenuOpen.set(!this.isMobileMenuOpen());
   }
 
-  // Nuevo: scroll suave al top
   scrollToTop(): void {
     this.scrollService.scrollToTop('smooth');
     this.isMobileMenuOpen.set(false);
   }
 
-  // Nuevo: scroll a sección de contacto o al final de la página
   scrollToContactSection(): void {
-    // Ancla directa al id del footer con reintentos; fallback al fondo
-    const s = this.scrollService as any;
-    if (s.scrollToElementId) {
-      s.scrollToElementId('contact', { behavior: 'smooth', retries: 3 });
-    } else {
-      const contactEl =
-        document.getElementById('contact') || document.getElementById('contact-section');
-      if (contactEl) {
-        contactEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } else {
-        this.scrollService.scrollToY(document.body.scrollHeight, 'smooth');
-      }
-    }
+    this.scrollService.scrollToElementId('contact', { behavior: 'smooth', retries: 3 });
     this.isMobileMenuOpen.set(false);
   }
 
@@ -136,7 +110,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   onChangePassword(): void {
-    this.modalService.openLogin(ChangePasswordModalComponent);
+    this.modalService.openChangePassword(ChangePasswordModalComponent);
     this.isMobileMenuOpen.set(false);
   }
 

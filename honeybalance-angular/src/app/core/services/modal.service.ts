@@ -11,17 +11,20 @@ export class ModalService {
   private registerModalRef?: MatDialogRef<any>;
   private contactModalRef?: MatDialogRef<any>;
   private reportModalRef?: MatDialogRef<any>;
+  private changePasswordModalRef?: MatDialogRef<any>;
 
   // Estado global reactivo
   private readonly loginOpenSubject = new BehaviorSubject<boolean>(false);
   private readonly registerOpenSubject = new BehaviorSubject<boolean>(false);
   private readonly contactOpenSubject = new BehaviorSubject<boolean>(false);
   private readonly reportOpenSubject = new BehaviorSubject<boolean>(false);
+  private readonly changePasswordOpenSubject = new BehaviorSubject<boolean>(false);
 
   readonly loginOpen$ = this.loginOpenSubject.asObservable();
   readonly registerOpen$ = this.registerOpenSubject.asObservable();
   readonly contactOpen$ = this.contactOpenSubject.asObservable();
   readonly reportOpen$ = this.reportOpenSubject.asObservable();
+  readonly changePasswordOpen$ = this.changePasswordOpenSubject.asObservable();
 
   constructor(private dialog: MatDialog) {}
 
@@ -81,6 +84,20 @@ export class ModalService {
     return this.reportModalRef;
   }
 
+  openChangePassword(component: ComponentType<any>): MatDialogRef<any> {
+    this.closeAll();
+    this.changePasswordModalRef = this.dialog.open(component, {
+      width: '450px',
+      maxWidth: '95vw',
+      panelClass: 'custom-dialog-container',
+      autoFocus: false,
+      restoreFocus: false,
+    });
+    this.changePasswordOpenSubject.next(true);
+    this.changePasswordModalRef.afterClosed().subscribe(() => this.changePasswordOpenSubject.next(false));
+    return this.changePasswordModalRef;
+  }
+
   closeLogin(): void {
     this.loginModalRef?.close();
     this.loginOpenSubject.next(false);
@@ -101,11 +118,17 @@ export class ModalService {
     this.reportOpenSubject.next(false);
   }
 
+  closeChangePassword(): void {
+    this.changePasswordModalRef?.close();
+    this.changePasswordOpenSubject.next(false);
+  }
+
   closeAll(): void {
     this.dialog.closeAll();
     this.loginOpenSubject.next(false);
     this.registerOpenSubject.next(false);
     this.contactOpenSubject.next(false);
     this.reportOpenSubject.next(false);
+    this.changePasswordOpenSubject.next(false);
   }
 }

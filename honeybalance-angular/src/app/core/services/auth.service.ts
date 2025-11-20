@@ -70,13 +70,9 @@ export class AuthService {
    * Login de usuario usando JWT backend
    */
   login(credentials: LoginRequest): Observable<LoginResponse> {
-    console.log('🔐 Enviando credenciales al endpoint JWT:', `${this.API_URL}/login`);
-
     // Usar el endpoint JWT del backend directamente
     return this.http.post<LoginResponse>(`${this.API_URL}/login`, credentials).pipe(
       tap((response) => {
-        console.log('✅ Respuesta del backend JWT:', response);
-
         // Guardar token y usuario (el backend ya validó la contraseña con BCrypt)
         this.tokenService.setToken(response.token, response.expiresAt, response.usuario);
 
@@ -91,11 +87,8 @@ export class AuthService {
 
         // Mostrar toast visible al usuario
         this.toast.success(`Bienvenido, ${response.usuario.nombreCompleto}`, '¡Login exitoso!');
-        console.log('✅ Login exitoso:', response.usuario.nombreCompleto);
-        console.log('✅ Token guardado:', response.token.substring(0, 20) + '...');
       }),
       catchError((error) => {
-        console.error('❌ Error en login JWT:', error);
         return throwError(() => error);
       })
     );
@@ -105,11 +98,8 @@ export class AuthService {
    * Registro de usuario usando JWT backend
    */
   register(userData: RegisterRequest): Observable<any> {
-    console.log('📝 Registrando usuario en:', `${this.API_URL}/register`);
-
     return this.http.post(`${this.API_URL}/register`, userData).pipe(
       tap((response) => {
-        console.log('✅ Usuario registrado exitosamente:', response);
       }),
       catchError(this.handleError.bind(this))
     );
@@ -126,8 +116,6 @@ export class AuthService {
 
     // Mostrar toast visible
     this.toast.info('Sesión cerrada correctamente', 'Hasta pronto');
-    console.log('🚪 Sesión cerrada');
-
     this.router.navigate(['/']);
   }
 
@@ -135,11 +123,8 @@ export class AuthService {
    * Cambiar contraseña del usuario actual
    */
   changePassword(request: ChangePasswordRequest): Observable<void> {
-    console.log('🔑 Cambiando contraseña...');
-
     return this.http.post<void>(`${this.API_URL}/cambiar-password`, request).pipe(
       tap(() => {
-        console.log('✅ Contraseña cambiada exitosamente');
       }),
       catchError(this.handleError.bind(this))
     );
@@ -149,11 +134,8 @@ export class AuthService {
    * Refrescar datos del usuario desde el backend
    */
   refreshUserData(): Observable<any> {
-    console.log('🔄 Actualizando datos del usuario...');
-
     return this.http.get(`${this.API_URL}/me`).pipe(
       tap((user) => {
-        console.log('✅ Datos del usuario actualizados:', user);
         // Actualizar usuario almacenado
         this.tokenService.setToken(
           this.tokenService.getToken()!,
@@ -175,11 +157,8 @@ export class AuthService {
    * Solicitar recuperación de contraseña (envía código/token por email)
    */
   forgotPassword(email: string): Observable<{ message: string }> {
-    console.log('📧 Solicitando recuperación de contraseña para:', email);
-
     return this.http.post<{ message: string }>(`${this.API_URL}/forgot-password`, { email }).pipe(
       tap((response) => {
-        console.log('✅ Solicitud enviada:', response.message);
       }),
       catchError(this.handleError.bind(this))
     );
@@ -189,11 +168,8 @@ export class AuthService {
    * Restablecer contraseña con token
    */
   resetPassword(request: ResetPasswordRequest): Observable<{ message: string }> {
-    console.log('🔑 Restableciendo contraseña con token...');
-
     return this.http.post<{ message: string }>(`${this.API_URL}/reset-password`, request).pipe(
       tap((response) => {
-        console.log('✅ Contraseña restablecida:', response.message);
       }),
       catchError(this.handleError.bind(this))
     );
@@ -225,7 +201,8 @@ export class AuthService {
    */
   getCurrentUserId(): number | null {
     const userInfo = this.tokenService.getUserInfo();
-    return userInfo ? userInfo.usuarioId : null;
+    // usuarioId puede venir undefined en StoredUser; normalizamos a null
+    return userInfo && typeof userInfo.usuarioId === 'number' ? userInfo.usuarioId : null;
   }
 
   /**
@@ -264,7 +241,6 @@ export class AuthService {
       user: isValid ? user : null,
     });
 
-    console.log('🔄 Estado de autenticación actualizado:', { isValid, user: user?.nombreCompleto });
   }
 
   /**
@@ -282,12 +258,7 @@ export class AuthService {
    * Obtener información completa del usuario desde el backend
    */
   getMe(): Observable<any> {
-    return this.http.get(`${this.API_URL}/me`).pipe(
-      tap((user) => {
-        console.log('👤 Usuario actual desde backend:', user);
-      }),
-      catchError(this.handleError.bind(this))
-    );
+    return this.http.get(`${this.API_URL}/me`).pipe(catchError(this.handleError.bind(this)));
   }
 
   /**
@@ -316,7 +287,7 @@ export class AuthService {
       }
     }
 
-    console.error('❌ Error en AuthService:', errorMessage, error);
+    console.error('Error AuthService:', errorMessage, error);
     return throwError(() => new Error(errorMessage));
   }
 }

@@ -1,6 +1,13 @@
 import { Injectable } from '@angular/core';
-import { jwtDecode } from 'jwt-decode';
 import { JwtPayload } from '../models/auth.models';
+
+// Tipo mínimo para datos de usuario almacenados
+interface StoredUser {
+  usuarioId?: number;
+  nombreCompleto?: string;
+  email?: string;
+  [key: string]: any;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -10,25 +17,45 @@ export class TokenService {
   private readonly EXPIRATION_KEY = 'honeybalance_token_exp';
   private readonly USER_KEY = 'honeybalance_user';
 
+  // Caché en memoria (reduce accesos a localStorage)
+  private cachedUser?: StoredUser | null;
+  private cachedToken?: string | null;
+  private cachedExpiration?: string | null;
+
   constructor() {}
 
   // Guardar token y datos del usuario
-  setToken(token: string, expiresAt: string, user: any): void {
-    localStorage.setItem(this.TOKEN_KEY, token);
-    localStorage.setItem(this.EXPIRATION_KEY, expiresAt);
-    localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+  setToken(token: string, expiresAt: string, user: StoredUser): void {
+    try {
+      localStorage.setItem(this.TOKEN_KEY, token);
+      localStorage.setItem(this.EXPIRATION_KEY, expiresAt);
+      localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+      this.cachedToken = token;
+      this.cachedExpiration = expiresAt;
+      this.cachedUser = user;
+    } catch {
+      // Silencioso; en modo privado puede fallar localStorage
+    }
   }
 
   // Obtener token
   getToken(): string | null {
-    return localStorage.getItem(this.TOKEN_KEY);
+    if (this.cachedToken !== undefined) return this.cachedToken;
+    const t = typeof localStorage !== 'undefined' ? localStorage.getItem(this.TOKEN_KEY) : null;
+    this.cachedToken = t;
+    return t;
   }
 
   // Eliminar token y datos del usuario
   removeToken(): void {
-    localStorage.removeItem(this.TOKEN_KEY);
-    localStorage.removeItem(this.EXPIRATION_KEY);
-    localStorage.removeItem(this.USER_KEY);
+    try {
+      localStorage.removeItem(this.TOKEN_KEY);
+      localStorage.removeItem(this.EXPIRATION_KEY);
+      localStorage.removeItem(this.USER_KEY);
+    } catch {}
+    this.cachedToken = null;
+    this.cachedExpiration = null;
+    this.cachedUser = null;
   }
 
   // Verificar si el token existe
@@ -40,39 +67,95 @@ export class TokenService {
   decodeToken(): JwtPayload | null {
     const token = this.getToken();
     if (!token) return null;
-
     try {
-      return jwtDecode<JwtPayload>(token);
-    } catch (error) {
-      console.error('Error al decodificar token:', error);
+      const parts = token.split('.');
+      if (parts.length < 2) return null;
+      const payload = parts[1];
+      const json = this.base64UrlDecode(payload);
+      return JSON.parse(json) as JwtPayload;
+    } catch {
       return null;
+    }
+  }
+
+  private base64UrlDecode(str: string): string {
+    // Reemplazar caracteres URL-safe
+    str = str.replace(/-/g, '+').replace(/_/g, '/');
+    // Añadir padding si falta
+    const pad = str.length % 4;
+    if (pad) {
+      str += '='.repeat(4 - pad);
+    }
+    try {
+      return decodeURIComponent(
+        atob(str)
+          .split('')
+          .map((c) => '%' + c.charCodeAt(0).toString(16).padStart(2, '0'))
+          .join('')
+      );
+    } catch {
+      return '';
     }
   }
 
   // Verificar si el token está expirado
   isTokenExpired(): boolean {
-    const expirationDate = localStorage.getItem(this.EXPIRATION_KEY);
+    const expirationDate = this.getExpirationRaw();
     if (!expirationDate) return true;
+    const now = Date.now();
+    const exp = Date.parse(expirationDate);
+    if (isNaN(exp)) return true;
+    return now >= exp;
+  }
 
-    const now = new Date();
-    const expDate = new Date(expirationDate);
-    return now >= expDate;
+  // Obtener la fecha de expiración como Date
+  getExpirationDate(): Date | null {
+    const raw = this.getExpirationRaw();
+    if (!raw) return null;
+    const exp = Date.parse(raw);
+    if (isNaN(exp)) return null;
+    return new Date(exp);
+  }
+
+  // Segundos restantes para la expiración (negativo si expirado)
+  getRemainingSeconds(): number {
+    const exp = this.getExpirationDate();
+    if (!exp) return 0;
+    return Math.floor((exp.getTime() - Date.now()) / 1000);
+  }
+
+  private getExpirationRaw(): string | null {
+    if (this.cachedExpiration !== undefined) return this.cachedExpiration;
+    const e = typeof localStorage !== 'undefined' ? localStorage.getItem(this.EXPIRATION_KEY) : null;
+    this.cachedExpiration = e;
+    return e;
   }
 
   // Obtener información del usuario guardada
-  getUserInfo(): any {
-    const userStr = localStorage.getItem(this.USER_KEY);
-    if (!userStr) return null;
-
+  getUserInfo(): StoredUser | null {
+    if (this.cachedUser !== undefined) return this.cachedUser || null;
+    const userStr = typeof localStorage !== 'undefined' ? localStorage.getItem(this.USER_KEY) : null;
+    if (!userStr) {
+      this.cachedUser = null;
+      return null;
+    }
     try {
-      return JSON.parse(userStr);
+      const parsed = JSON.parse(userStr) as StoredUser;
+      this.cachedUser = parsed;
+      return parsed;
     } catch {
+      this.cachedUser = null;
       return null;
     }
   }
 
   // Verificar si el token es válido
   isTokenValid(): boolean {
-    return this.hasToken() && !this.isTokenExpired();
+    const valid = this.hasToken() && !this.isTokenExpired();
+    if (!valid && this.hasToken()) {
+      // Limpieza defensiva si expiró
+      this.removeToken();
+    }
+    return valid;
   }
 }
