@@ -22,79 +22,56 @@
       >
         <!-- Icono -->
         <div
-          class="w-14 h-14 rounded-xl mb-5 flex items-center justify-center icon-container"
-          [style.background-color]="reason.color + '30'"
+          class="rounded-xl mb-5 flex items-center justify-center icon-container w-24 h-24 overflow-hidden p-0"
+          style="background-color:transparent"
         >
-          <!-- Zap Icon -->
-          <svg
+          <!-- Zap Icon (easy to use animation) -->
+          <dotlottie-player
             *ngIf="reason.icon === 'zap'"
-            xmlns="http://www.w3.org/2000/svg"
-            width="28"
-            height="28"
-            viewBox="0 0 24 24"
-            fill="none"
-            [attr.stroke]="reason.color"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path
-              d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"
-            />
-          </svg>
+            src="/assets/animation/easy%20to%20use.lottie"
+            background="transparent"
+            speed="1"
+            loop
+            autoplay
+            class="w-24 h-24"
+            style="width:6rem;height:6rem;transform:scale(1.25);transform-origin:center;"
+          ></dotlottie-player>
 
-          <!-- Dollar Sign Icon -->
-          <svg
+          <!-- Dollar Sign Icon (free animation) -->
+          <dotlottie-player
             *ngIf="reason.icon === 'dollar-sign'"
-            xmlns="http://www.w3.org/2000/svg"
-            width="28"
-            height="28"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <line [attr.stroke]="reason.color" x1="12" x2="12" y1="2" y2="22" />
-            <path
-              [attr.stroke]="reason.color"
-              d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"
-            />
-          </svg>
+            src="/assets/animation/free.lottie"
+            background="transparent"
+            speed="1"
+            loop
+            autoplay
+            class="w-24 h-24"
+            style="width:6rem;height:6rem;transform:scale(1.25);transform-origin:center;"
+          ></dotlottie-player>
 
-          <!-- Smartphone Icon -->
-          <svg
+          <!-- Smartphone Icon (view animation) -->
+          <dotlottie-player
             *ngIf="reason.icon === 'smartphone'"
-            xmlns="http://www.w3.org/2000/svg"
-            width="28"
-            height="28"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <rect [attr.stroke]="reason.color" width="14" height="20" x="5" y="2" rx="2" ry="2" />
-            <path [attr.stroke]="reason.color" d="M12 18h.01" />
-          </svg>
+            src="/assets/animation/view.lottie"
+            background="transparent"
+            speed="1"
+            loop
+            autoplay
+            class="w-24 h-24"
+            style="width:6rem;height:6rem;transform:scale(1.25);transform-origin:center;"
+          ></dotlottie-player>
 
-          <!-- Heart Icon -->
-          <svg
+          <!-- Heart Icon (intuitive design animation, enlarged, no container bg) -->
+          <dotlottie-player
             *ngIf="reason.icon === 'heart'"
-            xmlns="http://www.w3.org/2000/svg"
-            width="28"
-            height="28"
-            viewBox="0 0 24 24"
-            fill="none"
-            [attr.stroke]="reason.color"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path
-              d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
-            />
-          </svg>
+            src="/assets/animation/intuitive%20design.lottie"
+            background="transparent"
+            speed="1"
+            loop
+            autoplay
+            class="w-24 h-24"
+            style="width:6rem;height:6rem;transform:scale(1.25);transform-origin:center;"
+          ></dotlottie-player>
         </div>
 
         <!-- Título -->

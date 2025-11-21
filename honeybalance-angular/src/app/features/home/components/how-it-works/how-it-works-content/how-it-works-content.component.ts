@@ -24,20 +24,20 @@ export class HowItWorksContentComponent implements AfterViewInit {
   steps: Step[] = [
     {
       step: '01',
-      icon: 'user-plus',
+      icon: 'user',
       title: 'Crea tu cuenta',
       description: 'Regístrate en segundos sin necesidad de tarjeta de crédito ni datos complejos.',
     },
     {
       step: '02',
-      icon: 'pen-tool',
+      icon: 'register',
       title: 'Registra tus movimientos',
       description:
         'Añade ventas, gastos e inventario de forma rápida con nuestra interfaz intuitiva.',
     },
     {
       step: '03',
-      icon: 'bar-chart-3',
+      icon: 'view',
       title: 'Visualiza tus resultados',
       description: 'Accede a reportes claros que te ayuden a tomar mejores decisiones de negocio.',
     },

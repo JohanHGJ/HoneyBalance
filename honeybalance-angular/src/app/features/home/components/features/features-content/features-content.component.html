@@ -30,7 +30,7 @@
           <!-- Trending Up con Lottie -->
           <dotlottie-player
             *ngIf="feature.icon === 'trending-up'"
-            src="/assets/animation/dinero.lottie"
+            src="/assets/animation/Money.lottie"
             background="transparent"
             speed="1"
             loop
@@ -39,44 +39,29 @@
             style="width:3rem;height:3rem"
           ></dotlottie-player>
 
-          <!-- Receipt Icon -->
-          <svg
+          <!-- Receipt Icon (wallet animation) -->
+          <dotlottie-player
             *ngIf="feature.icon === 'receipt'"
-            xmlns="http://www.w3.org/2000/svg"
-            width="32"
-            height="32"
-            viewBox="0 0 24 24"
-            fill="none"
-            [attr.stroke]="feature.color"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
-            <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
-            <path d="M12 17.5v-11" />
-          </svg>
+            src="/assets/animation/wallet.lottie"
+            background="transparent"
+            speed="1"
+            loop
+            autoplay
+            class="w-12 h-12"
+            style="width:3rem;height:3rem"
+          ></dotlottie-player>
 
-          <!-- Package Icon -->
-          <svg
+          <!-- Package Icon (inventory animation) -->
+          <dotlottie-player
             *ngIf="feature.icon === 'package'"
-            xmlns="http://www.w3.org/2000/svg"
-            width="32"
-            height="32"
-            viewBox="0 0 24 24"
-            fill="none"
-            [attr.stroke]="feature.color"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="m7.5 4.27 9 5.15" />
-            <path
-              d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"
-            />
-            <path d="m3.3 7 8.7 5 8.7-5" />
-            <path d="M12 22V12" />
-          </svg>
+            src="/assets/animation/inventory.lottie"
+            background="transparent"
+            speed="1"
+            loop
+            autoplay
+            class="w-12 h-12"
+            style="width:3rem;height:3rem"
+          ></dotlottie-player>
         </div>
 
         <!-- Título -->

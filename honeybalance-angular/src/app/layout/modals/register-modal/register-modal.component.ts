@@ -233,6 +233,8 @@ export class RegisterModalComponent {
                 maxWidth: '480px',
                 autoFocus: false,
                 restoreFocus: false,
+                enterAnimationDuration: '400ms',
+                exitAnimationDuration: '400ms',
               });
             }, 300);
           },
