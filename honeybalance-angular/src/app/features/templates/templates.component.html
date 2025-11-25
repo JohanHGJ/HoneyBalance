@@ -1,0 +1,262 @@
+<div class="min-h-screen bg-gradient-to-br from-[#0F0F0F] via-[#1C1C1C] to-[#0F0F0F]">
+  <!-- Header Privado -->
+  <header class="bg-[#111111] border-b border-[#FFD8A9]/15 sticky top-0 z-50 backdrop-blur-lg">
+    <div class="container mx-auto px-4 md:px-8 lg:px-24">
+      <div class="flex items-center justify-between h-20">
+        <!-- Logo + Nombre -->
+        <div class="flex items-center gap-3 cursor-pointer" (click)="goHome()">
+          <app-logo className="w-11 h-11"></app-logo>
+          <span class="font-titulo text-[#FFD8A9] text-lg font-semibold">HoneyBalance</span>
+        </div>
+
+        <!-- Usuario + Acciones -->
+        <div class="flex items-center gap-4">
+          <!-- Botón Dashboard -->
+          <button
+            (click)="goToDashboard()"
+            class="hidden md:flex items-center gap-2 px-4 py-2 bg-[#FFD8A9]/10 rounded-lg border border-[#FFD8A9]/20 hover:bg-[#FFD8A9]/20 transition-all"
+          >
+            <svg
+              class="w-5 h-5 text-[#FFD8A9]"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+              ></path>
+            </svg>
+            <span class="text-[#FFD8A9] font-semibold text-sm">Dashboard</span>
+          </button>
+
+          <!-- Usuario -->
+          @if (user()) {
+          <div
+            class="hidden md:flex items-center gap-2 px-4 py-2 bg-[#FFD8A9]/10 rounded-lg border border-[#FFD8A9]/20"
+          >
+            <svg
+              class="w-5 h-5 text-[#FFD8A9]"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+              ></path>
+            </svg>
+            <span class="text-[#FFD8A9] font-semibold text-sm">{{
+              user().name || user().email
+            }}</span>
+          </div>
+          }
+
+          <!-- Botón Cerrar Sesión -->
+          <button
+            (click)="onLogout()"
+            class="px-6 py-2.5 bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] text-[#0F0F0F] rounded-lg font-semibold hover:shadow-lg hover:shadow-[#FFD8A9]/30 transition-all duration-200 hover:scale-[1.02]"
+          >
+            Cerrar Sesión
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container mx-auto px-4 md:px-8 lg:px-24 py-12">
+    <!-- Page Header -->
+    <div class="mb-8">
+      <h1
+        class="text-4xl md:text-5xl font-bold mb-3 bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent"
+      >
+        Mis Plantillas
+      </h1>
+      <p class="text-[#F9F9F9]/60 text-lg">
+        Gestiona tus plantillas de ingresos y gastos recurrentes
+      </p>
+    </div>
+
+    <!-- Barra de acciones -->
+    <div class="mb-8 flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
+      <!-- Búsqueda -->
+      <div class="relative w-full md:w-96">
+        <input
+          type="text"
+          placeholder="Buscar plantillas..."
+          [value]="searchTerm()"
+          (input)="searchTerm.set($any($event.target).value)"
+          class="w-full px-4 py-3 pl-11 rounded-xl bg-[#1C1C1C]/80 text-[#F9F9F9] placeholder-[#F9F9F9]/30 border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all"
+        />
+        <svg
+          class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#FFD8A9]/50"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+          ></path>
+        </svg>
+      </div>
+
+      <!-- Botón Nueva Plantilla -->
+      <button
+        (click)="openCreateModal()"
+        class="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] text-[#0F0F0F] rounded-xl font-semibold hover:shadow-lg hover:shadow-[#FFD8A9]/30 transition-all duration-200 hover:scale-[1.02] whitespace-nowrap"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 4v16m8-8H4"
+          ></path>
+        </svg>
+        <span>Nueva Plantilla</span>
+      </button>
+    </div>
+
+    <!-- Filtros de categoría -->
+    <div class="mb-8 flex flex-wrap gap-2">
+      <button
+        (click)="selectedCategory.set('all')"
+        [class.active]="selectedCategory() === 'all'"
+        class="category-filter"
+      >
+        Todas
+      </button>
+      @for (cat of categories; track cat.value) {
+      <button
+        (click)="selectedCategory.set(cat.value)"
+        [class.active]="selectedCategory() === cat.value"
+        class="category-filter"
+      >
+        {{ cat.label }}
+      </button>
+      }
+    </div>
+
+    <!-- Loading State -->
+    @if (loading()) {
+    <div class="flex items-center justify-center py-20">
+      <div class="animate-spin rounded-full h-12 w-12 border-4 border-[#FFD8A9]/20 border-t-[#FFD8A9]"></div>
+    </div>
+    }
+
+    <!-- Empty State -->
+    @if (!loading() && isEmpty()) {
+    <div class="empty-state">
+      <div class="empty-state-icon">
+        <svg class="w-24 h-24 text-[#FFD8A9]/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.5"
+            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+          ></path>
+        </svg>
+      </div>
+      <h3 class="text-2xl font-bold text-[#FFD8A9] mb-2">No hay plantillas guardadas</h3>
+      <p class="text-[#F9F9F9]/60 mb-6 max-w-md mx-auto">
+        Crea tu primera plantilla para gestionar tus ingresos y gastos recurrentes de forma más eficiente
+      </p>
+      <button
+        (click)="openCreateModal()"
+        class="inline-flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] text-[#0F0F0F] rounded-xl font-semibold hover:shadow-lg hover:shadow-[#FFD8A9]/30 transition-all duration-200 hover:scale-[1.02]"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 4v16m8-8H4"
+          ></path>
+        </svg>
+        <span>Crear Primera Plantilla</span>
+      </button>
+    </div>
+    }
+
+    <!-- Templates Grid -->
+    @if (!loading() && !isEmpty()) {
+    <div class="templates-grid">
+      @for (template of filteredTemplates; track template.templateId) {
+      <div class="template-card">
+        <!-- Decorative glow -->
+        <div class="template-card-glow" [style.background]="'radial-gradient(circle at top right, ' + getCategoryInfo(template.categoria).color + '15, transparent)'"></div>
+
+        <!-- Card Header -->
+        <div class="template-card-header">
+          <div class="template-category" [style.background-color]="getCategoryInfo(template.categoria).color + '20'" [style.color]="getCategoryInfo(template.categoria).color">
+            <span class="template-category-label">{{ getCategoryInfo(template.categoria).label }}</span>
+          </div>
+          
+          <div class="template-actions">
+            <button
+              (click)="openEditModal(template)"
+              class="template-action-btn"
+              aria-label="Editar plantilla"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                ></path>
+              </svg>
+            </button>
+            <button
+              (click)="openDeleteModal(template)"
+              class="template-action-btn text-[#EF4444]/70 hover:text-[#EF4444]"
+              aria-label="Eliminar plantilla"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                ></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card Content -->
+        <div class="template-card-content">
+          <h3 class="template-name">{{ template.nombre }}</h3>
+          @if (template.descripcion) {
+          <p class="template-description">{{ template.descripcion }}</p>
+          }
+          <div class="template-amount">{{ formatCurrency(template.monto) }}</div>
+        </div>
+
+        <!-- Card Footer -->
+        <div class="template-card-footer">
+          <span class="template-date">
+            Creada: {{ template.fechaCreacion | date: 'dd/MM/yyyy' }}
+          </span>
+          <span
+            class="template-status"
+            [class.active]="template.activo"
+            [class.inactive]="!template.activo"
+          >
+            {{ template.activo ? 'Activa' : 'Inactiva' }}
+          </span>
+        </div>
+      </div>
+      }
+    </div>
+    }
+  </main>
+</div>

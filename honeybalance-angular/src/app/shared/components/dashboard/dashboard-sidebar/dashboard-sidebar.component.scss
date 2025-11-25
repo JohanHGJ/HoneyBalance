@@ -1,0 +1,132 @@
+.sidebar {
+  @apply fixed left-0 top-0 h-screen;
+  @apply bg-[#111111] border-r border-[#FFD8A9]/15;
+  @apply flex flex-col;
+  @apply transition-all duration-300 ease-in-out;
+  @apply z-40;
+  width: 280px;
+
+  &.collapsed {
+    width: 80px;
+  }
+}
+
+.sidebar-header {
+  @apply flex items-center justify-between;
+  @apply px-6 py-5;
+  @apply border-b border-[#FFD8A9]/10;
+}
+
+.sidebar-logo {
+  @apply flex items-center gap-3;
+}
+
+.logo-icon {
+  @apply flex-shrink-0;
+}
+
+.logo-text {
+  @apply text-[#FFD8A9] text-lg font-semibold;
+  @apply transition-opacity duration-200;
+}
+
+.sidebar-toggle {
+  @apply w-8 h-8 rounded-lg;
+  @apply flex items-center justify-center;
+  @apply text-[#FFD8A9]/70 hover:text-[#FFD8A9];
+  @apply hover:bg-[#FFD8A9]/10;
+  @apply transition-all duration-200;
+  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD8A9]/50;
+
+  svg {
+    @apply transition-transform duration-300;
+  }
+}
+
+.sidebar-nav {
+  @apply flex-1 overflow-y-auto overflow-x-hidden;
+  @apply py-4 px-3;
+  @apply space-y-1;
+}
+
+.sidebar-item {
+  @apply flex items-center gap-3;
+  @apply px-4 py-3 rounded-xl;
+  @apply text-[#F9F9F9]/70;
+  @apply hover:bg-[#FFD8A9]/10 hover:text-[#FFD8A9];
+  @apply transition-all duration-200;
+  @apply cursor-pointer;
+  @apply relative;
+  @apply no-underline;
+
+  &.active {
+    @apply bg-gradient-to-r from-[#FFD8A9]/20 to-[#EBA94E]/20;
+    @apply text-[#FFD8A9];
+    @apply shadow-sm shadow-[#FFD8A9]/20;
+
+    &::before {
+      content: '';
+      @apply absolute left-0 top-1/2 -translate-y-1/2;
+      @apply w-1 h-8 rounded-r-full;
+      @apply bg-gradient-to-b from-[#FFD8A9] to-[#EBA94E];
+    }
+  }
+
+  &:hover {
+    @apply scale-[1.02];
+  }
+}
+
+.sidebar-item-icon {
+  @apply flex-shrink-0 w-5 h-5;
+  @apply flex items-center justify-center;
+}
+
+.sidebar-item-label {
+  @apply flex-1 font-medium text-sm;
+  @apply whitespace-nowrap;
+}
+
+.sidebar-item-badge {
+  @apply px-2 py-0.5 rounded-full;
+  @apply bg-[#FFD8A9]/20 text-[#FFD8A9];
+  @apply text-xs font-semibold;
+  @apply flex-shrink-0;
+}
+
+.sidebar-footer {
+  @apply px-3 py-4;
+  @apply border-t border-[#FFD8A9]/10;
+}
+
+.sidebar-logout {
+  @apply text-[#EF4444]/70;
+  @apply hover:bg-[#EF4444]/10 hover:text-[#EF4444];
+
+  &:hover {
+    @apply scale-100;
+  }
+}
+
+/* Scrollbar styles */
+.sidebar-nav {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 216, 169, 0.2) transparent;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 216, 169, 0.2);
+    border-radius: 4px;
+
+    &:hover {
+      background: rgba(255, 216, 169, 0.3);
+    }
+  }
+}

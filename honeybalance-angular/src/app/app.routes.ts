@@ -10,6 +10,17 @@ export const routes: Routes = [
     path: 'dashboard',
     loadComponent: () =>
       import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
-    canActivate: [authGuard], // Proteger ruta con guard
+    canActivate: [authGuard],
+  },
+  {
+    path: 'dashboard/templates',
+    loadComponent: () =>
+      import('./features/templates/templates.component').then((m) => m.TemplatesComponent),
+    canActivate: [authGuard],
+  },
+  // Ruta por defecto - redirigir a home
+  {
+    path: '**',
+    redirectTo: '',
   },
 ];

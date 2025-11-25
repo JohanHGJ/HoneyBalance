@@ -1,0 +1,55 @@
+.transaction-item {
+  @apply flex items-center gap-4;
+  @apply p-4 rounded-xl;
+  @apply bg-[#0F0F0F]/30 border border-[#FFD8A9]/10;
+  @apply hover:bg-[#FFD8A9]/5 hover:border-[#FFD8A9]/20;
+  @apply transition-all duration-200;
+}
+
+.transaction-icon {
+  @apply flex-shrink-0;
+  @apply w-10 h-10 rounded-lg;
+  @apply flex items-center justify-center;
+
+  &.ingreso {
+    @apply bg-green-500/20 text-green-400;
+  }
+
+  &.gasto {
+    @apply bg-red-500/20 text-red-400;
+  }
+}
+
+.transaction-details {
+  @apply flex-1 min-w-0;
+}
+
+.transaction-description {
+  @apply text-[#F9F9F9] font-semibold text-sm mb-1;
+  @apply truncate;
+}
+
+.transaction-meta {
+  @apply flex items-center gap-2 text-xs text-[#F9F9F9]/50;
+}
+
+.transaction-category {
+  @apply truncate;
+}
+
+.transaction-date {
+  @apply flex-shrink-0;
+}
+
+.transaction-amount {
+  @apply flex-shrink-0;
+  @apply font-bold text-lg;
+
+  &.ingreso {
+    @apply text-green-400;
+  }
+
+  &.gasto {
+    @apply text-red-400;
+  }
+}

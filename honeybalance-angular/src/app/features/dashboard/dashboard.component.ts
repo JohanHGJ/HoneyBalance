@@ -1,51 +1,144 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { User } from '../../core/services/api.service';
-import { LogoComponent } from '../../shared/components/logo/logo.component';
+import { DashboardSidebarComponent, SidebarItem } from '../../shared/components/dashboard/dashboard-sidebar/dashboard-sidebar.component';
+import { StatsCardComponent, StatsCardData } from '../../shared/components/dashboard/stats-card/stats-card.component';
+import { TransactionItemComponent, Transaction } from '../../shared/components/dashboard/transaction-item/transaction-item.component';
+import { GoalItemComponent, Goal } from '../../shared/components/dashboard/goal-item/goal-item.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, LogoComponent],
-  template: `
-    <div class="min-h-screen bg-gradient-to-br from-[#0F0F0F] via-[#1C1C1C] to-[#0F0F0F]">
-      <!-- Header Privado (Dashboard) -->
-      <header class="bg-[#111111] border-b border-[#FFD8A9]/15 sticky top-0 z-50">
-        <div class="container mx-auto px-4 md:px-8 lg:px-24">
-          <div class="flex items-center justify-between h-20">
-            <!-- Logo + Nombre -->
-            <div class="flex items-center gap-3 cursor-pointer" (click)="goHome()">
-              <app-logo className="w-11 h-11"></app-logo>
-              <span class="font-titulo text-[#FFD8A9] text-lg font-semibold">HoneyBalance</span>
-            </div>
+  imports: [
+    CommonModule,
+    DashboardSidebarComponent,
+    StatsCardComponent,
+    TransactionItemComponent,
+    GoalItemComponent,
+  ],
+  templateUrl: './dashboard.component.html',
+  styleUrl: './dashboard.component.scss',
+})
+export class DashboardComponent implements OnInit {
+  private authService = inject(AuthService);
+  private router = inject(Router);
 
-            <!-- Usuario + Botón Cerrar Sesión -->
-            <div class="flex items-center gap-4">
-              <!-- Nombre del usuario -->
-              @if (user) {
-              <div
-                class="hidden md:flex items-center gap-2 px-4 py-2 bg-[#FFD8A9]/10 rounded-lg border border-[#FFD8A9]/20"
-              >
-                <svg
-                  class="w-5 h-5 text-[#FFD8A9]"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                  ></path>
-                </svg>
-                <span class="text-[#FFD8A9] font-semibold text-sm">{{
-                  user.name || user.email
-                }}</span>
-              </div>
-              }
+  user = signal<User | null>(null);
+  sidebarCollapsed = signal<boolean>(false);
+
+  // Sidebar items
+  sidebarItems: SidebarItem[] = [
+    { id: 'overview', label: 'Resumen', icon: 'layout-dashboard', route: '/dashboard' },
+    { id: 'templates', label: 'Plantillas', icon: 'file-text', route: '/dashboard/templates' },
+    { id: 'reports', label: 'Reportes', icon: 'bar-chart-2', route: '/dashboard/reports', badge: 3 },
+    { id: 'goals', label: 'Metas', icon: 'target', route: '/dashboard/goals' },
+    { id: 'settings', label: 'Configuración', icon: 'settings', route: '/dashboard/settings' },
+  ];
+
+  // Stats cards data (mock data - reemplazar con datos reales del backend)
+  statsCards: StatsCardData[] = [
+    {
+      title: 'Balance Total',
+      value: '$2,450,000',
+      icon: 'wallet',
+      trend: 12.5,
+      color: '#FFD8A9',
+    },
+    {
+      title: 'Ingresos del Mes',
+      value: '$3,200,000',
+      icon: 'trending-up',
+      trend: 8.2,
+      color: '#4ADE80',
+    },
+    {
+      title: 'Gastos del Mes',
+      value: '$1,750,000',
+      icon: 'trending-down',
+      trend: -3.1,
+      color: '#EF4444',
+    },
+  ];
+
+  // Transacciones recientes (mock data)
+  recentTransactions: Transaction[] = [];
+
+  // Metas de ahorro (mock data)
+  savingsGoals: Goal[] = [
+    {
+      id: 1,
+      nombre: 'Fondo de Emergencia',
+      montoObjetivo: 5000000,
+      montoActual: 3200000,
+      color: '#4ADE80',
+    },
+    {
+      id: 2,
+      nombre: 'Vacaciones 2025',
+      montoObjetivo: 3000000,
+      montoActual: 1500000,
+      color: '#3B82F6',
+    },
+    {
+      id: 3,
+      nombre: 'Nuevo Portátil',
+      montoObjetivo: 2500000,
+      montoActual: 800000,
+      color: '#8B5CF6',
+    },
+  ];
+
+  ngOnInit(): void {
+    // Obtener el usuario actual
+    this.authService.getUser().subscribe({
+      next: (user: any) => {
+        this.user.set(user);
+        if (!user) {
+          // Si no hay usuario, redirigir al home
+          this.router.navigate(['/']);
+        }
+      },
+      error: () => {
+        // En caso de error, redirigir al home
+        this.router.navigate(['/']);
+      },
+    });
+
+    // Cargar datos del dashboard (aquí conectarás con el backend)
+    this.loadDashboardData();
+  }
+
+  loadDashboardData(): void {
+    // TODO: Implementar llamadas al backend para obtener:
+    // - Balance real
+    // - Transacciones recientes
+    // - Estadísticas del mes
+    // - Metas de ahorro
+    
+    // Por ahora, usamos datos mock
+    console.log('📊 Cargando datos del dashboard...');
+  }
+
+  onSidebarToggle(collapsed: boolean): void {
+    this.sidebarCollapsed.set(collapsed);
+  }
+
+  onLogout(): void {
+    this.authService.logout();
+    this.router.navigate(['/']);
+  }
+
+  getInitials(name: string): string {
+    if (!name) return 'U';
+    const parts = name.split(' ');
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return name.substring(0, 2).toUpperCase();
+  }
+}
 
               <!-- Botón Cerrar Sesión -->
               <button

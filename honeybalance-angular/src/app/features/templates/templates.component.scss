@@ -1,0 +1,137 @@
+// Estilos para el componente de Templates
+
+.category-filter {
+  @apply px-4 py-2 rounded-lg;
+  @apply bg-[#1C1C1C]/60 text-[#F9F9F9]/70;
+  @apply border border-[#FFD8A9]/10;
+  @apply hover:bg-[#FFD8A9]/10 hover:text-[#FFD8A9];
+  @apply transition-all duration-200;
+  @apply text-sm font-medium;
+
+  &.active {
+    @apply bg-gradient-to-r from-[#FFD8A9]/20 to-[#EBA94E]/20;
+    @apply text-[#FFD8A9];
+    @apply border-[#FFD8A9]/40;
+    @apply shadow-sm shadow-[#FFD8A9]/20;
+  }
+}
+
+.empty-state {
+  @apply bg-gradient-to-br from-[#1C1C1C]/80 to-[#0F0F0F]/80;
+  @apply backdrop-blur-xl rounded-2xl;
+  @apply border border-[#FFD8A9]/20;
+  @apply p-16 text-center;
+  @apply relative overflow-hidden;
+
+  &::before,
+  &::after {
+    content: '';
+    @apply absolute rounded-full blur-3xl pointer-events-none;
+  }
+
+  &::before {
+    @apply -top-20 -right-20 w-40 h-40;
+    background: rgba(255, 216, 169, 0.1);
+  }
+
+  &::after {
+    @apply -bottom-20 -left-20 w-40 h-40;
+    background: rgba(235, 169, 78, 0.1);
+  }
+}
+
+.empty-state-icon {
+  @apply mb-6 flex items-center justify-center;
+}
+
+.templates-grid {
+  @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6;
+}
+
+.template-card {
+  @apply bg-gradient-to-br from-[#1C1C1C]/90 to-[#0F0F0F]/90;
+  @apply backdrop-blur-xl rounded-2xl;
+  @apply border border-[#FFD8A9]/20;
+  @apply p-6;
+  @apply relative overflow-hidden;
+  @apply transition-all duration-300;
+  @apply hover:border-[#FFD8A9]/40;
+  @apply hover:shadow-lg hover:shadow-[#FFD8A9]/10;
+  @apply hover:scale-[1.02];
+}
+
+.template-card-glow {
+  @apply absolute inset-0 opacity-0;
+  @apply transition-opacity duration-300;
+  @apply pointer-events-none;
+
+  .template-card:hover & {
+    @apply opacity-100;
+  }
+}
+
+.template-card-header {
+  @apply flex items-start justify-between mb-4;
+}
+
+.template-category {
+  @apply px-3 py-1.5 rounded-lg;
+  @apply text-xs font-semibold uppercase tracking-wide;
+  @apply flex items-center gap-1.5;
+}
+
+.template-category-label {
+  @apply inline-block;
+}
+
+.template-actions {
+  @apply flex items-center gap-2;
+}
+
+.template-action-btn {
+  @apply w-8 h-8 rounded-lg;
+  @apply flex items-center justify-center;
+  @apply text-[#F9F9F9]/50 hover:text-[#FFD8A9];
+  @apply hover:bg-[#FFD8A9]/10;
+  @apply transition-all duration-200;
+  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD8A9]/50;
+}
+
+.template-card-content {
+  @apply mb-4;
+}
+
+.template-name {
+  @apply text-xl font-bold text-[#F9F9F9] mb-2;
+}
+
+.template-description {
+  @apply text-sm text-[#F9F9F9]/60 mb-3 line-clamp-2;
+}
+
+.template-amount {
+  @apply text-2xl font-bold;
+  @apply bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent;
+}
+
+.template-card-footer {
+  @apply flex items-center justify-between;
+  @apply pt-4 border-t border-[#FFD8A9]/10;
+}
+
+.template-date {
+  @apply text-xs text-[#F9F9F9]/40;
+}
+
+.template-status {
+  @apply px-2.5 py-1 rounded-full;
+  @apply text-xs font-medium;
+
+  &.active {
+    @apply bg-green-500/20 text-green-400;
+  }
+
+  &.inactive {
+    @apply bg-gray-500/20 text-gray-400;
+  }
+}

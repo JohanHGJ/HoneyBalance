@@ -1,0 +1,118 @@
+// Estilos para el Dashboard principal
+
+.dashboard-layout {
+  @apply min-h-screen;
+  @apply bg-gradient-to-br from-[#0F0F0F] via-[#1C1C1C] to-[#0F0F0F];
+}
+
+.dashboard-main {
+  @apply transition-all duration-300 ease-in-out;
+  margin-left: 280px;
+
+  &.sidebar-collapsed {
+    margin-left: 80px;
+  }
+}
+
+.dashboard-header {
+  @apply bg-[#111111]/80 backdrop-blur-lg;
+  @apply border-b border-[#FFD8A9]/15;
+  @apply sticky top-0 z-30;
+  @apply px-8 py-5;
+}
+
+.dashboard-content {
+  @apply p-8;
+}
+
+.section-title {
+  @apply text-2xl font-bold;
+  @apply bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent;
+  @apply mb-6;
+}
+
+.stats-grid {
+  @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6;
+  @apply mb-8;
+}
+
+.chart-container {
+  @apply bg-gradient-to-br from-[#1C1C1C]/90 to-[#0F0F0F]/90;
+  @apply backdrop-blur-xl rounded-2xl;
+  @apply border border-[#FFD8A9]/20;
+  @apply p-6;
+  @apply relative overflow-hidden;
+}
+
+.chart-placeholder {
+  @apply w-full h-80;
+  @apply flex items-center justify-center;
+  @apply bg-[#0F0F0F]/50 rounded-xl;
+  @apply border-2 border-dashed border-[#FFD8A9]/20;
+  @apply text-[#F9F9F9]/40 text-sm;
+}
+
+.empty-state {
+  @apply bg-gradient-to-br from-[#1C1C1C]/80 to-[#0F0F0F]/80;
+  @apply backdrop-blur-xl rounded-2xl;
+  @apply border border-[#FFD8A9]/20;
+  @apply p-12 text-center;
+  @apply relative overflow-hidden;
+
+  &::before,
+  &::after {
+    content: '';
+    @apply absolute rounded-full blur-3xl pointer-events-none;
+  }
+
+  &::before {
+    @apply -top-20 -right-20 w-40 h-40;
+    background: rgba(255, 216, 169, 0.1);
+  }
+
+  &::after {
+    @apply -bottom-20 -left-20 w-40 h-40;
+    background: rgba(235, 169, 78, 0.1);
+  }
+}
+
+.empty-state-icon {
+  @apply w-20 h-20 mx-auto mb-4;
+  @apply text-[#FFD8A9]/40;
+}
+
+.empty-state-title {
+  @apply text-xl font-bold text-[#FFD8A9] mb-2;
+}
+
+.empty-state-description {
+  @apply text-[#F9F9F9]/60 mb-6 max-w-md mx-auto;
+}
+
+.transactions-list {
+  @apply space-y-3;
+}
+
+.goals-list {
+  @apply space-y-4;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .dashboard-main {
+    margin-left: 0;
+    @apply pt-16;
+
+    &.sidebar-collapsed {
+      margin-left: 0;
+    }
+  }
+
+  .dashboard-content {
+    @apply p-4;
+  }
+
+  .stats-grid {
+    @apply grid-cols-1;
+  }
+}
