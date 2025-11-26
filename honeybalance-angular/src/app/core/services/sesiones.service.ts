@@ -4,6 +4,12 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Sesion } from '../models/api-models';
 
+/**
+ * Servicio para gestión de sesiones de usuario.
+ * NOTA: Este servicio está preparado para uso futuro cuando se implemente
+ * la gestión avanzada de sesiones y tokens de autenticación.
+ * Actualmente no se utiliza en la aplicación.
+ */
 @Injectable({ providedIn: 'root' })
 export class SesionesService {
   private baseUrl = `${environment.apiBase}/sesiones`;

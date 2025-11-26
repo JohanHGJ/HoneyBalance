@@ -4,6 +4,12 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Usuario } from '../models/api-models';
 
+/**
+ * Servicio para gestión de usuarios del sistema.
+ * NOTA: Este servicio está preparado para uso futuro cuando se implemente
+ * la funcionalidad de administración de usuarios y perfiles.
+ * Actualmente no se utiliza en la aplicación.
+ */
 @Injectable({ providedIn: 'root' })
 export class UsuariosService {
   private baseUrl = `${environment.apiBase}/usuarios`;
