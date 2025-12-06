@@ -1,3 +1,4 @@
+/*
 import { Component, inject, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -25,14 +26,14 @@ import { trigger, state, style, transition, animate } from '@angular/animations'
       [@fadeScale]="closing ? 'out' : 'in'"
       class="relative p-8 bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl border border-[#EF4444]/30 shadow-2xl"
     >
-      <!-- Close button -->
+      <!-- Close (X) button - mismo estilo que Login/Register -->
       <button
         type="button"
         (click)="close()"
         aria-label="Cerrar"
-        class="absolute top-4 right-4 w-8 h-8 rounded-lg text-[#F9F9F9]/70 hover:text-[#EF4444] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center text-xl"
+        class="absolute top-2 right-2 w-7 h-7 rounded-lg text-[#F9F9F9]/70 text-[20px] hover:text-[#EF4444] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center"
       >
-        ×
+        x
       </button>
 
       <!-- Decorative glow effects -->
@@ -157,3 +158,4 @@ export class DeleteTemplateModalComponent {
     }).format(amount);
   }
 }
+*/

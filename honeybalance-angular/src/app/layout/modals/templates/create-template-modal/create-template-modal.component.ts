@@ -1,220 +1,72 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { TemplatesService } from '../../../../core/services/templates.service';
-import { TEMPLATE_CATEGORIES, TemplateCategory } from '../../../../core/models/template.models';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { trigger, state, style, transition, animate } from '@angular/animations';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+
+type FieldType = 'texto' | 'número' | 'fecha' | 'opciones';
+type NewField = { id: number; nombre: string; tipo: FieldType; obligatorio: boolean; opciones?: string };
 
 @Component({
   selector: 'app-create-template-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatDialogModule],
+  imports: [CommonModule, FormsModule],
   animations: [
     trigger('fadeScale', [
       state('in', style({ opacity: 1, transform: 'scale(1)' })),
-      state('out', style({ opacity: 0, transform: 'scale(0.92)' })),
-      transition('void => in', [
-        style({ opacity: 0, transform: 'scale(0.92)' }),
-        animate('400ms ease-in-out'),
-      ]),
-      transition('in => out', [animate('400ms ease-in-out')]),
+      transition('void => in', [style({ opacity: 0, transform: 'scale(0.95)' }), animate('200ms ease-out')]),
+      transition('in => void', [animate('160ms ease-in', style({ opacity: 0, transform: 'scale(0.95)' }))]),
     ]),
   ],
-  template: `
-    <div
-      [@fadeScale]="closing ? 'out' : 'in'"
-      class="relative p-8 bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl border border-[#FFD8A9]/20 shadow-2xl max-h-[90vh] overflow-y-auto"
-    >
-      <!-- Close button -->
-      <button
-        type="button"
-        (click)="close()"
-        aria-label="Cerrar"
-        class="absolute top-4 right-4 w-8 h-8 rounded-lg text-[#F9F9F9]/70 hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center text-xl"
-      >
-        ×
-      </button>
-
-      <!-- Decorative glow effects -->
-      <div
-        class="absolute -top-20 -right-20 w-40 h-40 bg-[#FFD8A9]/10 rounded-full blur-3xl pointer-events-none"
-      ></div>
-      <div
-        class="absolute -bottom-20 -left-20 w-40 h-40 bg-[#EBA94E]/10 rounded-full blur-3xl pointer-events-none"
-      ></div>
-
-      <div class="relative">
-        <h2
-          class="text-3xl font-bold mb-2 bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent"
-        >
-          Nueva Plantilla
-        </h2>
-        <p class="text-[#F9F9F9]/60 mb-6 text-sm">
-          Crea una plantilla para registrar ingresos y gastos recurrentes
-        </p>
-
-        <form [formGroup]="templateForm" (ngSubmit)="onSubmit()" class="space-y-5">
-          <!-- Nombre -->
-          <div>
-            <label class="block text-sm font-medium mb-2 text-[#FFD8A9]/90">Nombre</label>
-            <input
-              type="text"
-              formControlName="nombre"
-              placeholder="Ej: Salario mensual, Arriendo, Supermercado..."
-              class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] placeholder-[#F9F9F9]/30 border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm"
-            />
-            @if (nombre?.invalid && (nombre?.dirty || nombre?.touched)) {
-            <p class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1">
-              <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
-              El nombre es requerido
-            </p>
-            }
-          </div>
-
-          <!-- Categoría -->
-          <div>
-            <label class="block text-sm font-medium mb-2 text-[#FFD8A9]/90">Categoría</label>
-            <select
-              formControlName="categoria"
-              class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm"
-            >
-              <option value="" disabled>Selecciona una categoría</option>
-              @for (cat of categories; track cat.value) {
-              <option [value]="cat.value">{{ cat.label }}</option>
-              }
-            </select>
-            @if (categoria?.invalid && (categoria?.dirty || categoria?.touched)) {
-            <p class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1">
-              <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
-              Selecciona una categoría
-            </p>
-            }
-          </div>
-
-          <!-- Monto -->
-          <div>
-            <label class="block text-sm font-medium mb-2 text-[#FFD8A9]/90">Monto (COP)</label>
-            <div class="relative">
-              <span
-                class="absolute left-4 top-1/2 -translate-y-1/2 text-[#FFD8A9]/60 font-semibold"
-              >
-                $
-              </span>
-              <input
-                type="number"
-                formControlName="monto"
-                placeholder="0"
-                min="0"
-                step="1000"
-                class="w-full px-4 py-3 pl-8 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] placeholder-[#F9F9F9]/30 border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm"
-              />
-            </div>
-            @if (monto?.invalid && (monto?.dirty || monto?.touched)) {
-            <p class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1">
-              <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
-              Ingresa un monto válido
-            </p>
-            }
-          </div>
-
-          <!-- Descripción (opcional) -->
-          <div>
-            <label class="block text-sm font-medium mb-2 text-[#FFD8A9]/90">
-              Descripción (opcional)
-            </label>
-            <textarea
-              formControlName="descripcion"
-              rows="3"
-              placeholder="Agrega notas o detalles adicionales..."
-              class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] placeholder-[#F9F9F9]/30 border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm resize-none"
-            ></textarea>
-          </div>
-
-          <!-- Botones -->
-          <div class="flex gap-3 pt-4">
-            <button
-              type="button"
-              (click)="close()"
-              class="flex-1 px-6 py-3 rounded-xl border border-[#FFD8A9]/30 text-[#F9F9F9] hover:bg-[#FFD8A9]/10 transition-all font-medium"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              [disabled]="isSubmitting || templateForm.invalid"
-              class="flex-1 px-6 py-3 rounded-xl bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] text-[#0F0F0F] font-semibold hover:shadow-lg hover:shadow-[#FFD8A9]/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {{ isSubmitting ? 'Creando...' : 'Crear Plantilla' }}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  `,
-  styles: [
-    `
-      select option {
-        background-color: #0f0f0f;
-        color: #f9f9f9;
-      }
-    `,
-  ],
+  templateUrl: './create-template-modal.component.html',
+  styleUrl: './create-template-modal.component.scss',
 })
 export class CreateTemplateModalComponent {
-  private fb = inject(FormBuilder);
-  private dialogRef = inject(MatDialogRef<CreateTemplateModalComponent>);
-  private templatesService = inject(TemplatesService);
+  @Output() close = new EventEmitter<void>();
+  @Output() create = new EventEmitter<{ nombre: string; categoria: string; descripcion?: string; campos: { id: string; label: string; type: 'text' | 'number' | 'date'; value?: any }[] }>();
 
-  closing = false;
-  isSubmitting = false;
-  categories = TEMPLATE_CATEGORIES;
+  visible = true;
 
-  templateForm = this.fb.group({
-    nombre: ['', [Validators.required, Validators.minLength(3)]],
-    categoria: ['', Validators.required],
-    monto: [0, [Validators.required, Validators.min(1)]],
-    descripcion: [''],
-  });
+  // Campos obligatorios (no se pueden eliminar)
+  nombrePlantilla = '';
+  descripcion = '';
+  colorSeleccionado = '#FFD8A9';
 
-  get nombre() {
-    return this.templateForm.get('nombre');
-  }
-  get categoria() {
-    return this.templateForm.get('categoria');
-  }
-  get monto() {
-    return this.templateForm.get('monto');
-  }
+  campoNombre = 'Nombre';
+  campoCategoria = 'Categoría';
+  campoTipo = 'Tipo';
 
-  onSubmit(): void {
-    if (this.templateForm.invalid || this.isSubmitting) return;
+  tipoDato: FieldType = 'texto';
 
-    this.isSubmitting = true;
-    const formValue = this.templateForm.value;
+  colores: string[] = ['#FFD8A9', '#9FE8C9', '#A6E2FF', '#D7B3FF', '#F9C27A'];
 
-    this.templatesService
-      .createTemplate({
-        nombre: formValue.nombre!,
-        categoria: formValue.categoria as TemplateCategory,
-        monto: Number(formValue.monto!),
-        descripcion: formValue.descripcion || undefined,
-      })
-      .subscribe({
-        next: () => {
-          this.isSubmitting = false;
-          this.dialogRef.close(true);
-        },
-        error: () => {
-          this.isSubmitting = false;
-        },
-      });
+  campos: NewField[] = [];
+  seq = 1;
+
+  agregarCampo(): void {
+    this.campos.push({ id: this.seq++, nombre: '', tipo: 'texto', obligatorio: false, opciones: '' });
   }
 
-  close(): void {
-    this.closing = true;
-    setTimeout(() => {
-      this.dialogRef.close(false);
-    }, 300);
+  eliminarCampo(id: number): void {
+    this.campos = this.campos.filter(c => c.id !== id);
+  }
+
+  onCancel(): void { this.close.emit(); }
+  onCreate(): void {
+    const campos = this.campos.map((c, idx) => {
+      const typeMap: Record<FieldType, 'text'|'number'|'date'> = { texto: 'text', número: 'number', fecha: 'date', opciones: 'text' };
+      return {
+        id: String(idx + 1),
+        label: c.nombre || `Campo ${idx + 1}`,
+        type: typeMap[c.tipo],
+        value: c.tipo === 'opciones' ? (c.opciones || '') : undefined,
+      };
+    });
+    this.create.emit({
+      nombre: this.nombrePlantilla || 'Plantilla sin nombre',
+      categoria: 'Personalizada',
+      descripcion: this.descripcion || '',
+      campos,
+    });
   }
 }
+// Modal de creación de plantilla eliminado

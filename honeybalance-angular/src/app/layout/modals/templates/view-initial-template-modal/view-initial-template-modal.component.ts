@@ -1,0 +1,180 @@
+import { Component, input, output } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Template } from '../../../../core/models/template.models';
+
+@Component({
+  selector: 'app-view-initial-template-modal',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+  <div class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn" (click)="close.emit()">
+    <div class="bg-[#1a1a1a] border border-white/5 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden animate-scaleIn" (click)="$event.stopPropagation()">
+      
+      <!-- Header -->
+      <div class="flex items-center justify-between p-6 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-[#FFD8A9]/10 border border-[#FFD8A9]/20 flex items-center justify-center">
+            <svg class="w-6 h-6 text-[#FFD8A9]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-xl font-semibold text-white">{{ template()?.title }}</h2>
+            <p class="text-sm text-gray-400">{{ template()?.category }}</p>
+          </div>
+        </div>
+        <button 
+          class="w-10 h-10 rounded-xl bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white hover:rotate-90 transition-all duration-200 flex items-center justify-center"
+          (click)="close.emit()">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Content -->
+      <div class="p-6 overflow-y-auto max-h-[calc(90vh-200px)] custom-scrollbar">
+        
+        @if (template()?.description) {
+          <div class="mb-6">
+            <h3 class="text-sm font-medium text-gray-400 mb-2">Descripción</h3>
+            <p class="text-white text-base leading-relaxed">{{ template()?.description }}</p>
+          </div>
+        }
+
+        @if (template()?.fields && template()!.fields!.length > 0) {
+          <div class="mb-6">
+            <h3 class="text-sm font-medium text-gray-400 mb-3">Campos de la plantilla</h3>
+            <div class="space-y-3">
+              @for (field of template()?.fields; track field.id) {
+                <div class="bg-[#252525] rounded-xl p-4 border border-white/5">
+                  <div class="flex items-start justify-between">
+                    <div class="flex-1">
+                      <div class="flex items-center gap-2 mb-1">
+                        <h4 class="text-white font-medium">{{ field.name }}</h4>
+                        @if (field.required) {
+                          <span class="px-2 py-0.5 text-xs rounded-full bg-red-500/20 text-red-400 border border-red-500/30">
+                            Requerido
+                          </span>
+                        }
+                      </div>
+                      <p class="text-sm text-gray-400 capitalize">Tipo: {{ getFieldTypeLabel(field.type) }}</p>
+                    </div>
+                    <div class="w-8 h-8 rounded-lg bg-[#FFD8A9]/10 border border-[#FFD8A9]/20 flex items-center justify-center flex-shrink-0">
+                      <svg class="w-4 h-4 text-[#FFD8A9]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        @switch (field.type) {
+                          @case ('text') {
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                          }
+                          @case ('number') {
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"></path>
+                          }
+                          @case ('date') {
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                          }
+                          @case ('boolean') {
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                          }
+                          @case ('category') {
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                          }
+                          @case ('options') {
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                          }
+                        }
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <div class="bg-[#FFD8A9]/5 border border-[#FFD8A9]/20 rounded-xl p-4">
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-[#FFD8A9] flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <p class="text-sm text-gray-300 leading-relaxed">
+              Esta es una plantilla inicial de HoneyBalance. Puedes usarla directamente o crear una plantilla personalizada basada en esta estructura.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="flex items-center justify-end gap-3 p-6 border-t border-white/10 bg-gradient-to-t from-white/5 to-transparent">
+        <button 
+          type="button" 
+          class="px-6 py-3 rounded-xl bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white active:scale-95 transition-all duration-200 font-medium"
+          (click)="close.emit()">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+  `,
+  styles: [`
+    .animate-fadeIn {
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .animate-scaleIn {
+      animation: scaleIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+  `]
+})
+export class ViewInitialTemplateModalComponent {
+  template = input<Template | null>(null);
+  close = output<void>();
+
+  getFieldTypeLabel(type: string): string {
+    const labels: Record<string, string> = {
+      text: 'Texto',
+      number: 'Número',
+      date: 'Fecha',
+      boolean: 'Sí/No',
+      category: 'Categoría',
+      options: 'Opciones'
+    };
+    return labels[type] || type;
+  }
+}

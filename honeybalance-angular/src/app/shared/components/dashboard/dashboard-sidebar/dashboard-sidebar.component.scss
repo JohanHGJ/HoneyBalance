@@ -26,7 +26,8 @@
 }
 
 .logo-text {
-  @apply text-[#FFD8A9] text-lg font-semibold;
+  font-family: 'Titulo';
+  @apply text-[#FFD8A9] text-[16px];
   @apply transition-opacity duration-200;
 }
 
@@ -41,6 +42,24 @@
   svg {
     @apply transition-transform duration-300;
   }
+}
+
+/* Cuando el sidebar está colapsado, ocultar el toggle del header
+   y usar un botón flotante para evitar solaparse con el logo */
+.sidebar.collapsed .sidebar-toggle {
+  display: none;
+}
+
+.sidebar-toggle-fab {
+  @apply w-9 h-9 rounded-full;
+  @apply flex items-center justify-center;
+  @apply bg-[#FFD8A9]/15 text-[#FFD8A9];
+  @apply hover:bg-[#FFD8A9]/25 hover:text-[#FFD8A9];
+  @apply transition-all duration-200 shadow-md;
+  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD8A9]/50;
+  position: absolute;
+  right: -14px;
+  top: 56px; /* justo bajo el header, evita el logo */
 }
 
 .sidebar-nav {
@@ -78,7 +97,7 @@
 }
 
 .sidebar-item-icon {
-  @apply flex-shrink-0 w-5 h-5;
+  @apply flex-shrink-0 w-6 h-6;
   @apply flex items-center justify-center;
 }
 

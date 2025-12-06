@@ -18,6 +18,12 @@ export const routes: Routes = [
       import('./features/templates/templates.component').then((m) => m.TemplatesComponent),
     canActivate: [authGuard],
   },
+  {
+    path: 'dashboard/settings',
+    loadComponent: () =>
+      import('./features/settings/settings.component').then((m) => m.SettingsComponent),
+    canActivate: [authGuard],
+  },
   // Ruta por defecto - redirigir a home
   {
     path: '**',

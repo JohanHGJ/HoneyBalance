@@ -1,12 +1,8 @@
 import { Injectable, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import {
-  Template,
-  CreateTemplateRequest,
-  UpdateTemplateRequest,
-} from '../models/template.models';
+// Tipos de plantilla eliminados
 import { ToastService } from './toast.service';
 
 @Injectable({
@@ -16,7 +12,7 @@ export class TemplatesService {
   private readonly API_URL = `${environment.apiBase}/templates`;
 
   // Signals para estado reactivo
-  private templatesSignal = signal<Template[]>([]);
+  private templatesSignal = signal<any[]>([]);
   private loadingSignal = signal<boolean>(false);
   private errorSignal = signal<string | null>(null);
 
@@ -40,14 +36,14 @@ export class TemplatesService {
   /**
    * Obtener todas las plantillas del usuario autenticado
    */
-  getTemplates(): Observable<Template[]> {
+  getTemplates(): any {
     this.loadingSignal.set(true);
     this.errorSignal.set(null);
 
-    return this.http.get<Template[]>(this.API_URL).pipe(
+    return this.http.get<any[]>(this.API_URL).pipe(
       tap({
         next: (templates) => {
-          this.templatesSignal.set(templates);
+          this.templatesSignal.set(templates as any[]);
           this.loadingSignal.set(false);
         },
         error: (error) => {
@@ -62,17 +58,17 @@ export class TemplatesService {
   /**
    * Obtener plantilla por ID
    */
-  getTemplateById(id: number): Observable<Template> {
-    return this.http.get<Template>(`${this.API_URL}/${id}`);
+  getTemplateById(id: number): any {
+    return this.http.get(`${this.API_URL}/${id}`);
   }
 
   /**
    * Crear nueva plantilla
    */
-  createTemplate(data: CreateTemplateRequest): Observable<Template> {
+  createTemplate(data: any): any {
     this.loadingSignal.set(true);
 
-    return this.http.post<Template>(this.API_URL, data).pipe(
+    return this.http.post(this.API_URL, data).pipe(
       tap({
         next: (newTemplate) => {
           // Agregar al estado local
@@ -91,10 +87,10 @@ export class TemplatesService {
   /**
    * Actualizar plantilla existente
    */
-  updateTemplate(id: number, data: UpdateTemplateRequest): Observable<Template> {
+  updateTemplate(id: number, data: any): any {
     this.loadingSignal.set(true);
 
-    return this.http.put<Template>(`${this.API_URL}/${id}`, data).pipe(
+    return this.http.put(`${this.API_URL}/${id}`, data).pipe(
       tap({
         next: (updatedTemplate) => {
           // Actualizar en el estado local
@@ -115,10 +111,10 @@ export class TemplatesService {
   /**
    * Eliminar plantilla
    */
-  deleteTemplate(id: number): Observable<void> {
+  deleteTemplate(id: number): any {
     this.loadingSignal.set(true);
 
-    return this.http.delete<void>(`${this.API_URL}/${id}`).pipe(
+    return this.http.delete(`${this.API_URL}/${id}`).pipe(
       tap({
         next: () => {
           // Remover del estado local
@@ -139,7 +135,7 @@ export class TemplatesService {
   /**
    * Activar/desactivar plantilla
    */
-  toggleTemplateStatus(id: number, active: boolean): Observable<Template> {
+  toggleTemplateStatus(id: number, active: boolean): any {
     return this.updateTemplate(id, { activo: active });
   }
 

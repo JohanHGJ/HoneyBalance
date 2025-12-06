@@ -52,6 +52,20 @@
   @apply text-[#F9F9F9]/40 text-sm;
 }
 
+/* ApexCharts dark theme tweaks */
+.apexcharts-tooltip {
+  background: #0f0f0f !important;
+  border: 1px solid rgba(255, 216, 169, 0.2) !important;
+  color: #f9f9f9 !important;
+}
+.apexcharts-legend-text {
+  color: #ffd8a9 !important;
+}
+.apexcharts-datalabel-label,
+.apexcharts-datalabel-value {
+  fill: #ffd8a9 !important;
+}
+
 .empty-state {
   @apply bg-gradient-to-br from-[#1C1C1C]/80 to-[#0F0F0F]/80;
   @apply backdrop-blur-xl rounded-2xl;

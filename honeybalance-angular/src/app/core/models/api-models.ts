@@ -31,3 +31,17 @@ export interface MensajeContacto {
   mensaje: string;
   fechaEnvio?: string;
 }
+
+// Estadísticas mensuales (según API /api/estadisticasMensuales)
+export interface EstadisticaMensual {
+  estadisticaId?: number;
+  usuarioId: number;
+  anio: number;
+  mes: number; // 1-12
+  totalIngresos?: number;
+  totalGastos?: number;
+  numTransacciones?: number;
+  categoriaMayorGastoId?: number;
+  montoMayorGasto?: number;
+  fechaCalculo?: string;
+}

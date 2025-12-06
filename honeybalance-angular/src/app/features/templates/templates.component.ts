@@ -1,3 +1,242 @@
+import { Component, signal, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { DashboardSidebarComponent, SidebarItem } from '../../shared/components/dashboard/dashboard-sidebar/dashboard-sidebar.component';
+import { TemplatesStoreService } from '../../core/services/templates-store.service';
+import { AuthService } from '../../core/services/auth.service';
+import { Template, CustomTemplate, CustomTemplateUse } from '../../core/models/template.models';
+import { UseCustomTemplateModalComponent } from '../../layout/modals/templates/use-custom-template-modal/use-custom-template-modal.component';
+import { ViewAllUsesModalComponent } from '../../layout/modals/templates/view-all-uses-modal/view-all-uses-modal.component';
+import { EditCustomTemplateModalComponent } from '../../layout/modals/templates/edit-custom-template-modal/edit-custom-template-modal.component';
+import { DeleteCustomTemplateModalComponent } from '../../layout/modals/templates/delete-custom-template-modal/delete-custom-template-modal.component';
+import { EditCustomTemplateUseModalComponent } from '../../layout/modals/templates/edit-custom-template-use-modal/edit-custom-template-use-modal.component';
+import { ViewInitialTemplateModalComponent } from '../../layout/modals/templates/view-initial-template-modal/view-initial-template-modal.component';
+import { CreateCustomTemplateModalComponent } from '../../layout/modals/templates/create-custom-template-modal/create-custom-template-modal.component';
+
+@Component({
+  selector: 'app-templates',
+  standalone: true,
+  imports: [CommonModule, DashboardSidebarComponent, CreateCustomTemplateModalComponent, UseCustomTemplateModalComponent, ViewAllUsesModalComponent, EditCustomTemplateModalComponent, DeleteCustomTemplateModalComponent, EditCustomTemplateUseModalComponent, ViewInitialTemplateModalComponent],
+  templateUrl: './templates.component.html',
+  styleUrl: './templates.component.scss',
+})
+export class TemplatesComponent {
+  private store = inject(TemplatesStoreService);
+  private authService = inject(AuthService);
+  
+  onLogout(): void {
+    this.authService.logout();
+  }
+
+  sidebarCollapsed = signal<boolean>(false);
+  sidebarItems: SidebarItem[] = [
+    { id: 'overview', label: 'Dashboard', icon: 'layout-dashboard', route: '/dashboard' },
+    { id: 'templates', label: 'Plantillas', icon: 'file-text', route: '/dashboard/templates' },
+    { id: 'settings', label: 'Configuración', icon: 'settings', route: '/dashboard/settings' },
+  ];
+
+  customTemplates = this.store.customTemplates;
+  initialTemplates = this.store.initialTemplates;
+  showCreate = signal<boolean>(false);
+  showUse = signal<boolean>(false);
+  showAllUses = signal<boolean>(false);
+  showEdit = signal<boolean>(false);
+  showDelete = signal<boolean>(false);
+  showEditUse = signal<boolean>(false);
+  showViewInitial = signal<boolean>(false);
+  selectedTemplate = signal<CustomTemplate | null>(null);
+  selectedUseId = signal<number | null>(null);
+  selectedInitial = signal<Template | null>(null);
+  initialMenuOpenId = signal<number | null>(null);
+
+  // Computed para agrupar plantillas por letra inicial
+  groupedTemplates = (() => {
+    const templates = this.customTemplates();
+    const grouped = new Map<string, CustomTemplate[]>();
+    
+    templates.forEach(template => {
+      const firstLetter = template.name.charAt(0).toLowerCase();
+      if (!grouped.has(firstLetter)) {
+        grouped.set(firstLetter, []);
+      }
+      grouped.get(firstLetter)!.push(template);
+    });
+
+    // Convertir a array y ordenar por letra
+    return Array.from(grouped.entries())
+      .map(([letter, templates]) => ({
+        letter,
+        templates: templates.sort((a, b) => a.name.localeCompare(b.name))
+      }))
+      .sort((a, b) => a.letter.localeCompare(b.letter));
+  });
+
+  ngOnInit(): void {
+    const initial: Template[] = [
+      {
+        id: 1,
+        title: 'Citas médicas',
+        category: 'Salud',
+        amount: 0,
+        icon: 'Heart',
+        description: 'Registro de consultas y procedimientos médicos',
+        fields: [
+          { id: '1', name: 'Nombre', type: 'text', required: true },
+          { id: '2', name: 'Categoría', type: 'category', required: true },
+          { id: '3', name: 'Doctor', type: 'text', required: false },
+          { id: '4', name: 'Especialidad', type: 'text', required: false },
+          { id: '5', name: 'Costo', type: 'number', required: false },
+          { id: '6', name: 'Fecha', type: 'date', required: false },
+        ],
+      },
+      {
+        id: 2,
+        title: 'Suscripciones digitales',
+        category: 'Entretenimiento',
+        amount: 0,
+        icon: 'Tv',
+        description: 'Control de servicios de streaming y apps',
+        fields: [
+          { id: '1', name: 'Nombre', type: 'text', required: true },
+          { id: '2', name: 'Categoría', type: 'category', required: true },
+          { id: '3', name: 'Servicio', type: 'text', required: false },
+          { id: '4', name: 'Costo mensual', type: 'number', required: false },
+          { id: '5', name: 'Fecha de renovación', type: 'date', required: false },
+          { id: '6', name: 'Método de pago', type: 'text', required: false },
+        ],
+      },
+    ];
+    this.store.initInitial(initial);
+  }
+
+  onSidebarToggle(v: boolean) { this.sidebarCollapsed.set(v); }
+  openCreate() { this.showCreate.set(true); }
+  closeCreate() { this.showCreate.set(false); }
+  handleCreate(payload: Omit<Template, 'id'> | any) {
+    // payload ya coincide con Omit<CustomTemplate, 'id' | 'uses'> en el modal
+    this.store.createCustomTemplate(payload);
+    this.showCreate.set(false);
+  }
+
+  openUse(t: CustomTemplate) { this.selectedTemplate.set(t); this.showUse.set(true); }
+  closeUse() { this.showUse.set(false); this.selectedTemplate.set(null); }
+  handleSubmitUse(data: Record<string, any>) {
+    const t = this.selectedTemplate();
+    if (!t) return;
+    this.store.addUse(t.id, data);
+    this.closeUse();
+  }
+
+  openAllUses(t: CustomTemplate) { this.selectedTemplate.set(t); this.showAllUses.set(true); }
+  closeAllUses() { this.showAllUses.set(false); this.selectedTemplate.set(null); }
+
+  openEdit(t: CustomTemplate) { this.selectedTemplate.set(t); this.showEdit.set(true); }
+  closeEdit() { this.showEdit.set(false); this.selectedTemplate.set(null); }
+  submitEdit(payload: { name: string; description: string; color: string }) {
+    const t = this.selectedTemplate();
+    if (!t) return;
+    this.store.updateCustomTemplate(t.id, payload);
+    this.closeEdit();
+  }
+
+  openDelete(t: CustomTemplate) { this.selectedTemplate.set(t); this.showDelete.set(true); }
+  closeDelete() { this.showDelete.set(false); this.selectedTemplate.set(null); }
+  confirmDelete() {
+    const t = this.selectedTemplate();
+    if (!t) return;
+    this.store.deleteCustomTemplate(t.id);
+    this.closeDelete();
+  }
+
+  // Editar/Eliminar uso
+  onEditUseFromList(use: any) { 
+    this.selectedUseId.set(use.id); 
+    this.showAllUses.set(false); // Cerrar modal de "Ver todas las entradas"
+    this.showEditUse.set(true); 
+  }
+  onDeleteUseFromList(use: any) {
+    const t = this.selectedTemplate();
+    if (!t) return;
+    this.store.deleteUse(t.id, use.id);
+    
+    // Actualizar selectedTemplate con los datos más recientes del store
+    const updatedTemplate = this.customTemplates().find(template => template.id === t.id);
+    if (updatedTemplate) {
+      this.selectedTemplate.set(updatedTemplate);
+    }
+  }
+  closeEditUse() { 
+    this.showEditUse.set(false); 
+    this.selectedUseId.set(null);
+    // Volver a abrir la modal de "Ver todas las entradas"
+    this.showAllUses.set(true);
+  }
+  submitEditUse(data: Record<string, any>) {
+    const t = this.selectedTemplate();
+    const useId = this.selectedUseId();
+    if (!t || useId == null) return;
+    this.store.editUse(t.id, useId, data);
+    
+    // Actualizar selectedTemplate con los datos más recientes del store
+    const updatedTemplate = this.customTemplates().find(template => template.id === t.id);
+    if (updatedTemplate) {
+      this.selectedTemplate.set(updatedTemplate);
+    }
+    
+    this.showEditUse.set(false);
+    this.selectedUseId.set(null);
+    // Volver a abrir la modal de "Ver todas las entradas"
+    this.showAllUses.set(true);
+  }
+
+  getSelectedUse() {
+    const t = this.selectedTemplate();
+    const id = this.selectedUseId();
+    if (!t || id == null) return null;
+    return (t.uses || []).find(u => u.id === id) || null;
+  }
+
+  onUseInitial(t: Template) { this.store.useInitialTemplate(t); }
+  openViewInitial(t: Template) { this.selectedInitial.set(t); this.showViewInitial.set(true); }
+  closeViewInitial() { this.showViewInitial.set(false); this.selectedInitial.set(null); }
+
+  toggleInitialMenu(t: Template) {
+    this.initialMenuOpenId.set(this.initialMenuOpenId() === t.id ? null : t.id);
+  }
+  closeInitialMenu() { this.initialMenuOpenId.set(null); }
+
+  // Funciones para manejar usos individuales
+  openEditUse(template: CustomTemplate, use: CustomTemplateUse) {
+    this.selectedTemplate.set(template);
+    this.selectedUseId.set(use.id);
+    this.showEditUse.set(true);
+  }
+
+  deleteUse(template: CustomTemplate, use: CustomTemplateUse) {
+    if (confirm('¿Estás seguro de que deseas eliminar esta entrada? Esta acción no se puede deshacer.')) {
+      this.store.deleteUse(template.id, use.id);
+    }
+  }
+
+  formatDate(dateString: string): string {
+    const date = new Date(dateString);
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
+  }
+
+  getVisibleUses(template: CustomTemplate): CustomTemplateUse[] {
+    return template.uses.slice(0, 4);
+  }
+
+  createQuick(): void {
+    this.store.createCustomTemplate({ name: 'Nueva plantilla', color: '#FFD8A9', description: '', fields: [
+      { id: 'default-name', name: 'Nombre', type: 'text', required: true },
+      { id: 'default-category', name: 'Categoría', type: 'category', required: true },
+    ] });
+  }
+}
+/*
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -9,11 +248,12 @@ import { Template, TEMPLATE_CATEGORIES } from '../../core/models/template.models
 import { CreateTemplateModalComponent } from '../../layout/modals/templates/create-template-modal/create-template-modal.component';
 import { EditTemplateModalComponent } from '../../layout/modals/templates/edit-template-modal/edit-template-modal.component';
 import { DeleteTemplateModalComponent } from '../../layout/modals/templates/delete-template-modal/delete-template-modal.component';
+import { DashboardSidebarComponent, SidebarItem } from '../../shared/components/dashboard/dashboard-sidebar/dashboard-sidebar.component';
 
 @Component({
   selector: 'app-templates',
   standalone: true,
-  imports: [CommonModule, LogoComponent, MatDialogModule],
+  imports: [CommonModule, LogoComponent, MatDialogModule, DashboardSidebarComponent],
   templateUrl: './templates.component.html',
   styleUrl: './templates.component.scss',
 })
@@ -31,128 +271,33 @@ export class TemplatesComponent implements OnInit {
   // Usuario actual
   user = signal<any>(null);
 
-  // Para búsqueda y filtros
+  // Sidebar
+  sidebarCollapsed = signal<boolean>(false);
+  sidebarItems: SidebarItem[] = [
+    { id: 'overview', label: 'Dashboard', icon: 'layout-dashboard', route: '/dashboard' },
+    { id: 'templates', label: 'Plantillas', icon: 'file-text', route: '/dashboard/templates' },
   searchTerm = signal<string>('');
-  selectedCategory = signal<string>('all');
-
   // Categorías disponibles
-  categories = TEMPLATE_CATEGORIES;
 
-  ngOnInit(): void {
-    // Obtener usuario actual
-    this.authService.currentUser$.subscribe((user) => {
-      this.user.set(user);
-    });
 
-    // Cargar plantillas
-    this.loadTemplates();
   }
 
-  loadTemplates(): void {
-    this.templatesService.getTemplates().subscribe();
+
   }
-
-  // Filtrar plantillas por búsqueda y categoría
-  get filteredTemplates(): Template[] {
-    let filtered = this.templates();
-
-    // Filtrar por término de búsqueda
-    if (this.searchTerm()) {
-      const term = this.searchTerm().toLowerCase();
-      filtered = filtered.filter(
-        (t) =>
-          t.nombre.toLowerCase().includes(term) ||
-          t.descripcion?.toLowerCase().includes(term)
-      );
-    }
-
-    // Filtrar por categoría
-    if (this.selectedCategory() !== 'all') {
-      filtered = filtered.filter((t) => t.categoria === this.selectedCategory());
-    }
-
-    return filtered;
-  }
-
-  // Obtener info de categoría
-  getCategoryInfo(categoria: string) {
-    return this.categories.find((c) => c.value === categoria) || this.categories[0];
-  }
-
-  // Abrir modal para crear plantilla
-  openCreateModal(): void {
     const dialogRef = this.dialog.open(CreateTemplateModalComponent, {
-      width: '600px',
-      maxWidth: '95vw',
-      panelClass: 'custom-dialog',
-      disableClose: false,
-      autoFocus: true,
-    });
-
+      restoreFocus: false,
     dialogRef.afterClosed().subscribe((result) => {
-      if (result) {
-        this.loadTemplates(); // Recargar plantillas
-      }
-    });
-  }
+      maxWidth: '500px',
 
-  // Abrir modal para editar plantilla
-  openEditModal(template: Template): void {
-    const dialogRef = this.dialog.open(EditTemplateModalComponent, {
-      width: '600px',
-      maxWidth: '95vw',
-      panelClass: 'custom-dialog',
-      disableClose: false,
-      autoFocus: true,
-      data: template,
-    });
-
-    dialogRef.afterClosed().subscribe((result) => {
-      if (result) {
-        this.loadTemplates();
-      }
-    });
-  }
-
-  // Abrir modal para eliminar plantilla
-  openDeleteModal(template: Template): void {
-    const dialogRef = this.dialog.open(DeleteTemplateModalComponent, {
-      width: '500px',
-      maxWidth: '95vw',
-      panelClass: 'custom-dialog',
-      disableClose: false,
-      autoFocus: true,
-      data: template,
-    });
-
-    dialogRef.afterClosed().subscribe((result) => {
-      if (result) {
-        this.loadTemplates();
-      }
-    });
-  }
-
-  // Navegación
-  goToDashboard(): void {
-    this.router.navigate(['/dashboard']);
-  }
+      maxWidth: '480px',
 
   goHome(): void {
-    this.router.navigate(['/']);
-  }
 
-  onLogout(): void {
-    this.authService.logout();
-    this.router.navigate(['/']);
-  }
 
-  // Formatear moneda
-  formatCurrency(amount: number): string {
-    return new Intl.NumberFormat('es-CO', {
       style: 'currency',
-      currency: 'COP',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
     }).format(amount);
+    switch (categoria) {
+        return 'book';
+// Componente de Plantillas eliminado. Archivo mantenido intencionalmente vacío.
   }
-}
+*/

@@ -1,137 +1,240 @@
-// Estilos para el componente de Templates
+.glass-effect { background: rgba(255,255,255,0.03); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.05); }
 
-.category-filter {
-  @apply px-4 py-2 rounded-lg;
-  @apply bg-[#1C1C1C]/60 text-[#F9F9F9]/70;
-  @apply border border-[#FFD8A9]/10;
-  @apply hover:bg-[#FFD8A9]/10 hover:text-[#FFD8A9];
-  @apply transition-all duration-200;
-  @apply text-sm font-medium;
+.templates-page {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
 
-  &.active {
-    @apply bg-gradient-to-r from-[#FFD8A9]/20 to-[#EBA94E]/20;
-    @apply text-[#FFD8A9];
-    @apply border-[#FFD8A9]/40;
-    @apply shadow-sm shadow-[#FFD8A9]/20;
+@media (min-width: 768px) {
+  .templates-page {
+    gap: 24px;
   }
 }
 
-.empty-state {
-  @apply bg-gradient-to-br from-[#1C1C1C]/80 to-[#0F0F0F]/80;
-  @apply backdrop-blur-xl rounded-2xl;
-  @apply border border-[#FFD8A9]/20;
-  @apply p-16 text-center;
-  @apply relative overflow-hidden;
+.dashboard-main {
+  width: 100%;
+}
 
-  &::before,
-  &::after {
-    content: '';
-    @apply absolute rounded-full blur-3xl pointer-events-none;
+.dashboard-header { 
+  padding: 20px; 
+  background: rgba(17,17,17,0.8); 
+  backdrop-filter: blur(10px); 
+  border-bottom: 1px solid rgba(255,216,169,0.15);
+  position: sticky; top: 0; z-index: 30;
+}
+.dashboard-layout { min-height: 100vh; background: linear-gradient(135deg, #0F0F0F, #1C1C1C 50%, #0F0F0F); }
+.dashboard-main { transition: all .3s ease-in-out; margin-left: 280px; }
+.dashboard-main.sidebar-collapsed { margin-left: 80px; }
+.dashboard-content { padding: 16px; width: 100%; box-sizing: border-box; }
+.initial-grid { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+@media (min-width: 768px) {
+  .initial-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Ajustar márgenes del main según ancho para evitar desborde */
+@media (max-width: 1024px) {
+  .dashboard-main { margin-left: 220px; }
+  .dashboard-main.sidebar-collapsed { margin-left: 80px; }
+}
+@media (max-width: 768px) {
+  .dashboard-main, .dashboard-main.sidebar-collapsed { margin-left: 0; }
+  .dashboard-header { position: static; }
+}
+
+/* Responsividad y control de overflow */
+/* Secciones con altura controlada y scroll interno */
+section.glass-effect {
+  width: 100%;
+  max-width: 100%;
+  /* Altura máxima más conservadora considerando header sticky y paddings */
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  contain: layout paint;
+}
+.glass-effect .grid { width: 100%; min-width: 0; }
+.glass-effect .p-5, .glass-effect .p-6 { box-sizing: border-box; }
+
+/* Evitar desbordes horizontales */
+* { max-width: 100%; }
+.dashboard-layout { overflow-x: hidden; }
+.dashboard-main { overflow-x: hidden; }
+
+/* Imágenes/íconos dentro de tarjetas */
+.glass-effect img { max-width: 100%; height: auto; }
+
+/* Ajustes de grid para iniciales (1 col móvil, 2 col desktop) ya están en la plantilla.
+   Aseguramos separación y wrap correcto */
+.glass-effect .flex { flex-wrap: wrap; }
+.glass-effect .flex > div { min-width: 0; }
+
+/* Tarjetas internas con límites para evitar crecimiento excesivo */
+.glass-effect .p-5 { max-height: 200px; overflow: hidden; }
+.glass-effect .p-6 { max-height: 320px; overflow: hidden; }
+
+/* En pantallas pequeñas, permitir más altura dentro de la sección */
+@media (max-width: 768px) {
+  section.glass-effect { max-height: calc(100vh - 160px); }
+}
+
+/* Ajustes adicionales para evitar desbordes con sidebar expandido */
+.dashboard-main { width: calc(100vw - 280px); }
+.dashboard-main.sidebar-collapsed { width: calc(100vw - 80px); }
+@media (max-width: 1024px) {
+  .dashboard-main, .dashboard-main.sidebar-collapsed { width: 100vw; }
+}
+
+/* Evitar que botones y textos largos rompan el ancho */
+.glass-effect button, .glass-effect p, .glass-effect h2, .glass-effect h3 { word-wrap: break-word; overflow-wrap: anywhere; }
+
+/* Botones responsivos */
+button { max-width: 100%; }
+
+@media (min-width: 640px) { .dashboard-content { padding: 20px; } }
+@media (min-width: 1024px) { .dashboard-content { padding: 24px; } }
+.templates-page {
+  display: grid;
+  gap: 24px;
+  color: #EAEAEA;
+}
+/* Layout wrappers para coherencia con otras secciones */
+.dashboard-header { 
+  /* tailwind via @apply usado en Settings, aquí replicamos con CSS directo */
+  position: sticky; top: 0; z-index: 30;
+  background: rgba(17,17,17,0.8);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255,216,169,0.15);
+  padding: 20px 32px;
+}
+.dashboard-layout { 
+  min-height: 100vh; 
+  background: linear-gradient(135deg, #0F0F0F, #1C1C1C 50%, #0F0F0F);
+}
+.dashboard-main { 
+  transition: all .3s ease-in-out; 
+  margin-left: 280px; 
+}
+.dashboard-main.sidebar-collapsed { margin-left: 80px; }
+.dashboard-content { padding: 32px; }
+
+.header {
+  display: grid;
+  gap: 8px;
+}
+
+.header h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #FFD8A9;
+}
+
+.header p {
+  color: #bfbfbf;
+}
+
+.btn-primary {
+  justify-self: end;
+  background: #3b2b1a;
+  border: 1px solid rgba(255, 216, 169, 0.3);
+  color: #FFD8A9;
+  padding: 10px 16px;
+  border-radius: 12px;
+}
+
+.btn-primary .plus {
+  margin-right: 8px;
+  font-weight: 700;
+}
+
+.card-group {
+  background: #1C1C1C;
+  border: 1px solid rgba(255, 216, 169, 0.12);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px 16px 8px;
+}
+
+.card-header h2 {
+  font-size: 18px;
+  color: #FFD8A9;
+}
+
+.card-header p {
+  color: #bfbfbf;
+}
+
+.btn-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #2a2a2a;
+  border: 1px solid rgba(255, 216, 169, 0.12);
+  color: #FFD8A9;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #161616;
+  border: 1px solid rgba(255, 216, 169, 0.12);
+}
+
+.card h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #FFD8A9;
+}
+
+.card .subtitle {
+  display: block;
+  color: #bfbfbf;
+  margin-top: 2px;
+}
+
+.card .desc {
+  color: #9c9c9c;
+  margin-top: 6px;
+}
+
+.card .amount {
+  margin-top: 8px;
+  color: #FFD8A9;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+}
+
+.btn-link {
+  color: #bfbfbf;
+}
+
+.btn-link.danger {
+  color: #ef4444;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
   }
-
-  &::before {
-    @apply -top-20 -right-20 w-40 h-40;
-    background: rgba(255, 216, 169, 0.1);
-  }
-
-  &::after {
-    @apply -bottom-20 -left-20 w-40 h-40;
-    background: rgba(235, 169, 78, 0.1);
-  }
 }
-
-.empty-state-icon {
-  @apply mb-6 flex items-center justify-center;
-}
-
-.templates-grid {
-  @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6;
-}
-
-.template-card {
-  @apply bg-gradient-to-br from-[#1C1C1C]/90 to-[#0F0F0F]/90;
-  @apply backdrop-blur-xl rounded-2xl;
-  @apply border border-[#FFD8A9]/20;
-  @apply p-6;
-  @apply relative overflow-hidden;
-  @apply transition-all duration-300;
-  @apply hover:border-[#FFD8A9]/40;
-  @apply hover:shadow-lg hover:shadow-[#FFD8A9]/10;
-  @apply hover:scale-[1.02];
-}
-
-.template-card-glow {
-  @apply absolute inset-0 opacity-0;
-  @apply transition-opacity duration-300;
-  @apply pointer-events-none;
-
-  .template-card:hover & {
-    @apply opacity-100;
-  }
-}
-
-.template-card-header {
-  @apply flex items-start justify-between mb-4;
-}
-
-.template-category {
-  @apply px-3 py-1.5 rounded-lg;
-  @apply text-xs font-semibold uppercase tracking-wide;
-  @apply flex items-center gap-1.5;
-}
-
-.template-category-label {
-  @apply inline-block;
-}
-
-.template-actions {
-  @apply flex items-center gap-2;
-}
-
-.template-action-btn {
-  @apply w-8 h-8 rounded-lg;
-  @apply flex items-center justify-center;
-  @apply text-[#F9F9F9]/50 hover:text-[#FFD8A9];
-  @apply hover:bg-[#FFD8A9]/10;
-  @apply transition-all duration-200;
-  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD8A9]/50;
-}
-
-.template-card-content {
-  @apply mb-4;
-}
-
-.template-name {
-  @apply text-xl font-bold text-[#F9F9F9] mb-2;
-}
-
-.template-description {
-  @apply text-sm text-[#F9F9F9]/60 mb-3 line-clamp-2;
-}
-
-.template-amount {
-  @apply text-2xl font-bold;
-  @apply bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent;
-}
-
-.template-card-footer {
-  @apply flex items-center justify-between;
-  @apply pt-4 border-t border-[#FFD8A9]/10;
-}
-
-.template-date {
-  @apply text-xs text-[#F9F9F9]/40;
-}
-
-.template-status {
-  @apply px-2.5 py-1 rounded-full;
-  @apply text-xs font-medium;
-
-  &.active {
-    @apply bg-green-500/20 text-green-400;
-  }
-
-  &.inactive {
-    @apply bg-gray-500/20 text-gray-400;
-  }
-}
+/* Plantillas eliminadas: sin estilos */

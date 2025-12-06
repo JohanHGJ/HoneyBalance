@@ -8,4 +8,4 @@ export * from './usuarios.service';
 export * from './reportes.service';
 export * from './sesiones.service';
 export * from './mensajes-contacto.service';
-export * from './templates.service';
+// export de templates.service eliminado

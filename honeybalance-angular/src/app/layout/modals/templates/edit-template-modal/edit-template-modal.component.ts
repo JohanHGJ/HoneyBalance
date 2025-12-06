@@ -1,3 +1,4 @@
+/*
 import { Component, inject, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -28,16 +29,16 @@ import { trigger, state, style, transition, animate } from '@angular/animations'
   template: `
     <div
       [@fadeScale]="closing ? 'out' : 'in'"
-      class="relative p-8 bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl border border-[#FFD8A9]/20 shadow-2xl max-h-[90vh] overflow-y-auto"
+      class="relative p-8 bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl border border-[#FFD8A9]/20 shadow-2xl"
     >
-      <!-- Close button -->
+      <!-- Close (X) button - mismo estilo que Login/Register -->
       <button
         type="button"
         (click)="close()"
         aria-label="Cerrar"
-        class="absolute top-4 right-4 w-8 h-8 rounded-lg text-[#F9F9F9]/70 hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center text-xl"
+        class="absolute top-2 right-2 w-7 h-7 rounded-lg text-[#F9F9F9]/70 text-[20px] hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center"
       >
-        ×
+        x
       </button>
 
       <!-- Decorative glow effects -->
@@ -181,29 +182,10 @@ export class EditTemplateModalComponent {
   private dialogRef = inject(MatDialogRef<EditTemplateModalComponent>);
   private templatesService = inject(TemplatesService);
 
-  closing = false;
-  isSubmitting = false;
-  categories = TEMPLATE_CATEGORIES;
 
-  templateForm = this.fb.group({
-    nombre: ['', [Validators.required, Validators.minLength(3)]],
-    categoria: ['', Validators.required],
-    monto: [0, [Validators.required, Validators.min(1)]],
-    descripcion: [''],
-    activo: [true],
-  });
 
-  constructor(@Inject(MAT_DIALOG_DATA) public template: Template) {
-    // Cargar datos de la plantilla a editar
-    this.templateForm.patchValue({
-      nombre: template.nombre,
-      categoria: template.categoria,
-      monto: template.monto,
-      descripcion: template.descripcion || '',
-      activo: template.activo,
-    });
-  }
 
+// Modal de edición de plantilla eliminado
   get nombre() {
     return this.templateForm.get('nombre');
   }
@@ -214,35 +196,8 @@ export class EditTemplateModalComponent {
     return this.templateForm.get('monto');
   }
 
-  onSubmit(): void {
-    if (this.templateForm.invalid || this.isSubmitting) return;
 
-    this.isSubmitting = true;
-    const formValue = this.templateForm.value;
 
-    this.templatesService
-      .updateTemplate(this.template.templateId, {
-        nombre: formValue.nombre!,
-        categoria: formValue.categoria as TemplateCategory,
-        monto: Number(formValue.monto!),
-        descripcion: formValue.descripcion || undefined,
-        activo: formValue.activo!,
-      })
-      .subscribe({
-        next: () => {
-          this.isSubmitting = false;
-          this.dialogRef.close(true);
-        },
-        error: () => {
-          this.isSubmitting = false;
-        },
-      });
-  }
 
-  close(): void {
-    this.closing = true;
-    setTimeout(() => {
-      this.dialogRef.close(false);
-    }, 300);
-  }
 }
+*/
