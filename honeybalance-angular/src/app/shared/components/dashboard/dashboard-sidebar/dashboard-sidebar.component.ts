@@ -16,10 +16,7 @@ export interface SidebarItem {
   standalone: true,
   imports: [CommonModule, RouterModule, LogoComponent],
   template: `
-    <aside
-      [class.collapsed]="collapsed()"
-      class="sidebar"
-    >
+    <aside [class.collapsed]="collapsed()" class="sidebar">
       <!-- Logo Header -->
       <div class="sidebar-header">
         <div class="sidebar-logo">
@@ -56,25 +53,16 @@ export interface SidebarItem {
 
       <!-- Floating Toggle when collapsed -->
       @if (collapsed()) {
-        <button
-          (click)="toggleCollapse()"
-          class="sidebar-toggle-fab"
-          aria-label="Expandir sidebar"
-        >
-          <svg
-            class="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M9 5l7 7-7 7"
-            ></path>
-          </svg>
-        </button>
+      <button (click)="toggleCollapse()" class="sidebar-toggle-fab" aria-label="Expandir sidebar">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M9 5l7 7-7 7"
+          ></path>
+        </svg>
+      </button>
       }
 
       <!-- Navigation Items -->
@@ -89,13 +77,15 @@ export interface SidebarItem {
         >
           <div class="sidebar-item-icon">
             @if (item.id === 'overview' || item.icon === 'layout-dashboard') {
-              <img src="/assets/icons/dashboard.svg" alt="Dashboard" width="24" height="24" />
+            <img src="/assets/icons/dashboard.svg" alt="Dashboard" width="24" height="24" />
+            } @else if (item.id === 'goals' || item.icon === 'target') {
+            <img src="/assets/icons/goal.svg" alt="Metas" width="24" height="24" />
             } @else if (item.id === 'templates' || item.icon === 'file-text') {
-              <img src="/assets/icons/template.svg" alt="Plantillas" width="24" height="24" />
+            <img src="/assets/icons/template.svg" alt="Plantillas" width="24" height="24" />
             } @else if (item.id === 'settings' || item.icon === 'settings') {
-              <img src="/assets/icons/config.svg" alt="Configuración" width="24" height="24" />
+            <img src="/assets/icons/config.svg" alt="Configuración" width="24" height="24" />
             } @else {
-              <i [class]="'lucide-' + item.icon"></i>
+            <i [class]="'lucide-' + item.icon"></i>
             }
           </div>
           @if (!collapsed()) {
@@ -136,7 +126,7 @@ export interface SidebarItem {
 export class DashboardSidebarComponent {
   collapsed = input<boolean>(false);
   items = input<SidebarItem[]>([]);
-  
+
   onToggle = output<boolean>();
   onLogout = output<void>();
 

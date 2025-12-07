@@ -77,9 +77,7 @@ export class DashboardComponent implements OnInit {
   // Sidebar items
   sidebarItems: SidebarItem[] = [
     { id: 'overview', label: 'Dashboard', icon: 'layout-dashboard', route: '/dashboard' },
-    // Secciones desactivadas temporalmente
-    // { id: 'reports', label: 'Reportes', icon: 'bar-chart-2', route: '/dashboard/reports' },
-    // { id: 'goals', label: 'Metas', icon: 'target', route: '/dashboard/goals' },
+    { id: 'goals', label: 'Metas', icon: 'target', route: '/dashboard/metas' },
     { id: 'templates', label: 'Plantillas', icon: 'file-text', route: '/dashboard/templates' },
     { id: 'settings', label: 'Configuración', icon: 'settings', route: '/dashboard/settings' },
   ];
@@ -200,20 +198,52 @@ export class DashboardComponent implements OnInit {
 
   lineSeries: ApexAxisChartSeries = [];
   lineChartOptions: LineOptions = {
-    chart: { type: 'area', height: 320, toolbar: { show: false }, foreColor: '#EAEAEA', background: 'transparent' },
+    chart: {
+      type: 'area',
+      height: 320,
+      toolbar: { show: false },
+      foreColor: '#EAEAEA',
+      background: 'transparent',
+    },
     xaxis: {
-      categories: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+      categories: [
+        'Ene',
+        'Feb',
+        'Mar',
+        'Abr',
+        'May',
+        'Jun',
+        'Jul',
+        'Ago',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dic',
+      ],
       axisBorder: { color: 'rgba(255,216,169,0.2)' },
       axisTicks: { color: 'rgba(255,216,169,0.2)' },
     },
     stroke: { curve: 'smooth', width: 3 },
     dataLabels: { enabled: false },
     legend: { position: 'top', labels: { colors: '#FFD8A9' } },
-    grid: { borderColor: 'rgba(255,216,169,0.12)', xaxis: { lines: { show: false } }, yaxis: { lines: { show: true } } },
+    grid: {
+      borderColor: 'rgba(255,216,169,0.12)',
+      xaxis: { lines: { show: false } },
+      yaxis: { lines: { show: true } },
+    },
     markers: { size: 0 },
     tooltip: { theme: 'dark' },
     colors: ['#22c55e', '#ef4444'],
-    fill: { type: 'gradient', gradient: { shade: 'dark', shadeIntensity: 0.3, opacityFrom: 0.25, opacityTo: 0.05, stops: [0, 90, 100] } },
+    fill: {
+      type: 'gradient',
+      gradient: {
+        shade: 'dark',
+        shadeIntensity: 0.3,
+        opacityFrom: 0.25,
+        opacityTo: 0.05,
+        stops: [0, 90, 100],
+      },
+    },
   };
 
   // Donut chart eliminado
@@ -257,14 +287,32 @@ export class DashboardComponent implements OnInit {
             yaxis: { lines: { show: true } },
           },
           xaxis: {
-            categories: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+            categories: [
+              'Ene',
+              'Feb',
+              'Mar',
+              'Abr',
+              'May',
+              'Jun',
+              'Jul',
+              'Ago',
+              'Sep',
+              'Oct',
+              'Nov',
+              'Dic',
+            ],
             axisBorder: { color: 'rgba(255,216,169,0.2)' },
             axisTicks: { color: 'rgba(255,216,169,0.2)' },
           },
           tooltip: {
             theme: 'dark',
             y: {
-              formatter: (val: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(val),
+              formatter: (val: number) =>
+                new Intl.NumberFormat('es-CO', {
+                  style: 'currency',
+                  currency: 'COP',
+                  maximumFractionDigits: 0,
+                }).format(val),
             },
           },
           fill: {
@@ -289,7 +337,7 @@ export class DashboardComponent implements OnInit {
           { name: 'Ingresos', data: new Array(12).fill(0) },
           { name: 'Gastos', data: new Array(12).fill(0) },
         ];
-      }
+      },
     });
   }
 

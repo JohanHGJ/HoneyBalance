@@ -13,6 +13,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
+    path: 'dashboard/metas',
+    loadComponent: () => import('./features/metas/metas.component').then((m) => m.MetasComponent),
+    canActivate: [authGuard],
+  },
+  {
     path: 'dashboard/templates',
     loadComponent: () =>
       import('./features/templates/templates.component').then((m) => m.TemplatesComponent),

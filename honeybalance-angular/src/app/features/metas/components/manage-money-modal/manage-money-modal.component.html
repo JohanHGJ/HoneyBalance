@@ -1,0 +1,114 @@
+<div class="modal-overlay" (click)="onOverlayClick($event)" (keydown.escape)="onCancel()">
+  <div
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+    tabindex="-1"
+    #modalRef
+  >
+    <div class="modal-header">
+      <h2 id="modal-title">Gestionar Dinero</h2>
+      <button class="close" (click)="onCancel()" aria-label="Cerrar modal">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Info de la meta -->
+      <p class="meta-name">Meta: {{ meta.nombre }}</p>
+
+      <!-- Resumen de la meta -->
+      <div class="meta-summary">
+        <div class="summary-row">
+          <span class="summary-label">Monto actual</span>
+          <span class="summary-value">{{ formatCurrency(meta.montoActual) }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Monto objetivo</span>
+          <span class="summary-value">{{ formatCurrency(meta.montoObjetivo) }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Falta</span>
+          <span class="summary-value highlight">{{ formatCurrency(montoRestante) }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Progreso</span>
+          <span class="summary-value">{{ progreso | number : '1.1-1' }}%</span>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-bar" [style.width.%]="progreso"></div>
+        </div>
+      </div>
+
+      <!-- Tabs Agregar / Retirar -->
+      <div class="tabs">
+        <button class="tab" [class.active]="modo === 'agregar'" (click)="setModo('agregar')">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 4v16m8-8H4"
+            ></path>
+          </svg>
+          Agregar
+        </button>
+        <button class="tab" [class.active]="modo === 'retirar'" (click)="setModo('retirar')">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M20 12H4"
+            ></path>
+          </svg>
+          Retirar
+        </button>
+      </div>
+
+      <!-- Input de monto -->
+      <div class="field">
+        <label for="monto">Monto a {{ modo === 'agregar' ? 'agregar' : 'retirar' }}</label>
+        <div class="input-with-prefix">
+          <span class="prefix">$</span>
+          <input
+            type="number"
+            id="monto"
+            [(ngModel)]="monto"
+            placeholder="0.00"
+            min="0"
+            step="0.01"
+            [max]="maxMonto"
+          />
+        </div>
+        <span class="hint">
+          @if (modo === 'agregar') { Puedes agregar hasta {{ formatCurrency(montoRestante) }} para
+          completar la meta } @else { Puedes retirar hasta {{ formatCurrency(meta.montoActual) }}
+          }
+        </span>
+      </div>
+
+      <!-- Montos rápidos -->
+      <div class="quick-amounts">
+        <span class="quick-label">Montos rápidos</span>
+        <div class="quick-buttons">
+          @for (quickAmount of quickAmounts; track quickAmount) {
+          <button
+            class="quick-btn"
+            (click)="setMonto(quickAmount)"
+            [disabled]="quickAmount > maxMonto"
+          >
+            {{ formatQuickAmount(quickAmount) }}
+          </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" (click)="onCancel()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="onSubmit()" [disabled]="!isValid()">
+        {{ modo === 'agregar' ? 'Agregar Dinero' : 'Retirar Dinero' }}
+      </button>
+    </div>
+  </div>
+</div>

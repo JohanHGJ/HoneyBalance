@@ -1,0 +1,218 @@
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal {
+  position: relative;
+  width: clamp(320px, 92vw, 480px);
+  max-height: min(90vh, 700px);
+  display: flex;
+  flex-direction: column;
+  background: #1c1c1c;
+  border: 1px solid rgba(255, 216, 169, 0.15);
+  border-radius: 16px;
+  color: #f9f9f9;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 216, 169, 0.12);
+}
+
+.modal-header h2 {
+  font-weight: 600;
+  color: #f9f9f9;
+  font-size: 18px;
+  letter-spacing: 0.2px;
+}
+
+.modal-header .close {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #2a2a2a;
+  border: 1px solid rgba(255, 216, 169, 0.12);
+  color: #ffd8a9;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.modal-header .close:hover {
+  background: #333;
+  border-color: rgba(255, 216, 169, 0.25);
+}
+
+.modal-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  color: #f9f9f9;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(15, 15, 15, 0.5);
+  border: 1px solid rgba(255, 216, 169, 0.2);
+  color: #f9f9f9;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.field input::placeholder {
+  color: rgba(249, 249, 249, 0.3);
+}
+
+.field input:focus,
+.field select:focus {
+  outline: none;
+  border-color: rgba(255, 216, 169, 0.5);
+  box-shadow: 0 0 0 3px rgba(255, 216, 169, 0.15);
+}
+
+.field input.input-error,
+.field select.input-error {
+  border-color: #ef4444;
+}
+
+.field input.input-error:focus,
+.field select.input-error:focus {
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+}
+
+.error-text {
+  color: #ef4444;
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+.input-with-prefix {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-with-prefix .prefix {
+  position: absolute;
+  left: 14px;
+  color: rgba(249, 249, 249, 0.5);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.input-with-prefix input {
+  padding-left: 28px;
+}
+
+/* Select styling */
+.field select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='rgba(249,249,249,0.3)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+.field select option {
+  background-color: #0f0f0f;
+  color: #f9f9f9;
+}
+
+/* Date input styling */
+.field input[type='date'] {
+  color-scheme: dark;
+}
+
+.field input[type='date']::-webkit-calendar-picker-indicator {
+  filter: invert(0.8);
+  cursor: pointer;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 20px;
+  border-top: 1px solid rgba(255, 216, 169, 0.12);
+}
+
+.btn-secondary {
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #252525;
+  border: 1px solid rgba(255, 216, 169, 0.2);
+  color: #f9f9f9;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-secondary:hover {
+  background: #2a2a2a;
+  border-color: rgba(255, 216, 169, 0.3);
+}
+
+.btn-primary {
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: rgba(255, 216, 169, 0.1);
+  border: 1px solid rgba(255, 216, 169, 0.3);
+  color: #ffd8a9;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: rgba(255, 216, 169, 0.2);
+  border-color: rgba(255, 216, 169, 0.4);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .modal-footer {
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    width: 100%;
+  }
+}

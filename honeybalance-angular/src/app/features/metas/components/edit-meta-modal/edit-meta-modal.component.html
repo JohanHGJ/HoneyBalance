@@ -1,0 +1,139 @@
+<div
+  class="modal-overlay"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="edit-meta-title"
+  (click)="onOverlayClick($event)"
+  #modalRef
+  tabindex="-1"
+>
+  <div class="modal-content">
+    <!-- Header -->
+    <div class="modal-header">
+      <h2 id="edit-meta-title">Editar Meta</h2>
+      <button class="close-btn" (click)="onCancel()" aria-label="Cerrar modal" type="button">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="modal-body">
+      <form (ngSubmit)="onSubmit()" #editMetaForm="ngForm">
+        <!-- Nombre de la meta -->
+        <div class="form-group">
+          <label for="nombre">Nombre de la meta</label>
+          <input
+            type="text"
+            id="nombre"
+            name="nombre"
+            [(ngModel)]="formData.nombre"
+            required
+            minlength="3"
+            maxlength="50"
+            #nombreInput="ngModel"
+            placeholder="Ej: Vacaciones, Fondo de emergencia..."
+          />
+          @if (nombreInput.invalid && nombreInput.touched) {
+          <span class="error-text">El nombre debe tener al menos 3 caracteres</span>
+          }
+        </div>
+
+        <!-- Categoría -->
+        <div class="form-group">
+          <label for="categoria">Categoría</label>
+          <div class="category-select-wrapper">
+            <span class="category-icon">{{ getSelectedCategoryIcon() }}</span>
+            <select
+              id="categoria"
+              name="categoria"
+              [(ngModel)]="formData.categoria"
+              required
+              #categoriaInput="ngModel"
+            >
+              @for (categoria of categorias; track categoria.id) {
+              <option [value]="categoria.id">
+                {{ categoria.nombre }}
+              </option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <!-- Monto Actual (solo lectura) -->
+        <div class="form-group">
+          <label for="montoActual">Monto actual ahorrado</label>
+          <div class="readonly-field">
+            <span class="currency-symbol">$</span>
+            <span class="readonly-value">{{ formatNumber(formData.montoActual) }}</span>
+          </div>
+          <span class="hint-text">Este monto se gestiona desde "Agregar/Retirar dinero"</span>
+        </div>
+
+        <!-- Monto Objetivo -->
+        <div class="form-group">
+          <label for="montoObjetivo">Monto objetivo</label>
+          <div class="input-with-prefix">
+            <span class="currency-symbol">$</span>
+            <input
+              type="number"
+              id="montoObjetivo"
+              name="montoObjetivo"
+              [(ngModel)]="formData.montoObjetivo"
+              required
+              [min]="formData.montoActual"
+              max="999999999"
+              #montoObjetivoInput="ngModel"
+              placeholder="0"
+            />
+          </div>
+          @if (montoObjetivoInput.invalid && montoObjetivoInput.touched) {
+          <span class="error-text">
+            @if (formData.montoObjetivo < formData.montoActual) { El objetivo no puede ser menor al
+            monto actual } @else { Ingresa un monto objetivo válido }
+          </span>
+          }
+        </div>
+
+        <!-- Fecha Objetivo -->
+        <div class="form-group">
+          <label for="fechaObjetivo">Fecha objetivo</label>
+          <input
+            type="date"
+            id="fechaObjetivo"
+            name="fechaObjetivo"
+            [(ngModel)]="formData.fechaObjetivo"
+            required
+            [min]="minDate"
+            #fechaObjetivoInput="ngModel"
+          />
+          @if (fechaObjetivoInput.invalid && fechaObjetivoInput.touched) {
+          <span class="error-text">Selecciona una fecha futura válida</span>
+          }
+        </div>
+
+        <!-- Actions -->
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" (click)="onCancel()">Cancelar</button>
+          <button
+            type="submit"
+            class="btn-submit"
+            [disabled]="editMetaForm.invalid || !hasChanges()"
+          >
+            Guardar Cambios
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

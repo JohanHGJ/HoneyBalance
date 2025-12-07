@@ -1,0 +1,100 @@
+<div class="modal-overlay" (click)="onOverlayClick($event)" (keydown.escape)="onCancel()">
+  <div
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+    tabindex="-1"
+    #modalRef
+  >
+    <div class="modal-header">
+      <h2 id="modal-title">Crear Nueva Meta</h2>
+      <button class="close" (click)="onCancel()" aria-label="Cerrar modal">✕</button>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="modal-body">
+      <!-- Nombre de la meta -->
+      <div class="field">
+        <label for="nombre">Nombre de la meta</label>
+        <input
+          type="text"
+          id="nombre"
+          formControlName="nombre"
+          placeholder="Ej: Vacaciones de verano"
+          [class.input-error]="isFieldInvalid('nombre')"
+        />
+        @if (isFieldInvalid('nombre')) {
+        <span class="error-text">El nombre es requerido</span>
+        }
+      </div>
+
+      <!-- Categoría -->
+      <div class="field">
+        <label for="categoria">Categoría</label>
+        <select
+          id="categoria"
+          formControlName="categoria"
+          class="hb-report-select"
+          [class.input-error]="isFieldInvalid('categoria')"
+        >
+          <option value="" disabled>Selecciona una categoría</option>
+          @for (cat of categorias; track cat.id) {
+          <option [value]="cat.id">{{ cat.nombre }}</option>
+          }
+        </select>
+        @if (isFieldInvalid('categoria')) {
+        <span class="error-text">La categoría es requerida</span>
+        }
+      </div>
+
+      <!-- Monto objetivo -->
+      <div class="field">
+        <label for="montoObjetivo">Monto objetivo</label>
+        <div class="input-with-prefix">
+          <span class="prefix">$</span>
+          <input
+            type="number"
+            id="montoObjetivo"
+            formControlName="montoObjetivo"
+            placeholder="0.00"
+            min="1"
+            step="0.01"
+            [class.input-error]="isFieldInvalid('montoObjetivo')"
+          />
+        </div>
+        @if (isFieldInvalid('montoObjetivo')) {
+        <span class="error-text">El monto debe ser mayor a 0</span>
+        }
+      </div>
+
+      <!-- Monto inicial (opcional) -->
+      <div class="field">
+        <label for="montoInicial">Monto inicial (opcional)</label>
+        <div class="input-with-prefix">
+          <span class="prefix">$</span>
+          <input
+            type="number"
+            id="montoInicial"
+            formControlName="montoInicial"
+            placeholder="0.00"
+            min="0"
+            step="0.01"
+          />
+        </div>
+      </div>
+
+      <!-- Fecha objetivo (opcional) -->
+      <div class="field">
+        <label for="fechaObjetivo">Fecha objetivo (opcional)</label>
+        <input type="date" id="fechaObjetivo" formControlName="fechaObjetivo" [min]="minDate" />
+      </div>
+    </form>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" (click)="onCancel()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="onSubmit()" [disabled]="form.invalid">
+        Crear Meta
+      </button>
+    </div>
+  </div>
+</div>

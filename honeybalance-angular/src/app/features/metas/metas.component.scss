@@ -1,0 +1,400 @@
+// Estilos del componente Metas - Consistente con Dashboard
+
+.dashboard-layout {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f0f0f, #1c1c1c 50%, #0f0f0f);
+}
+
+.dashboard-main {
+  transition: all 0.3s ease-in-out;
+  margin-left: 280px;
+
+  &.sidebar-collapsed {
+    margin-left: 80px;
+  }
+}
+
+.dashboard-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(17, 17, 17, 0.8);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255, 216, 169, 0.15);
+  padding: 20px 32px;
+}
+
+.dashboard-content {
+  padding: 32px;
+}
+
+// Contenedor principal
+.metas-container {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+// Header de la sección
+.metas-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.btn-nueva-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: rgba(255, 216, 169, 0.1);
+  border: 1px solid rgba(255, 216, 169, 0.2);
+  color: #ffd8a9;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 216, 169, 0.2);
+    border-color: rgba(255, 216, 169, 0.3);
+  }
+}
+
+// Progreso General
+.progreso-general {
+  background: rgba(15, 15, 15, 0.3);
+  border: 1px solid rgba(255, 216, 169, 0.1);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.progreso-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.progreso-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(255, 216, 169, 0.1);
+  color: #ffd8a9;
+}
+
+.progreso-label {
+  flex: 1;
+  color: #f9f9f9;
+  font-weight: 500;
+}
+
+.progreso-porcentaje {
+  color: #ffd8a9;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.progreso-bar-container {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: #1c1c1c;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.progreso-bar {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(to right, #ffd8a9, #eba94e);
+  transition: width 0.5s ease-out;
+}
+
+.progreso-amounts {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.amount-ahorrado {
+  color: #ffd8a9;
+}
+
+.amount-objetivo {
+  color: rgba(249, 249, 249, 0.5);
+}
+
+// Estado vacío
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  color: rgba(249, 249, 249, 0.3);
+}
+
+.btn-crear-primera {
+  padding: 10px 20px;
+  border-radius: 12px;
+  background: rgba(255, 216, 169, 0.1);
+  border: 1px solid rgba(255, 216, 169, 0.2);
+  color: #ffd8a9;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 216, 169, 0.2);
+    border-color: rgba(255, 216, 169, 0.3);
+  }
+}
+
+// Lista de metas
+.metas-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+// Tarjeta de meta individual
+.meta-card {
+  background: rgba(15, 15, 15, 0.3);
+  border: 1px solid rgba(255, 216, 169, 0.1);
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 216, 169, 0.05);
+    border-color: rgba(255, 216, 169, 0.2);
+  }
+}
+
+.meta-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  position: relative;
+}
+
+.meta-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  border: 1px solid;
+  flex-shrink: 0;
+}
+
+.meta-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.meta-nombre {
+  color: #f9f9f9;
+  font-weight: 600;
+  font-size: 15px;
+  margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta-amounts {
+  color: #ffd8a9;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.meta-vencida {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  font-size: 11px;
+}
+
+.meta-menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  color: rgba(249, 249, 249, 0.5);
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: #f9f9f9;
+  }
+}
+
+.meta-dropdown {
+  position: absolute;
+  right: 40px;
+  top: 0;
+  background: #1c1c1c;
+  border: 1px solid rgba(255, 216, 169, 0.15);
+  border-radius: 8px;
+  padding: 4px;
+  z-index: 10;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  min-width: 160px;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 12px;
+    border: none;
+    background: transparent;
+    color: rgba(249, 249, 249, 0.8);
+    font-size: 13px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+
+    svg {
+      color: rgba(255, 216, 169, 0.6);
+    }
+
+    &:hover {
+      background: rgba(255, 216, 169, 0.1);
+
+      svg {
+        color: #ffd8a9;
+      }
+    }
+
+    &.delete-btn {
+      color: #ef4444;
+
+      svg {
+        color: #ef4444;
+      }
+
+      &:hover {
+        background: rgba(239, 68, 68, 0.1);
+      }
+    }
+  }
+}
+
+.meta-porcentaje {
+  color: #ffd8a9;
+  font-weight: 700;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+// Barra de progreso de la meta
+.meta-progress-container {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: #1c1c1c;
+  overflow: hidden;
+}
+
+.meta-progress-bar {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.5s ease-out;
+}
+
+// Mensaje de meta completada
+.meta-completada {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  color: #ffd8a9;
+  font-size: 13px;
+  font-weight: 500;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+}
+
+// Responsive
+@media (max-width: 1024px) {
+  .dashboard-main {
+    margin-left: 220px;
+
+    &.sidebar-collapsed {
+      margin-left: 80px;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-main,
+  .dashboard-main.sidebar-collapsed {
+    margin-left: 0;
+  }
+
+  .dashboard-header {
+    position: static;
+    padding: 16px;
+  }
+
+  .dashboard-content {
+    padding: 16px;
+  }
+
+  .metas-header {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .btn-nueva-meta {
+    justify-content: center;
+  }
+
+  .meta-content {
+    flex-wrap: wrap;
+  }
+
+  .meta-porcentaje {
+    position: absolute;
+    right: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+}

@@ -1,6 +1,9 @@
 import { Component, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DashboardSidebarComponent, SidebarItem } from '../../shared/components/dashboard/dashboard-sidebar/dashboard-sidebar.component';
+import {
+  DashboardSidebarComponent,
+  SidebarItem,
+} from '../../shared/components/dashboard/dashboard-sidebar/dashboard-sidebar.component';
 import { TemplatesStoreService } from '../../core/services/templates-store.service';
 import { AuthService } from '../../core/services/auth.service';
 import { Template, CustomTemplate, CustomTemplateUse } from '../../core/models/template.models';
@@ -15,14 +18,24 @@ import { CreateCustomTemplateModalComponent } from '../../layout/modals/template
 @Component({
   selector: 'app-templates',
   standalone: true,
-  imports: [CommonModule, DashboardSidebarComponent, CreateCustomTemplateModalComponent, UseCustomTemplateModalComponent, ViewAllUsesModalComponent, EditCustomTemplateModalComponent, DeleteCustomTemplateModalComponent, EditCustomTemplateUseModalComponent, ViewInitialTemplateModalComponent],
+  imports: [
+    CommonModule,
+    DashboardSidebarComponent,
+    CreateCustomTemplateModalComponent,
+    UseCustomTemplateModalComponent,
+    ViewAllUsesModalComponent,
+    EditCustomTemplateModalComponent,
+    DeleteCustomTemplateModalComponent,
+    EditCustomTemplateUseModalComponent,
+    ViewInitialTemplateModalComponent,
+  ],
   templateUrl: './templates.component.html',
   styleUrl: './templates.component.scss',
 })
 export class TemplatesComponent {
   private store = inject(TemplatesStoreService);
   private authService = inject(AuthService);
-  
+
   onLogout(): void {
     this.authService.logout();
   }
@@ -30,6 +43,7 @@ export class TemplatesComponent {
   sidebarCollapsed = signal<boolean>(false);
   sidebarItems: SidebarItem[] = [
     { id: 'overview', label: 'Dashboard', icon: 'layout-dashboard', route: '/dashboard' },
+    { id: 'goals', label: 'Metas', icon: 'target', route: '/dashboard/metas' },
     { id: 'templates', label: 'Plantillas', icon: 'file-text', route: '/dashboard/templates' },
     { id: 'settings', label: 'Configuración', icon: 'settings', route: '/dashboard/settings' },
   ];
@@ -49,11 +63,11 @@ export class TemplatesComponent {
   initialMenuOpenId = signal<number | null>(null);
 
   // Computed para agrupar plantillas por letra inicial
-  groupedTemplates = (() => {
+  groupedTemplates = () => {
     const templates = this.customTemplates();
     const grouped = new Map<string, CustomTemplate[]>();
-    
-    templates.forEach(template => {
+
+    templates.forEach((template) => {
       const firstLetter = template.name.charAt(0).toLowerCase();
       if (!grouped.has(firstLetter)) {
         grouped.set(firstLetter, []);
@@ -65,10 +79,10 @@ export class TemplatesComponent {
     return Array.from(grouped.entries())
       .map(([letter, templates]) => ({
         letter,
-        templates: templates.sort((a, b) => a.name.localeCompare(b.name))
+        templates: templates.sort((a, b) => a.name.localeCompare(b.name)),
       }))
       .sort((a, b) => a.letter.localeCompare(b.letter));
-  });
+  };
 
   ngOnInit(): void {
     const initial: Template[] = [
@@ -108,17 +122,29 @@ export class TemplatesComponent {
     this.store.initInitial(initial);
   }
 
-  onSidebarToggle(v: boolean) { this.sidebarCollapsed.set(v); }
-  openCreate() { this.showCreate.set(true); }
-  closeCreate() { this.showCreate.set(false); }
+  onSidebarToggle(v: boolean) {
+    this.sidebarCollapsed.set(v);
+  }
+  openCreate() {
+    this.showCreate.set(true);
+  }
+  closeCreate() {
+    this.showCreate.set(false);
+  }
   handleCreate(payload: Omit<Template, 'id'> | any) {
     // payload ya coincide con Omit<CustomTemplate, 'id' | 'uses'> en el modal
     this.store.createCustomTemplate(payload);
     this.showCreate.set(false);
   }
 
-  openUse(t: CustomTemplate) { this.selectedTemplate.set(t); this.showUse.set(true); }
-  closeUse() { this.showUse.set(false); this.selectedTemplate.set(null); }
+  openUse(t: CustomTemplate) {
+    this.selectedTemplate.set(t);
+    this.showUse.set(true);
+  }
+  closeUse() {
+    this.showUse.set(false);
+    this.selectedTemplate.set(null);
+  }
   handleSubmitUse(data: Record<string, any>) {
     const t = this.selectedTemplate();
     if (!t) return;
@@ -126,11 +152,23 @@ export class TemplatesComponent {
     this.closeUse();
   }
 
-  openAllUses(t: CustomTemplate) { this.selectedTemplate.set(t); this.showAllUses.set(true); }
-  closeAllUses() { this.showAllUses.set(false); this.selectedTemplate.set(null); }
+  openAllUses(t: CustomTemplate) {
+    this.selectedTemplate.set(t);
+    this.showAllUses.set(true);
+  }
+  closeAllUses() {
+    this.showAllUses.set(false);
+    this.selectedTemplate.set(null);
+  }
 
-  openEdit(t: CustomTemplate) { this.selectedTemplate.set(t); this.showEdit.set(true); }
-  closeEdit() { this.showEdit.set(false); this.selectedTemplate.set(null); }
+  openEdit(t: CustomTemplate) {
+    this.selectedTemplate.set(t);
+    this.showEdit.set(true);
+  }
+  closeEdit() {
+    this.showEdit.set(false);
+    this.selectedTemplate.set(null);
+  }
   submitEdit(payload: { name: string; description: string; color: string }) {
     const t = this.selectedTemplate();
     if (!t) return;
@@ -138,8 +176,14 @@ export class TemplatesComponent {
     this.closeEdit();
   }
 
-  openDelete(t: CustomTemplate) { this.selectedTemplate.set(t); this.showDelete.set(true); }
-  closeDelete() { this.showDelete.set(false); this.selectedTemplate.set(null); }
+  openDelete(t: CustomTemplate) {
+    this.selectedTemplate.set(t);
+    this.showDelete.set(true);
+  }
+  closeDelete() {
+    this.showDelete.set(false);
+    this.selectedTemplate.set(null);
+  }
   confirmDelete() {
     const t = this.selectedTemplate();
     if (!t) return;
@@ -148,24 +192,24 @@ export class TemplatesComponent {
   }
 
   // Editar/Eliminar uso
-  onEditUseFromList(use: any) { 
-    this.selectedUseId.set(use.id); 
+  onEditUseFromList(use: any) {
+    this.selectedUseId.set(use.id);
     this.showAllUses.set(false); // Cerrar modal de "Ver todas las entradas"
-    this.showEditUse.set(true); 
+    this.showEditUse.set(true);
   }
   onDeleteUseFromList(use: any) {
     const t = this.selectedTemplate();
     if (!t) return;
     this.store.deleteUse(t.id, use.id);
-    
+
     // Actualizar selectedTemplate con los datos más recientes del store
-    const updatedTemplate = this.customTemplates().find(template => template.id === t.id);
+    const updatedTemplate = this.customTemplates().find((template) => template.id === t.id);
     if (updatedTemplate) {
       this.selectedTemplate.set(updatedTemplate);
     }
   }
-  closeEditUse() { 
-    this.showEditUse.set(false); 
+  closeEditUse() {
+    this.showEditUse.set(false);
     this.selectedUseId.set(null);
     // Volver a abrir la modal de "Ver todas las entradas"
     this.showAllUses.set(true);
@@ -175,13 +219,13 @@ export class TemplatesComponent {
     const useId = this.selectedUseId();
     if (!t || useId == null) return;
     this.store.editUse(t.id, useId, data);
-    
+
     // Actualizar selectedTemplate con los datos más recientes del store
-    const updatedTemplate = this.customTemplates().find(template => template.id === t.id);
+    const updatedTemplate = this.customTemplates().find((template) => template.id === t.id);
     if (updatedTemplate) {
       this.selectedTemplate.set(updatedTemplate);
     }
-    
+
     this.showEditUse.set(false);
     this.selectedUseId.set(null);
     // Volver a abrir la modal de "Ver todas las entradas"
@@ -192,17 +236,27 @@ export class TemplatesComponent {
     const t = this.selectedTemplate();
     const id = this.selectedUseId();
     if (!t || id == null) return null;
-    return (t.uses || []).find(u => u.id === id) || null;
+    return (t.uses || []).find((u) => u.id === id) || null;
   }
 
-  onUseInitial(t: Template) { this.store.useInitialTemplate(t); }
-  openViewInitial(t: Template) { this.selectedInitial.set(t); this.showViewInitial.set(true); }
-  closeViewInitial() { this.showViewInitial.set(false); this.selectedInitial.set(null); }
+  onUseInitial(t: Template) {
+    this.store.useInitialTemplate(t);
+  }
+  openViewInitial(t: Template) {
+    this.selectedInitial.set(t);
+    this.showViewInitial.set(true);
+  }
+  closeViewInitial() {
+    this.showViewInitial.set(false);
+    this.selectedInitial.set(null);
+  }
 
   toggleInitialMenu(t: Template) {
     this.initialMenuOpenId.set(this.initialMenuOpenId() === t.id ? null : t.id);
   }
-  closeInitialMenu() { this.initialMenuOpenId.set(null); }
+  closeInitialMenu() {
+    this.initialMenuOpenId.set(null);
+  }
 
   // Funciones para manejar usos individuales
   openEditUse(template: CustomTemplate, use: CustomTemplateUse) {
@@ -212,7 +266,11 @@ export class TemplatesComponent {
   }
 
   deleteUse(template: CustomTemplate, use: CustomTemplateUse) {
-    if (confirm('¿Estás seguro de que deseas eliminar esta entrada? Esta acción no se puede deshacer.')) {
+    if (
+      confirm(
+        '¿Estás seguro de que deseas eliminar esta entrada? Esta acción no se puede deshacer.'
+      )
+    ) {
       this.store.deleteUse(template.id, use.id);
     }
   }
@@ -230,10 +288,15 @@ export class TemplatesComponent {
   }
 
   createQuick(): void {
-    this.store.createCustomTemplate({ name: 'Nueva plantilla', color: '#FFD8A9', description: '', fields: [
-      { id: 'default-name', name: 'Nombre', type: 'text', required: true },
-      { id: 'default-category', name: 'Categoría', type: 'category', required: true },
-    ] });
+    this.store.createCustomTemplate({
+      name: 'Nueva plantilla',
+      color: '#FFD8A9',
+      description: '',
+      fields: [
+        { id: 'default-name', name: 'Nombre', type: 'text', required: true },
+        { id: 'default-category', name: 'Categoría', type: 'category', required: true },
+      ],
+    });
   }
 }
 /*
