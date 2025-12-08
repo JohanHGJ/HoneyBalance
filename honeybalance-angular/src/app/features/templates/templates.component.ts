@@ -12,6 +12,7 @@ import { ViewAllUsesModalComponent } from '../../layout/modals/templates/view-al
 import { EditCustomTemplateModalComponent } from '../../layout/modals/templates/edit-custom-template-modal/edit-custom-template-modal.component';
 import { DeleteCustomTemplateModalComponent } from '../../layout/modals/templates/delete-custom-template-modal/delete-custom-template-modal.component';
 import { EditCustomTemplateUseModalComponent } from '../../layout/modals/templates/edit-custom-template-use-modal/edit-custom-template-use-modal.component';
+import { ViewCustomTemplateUseModalComponent } from '../../layout/modals/templates/view-custom-template-use-modal/view-custom-template-use-modal.component';
 import { ViewInitialTemplateModalComponent } from '../../layout/modals/templates/view-initial-template-modal/view-initial-template-modal.component';
 import { CreateCustomTemplateModalComponent } from '../../layout/modals/templates/create-custom-template-modal/create-custom-template-modal.component';
 
@@ -27,6 +28,7 @@ import { CreateCustomTemplateModalComponent } from '../../layout/modals/template
     EditCustomTemplateModalComponent,
     DeleteCustomTemplateModalComponent,
     EditCustomTemplateUseModalComponent,
+    ViewCustomTemplateUseModalComponent,
     ViewInitialTemplateModalComponent,
   ],
   templateUrl: './templates.component.html',
@@ -56,11 +58,14 @@ export class TemplatesComponent {
   showEdit = signal<boolean>(false);
   showDelete = signal<boolean>(false);
   showEditUse = signal<boolean>(false);
+  showViewUse = signal<boolean>(false);
   showViewInitial = signal<boolean>(false);
   selectedTemplate = signal<CustomTemplate | null>(null);
   selectedUseId = signal<number | null>(null);
   selectedInitial = signal<Template | null>(null);
   initialMenuOpenId = signal<number | null>(null);
+  editedFromAllUsesModal = signal<boolean>(false);
+  viewedFromAllUsesModal = signal<boolean>(false);
 
   // Computed para agrupar plantillas por letra inicial
   groupedTemplates = () => {
@@ -194,8 +199,15 @@ export class TemplatesComponent {
   // Editar/Eliminar uso
   onEditUseFromList(use: any) {
     this.selectedUseId.set(use.id);
+    this.editedFromAllUsesModal.set(true); // Marcar que viene de la modal "Ver todas las entradas"
     this.showAllUses.set(false); // Cerrar modal de "Ver todas las entradas"
     this.showEditUse.set(true);
+  }
+  onViewUseFromList(use: any) {
+    this.selectedUseId.set(use.id);
+    this.viewedFromAllUsesModal.set(true); // Marcar que viene de la modal "Ver todas las entradas"
+    this.showAllUses.set(false); // Cerrar modal de "Ver todas las entradas"
+    this.showViewUse.set(true);
   }
   onDeleteUseFromList(use: any) {
     const t = this.selectedTemplate();
@@ -211,8 +223,11 @@ export class TemplatesComponent {
   closeEditUse() {
     this.showEditUse.set(false);
     this.selectedUseId.set(null);
-    // Volver a abrir la modal de "Ver todas las entradas"
-    this.showAllUses.set(true);
+    // Volver a abrir la modal de "Ver todas las entradas" solo si fue abierta desde allí
+    if (this.editedFromAllUsesModal()) {
+      this.showAllUses.set(true);
+    }
+    this.editedFromAllUsesModal.set(false);
   }
   submitEditUse(data: Record<string, any>) {
     const t = this.selectedTemplate();
@@ -228,8 +243,11 @@ export class TemplatesComponent {
 
     this.showEditUse.set(false);
     this.selectedUseId.set(null);
-    // Volver a abrir la modal de "Ver todas las entradas"
-    this.showAllUses.set(true);
+    // Volver a abrir la modal de "Ver todas las entradas" solo si fue abierta desde allí
+    if (this.editedFromAllUsesModal()) {
+      this.showAllUses.set(true);
+    }
+    this.editedFromAllUsesModal.set(false);
   }
 
   getSelectedUse() {
@@ -259,9 +277,27 @@ export class TemplatesComponent {
   }
 
   // Funciones para manejar usos individuales
+  openViewUse(template: CustomTemplate, use: CustomTemplateUse) {
+    this.selectedTemplate.set(template);
+    this.selectedUseId.set(use.id);
+    this.viewedFromAllUsesModal.set(false); // Marcar que NO viene de la modal "Ver todas las entradas"
+    this.showViewUse.set(true);
+  }
+
+  closeViewUse() {
+    this.showViewUse.set(false);
+    this.selectedUseId.set(null);
+    // Volver a abrir la modal de "Ver todas las entradas" solo si fue abierta desde allí
+    if (this.viewedFromAllUsesModal()) {
+      this.showAllUses.set(true);
+    }
+    this.viewedFromAllUsesModal.set(false);
+  }
+
   openEditUse(template: CustomTemplate, use: CustomTemplateUse) {
     this.selectedTemplate.set(template);
     this.selectedUseId.set(use.id);
+    this.editedFromAllUsesModal.set(false); // Marcar que NO viene de la modal "Ver todas las entradas"
     this.showEditUse.set(true);
   }
 
@@ -284,7 +320,10 @@ export class TemplatesComponent {
   }
 
   getVisibleUses(template: CustomTemplate): CustomTemplateUse[] {
-    return template.uses.slice(0, 4);
+    // Ordenar por fecha de creación descendente (más reciente primero) y tomar los primeros 4
+    return [...template.uses]
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 4);
   }
 
   createQuick(): void {

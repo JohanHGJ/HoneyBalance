@@ -60,11 +60,15 @@ import { CustomTemplate, CustomTemplateUse } from '../../../../core/models/templ
   `],
   template: `
   <div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn" (click)="close.emit()">
-    <div class="bg-[#1a1a1a] rounded-2xl w-full max-w-5xl shadow-2xl max-h-[90vh] overflow-hidden flex flex-col border border-white/5 animate-scaleIn" 
+    <div class="relative bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl w-full max-w-5xl shadow-2xl max-h-[90vh] overflow-hidden flex flex-col border border-[#FFD8A9]/20 animate-scaleIn" 
          (click)="$event.stopPropagation()"
          [style.--template-color]="template()?.color || '#FFD8A9'">
+      <!-- Decorative glow effects -->
+      <div class="absolute -top-20 -right-20 w-40 h-40 bg-[#FFD8A9]/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-20 -left-20 w-40 h-40 bg-[#EBA94E]/10 rounded-full blur-3xl pointer-events-none"></div>
+      
       <!-- Header -->
-      <div class="flex items-center justify-between p-6 border-b border-white/10 bg-gradient-to-b from-white/[0.02] to-transparent">
+      <div class="relative flex items-center justify-between p-6">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl flex items-center justify-center transition-transform duration-200 hover:scale-110"
                [style.backgroundColor]="(template()?.color || '#FFD8A9') + '20'"
@@ -77,19 +81,17 @@ import { CustomTemplate, CustomTemplateUse } from '../../../../core/models/templ
             </svg>
           </div>
           <div>
-            <h2 class="text-white text-xl font-medium">{{ template()?.name || 'Plantilla' }}</h2>
-            <p class="text-gray-400 text-sm">{{ template()?.uses?.length || 0 }} {{ (template()?.uses?.length || 0) === 1 ? 'entrada' : 'entradas' }}</p>
+            <h2 class="text-lg font-bold bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent">{{ template()?.name || 'Plantilla' }}</h2>
+            <p class="text-[#F9F9F9]/60 text-sm">{{ template()?.uses?.length || 0 }} {{ (template()?.uses?.length || 0) === 1 ? 'entrada' : 'entradas' }}</p>
           </div>
         </div>
-        <button class="w-9 h-9 rounded-xl hover:bg-white/5 active:bg-white/10 flex items-center justify-center text-gray-400 hover:text-white transition-all duration-200 hover:rotate-90" (click)="close.emit()">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-          </svg>
+        <button class="w-7 h-7 rounded-lg text-[#F9F9F9]/70 text-[20px] hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center" (click)="close.emit()">
+          ×
         </button>
       </div>
 
       <!-- Search Bar -->
-      <div class="px-6 pt-4 pb-2">
+      <div class="relative px-6 pt-4 pb-2">
         <div class="relative group">
           <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 transition-colors duration-200" 
                [style.color]="searchFocused ? (template()?.color || '#FFD8A9') : ''"
@@ -178,6 +180,15 @@ import { CustomTemplate, CustomTemplateUse } from '../../../../core/models/templ
               <!-- Botones -->
               <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                 <button type="button"
+                        class="w-8 h-8 rounded-xl bg-white/5 text-gray-400 border border-white/10 hover:bg-white/10 hover:text-white hover:scale-110 active:scale-95 transition-all duration-200 flex items-center justify-center shadow-lg"
+                        (click)="viewUse.emit(use)"
+                        title="Ver detalles">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                  </svg>
+                </button>
+                <button type="button"
                         class="w-8 h-8 rounded-xl border transition-all duration-200 flex items-center justify-center shadow-lg active:scale-95 hover:scale-110"
                         [style.backgroundColor]="(template()?.color || '#FFD8A9') + '15'"
                         [style.color]="template()?.color || '#FFD8A9'"
@@ -221,7 +232,7 @@ import { CustomTemplate, CustomTemplateUse } from '../../../../core/models/templ
 
       <!-- Confirmación de eliminación -->
       @if (confirming) {
-        <div class="p-6 border-t border-white/10 bg-gradient-to-b from-red-500/5 to-transparent animate-slideUp backdrop-blur-sm">
+        <div class="p-6 animate-slideUp">
           <div class="flex items-start gap-3 mb-4">
             <div class="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center flex-shrink-0 border border-red-500/20">
               <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -256,6 +267,7 @@ export class ViewAllUsesModalComponent {
   close = output<void>();
   editUse = output<CustomTemplateUse>();
   deleteUse = output<CustomTemplateUse>();
+  viewUse = output<CustomTemplateUse>();
 
   query = '';
   confirming = false;

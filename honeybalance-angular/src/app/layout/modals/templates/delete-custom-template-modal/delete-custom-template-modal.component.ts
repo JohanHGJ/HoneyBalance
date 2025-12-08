@@ -8,9 +8,13 @@ import { CustomTemplate } from '../../../../core/models/template.models';
   imports: [CommonModule],
   template: `
   <div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50" (click)="close.emit()">
-    <div class="bg-[#1a1a1a] rounded-2xl w-full max-w-md shadow-2xl border border-white/5" (click)="$event.stopPropagation()">
+    <div class="relative bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl w-full max-w-md shadow-2xl border border-[#FFD8A9]/20" (click)="$event.stopPropagation()">
+      <!-- Decorative glow effects -->
+      <div class="absolute -top-20 -right-20 w-40 h-40 bg-[#FFD8A9]/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-20 -left-20 w-40 h-40 bg-[#EBA94E]/10 rounded-full blur-3xl pointer-events-none"></div>
+      
       <!-- Header -->
-      <div class="flex items-center justify-between p-6 border-b border-white/10 bg-gradient-to-b from-white/[0.02] to-transparent">
+      <div class="relative flex items-center justify-between p-6">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center border border-red-500/20">
             <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -18,21 +22,19 @@ import { CustomTemplate } from '../../../../core/models/template.models';
             </svg>
           </div>
           <div>
-            <h2 class="text-white text-xl font-medium">Eliminar plantilla</h2>
+            <h2 class="text-lg font-bold bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent">Eliminar plantilla</h2>
           </div>
         </div>
         <button
           (click)="close.emit()"
-          class="w-9 h-9 rounded-xl hover:bg-white/5 active:bg-white/10 flex items-center justify-center text-gray-400 hover:text-white transition-all duration-200 hover:rotate-90"
+          class="w-7 h-7 rounded-lg text-[#F9F9F9]/70 text-[20px] hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center"
           type="button">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+          ×
         </button>
       </div>
 
       <!-- Content -->
-      <div class="p-6">
+      <div class="relative p-6">
         <p class="text-gray-300 mb-2">
           ¿Estás seguro de que deseas eliminar la plantilla 
           <span class="text-white font-semibold">"{{ template()?.name }}"</span>?
@@ -43,7 +45,7 @@ import { CustomTemplate } from '../../../../core/models/template.models';
       </div>
 
       <!-- Footer -->
-      <div class="flex items-center justify-end gap-3 p-6 border-t border-white/10 bg-gradient-to-t from-white/[0.02] to-transparent">
+      <div class="relative flex items-center justify-end gap-3 p-6">
         <button 
           class="px-6 py-3 rounded-xl bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white active:scale-95 transition-all duration-200 font-medium" 
           (click)="close.emit()">

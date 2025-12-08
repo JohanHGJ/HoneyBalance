@@ -8,14 +8,14 @@
 
   <div class="dashboard-main" [class.sidebar-collapsed]="sidebarCollapsed()">
     <div class="dashboard-header">
-      <h1 class="text-2xl font-bold text-[#FFD8A9]">Plantillas</h1>
+      <h1 class="text-2xl font-normal text-[#FFD8A9]">Plantillas</h1>
       <p class="text-[#F9F9F9]/60 text-sm mt-1">Crea plantillas personalizadas y usa las iniciales</p>
     </div>
     <div class="dashboard-content">
   <!-- Header fuera del contenedor -->
   <div class="flex items-center justify-between mb-6">
     <div>
-      <h2 class="text-white text-xl mb-2">Plantillas Personalizadas</h2>
+      <h2 class="text-[#FFD8A9] text-xl mb-2">Plantillas Personalizadas</h2>
     </div>
     <button class="px-4 py-2 rounded-xl bg-[#FFD8A9]/10 text-[#FFD8A9] border border-[#FFD8A9]/20 hover:bg-[#FFD8A9]/20 transition-all duration-200 text-sm flex items-center gap-2" (click)="openCreate()">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -41,8 +41,11 @@
         @for (template of customTemplates(); track template.id) {
           <div class="glass-effect rounded-2xl p-6">
             <div class="flex items-center justify-between mb-6">
-              <div>
+              <div class="flex-1">
                 <h3 class="text-white text-xl mb-1">{{ template.name }}</h3>
+                @if (template.description) {
+                  <p class="text-gray-400 text-sm mb-2">{{ template.description }}</p>
+                }
                 <p class="text-gray-500 text-sm">{{ template.fields.length }} {{ template.fields.length === 1 ? 'campo personalizado' : 'campos personalizados' }}</p>
               </div>
               <button class="w-10 h-10 rounded-xl border border-[#FFD8A9]/30 bg-[#FFD8A9]/10 text-[#FFD8A9] hover:bg-[#FFD8A9]/20 transition-all duration-200 flex items-center justify-center text-lg font-light" (click)="openUse(template)">
@@ -114,6 +117,15 @@
                     <!-- Botones de acción (esquina inferior derecha) -->
                     <div class="absolute bottom-3 right-3 flex items-center gap-2">
                       <button type="button"
+                              class="w-8 h-8 rounded-xl bg-white/5 text-gray-400 border border-white/10 hover:bg-white/10 hover:text-white transition-all duration-200 flex items-center justify-center"
+                              (click)="openViewUse(template, use)"
+                              title="Ver detalles">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                        </svg>
+                      </button>
+                      <button type="button"
                               class="w-8 h-8 rounded-xl bg-[#FFD8A9]/10 text-[#FFD8A9] border border-[#FFD8A9]/20 hover:bg-[#FFD8A9]/20 transition-all duration-200 flex items-center justify-center"
                               (click)="openEditUse(template, use)"
                               title="Editar">
@@ -177,7 +189,7 @@
   }
 
   @if (showAllUses()) {
-    <app-view-all-uses-modal [template]="selectedTemplate()" (close)="closeAllUses()" (editUse)="onEditUseFromList($event)" (deleteUse)="onDeleteUseFromList($event)"></app-view-all-uses-modal>
+    <app-view-all-uses-modal [template]="selectedTemplate()" (close)="closeAllUses()" (editUse)="onEditUseFromList($event)" (deleteUse)="onDeleteUseFromList($event)" (viewUse)="onViewUseFromList($event)"></app-view-all-uses-modal>
   }
 
   @if (showEdit()) {
@@ -192,10 +204,14 @@
     <app-edit-custom-template-use-modal [template]="selectedTemplate()" [use]="getSelectedUse()" (close)="closeEditUse()" (submit)="submitEditUse($event)"></app-edit-custom-template-use-modal>
   }
 
+  @if (showViewUse()) {
+    <app-view-custom-template-use-modal [template]="selectedTemplate()" [use]="getSelectedUse()" (close)="closeViewUse()"></app-view-custom-template-use-modal>
+  }
+
   <!-- Header fuera del contenedor -->
   <div class="flex items-center justify-between mb-6 mt-12">
     <div>
-      <h2 class="text-white text-xl mb-2">Plantillas Iniciales</h2>
+      <h2 class="text-[#FFD8A9] text-xl mb-2">Plantillas Iniciales</h2>
       <p class="text-gray-400 text-sm">Plantillas por defecto que puedes usar y también puedes guiarte para crear tus propias plantillas personalizadas</p>
     </div>
   </div>

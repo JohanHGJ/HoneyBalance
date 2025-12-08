@@ -9,49 +9,51 @@ import { CustomTemplate } from '../../../../core/models/template.models';
   imports: [CommonModule, FormsModule],
   template: `
   <div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50" (click)="close.emit()">
-    <div class="bg-[#1a1a1a] rounded-2xl w-full max-w-xl shadow-2xl border border-white/5" (click)="$event.stopPropagation()">
+    <div class="relative bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl w-full max-w-xl shadow-2xl border border-[#FFD8A9]/20" (click)="$event.stopPropagation()">
+      <!-- Decorative glow effects -->
+      <div class="absolute -top-20 -right-20 w-40 h-40 bg-[#FFD8A9]/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-20 -left-20 w-40 h-40 bg-[#EBA94E]/10 rounded-full blur-3xl pointer-events-none"></div>
+      
       <!-- Header -->
-      <div class="flex items-center justify-between p-6 border-b border-white/10 bg-gradient-to-b from-white/[0.02] to-transparent">
+      <div class="relative flex items-center justify-between p-6">
         <div>
-          <h2 class="text-white text-xl font-medium">Editar plantilla</h2>
+          <h2 class="text-lg font-bold bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent">Editar plantilla</h2>
         </div>
         <button
           (click)="close.emit()"
-          class="w-9 h-9 rounded-xl hover:bg-white/5 active:bg-white/10 flex items-center justify-center text-gray-400 hover:text-white transition-all duration-200 hover:rotate-90"
+          class="w-7 h-7 rounded-lg text-[#F9F9F9]/70 text-[20px] hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center"
           type="button">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+          ×
         </button>
       </div>
 
       <!-- Content -->
-      <form (ngSubmit)="onSubmit()" class="p-6 space-y-5">
+      <form (ngSubmit)="onSubmit()" class="relative p-6 space-y-5">
         <!-- Nombre -->
         <div>
-          <label class="block text-sm mb-2 text-gray-400">Nombre de la plantilla</label>
+          <label class="block text-sm mb-2 text-[#FFD8A9]/90 font-medium">Nombre de la plantilla</label>
           <input 
             [(ngModel)]="name" 
             name="name" 
             placeholder="Ej: Gastos mensuales"
-            class="w-full px-4 py-3 rounded-xl bg-[#252525] border border-transparent text-white placeholder-gray-500 focus:outline-none focus:border-[#9b87f5]/50 transition-colors" 
+            class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 text-[#F9F9F9] placeholder-[#F9F9F9]/30 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 backdrop-blur-sm transition-all" 
             required />
         </div>
 
         <!-- Descripción -->
         <div>
-          <label class="block text-sm mb-2 text-gray-400">Descripción (opcional)</label>
+          <label class="block text-sm mb-2 text-[#FFD8A9]/90 font-medium">Descripción (opcional)</label>
           <textarea 
             [(ngModel)]="description" 
             name="description" 
             placeholder="Describe para qué usarás esta plantilla..."
             rows="3"
-            class="w-full px-4 py-3 rounded-xl bg-[#252525] border border-transparent text-white placeholder-gray-500 focus:outline-none focus:border-[#9b87f5]/50 transition-colors resize-none"></textarea>
+            class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 text-[#F9F9F9] placeholder-[#F9F9F9]/30 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 backdrop-blur-sm transition-all resize-none"></textarea>
         </div>
 
         <!-- Color -->
         <div>
-          <label class="block text-sm mb-2 text-gray-400">Color identificador</label>
+          <label class="block text-sm mb-2 text-[#FFD8A9]/90 font-medium">Color identificador</label>
           
           <!-- Colores predefinidos -->
           <div class="flex items-center gap-2 mb-3">
@@ -89,7 +91,7 @@ import { CustomTemplate } from '../../../../core/models/template.models';
 
           <!-- Input manual de color hexadecimal -->
           <div>
-            <label class="block text-xs text-gray-400 mb-2">O ingresa un código hexadecimal</label>
+            <label class="block text-xs text-[#F9F9F9]/60 mb-2">O ingresa un código hexadecimal</label>bel>
             <div class="flex items-center gap-3">
               <input 
                 [(ngModel)]="color" 
@@ -97,7 +99,7 @@ import { CustomTemplate } from '../../../../core/models/template.models';
                 type="text"
                 placeholder="#FFD8A9"
                 maxlength="7"
-                class="flex-1 px-4 py-3 rounded-xl bg-[#252525] border border-transparent text-white text-base placeholder-gray-500 focus:outline-none focus:border-[#9b87f5]/50 transition-colors" 
+                class="flex-1 px-4 py-3 rounded-xl bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 text-[#F9F9F9] text-base placeholder-[#F9F9F9]/30 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 backdrop-blur-sm transition-all" 
               />
               <div 
                 class="w-12 h-12 rounded-xl border-2 border-white/10"
@@ -117,8 +119,7 @@ import { CustomTemplate } from '../../../../core/models/template.models';
           </button>
           <button 
             type="submit" 
-            class="px-6 py-3 rounded-xl text-white font-medium hover:shadow-lg active:scale-95 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none"
-            [style.background-color]="'#C4935D'"
+            class="px-6 py-3 rounded-xl bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] text-[#0F0F0F] font-semibold hover:shadow-lg hover:shadow-[#FFD8A9]/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none transition-all duration-300"
             [disabled]="!name.trim() || !hasChanges()">
             Guardar cambios
           </button>

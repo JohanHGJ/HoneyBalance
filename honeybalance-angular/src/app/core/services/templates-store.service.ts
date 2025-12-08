@@ -60,7 +60,14 @@ export class TemplatesStoreService {
   editUse(templateId: number, useId: number, data: Record<string, any>): void {
     this.customTemplates.set(
       this.customTemplates().map(t =>
-        t.id === templateId ? { ...t, uses: t.uses.map(u => (u.id === useId ? { ...u, data } : u)) } : t
+        t.id === templateId ? { 
+          ...t, 
+          uses: t.uses.map(u => (
+            u.id === useId 
+              ? { ...u, data, createdAt: new Date().toISOString() } // Actualizar fecha al editar
+              : u
+          ))
+        } : t
       )
     );
     this.saveToStorage();

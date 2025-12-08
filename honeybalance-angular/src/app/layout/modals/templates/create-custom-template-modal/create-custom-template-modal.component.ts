@@ -13,24 +13,26 @@ interface ExtendedCustomField extends CustomField {
   imports: [CommonModule, FormsModule],
   template: `
   <div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50" (click)="close.emit()">
-    <div class="bg-[#1a1a1a] rounded-2xl w-full max-w-xl shadow-2xl" (click)="$event.stopPropagation()">
+    <div class="relative bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl border border-[#FFD8A9]/20 shadow-2xl w-full max-w-xl" (click)="$event.stopPropagation()">
+      <!-- Decorative glow effects -->
+      <div class="absolute -top-20 -right-20 w-40 h-40 bg-[#FFD8A9]/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-20 -left-20 w-40 h-40 bg-[#EBA94E]/10 rounded-full blur-3xl pointer-events-none"></div>
+
       <!-- Header -->
-      <div class="flex items-center justify-between p-6 border-b border-white/10">
-        <h2 class="text-white text-xl font-medium">Crear Plantilla Personalizada</h2>
-        <button class="w-8 h-8 rounded-lg hover:bg-white/5 flex items-center justify-center text-gray-400" (click)="close.emit()">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-          </svg>
+      <div class="relative flex items-center justify-between p-6">
+        <h2 class="text-lg font-bold bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent">Crear Plantilla Personalizada</h2>
+        <button class="w-7 h-7 rounded-lg text-[#F9F9F9]/70 text-[20px] hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center" (click)="close.emit()">
+          x
         </button>
       </div>
 
       <!-- Content -->
-      <div class="p-6 space-y-5 max-h-[70vh] overflow-y-auto">
+      <div class="relative p-6 space-y-5 max-h-[70vh] overflow-y-auto">
         <!-- Nombre de la plantilla -->
         <div>
-          <label class="block text-sm text-white mb-2">Nombre de la plantilla</label>
+          <label class="block text-sm font-medium mb-2 text-[#FFD8A9]/90">Nombre de la plantilla</label>
           <input 
-            class="w-full px-4 py-2.5 rounded-lg bg-[#252525] border border-white/10 text-white placeholder-gray-500 focus:border-[#FFD8A9]/50 focus:outline-none transition-colors" 
+            class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] placeholder-[#F9F9F9]/30 border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm" 
             placeholder="Ej: Formulario de gastos de viaje" 
             [(ngModel)]="name" 
           />
@@ -38,9 +40,9 @@ interface ExtendedCustomField extends CustomField {
 
         <!-- Descripción -->
         <div>
-          <label class="block text-sm text-white mb-2">Descripción (opcional)</label>
+          <label class="block text-sm font-medium mb-2 text-[#FFD8A9]/90">Descripción (opcional)</label>
           <textarea 
-            class="w-full px-4 py-2.5 rounded-lg bg-[#252525] border border-white/10 text-white placeholder-gray-500 focus:border-[#FFD8A9]/50 focus:outline-none transition-colors resize-none" 
+            class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] placeholder-[#F9F9F9]/30 border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm resize-none" 
             placeholder="Describe para qué usarás esta plantilla"
             rows="2"
             [(ngModel)]="description"
@@ -49,7 +51,7 @@ interface ExtendedCustomField extends CustomField {
 
         <!-- Color de identificación -->
         <div>
-          <label class="block text-sm text-white mb-3">Color de identificación</label>
+          <label class="block text-sm font-medium mb-3 text-[#FFD8A9]/90">Color de identificación</label>
           <div class="flex items-center gap-3">
             @for (color of colors; track color) {
               <button 
@@ -69,7 +71,7 @@ interface ExtendedCustomField extends CustomField {
         <!-- Campos de la plantilla -->
         <div>
           <div class="flex items-center justify-between mb-3">
-            <label class="block text-sm text-white">Campos de la plantilla</label>
+            <label class="block text-sm font-medium text-[#FFD8A9]/90">Campos de la plantilla</label>
             <button 
               type="button" 
               class="px-3 py-1.5 rounded-lg bg-[#FFD8A9]/10 text-[#FFD8A9] text-sm hover:bg-[#FFD8A9]/20 transition-colors flex items-center gap-1.5"
@@ -84,21 +86,21 @@ interface ExtendedCustomField extends CustomField {
 
           <div class="space-y-3">
             @for (field of fields; track field.id; let i = $index) {
-              <div class="p-4 rounded-xl bg-[#252525] border border-white/10">
+              <div class="p-4 rounded-xl bg-[#0F0F0F]/50 border border-[#FFD8A9]/20">
                 <div class="grid grid-cols-2 gap-3 mb-3">
                   <div>
-                    <label class="block text-xs text-gray-400 mb-1.5">Nombre del campo {{ i + 1 }}</label>
+                    <label class="block text-xs text-[#F9F9F9]/60 mb-1.5">Nombre del campo {{ i + 1 }}</label>
                     <input 
-                      class="w-full px-3 py-2 rounded-lg bg-[#1a1a1a] border border-white/10 text-white text-sm placeholder-gray-600 focus:border-[#FFD8A9]/50 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                      class="w-full px-3 py-2 rounded-lg bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 text-[#F9F9F9] text-sm placeholder-[#F9F9F9]/30 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 disabled:opacity-50 disabled:cursor-not-allowed"
                       [(ngModel)]="field.name"
                       [disabled]="isDefault(field)"
                       placeholder="Nombre"
                     />
                   </div>
                   <div>
-                    <label class="block text-xs text-gray-400 mb-1.5">Tipo de dato</label>
+                    <label class="block text-xs text-[#F9F9F9]/60 mb-1.5">Tipo de dato</label>
                     <select 
-                      class="w-full px-3 py-2 rounded-lg bg-[#1a1a1a] border border-white/10 text-white text-sm focus:border-[#FFD8A9]/50 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                      class="w-full px-3 py-2 rounded-lg bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 text-[#F9F9F9] text-sm focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 disabled:opacity-50 disabled:cursor-not-allowed"
                       [(ngModel)]="field.type"
                       [disabled]="isDefault(field)"
                     >
@@ -113,9 +115,9 @@ interface ExtendedCustomField extends CustomField {
                 <!-- Input para opciones cuando el tipo es "options" -->
                 @if (field.type === 'options') {
                   <div class="mb-3">
-                    <label class="block text-xs text-gray-400 mb-1.5">Opciones (separadas por coma)</label>
+                    <label class="block text-xs text-[#F9F9F9]/60 mb-1.5">Opciones (separadas por coma)</label>
                     <input 
-                      class="w-full px-3 py-2 rounded-lg bg-[#1a1a1a] border border-white/10 text-white text-sm placeholder-gray-600 focus:border-[#FFD8A9]/50 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                      class="w-full px-3 py-2 rounded-lg bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 text-[#F9F9F9] text-sm placeholder-[#F9F9F9]/30 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 disabled:opacity-50 disabled:cursor-not-allowed"
                       [(ngModel)]="field.options"
                       [disabled]="isDefault(field)"
                       placeholder="Ej: Mañana, Tarde, Noche"
@@ -133,14 +135,14 @@ interface ExtendedCustomField extends CustomField {
                 }
 
                 <div class="flex items-center justify-between">
-                  <label class="flex items-center gap-2 text-sm text-gray-400 cursor-pointer">
+                  <label class="flex items-center gap-2 text-sm text-[#F9F9F9]/60 cursor-pointer">
                     <input 
                       type="checkbox" 
-                      class="w-4 h-4 rounded border-white/20 bg-[#1a1a1a] text-[#FFD8A9] focus:ring-[#FFD8A9]/50 disabled:opacity-50 disabled:cursor-not-allowed"
+                      class="w-4 h-4 rounded border-[#FFD8A9]/20 bg-[#0F0F0F]/50 text-[#FFD8A9] focus:ring-[#FFD8A9]/50 disabled:opacity-50 disabled:cursor-not-allowed"
                       [(ngModel)]="field.required" 
                       [disabled]="isDefault(field)"
                     />
-                    <span [class.text-gray-600]="isDefault(field)">Campo obligatorio @if (isDefault(field)) {<span class="text-xs">(predeterminado)</span>}</span>
+                    <span [class.text-[#F9F9F9]/30]="isDefault(field)">Campo obligatorio @if (isDefault(field)) {<span class="text-xs">(predeterminado)</span>}</span>
                   </label>
                   
                   @if (!isDefault(field)) {
@@ -160,15 +162,15 @@ interface ExtendedCustomField extends CustomField {
       </div>
 
       <!-- Footer -->
-      <div class="p-6 border-t border-white/10 flex justify-end gap-3">
+      <div class="relative flex items-center justify-end gap-3 p-6">
         <button 
-          class="px-6 py-2.5 rounded-lg bg-white/5 text-gray-300 hover:bg-white/10 transition-colors"
+          class="px-6 py-3 rounded-xl bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white active:scale-95 transition-all duration-200 font-medium"
           (click)="close.emit()"
         >
           Cancelar
         </button>
         <button 
-          class="px-6 py-2.5 rounded-lg bg-[#C4935D] text-black hover:bg-[#B8874F] transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#C4935D]"
+          class="px-6 py-3 rounded-xl bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] text-[#0F0F0F] font-semibold hover:shadow-lg hover:shadow-[#FFD8A9]/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none transition-all duration-300"
           [disabled]="!isFormValid()"
           (click)="onCreate()"
         >

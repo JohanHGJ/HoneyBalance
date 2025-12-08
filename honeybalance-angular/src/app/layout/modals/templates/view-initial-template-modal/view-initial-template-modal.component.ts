@@ -8,10 +8,13 @@ import { Template } from '../../../../core/models/template.models';
   imports: [CommonModule],
   template: `
   <div class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn" (click)="close.emit()">
-    <div class="bg-[#1a1a1a] border border-white/5 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden animate-scaleIn" (click)="$event.stopPropagation()">
+    <div class="relative bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl border border-[#FFD8A9]/20 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden animate-scaleIn" (click)="$event.stopPropagation()">
+      <!-- Decorative glow effects -->
+      <div class="absolute -top-20 -right-20 w-40 h-40 bg-[#FFD8A9]/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-20 -left-20 w-40 h-40 bg-[#EBA94E]/10 rounded-full blur-3xl pointer-events-none"></div>
       
       <!-- Header -->
-      <div class="flex items-center justify-between p-6 border-b border-white/10">
+      <div class="relative flex items-center justify-between p-6">
         <div class="flex items-center gap-3">
           <div class="w-12 h-12 rounded-xl bg-[#FFD8A9]/10 border border-[#FFD8A9]/20 flex items-center justify-center">
             <svg class="w-6 h-6 text-[#FFD8A9]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -19,32 +22,30 @@ import { Template } from '../../../../core/models/template.models';
             </svg>
           </div>
           <div>
-            <h2 class="text-xl font-semibold text-white">{{ template()?.title }}</h2>
-            <p class="text-sm text-gray-400">{{ template()?.category }}</p>
+            <h2 class="text-lg font-bold bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent">{{ template()?.title }}</h2>
+            <p class="text-sm text-[#F9F9F9]/60">{{ template()?.category }}</p>
           </div>
         </div>
         <button 
-          class="w-10 h-10 rounded-xl bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white hover:rotate-90 transition-all duration-200 flex items-center justify-center"
+          class="w-7 h-7 rounded-lg text-[#F9F9F9]/70 text-[20px] hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center"
           (click)="close.emit()">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-          </svg>
+          ×
         </button>
       </div>
 
       <!-- Content -->
-      <div class="p-6 overflow-y-auto max-h-[calc(90vh-200px)] custom-scrollbar">
+      <div class="relative p-6 overflow-y-auto max-h-[calc(90vh-200px)] custom-scrollbar">
         
         @if (template()?.description) {
           <div class="mb-6">
-            <h3 class="text-sm font-medium text-gray-400 mb-2">Descripción</h3>
-            <p class="text-white text-base leading-relaxed">{{ template()?.description }}</p>
+            <h3 class="text-sm font-medium text-[#FFD8A9]/90 mb-2">Descripción</h3>
+            <p class="text-[#F9F9F9] text-base leading-relaxed">{{ template()?.description }}</p>
           </div>
         }
 
         @if (template()?.fields && template()!.fields!.length > 0) {
           <div class="mb-6">
-            <h3 class="text-sm font-medium text-gray-400 mb-3">Campos de la plantilla</h3>
+            <h3 class="text-sm font-medium text-[#FFD8A9]/90 mb-3">Campos de la plantilla</h3>
             <div class="space-y-3">
               @for (field of template()?.fields; track field.id) {
                 <div class="bg-[#252525] rounded-xl p-4 border border-white/5">
@@ -104,7 +105,7 @@ import { Template } from '../../../../core/models/template.models';
       </div>
 
       <!-- Footer -->
-      <div class="flex items-center justify-end gap-3 p-6 border-t border-white/10 bg-gradient-to-t from-white/5 to-transparent">
+      <div class="relative flex items-center justify-end gap-3 p-6">
         <button 
           type="button" 
           class="px-6 py-3 rounded-xl bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white active:scale-95 transition-all duration-200 font-medium"
