@@ -14,6 +14,7 @@ import { DeleteCustomTemplateModalComponent } from '../../layout/modals/template
 import { EditCustomTemplateUseModalComponent } from '../../layout/modals/templates/edit-custom-template-use-modal/edit-custom-template-use-modal.component';
 import { ViewCustomTemplateUseModalComponent } from '../../layout/modals/templates/view-custom-template-use-modal/view-custom-template-use-modal.component';
 import { ViewInitialTemplateModalComponent } from '../../layout/modals/templates/view-initial-template-modal/view-initial-template-modal.component';
+import { ViewAllInitialTemplatesModalComponent } from '../../layout/modals/templates/view-all-initial-templates-modal/view-all-initial-templates-modal.component';
 import { CreateCustomTemplateModalComponent } from '../../layout/modals/templates/create-custom-template-modal/create-custom-template-modal.component';
 
 @Component({
@@ -30,6 +31,7 @@ import { CreateCustomTemplateModalComponent } from '../../layout/modals/template
     EditCustomTemplateUseModalComponent,
     ViewCustomTemplateUseModalComponent,
     ViewInitialTemplateModalComponent,
+    ViewAllInitialTemplatesModalComponent,
   ],
   templateUrl: './templates.component.html',
   styleUrl: './templates.component.scss',
@@ -60,6 +62,7 @@ export class TemplatesComponent {
   showEditUse = signal<boolean>(false);
   showViewUse = signal<boolean>(false);
   showViewInitial = signal<boolean>(false);
+  showAllInitial = signal<boolean>(false);
   selectedTemplate = signal<CustomTemplate | null>(null);
   selectedUseId = signal<number | null>(null);
   selectedInitial = signal<Template | null>(null);
@@ -101,10 +104,11 @@ export class TemplatesComponent {
         fields: [
           { id: '1', name: 'Nombre', type: 'text', required: true },
           { id: '2', name: 'Categoría', type: 'category', required: true },
-          { id: '3', name: 'Doctor', type: 'text', required: false },
-          { id: '4', name: 'Especialidad', type: 'text', required: false },
-          { id: '5', name: 'Costo', type: 'number', required: false },
-          { id: '6', name: 'Fecha', type: 'date', required: false },
+          { id: '3', name: 'Tipo', type: 'options', required: true, defaultValue: ['Ingreso', 'Gasto'] },
+          { id: '4', name: 'Doctor', type: 'text', required: false },
+          { id: '5', name: 'Descripción de la cita', type: 'text', required: false },
+          { id: '6', name: 'Costo', type: 'number', required: false },
+          { id: '7', name: 'Fecha', type: 'date', required: false },
         ],
       },
       {
@@ -117,10 +121,83 @@ export class TemplatesComponent {
         fields: [
           { id: '1', name: 'Nombre', type: 'text', required: true },
           { id: '2', name: 'Categoría', type: 'category', required: true },
-          { id: '3', name: 'Servicio', type: 'text', required: false },
-          { id: '4', name: 'Costo mensual', type: 'number', required: false },
-          { id: '5', name: 'Fecha de renovación', type: 'date', required: false },
-          { id: '6', name: 'Método de pago', type: 'text', required: false },
+          { id: '3', name: 'Tipo', type: 'options', required: true, defaultValue: ['Ingreso', 'Gasto'] },
+          { id: '4', name: 'Servicio', type: 'text', required: false },
+          { id: '5', name: 'Costo mensual', type: 'number', required: false },
+          { id: '6', name: 'Fecha de renovación', type: 'date', required: false },
+          { id: '7', name: 'Método de pago', type: 'text', required: false },
+        ],
+      },
+      {
+        id: 3,
+        title: 'Gastos',
+        category: 'Finanzas',
+        amount: 0,
+        icon: 'TrendingDown',
+        description: 'Control detallado de gastos por categoría',
+        fields: [
+          { id: '1', name: 'Nombre', type: 'text', required: true },
+          { id: '2', name: 'Categoría', type: 'category', required: true },
+          { id: '3', name: 'Tipo', type: 'options', required: true, defaultValue: ['Ingreso', 'Gasto'] },
+          { id: '4', name: 'Hogar', type: 'number', required: false },
+          { id: '5', name: 'Transporte', type: 'number', required: false },
+          { id: '6', name: 'Comida', type: 'number', required: false },
+          { id: '7', name: 'Servicios', type: 'text', required: false },
+          { id: '8', name: 'Ropa', type: 'text', required: false },
+          { id: '9', name: 'Gastos personales', type: 'text', required: false },
+        ],
+      },
+      {
+        id: 4,
+        title: 'Ingresos',
+        category: 'Finanzas',
+        amount: 0,
+        icon: 'TrendingUp',
+        description: 'Registro de ingresos y fuentes de dinero',
+        fields: [
+          { id: '1', name: 'Nombre', type: 'text', required: true },
+          { id: '2', name: 'Categoría', type: 'category', required: true },
+          { id: '3', name: 'Tipo', type: 'options', required: true, defaultValue: ['Ingreso', 'Gasto'] },
+          { id: '4', name: 'Método de pago', type: 'options', required: false, defaultValue: ['Transferencia', 'Efectivo', 'Insumos'] },
+          { id: '5', name: 'Tipo de ingreso', type: 'text', required: false },
+          { id: '6', name: 'Cantidad', type: 'number', required: false },
+          { id: '7', name: 'Descripción', type: 'text', required: false },
+        ],
+      },
+      {
+        id: 5,
+        title: 'Inversiones',
+        category: 'Finanzas',
+        amount: 0,
+        icon: 'DollarSign',
+        description: 'Seguimiento de inversiones y proyectos',
+        fields: [
+          { id: '1', name: 'Nombre', type: 'text', required: true },
+          { id: '2', name: 'Categoría', type: 'category', required: true },
+          { id: '3', name: 'Tipo', type: 'options', required: true, defaultValue: ['Ingreso', 'Gasto', 'Carro', 'Casa', 'Viaje'] },
+          { id: '4', name: 'Destinación', type: 'text', required: false },
+          { id: '5', name: 'Fecha de inicio', type: 'date', required: false },
+          { id: '6', name: 'Fecha final', type: 'date', required: false },
+          { id: '7', name: 'Valor', type: 'number', required: false },
+        ],
+      },
+      {
+        id: 6,
+        title: 'Pagos recurrentes',
+        category: 'Finanzas',
+        amount: 0,
+        icon: 'Calendar',
+        description: 'Gestión de pagos y servicios recurrentes',
+        fields: [
+          { id: '1', name: 'Nombre', type: 'text', required: true },
+          { id: '2', name: 'Categoría', type: 'category', required: true },
+          { id: '3', name: 'Tipo', type: 'options', required: true, defaultValue: ['Ingreso', 'Gasto'] },
+          { id: '4', name: 'Nombre del servicio', type: 'options', required: false, defaultValue: ['Servicios', 'Internet', 'Arriendo', 'Comida'] },
+          { id: '5', name: 'Fecha de pago', type: 'date', required: false },
+          { id: '6', name: 'Monto', type: 'number', required: false },
+          { id: '7', name: 'Frecuencia de pago', type: 'options', required: false, defaultValue: ['Diario', 'Semanal', 'Mensual', 'Anual'] },
+          { id: '8', name: 'Método de pago', type: 'options', required: false, defaultValue: ['Transferencia', 'Efectivo', 'Insumos'] },
+          { id: '9', name: 'Estado', type: 'options', required: false, defaultValue: ['Pagado', 'Pendiente'] },
         ],
       },
     ];
@@ -324,6 +401,14 @@ export class TemplatesComponent {
     return [...template.uses]
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
       .slice(0, 4);
+  }
+
+  openAllInitialTemplates(): void {
+    this.showAllInitial.set(true);
+  }
+
+  closeAllInitialTemplates(): void {
+    this.showAllInitial.set(false);
   }
 
   createQuick(): void {

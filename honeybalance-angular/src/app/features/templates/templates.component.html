@@ -214,6 +214,13 @@
       <h2 class="text-[#FFD8A9] text-xl mb-2">Plantillas Iniciales</h2>
       <p class="text-gray-400 text-sm">Plantillas por defecto que puedes usar y también puedes guiarte para crear tus propias plantillas personalizadas</p>
     </div>
+    <button class="px-4 py-2 rounded-xl bg-white/[0.02] border border-white/[0.05] hover:bg-white/[0.04] transition-all duration-200 text-gray-300 text-sm flex items-center gap-2"
+            (click)="openAllInitialTemplates()">
+      Ver todas las plantillas
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+      </svg>
+    </button>
   </div>
 
   <section class="mb-6">
@@ -271,6 +278,9 @@
   @if (showViewInitial()) {
     <app-view-initial-template-modal [template]="selectedInitial()" (close)="closeViewInitial()"></app-view-initial-template-modal>
   }
-    </div>
-  </div>
+  @if (showAllInitial()) {
+    <app-view-all-initial-templates-modal (close)="closeAllInitialTemplates()"></app-view-all-initial-templates-modal>
+  }
+</div>
+</div>
 </div>
