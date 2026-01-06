@@ -111,6 +111,19 @@
   @apply space-y-4;
 }
 
+.card-container {
+  @apply bg-gradient-to-br from-[#1C1C1C]/90 to-[#0F0F0F]/90;
+  @apply backdrop-blur-xl rounded-2xl;
+  @apply border border-[#FFD8A9]/20;
+  @apply p-6;
+  @apply relative overflow-hidden;
+}
+
+.card-header {
+  @apply flex items-center justify-between mb-4 pb-4;
+  @apply border-b border-[#FFD8A9]/10;
+}
+
 /* Responsive adjustments */
 @media (max-width: 768px) {
   .dashboard-main {

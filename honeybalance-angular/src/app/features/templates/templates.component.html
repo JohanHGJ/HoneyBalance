@@ -208,15 +208,17 @@
     <app-view-custom-template-use-modal [template]="selectedTemplate()" [use]="getSelectedUse()" (close)="closeViewUse()"></app-view-custom-template-use-modal>
   }
 
-  <!-- Header fuera del contenedor -->
+  <!-- ========================================
+       SECCIÓN: PLANTILLAS INICIALES
+       ======================================== -->
   <div class="flex items-center justify-between mb-6 mt-12">
     <div>
       <h2 class="text-[#FFD8A9] text-xl mb-2">Plantillas Iniciales</h2>
-      <p class="text-gray-400 text-sm">Plantillas por defecto que puedes usar y también puedes guiarte para crear tus propias plantillas personalizadas</p>
+      <p class="text-gray-400 text-sm">Plantillas predefinidas listas para usar. Selecciona una para crear tu propia versión personalizada.</p>
     </div>
     <button class="px-4 py-2 rounded-xl bg-white/[0.02] border border-white/[0.05] hover:bg-white/[0.04] transition-all duration-200 text-gray-300 text-sm flex items-center gap-2"
             (click)="openAllInitialTemplates()">
-      Ver todas las plantillas
+      Ver todas
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
       </svg>
@@ -224,52 +226,96 @@
   </div>
 
   <section class="mb-6">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       @for (t of initialTemplates(); track t.id) {
-        <div class="glass-effect rounded-2xl p-6 hover:shadow-lg transition-all duration-200 group">
-          <div class="flex items-center justify-between mb-4">
-            <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-xl bg-[#FFD8A9]/10 border border-[#FFD8A9]/20 flex items-center justify-center">
-                <svg class="w-6 h-6 text-[#FFD8A9]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                </svg>
-              </div>
-              <div>
-                <h3 class="text-white text-lg font-medium">{{ t.title }}</h3>
-                <p class="text-gray-400 text-sm">{{ t.category }}</p>
-              </div>
+        <div class="glass-effect rounded-2xl p-5 hover:border-[#FFD8A9]/20 transition-all duration-200 group cursor-pointer"
+             (click)="openViewInitial(t)">
+          <!-- Header con icono dinámico según tipo -->
+          <div class="flex items-start gap-4 mb-4">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
+                 [ngClass]="{
+                   'bg-red-500/10 border border-red-500/20': t.icon === 'Heart',
+                   'bg-purple-500/10 border border-purple-500/20': t.icon === 'Tv',
+                   'bg-orange-500/10 border border-orange-500/20': t.icon === 'TrendingDown',
+                   'bg-green-500/10 border border-green-500/20': t.icon === 'TrendingUp',
+                   'bg-yellow-500/10 border border-yellow-500/20': t.icon === 'DollarSign',
+                   'bg-blue-500/10 border border-blue-500/20': t.icon === 'Calendar',
+                   'bg-[#FFD8A9]/10 border border-[#FFD8A9]/20': !t.icon
+                 }">
+              <!-- Iconos específicos por tipo de plantilla -->
+              @switch (t.icon) {
+                @case ('Heart') {
+                  <!-- Citas médicas / Salud -->
+                  <svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                  </svg>
+                }
+                @case ('Tv') {
+                  <!-- Suscripciones digitales -->
+                  <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                  </svg>
+                }
+                @case ('TrendingDown') {
+                  <!-- Gastos -->
+                  <svg class="w-6 h-6 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path>
+                  </svg>
+                }
+                @case ('TrendingUp') {
+                  <!-- Ingresos -->
+                  <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                  </svg>
+                }
+                @case ('DollarSign') {
+                  <!-- Inversiones -->
+                  <svg class="w-6 h-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                }
+                @case ('Calendar') {
+                  <!-- Pagos recurrentes -->
+                  <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                  </svg>
+                }
+                @default {
+                  <svg class="w-6 h-6 text-[#FFD8A9]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                  </svg>
+                }
+              }
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 class="text-white text-base font-medium mb-1 truncate">{{ t.title }}</h3>
+              <span class="inline-block px-2 py-0.5 rounded-md text-xs bg-white/5 text-gray-400 border border-white/10">
+                {{ t.category }}
+              </span>
             </div>
           </div>
           
+          <!-- Descripción con información útil -->
           @if (t.description) {
-            <p class="text-gray-400 text-sm mb-4 line-clamp-2">{{ t.description }}</p>
+            <p class="text-gray-500 text-sm mb-4 line-clamp-2">{{ t.description }}</p>
           }
           
-          <div class="flex items-center justify-between pt-4 border-t border-white/10">
-            <div class="flex items-center gap-2">
-              <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          <!-- Footer con info y acciones -->
+          <div class="flex items-center justify-between pt-3 border-t border-white/5">
+            <div class="flex items-center gap-1.5 text-gray-500 text-xs">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
               </svg>
-              <span class="text-gray-500 text-sm">{{ t.fields?.length || 0 }} campos</span>
+              <span>{{ t.fields?.length || 0 }} campos</span>
             </div>
-            <div class="flex items-center gap-2">
-              <button 
-                class="w-9 h-9 rounded-xl bg-white/5 text-gray-400 border border-white/10 hover:bg-white/10 hover:text-white transition-all duration-200 flex items-center justify-center"
-                (click)="openViewInitial(t)">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                </svg>
-              </button>
-              <button 
-                class="px-4 py-2 rounded-xl bg-[#FFD8A9]/10 text-[#FFD8A9] border border-[#FFD8A9]/20 hover:bg-[#FFD8A9]/20 transition-all duration-200 text-sm font-medium flex items-center gap-2"
-                (click)="onUseInitial(t)">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                </svg>
-                Usar
-              </button>
-            </div>
+            <button 
+              class="px-3 py-1.5 rounded-lg bg-[#FFD8A9]/10 text-[#FFD8A9] border border-[#FFD8A9]/20 hover:bg-[#FFD8A9]/20 transition-all duration-200 text-xs font-medium flex items-center gap-1.5"
+              (click)="onUseInitial(t); $event.stopPropagation()">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+              </svg>
+              Usar plantilla
+            </button>
           </div>
         </div>
       }

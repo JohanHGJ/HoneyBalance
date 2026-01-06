@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { User } from '../../core/services/api.service';
 import {
@@ -56,6 +56,7 @@ type LineOptions = {
   standalone: true,
   imports: [
     CommonModule,
+    RouterModule,
     DashboardSidebarComponent,
     StatsCardComponent,
     TransactionItemComponent,
@@ -108,7 +109,48 @@ export class DashboardComponent implements OnInit {
   ];
 
   // Transacciones recientes (mock data)
-  recentTransactions: Transaction[] = [];
+  recentTransactions: Transaction[] = [
+    {
+      id: 1,
+      descripcion: 'Salario Mensual',
+      monto: 4500000,
+      tipo: 'ingreso',
+      fecha: '2025-12-05',
+      categoria: 'Salario',
+    },
+    {
+      id: 2,
+      descripcion: 'Arriendo Apartamento',
+      monto: 1200000,
+      tipo: 'gasto',
+      fecha: '2025-12-03',
+      categoria: 'Vivienda',
+    },
+    {
+      id: 3,
+      descripcion: 'Supermercado Éxito',
+      monto: 350000,
+      tipo: 'gasto',
+      fecha: '2025-12-02',
+      categoria: 'Alimentación',
+    },
+    {
+      id: 4,
+      descripcion: 'Freelance Diseño Web',
+      monto: 800000,
+      tipo: 'ingreso',
+      fecha: '2025-12-01',
+      categoria: 'Freelance',
+    },
+    {
+      id: 5,
+      descripcion: 'Netflix + Spotify',
+      monto: 45000,
+      tipo: 'gasto',
+      fecha: '2025-11-30',
+      categoria: 'Suscripciones',
+    },
+  ];
 
   // Metas de ahorro (mock data)
   savingsGoals: Goal[] = [
@@ -196,7 +238,22 @@ export class DashboardComponent implements OnInit {
   // Gráficas (ApexCharts)
   // ==============================
 
-  lineSeries: ApexAxisChartSeries = [];
+  lineSeries: ApexAxisChartSeries = [
+    {
+      name: 'Ingresos',
+      data: [
+        2800000, 3100000, 2950000, 3400000, 3200000, 3600000, 3100000, 3500000, 3800000, 4200000,
+        3900000, 4500000,
+      ],
+    },
+    {
+      name: 'Gastos',
+      data: [
+        1900000, 2100000, 1850000, 2300000, 2100000, 2400000, 2200000, 2500000, 2700000, 2800000,
+        2600000, 2900000,
+      ],
+    },
+  ];
   lineChartOptions: LineOptions = {
     chart: {
       type: 'area',
@@ -332,10 +389,22 @@ export class DashboardComponent implements OnInit {
         };
       },
       error: () => {
-        // Sin fallback de prueba: mantener series vacías/no actualizadas
+        // Datos de prueba cuando no hay conexión al backend
         this.lineSeries = [
-          { name: 'Ingresos', data: new Array(12).fill(0) },
-          { name: 'Gastos', data: new Array(12).fill(0) },
+          {
+            name: 'Ingresos',
+            data: [
+              2800000, 3100000, 2950000, 3400000, 3200000, 3600000, 3100000, 3500000, 3800000,
+              4200000, 3900000, 4500000,
+            ],
+          },
+          {
+            name: 'Gastos',
+            data: [
+              1900000, 2100000, 1850000, 2300000, 2100000, 2400000, 2200000, 2500000, 2700000,
+              2800000, 2600000, 2900000,
+            ],
+          },
         ];
       },
     });

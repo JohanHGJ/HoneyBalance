@@ -1,123 +1,151 @@
-.glass-effect { background: rgba(255,255,255,0.03); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.05); }
+/* ========================================
+   TEMPLATES COMPONENT - ESTILOS OPTIMIZADOS
+   ======================================== */
 
-.templates-page {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 24px;
+/* Efecto glass reutilizable */
+.glass-effect {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-@media (min-width: 768px) {
-  .templates-page {
-    gap: 24px;
-  }
+/* ========================================
+   LAYOUT PRINCIPAL
+   ======================================== */
+.dashboard-layout {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f0f0f, #1c1c1c 50%, #0f0f0f);
+  overflow-x: hidden; /* Previene scroll horizontal */
 }
 
 .dashboard-main {
-  width: 100%;
-}
-
-.dashboard-header { 
-  padding: 20px; 
-  background: rgba(17,17,17,0.8); 
-  backdrop-filter: blur(10px); 
-  border-bottom: 1px solid rgba(255,216,169,0.15);
-  position: sticky; top: 0; z-index: 30;
-}
-.dashboard-layout { min-height: 100vh; background: linear-gradient(135deg, #0F0F0F, #1C1C1C 50%, #0F0F0F); }
-.dashboard-main { transition: all .3s ease-in-out; margin-left: 280px; }
-.dashboard-main.sidebar-collapsed { margin-left: 80px; }
-.dashboard-content { padding: 16px; width: 100%; box-sizing: border-box; }
-.initial-grid { grid-template-columns: repeat(1, minmax(0, 1fr)); }
-@media (min-width: 768px) {
-  .initial-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-/* Ajustar márgenes del main según ancho para evitar desborde */
-@media (max-width: 1024px) {
-  .dashboard-main { margin-left: 220px; }
-  .dashboard-main.sidebar-collapsed { margin-left: 80px; }
-}
-@media (max-width: 768px) {
-  .dashboard-main, .dashboard-main.sidebar-collapsed { margin-left: 0; }
-  .dashboard-header { position: static; }
-}
-
-/* Responsividad y control de overflow */
-/* Secciones con altura controlada y scroll interno */
-section.glass-effect {
-  width: 100%;
-  max-width: 100%;
-  /* Altura máxima más conservadora considerando header sticky y paddings */
-  max-height: calc(100vh - 200px);
-  overflow-y: auto;
+  transition: margin-left 0.3s ease-in-out;
+  margin-left: 280px;
+  /* FIX: Usar min-width: 0 en lugar de width fijo para evitar overflow */
+  min-width: 0;
   overflow-x: hidden;
-  scroll-behavior: smooth;
-  contain: layout paint;
-}
-.glass-effect .grid { width: 100%; min-width: 0; }
-.glass-effect .p-5, .glass-effect .p-6 { box-sizing: border-box; }
-
-/* Evitar desbordes horizontales */
-* { max-width: 100%; }
-.dashboard-layout { overflow-x: hidden; }
-.dashboard-main { overflow-x: hidden; }
-
-/* Imágenes/íconos dentro de tarjetas */
-.glass-effect img { max-width: 100%; height: auto; }
-
-/* Ajustes de grid para iniciales (1 col móvil, 2 col desktop) ya están en la plantilla.
-   Aseguramos separación y wrap correcto */
-.glass-effect .flex { flex-wrap: wrap; }
-.glass-effect .flex > div { min-width: 0; }
-
-/* Tarjetas internas con límites para evitar crecimiento excesivo */
-.glass-effect .p-5 { max-height: 200px; overflow: hidden; }
-.glass-effect .p-6 { max-height: 320px; overflow: hidden; }
-
-/* En pantallas pequeñas, permitir más altura dentro de la sección */
-@media (max-width: 768px) {
-  section.glass-effect { max-height: calc(100vh - 160px); }
 }
 
-/* Ajustes adicionales para evitar desbordes con sidebar expandido */
-.dashboard-main { width: calc(100vw - 280px); }
-.dashboard-main.sidebar-collapsed { width: calc(100vw - 80px); }
-@media (max-width: 1024px) {
-  .dashboard-main, .dashboard-main.sidebar-collapsed { width: 100vw; }
+.dashboard-main.sidebar-collapsed {
+  margin-left: 80px;
 }
 
-/* Evitar que botones y textos largos rompan el ancho */
-.glass-effect button, .glass-effect p, .glass-effect h2, .glass-effect h3 { word-wrap: break-word; overflow-wrap: anywhere; }
+/* ========================================
+   HEADER STICKY
+   ======================================== */
+.dashboard-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(17, 17, 17, 0.8);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 216, 169, 0.15);
+  padding: 20px 24px;
+}
 
-/* Botones responsivos */
-button { max-width: 100%; }
+/* ========================================
+   CONTENIDO PRINCIPAL
+   ======================================== */
+.dashboard-content {
+  padding: 24px;
+  box-sizing: border-box;
+  /* FIX: Contenedor con overflow controlado */
+  overflow-x: hidden;
+}
 
-@media (min-width: 640px) { .dashboard-content { padding: 20px; } }
-@media (min-width: 1024px) { .dashboard-content { padding: 24px; } }
+@media (min-width: 640px) {
+  .dashboard-content {
+    padding: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .dashboard-content {
+    padding: 32px;
+  }
+}
+
+/* ========================================
+   TEMPLATES PAGE GRID
+   ======================================== */
 .templates-page {
   display: grid;
   gap: 24px;
-  color: #EAEAEA;
+  color: #eaeaea;
 }
-/* Layout wrappers para coherencia con otras secciones */
-.dashboard-header { 
-  /* tailwind via @apply usado en Settings, aquí replicamos con CSS directo */
-  position: sticky; top: 0; z-index: 30;
-  background: rgba(17,17,17,0.8);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid rgba(255,216,169,0.15);
-  padding: 20px 32px;
+
+/* ========================================
+   GRID PARA PLANTILLAS INICIALES
+   ======================================== */
+.initial-grid {
+  grid-template-columns: repeat(1, minmax(0, 1fr));
 }
-.dashboard-layout { 
-  min-height: 100vh; 
-  background: linear-gradient(135deg, #0F0F0F, #1C1C1C 50%, #0F0F0F);
+
+@media (min-width: 768px) {
+  .initial-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
-.dashboard-main { 
-  transition: all .3s ease-in-out; 
-  margin-left: 280px; 
+
+/* ========================================
+   RESPONSIVIDAD DEL SIDEBAR
+   ======================================== */
+@media (max-width: 1024px) {
+  .dashboard-main {
+    margin-left: 220px;
+  }
+  .dashboard-main.sidebar-collapsed {
+    margin-left: 80px;
+  }
 }
-.dashboard-main.sidebar-collapsed { margin-left: 80px; }
-.dashboard-content { padding: 32px; }
+
+@media (max-width: 768px) {
+  .dashboard-main,
+  .dashboard-main.sidebar-collapsed {
+    margin-left: 0;
+  }
+  .dashboard-header {
+    position: static;
+  }
+}
+
+/* ========================================
+   GLASS EFFECT - CONTENEDORES
+   ======================================== */
+.glass-effect .grid {
+  width: 100%;
+  min-width: 0;
+}
+
+.glass-effect .p-5,
+.glass-effect .p-6 {
+  box-sizing: border-box;
+}
+
+.glass-effect img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Flex wrap para contenedores flexibles */
+.glass-effect .flex {
+  flex-wrap: wrap;
+}
+
+.glass-effect .flex > div {
+  min-width: 0;
+}
+
+/* Texto con word-wrap para evitar desborde */
+.glass-effect button,
+.glass-effect p,
+.glass-effect h2,
+.glass-effect h3 {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
 
 .header {
   display: grid;
@@ -127,7 +155,7 @@ button { max-width: 100%; }
 .header h1 {
   font-size: 28px;
   font-weight: 700;
-  color: #FFD8A9;
+  color: #ffd8a9;
 }
 
 .header p {
@@ -138,7 +166,7 @@ button { max-width: 100%; }
   justify-self: end;
   background: #3b2b1a;
   border: 1px solid rgba(255, 216, 169, 0.3);
-  color: #FFD8A9;
+  color: #ffd8a9;
   padding: 10px 16px;
   border-radius: 12px;
 }
@@ -149,7 +177,7 @@ button { max-width: 100%; }
 }
 
 .card-group {
-  background: #1C1C1C;
+  background: #1c1c1c;
   border: 1px solid rgba(255, 216, 169, 0.12);
   border-radius: 16px;
   padding: 16px;
@@ -164,7 +192,7 @@ button { max-width: 100%; }
 
 .card-header h2 {
   font-size: 18px;
-  color: #FFD8A9;
+  color: #ffd8a9;
 }
 
 .card-header p {
@@ -177,7 +205,7 @@ button { max-width: 100%; }
   border-radius: 10px;
   background: #2a2a2a;
   border: 1px solid rgba(255, 216, 169, 0.12);
-  color: #FFD8A9;
+  color: #ffd8a9;
 }
 
 .grid {
@@ -200,7 +228,7 @@ button { max-width: 100%; }
 .card h3 {
   margin: 0;
   font-size: 16px;
-  color: #FFD8A9;
+  color: #ffd8a9;
 }
 
 .card .subtitle {
@@ -216,7 +244,7 @@ button { max-width: 100%; }
 
 .card .amount {
   margin-top: 8px;
-  color: #FFD8A9;
+  color: #ffd8a9;
 }
 
 .actions {
