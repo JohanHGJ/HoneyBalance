@@ -43,7 +43,7 @@ import { CustomTemplate, CustomTemplateUse } from '../../../../core/models/templ
         
         @if (use()) {
           <div class="space-y-3">
-            @for (field of template()?.fields || []; track field.id) {
+            @for (field of getUseFields(); track field.id) {
               <div class="bg-[#252525] rounded-xl p-4 border border-white/5">
                 <div class="flex items-start justify-between">
                   <div class="flex-1">
@@ -195,6 +195,15 @@ export class ViewCustomTemplateUseModalComponent {
   template = input<CustomTemplate | null>(null);
   use = input<CustomTemplateUse | null>(null);
   close = output<void>();
+
+  getUseFields() {
+    const currentUse = this.use();
+    const templateFields = this.template()?.fields || [];
+    if (!currentUse) return [];
+    
+    // Solo retornar campos que existen en use.data
+    return templateFields.filter(field => currentUse.data.hasOwnProperty(field.name));
+  }
 
   getFieldTypeLabel(type: string): string {
     const labels: Record<string, string> = {

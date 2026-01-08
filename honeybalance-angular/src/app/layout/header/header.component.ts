@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { trigger, transition, style, animate } from '@angular/animations';
@@ -35,24 +35,21 @@ import { Subscription } from 'rxjs';
   ],
 })
 export class HeaderComponent implements OnInit, OnDestroy {
+  // Servicios inyectados
+  private modalService = inject(ModalService);
+  private scrollService = inject(ScrollService);
+  private authService = inject(AuthService);
+  private router = inject(Router);
+
   // Señales reactivas de estado
-  isScrolled = signal(false);
+  isScrolled = toSignal(this.scrollService.scrolled$, { initialValue: false });
   isMobileMenuOpen = signal(false);
   isAuthenticated = signal(false);
   userName = signal<string>('');
 
   private authSubscription?: Subscription;
 
-  constructor(
-    private modalService: ModalService,
-    private scrollService: ScrollService,
-    private authService: AuthService,
-    private router: Router
-  ) {}
-
   ngOnInit(): void {
-    // Conectar scroll a signal
-    this.isScrolled = toSignal(this.scrollService.scrolled$, { initialValue: false }) as typeof this.isScrolled;
     // Suscribirse al estado de autenticación (tipado explícito)
     this.authSubscription = this.authService.state$.subscribe((state: {
       isAuthenticated: boolean;

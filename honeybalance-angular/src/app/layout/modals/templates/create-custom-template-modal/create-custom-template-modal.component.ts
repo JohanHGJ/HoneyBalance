@@ -32,10 +32,26 @@ interface ExtendedCustomField extends CustomField {
         <div>
           <label class="block text-sm font-medium mb-2 text-[#FFD8A9]/90">Nombre de la plantilla</label>
           <input 
-            class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] placeholder-[#F9F9F9]/30 border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm" 
+            class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] placeholder-[#F9F9F9]/30 border transition-all backdrop-blur-sm focus:outline-none focus:ring-2" 
+            [class.border-[#FFD8A9]/20]="!nameError"
+            [class.focus:border-[#FFD8A9]/60]="!nameError"
+            [class.focus:ring-[#FFD8A9]/20]="!nameError"
+            [class.border-red-500/50]="nameError"
+            [class.focus:border-red-500]="nameError"
+            [class.focus:ring-red-500/20]="nameError"
             placeholder="Ej: Formulario de gastos de viaje" 
-            [(ngModel)]="name" 
+            [(ngModel)]="name"
+            (ngModelChange)="validateTemplateName()"
+            (blur)="validateTemplateName()"
           />
+          @if (nameError) {
+            <p class="text-red-400 text-xs mt-1.5 flex items-center gap-1">
+              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+              </svg>
+              {{ nameError }}
+            </p>
+          }
         </div>
 
         <!-- Descripción -->
@@ -65,11 +81,29 @@ interface ExtendedCustomField extends CustomField {
                 (click)="selectedColor = color"
               ></button>
             }
+            
+            <!-- Botón para abrir selector de color personalizado -->
+            <input
+              type="color"
+              [(ngModel)]="selectedColor"
+              name="colorPicker"
+              class="hidden"
+              #colorPicker
+            />
+            <button 
+              type="button"
+              class="w-12 h-12 rounded-xl border-2 border-dashed border-white/20 hover:border-white/40 transition-all flex items-center justify-center text-white/40 hover:text-white/60"
+              (click)="colorPicker.click()"
+            >
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+              </svg>
+            </button>
           </div>
         </div>
 
         <!-- Campos de la plantilla -->
-        <div>
+        <div class="pt-5">
           <div class="flex items-center justify-between mb-3">
             <label class="block text-sm font-medium text-[#FFD8A9]/90">Campos de la plantilla</label>
             <button 
@@ -91,11 +125,27 @@ interface ExtendedCustomField extends CustomField {
                   <div>
                     <label class="block text-xs text-[#F9F9F9]/60 mb-1.5">Nombre del campo {{ i + 1 }}</label>
                     <input 
-                      class="w-full px-3 py-2 rounded-lg bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 text-[#F9F9F9] text-sm placeholder-[#F9F9F9]/30 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                      class="w-full px-3 py-2 rounded-lg bg-[#0F0F0F]/50 border text-[#F9F9F9] text-sm placeholder-[#F9F9F9]/30 focus:outline-none focus:ring-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                      [class.border-[#FFD8A9]/20]="!hasFieldError('field-name-' + i)"
+                      [class.focus:border-[#FFD8A9]/60]="!hasFieldError('field-name-' + i)"
+                      [class.focus:ring-[#FFD8A9]/20]="!hasFieldError('field-name-' + i)"
+                      [class.border-red-500/50]="hasFieldError('field-name-' + i)"
+                      [class.focus:border-red-500]="hasFieldError('field-name-' + i)"
+                      [class.focus:ring-red-500/20]="hasFieldError('field-name-' + i)"
                       [(ngModel)]="field.name"
+                      (ngModelChange)="validateFieldName(field, i)"
+                      (blur)="validateFieldName(field, i)"
                       [disabled]="isDefault(field)"
                       placeholder="Nombre"
                     />
+                    @if (hasFieldError('field-name-' + i)) {
+                      <p class="text-red-400 text-xs mt-1 flex items-center gap-1">
+                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                        </svg>
+                        {{ getFieldError('field-name-' + i) }}
+                      </p>
+                    }
                   </div>
                   <div>
                     <label class="block text-xs text-[#F9F9F9]/60 mb-1.5">Tipo de dato</label>
@@ -117,12 +167,28 @@ interface ExtendedCustomField extends CustomField {
                   <div class="mb-3">
                     <label class="block text-xs text-[#F9F9F9]/60 mb-1.5">Opciones (separadas por coma)</label>
                     <input 
-                      class="w-full px-3 py-2 rounded-lg bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 text-[#F9F9F9] text-sm placeholder-[#F9F9F9]/30 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                      class="w-full px-3 py-2 rounded-lg bg-[#0F0F0F]/50 border text-[#F9F9F9] text-sm placeholder-[#F9F9F9]/30 focus:outline-none focus:ring-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                      [class.border-[#FFD8A9]/20]="!hasFieldError('field-options-' + i)"
+                      [class.focus:border-[#FFD8A9]/60]="!hasFieldError('field-options-' + i)"
+                      [class.focus:ring-[#FFD8A9]/20]="!hasFieldError('field-options-' + i)"
+                      [class.border-red-500/50]="hasFieldError('field-options-' + i)"
+                      [class.focus:border-red-500]="hasFieldError('field-options-' + i)"
+                      [class.focus:ring-red-500/20]="hasFieldError('field-options-' + i)"
                       [(ngModel)]="field.options"
+                      (ngModelChange)="validateFieldOptions(field, i)"
+                      (blur)="validateFieldOptions(field, i)"
                       [disabled]="isDefault(field)"
                       placeholder="Ej: Mañana, Tarde, Noche"
                     />
-                    @if (field.options && field.options.trim()) {
+                    @if (hasFieldError('field-options-' + i)) {
+                      <p class="text-red-400 text-xs mt-1 flex items-center gap-1">
+                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                        </svg>
+                        {{ getFieldError('field-options-' + i) }}
+                      </p>
+                    }
+                    @if (field.options && field.options.trim() && !hasFieldError('field-options-' + i)) {
                       <div class="mt-2 flex flex-wrap gap-1.5">
                         @for (opt of field.options.split(','); track opt) {
                           @if (opt.trim()) {
@@ -192,9 +258,16 @@ export class CreateCustomTemplateModalComponent {
 
   fields: ExtendedCustomField[] = [
     { id: 'default-name', name: 'Nombre', type: 'text', required: true },
-    { id: 'default-category', name: 'Categoría', type: 'text', required: true },
+    { id: 'default-category', name: 'Categoría', type: 'category', required: true },
     { id: 'default-type', name: 'Tipo', type: 'options', required: true, options: 'Ingreso, Gasto' },
   ];
+
+  // Errores de validación
+  nameError = '';
+  fieldErrors: Map<string, string> = new Map();
+
+  // Regex para validar solo caracteres normales (letras, números, espacios, tildes, ñ, puntuación básica)
+  private textRegex = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s\.,;:¿?¡!\-]+$/;
 
   isDefault(field: ExtendedCustomField): boolean { 
     return field.id === 'default-name' || field.id === 'default-category' || field.id === 'default-type'; 
@@ -210,21 +283,108 @@ export class CreateCustomTemplateModalComponent {
   }
 
   removeField(index: number): void { 
-    this.fields.splice(index, 1); 
+    this.fields.splice(index, 1);
+    this.fieldErrors.delete(`field-${index}`);
+  }
+
+  // ========== MÉTODOS DE VALIDACIÓN ==========
+
+  validateTemplateName(): void {
+    const trimmed = this.name.trim();
+    
+    if (!trimmed) {
+      this.nameError = 'El nombre de la plantilla es requerido';
+    } else if (trimmed.length < 3) {
+      this.nameError = 'El nombre debe tener al menos 3 caracteres';
+    } else if (trimmed.length > 30) {
+      this.nameError = 'El nombre no puede exceder 30 caracteres';
+    } else if (!this.textRegex.test(trimmed)) {
+      this.nameError = 'El nombre contiene caracteres no permitidos';
+    } else {
+      this.nameError = '';
+    }
+  }
+
+  validateFieldName(field: ExtendedCustomField, index: number): void {
+    const trimmed = field.name.trim();
+    const key = `field-name-${index}`;
+    
+    if (!trimmed) {
+      this.fieldErrors.set(key, 'El nombre del campo es requerido');
+    } else if (trimmed.length < 3) {
+      this.fieldErrors.set(key, 'El nombre debe tener al menos 3 caracteres');
+    } else if (trimmed.length > 30) {
+      this.fieldErrors.set(key, 'El nombre no puede exceder 30 caracteres');
+    } else if (!this.textRegex.test(trimmed)) {
+      this.fieldErrors.set(key, 'El nombre contiene caracteres no permitidos');
+    } else {
+      this.fieldErrors.delete(key);
+    }
+  }
+
+  validateFieldOptions(field: ExtendedCustomField, index: number): void {
+    const key = `field-options-${index}`;
+    
+    if (!field.options || !field.options.trim()) {
+      this.fieldErrors.set(key, 'Debes ingresar al menos 2 opciones');
+      return;
+    }
+
+    const options = field.options.split(',').map(o => o.trim()).filter(o => o);
+    
+    if (options.length < 2) {
+      this.fieldErrors.set(key, 'Debes ingresar al menos 2 opciones');
+    } else if (options.length > 15) {
+      this.fieldErrors.set(key, 'No puedes tener más de 15 opciones');
+    } else if (options.some(o => o.length < 1)) {
+      this.fieldErrors.set(key, 'Cada opción debe tener al menos 1 carácter');
+    } else if (options.some(o => o.length > 15)) {
+      this.fieldErrors.set(key, 'Cada opción no puede exceder 15 caracteres');
+    } else {
+      // Verificar duplicados
+      const uniqueOptions = new Set(options.map(o => o.toLowerCase()));
+      if (uniqueOptions.size !== options.length) {
+        this.fieldErrors.set(key, 'No puedes tener opciones duplicadas');
+      } else {
+        this.fieldErrors.delete(key);
+      }
+    }
+  }
+
+  getFieldError(key: string): string {
+    return this.fieldErrors.get(key) || '';
+  }
+
+  hasFieldError(key: string): boolean {
+    return this.fieldErrors.has(key);
   }
 
   isFormValid(): boolean {
-    // Debe tener nombre
-    if (!this.name.trim()) return false;
+    // Validar nombre de plantilla
+    this.validateTemplateName();
+    if (this.nameError) return false;
     
     // Debe tener color
     if (!this.selectedColor) return false;
+    
+    // Validar todos los campos
+    this.fields.forEach((field, index) => {
+      if (!this.isDefault(field)) {
+        this.validateFieldName(field, index);
+        if (field.type === 'options') {
+          this.validateFieldOptions(field, index);
+        }
+      }
+    });
+    
+    // Si hay errores de validación, no es válido
+    if (this.fieldErrors.size > 0) return false;
     
     // Debe tener al menos un campo adicional (además de los 3 predeterminados)
     const additionalFields = this.fields.filter(f => !this.isDefault(f) && f.name.trim());
     if (additionalFields.length < 1) return false;
 
-    // Los campos tipo "options" deben tener opciones definidas
+    // Los campos tipo "options" deben tener opciones válidas
     const invalidOptionsFields = this.fields.filter(f => 
       f.type === 'options' && 
       !this.isDefault(f) && 

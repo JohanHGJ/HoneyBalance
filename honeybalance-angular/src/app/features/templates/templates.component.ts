@@ -6,7 +6,7 @@ import {
 } from '../../shared/components/dashboard/dashboard-sidebar/dashboard-sidebar.component';
 import { TemplatesStoreService } from '../../core/services/templates-store.service';
 import { AuthService } from '../../core/services/auth.service';
-import { Template, CustomTemplate, CustomTemplateUse } from '../../core/models/template.models';
+import { Template, CustomTemplate, CustomTemplateUse, CustomField } from '../../core/models/template.models';
 import { UseCustomTemplateModalComponent } from '../../layout/modals/templates/use-custom-template-modal/use-custom-template-modal.component';
 import { ViewAllUsesModalComponent } from '../../layout/modals/templates/view-all-uses-modal/view-all-uses-modal.component';
 import { EditCustomTemplateModalComponent } from '../../layout/modals/templates/edit-custom-template-modal/edit-custom-template-modal.component';
@@ -16,6 +16,8 @@ import { ViewCustomTemplateUseModalComponent } from '../../layout/modals/templat
 import { ViewInitialTemplateModalComponent } from '../../layout/modals/templates/view-initial-template-modal/view-initial-template-modal.component';
 import { ViewAllInitialTemplatesModalComponent } from '../../layout/modals/templates/view-all-initial-templates-modal/view-all-initial-templates-modal.component';
 import { CreateCustomTemplateModalComponent } from '../../layout/modals/templates/create-custom-template-modal/create-custom-template-modal.component';
+import { DeleteCustomTemplateUseModalComponent } from '../../layout/modals/templates/delete-custom-template-use-modal/delete-custom-template-use-modal.component';
+import { ApplyChangesToUsesModalComponent } from '../../layout/modals/templates/apply-changes-to-uses-modal/apply-changes-to-uses-modal.component';
 
 @Component({
   selector: 'app-templates',
@@ -32,6 +34,8 @@ import { CreateCustomTemplateModalComponent } from '../../layout/modals/template
     ViewCustomTemplateUseModalComponent,
     ViewInitialTemplateModalComponent,
     ViewAllInitialTemplatesModalComponent,
+    DeleteCustomTemplateUseModalComponent,
+    ApplyChangesToUsesModalComponent,
   ],
   templateUrl: './templates.component.html',
   styleUrl: './templates.component.scss',
@@ -61,6 +65,7 @@ export class TemplatesComponent {
   showDelete = signal<boolean>(false);
   showEditUse = signal<boolean>(false);
   showViewUse = signal<boolean>(false);
+  showDeleteUse = signal<boolean>(false);
   showViewInitial = signal<boolean>(false);
   showAllInitial = signal<boolean>(false);
   selectedTemplate = signal<CustomTemplate | null>(null);
@@ -69,6 +74,9 @@ export class TemplatesComponent {
   initialMenuOpenId = signal<number | null>(null);
   editedFromAllUsesModal = signal<boolean>(false);
   viewedFromAllUsesModal = signal<boolean>(false);
+  viewedInitialFromAllModal = signal<boolean>(false);
+  showApplyChanges = signal<boolean>(false);
+  pendingTemplateChanges = signal<{ id: number; changes: { name: string; description: string; color: string; fields: CustomField[] } } | null>(null);
 
   // Computed para agrupar plantillas por letra inicial
   groupedTemplates = () => {
@@ -251,10 +259,47 @@ export class TemplatesComponent {
     this.showEdit.set(false);
     this.selectedTemplate.set(null);
   }
-  submitEdit(payload: { name: string; description: string; color: string }) {
+  submitEdit(payload: { name: string; description: string; color: string; fields: CustomField[] }) {
     const t = this.selectedTemplate();
     if (!t) return;
-    this.store.updateCustomTemplate(t.id, payload);
+    
+    console.log('submitEdit received payload:', payload);
+    console.log('Payload fields:', payload.fields);
+    
+    // Guardar los cambios pendientes y el template
+    this.pendingTemplateChanges.set({ id: t.id, changes: payload });
+    
+    console.log('Pending changes set:', this.pendingTemplateChanges());
+    
+    // Si hay usos, mostrar modal para seleccionar a cuáles aplicar
+    if (t.uses && t.uses.length > 0) {
+      // Actualizar el template seleccionado con los datos más recientes antes de mostrar la modal
+      const currentTemplate = this.customTemplates().find(template => template.id === t.id);
+      if (currentTemplate) {
+        this.selectedTemplate.set(currentTemplate);
+      }
+      this.showEdit.set(false);
+      this.showApplyChanges.set(true);
+    } else {
+      // Si no hay usos, aplicar directamente
+      this.store.updateCustomTemplate(t.id, payload);
+      this.closeEdit();
+    }
+  }
+
+  updateMetadata(payload: { name: string; description: string; color: string }) {
+    const t = this.selectedTemplate();
+    if (!t) return;
+    
+    // Actualizar solo metadatos sin mostrar modal de selección
+    // Mantener los campos existentes
+    this.store.updateCustomTemplate(t.id, {
+      name: payload.name,
+      description: payload.description,
+      color: payload.color,
+      fields: t.fields
+    });
+    
     this.closeEdit();
   }
 
@@ -335,15 +380,31 @@ export class TemplatesComponent {
   }
 
   onUseInitial(t: Template) {
-    this.store.useInitialTemplate(t);
+    const newTemplateId = this.store.useInitialTemplate(t);
+    // Cerrar modales si están abiertos
+    this.showAllInitial.set(false);
+    this.showViewInitial.set(false);
+    // Hacer scroll hacia la plantilla creada con un pequeño delay para asegurar que el DOM se actualice
+    setTimeout(() => {
+      const element = document.getElementById(`template-${newTemplateId}`);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 100);
   }
   openViewInitial(t: Template) {
     this.selectedInitial.set(t);
+    this.viewedInitialFromAllModal.set(false); // Marcar que NO viene del modal "Ver todas"
     this.showViewInitial.set(true);
   }
   closeViewInitial() {
     this.showViewInitial.set(false);
     this.selectedInitial.set(null);
+    // Volver a abrir el modal "Ver todas" solo si fue abierto desde allí
+    if (this.viewedInitialFromAllModal()) {
+      this.showAllInitial.set(true);
+    }
+    this.viewedInitialFromAllModal.set(false);
   }
 
   toggleInitialMenu(t: Template) {
@@ -379,13 +440,72 @@ export class TemplatesComponent {
   }
 
   deleteUse(template: CustomTemplate, use: CustomTemplateUse) {
-    if (
-      confirm(
-        '¿Estás seguro de que deseas eliminar esta entrada? Esta acción no se puede deshacer.'
-      )
-    ) {
-      this.store.deleteUse(template.id, use.id);
+    this.selectedTemplate.set(template);
+    this.selectedUseId.set(use.id);
+    this.showDeleteUse.set(true);
+  }
+
+  closeDeleteUse() {
+    this.showDeleteUse.set(false);
+    this.selectedUseId.set(null);
+  }
+
+  confirmDeleteUse() {
+    const t = this.selectedTemplate();
+    const useId = this.selectedUseId();
+    if (!t || useId == null) return;
+    this.store.deleteUse(t.id, useId);
+    this.showDeleteUse.set(false);
+    this.selectedUseId.set(null);
+  }
+
+  closeApplyChanges(): void {
+    this.showApplyChanges.set(false);
+    this.pendingTemplateChanges.set(null);
+    this.closeEdit();
+  }
+
+  applyChangesToUses(selectedUseIds: number[]): void {
+    const pending = this.pendingTemplateChanges();
+    if (!pending) return;
+
+    console.log('Applying changes - Selected use IDs:', selectedUseIds);
+
+    // CASO 1: Si no hay usos seleccionados (continuar sin aplicar)
+    // Solo actualizar los metadatos de la plantilla (nombre, descripción, color)
+    // pero NO los campos, para que solo afecten a futuros usos
+    if (selectedUseIds.length === 0) {
+      console.log('No uses selected - only updating template metadata for future uses');
+      this.store.updateCustomTemplate(pending.id, {
+        name: pending.changes.name,
+        description: pending.changes.description,
+        color: pending.changes.color,
+        fields: pending.changes.fields // Actualizar campos en el template para futuros usos
+      });
+      
+      this.closeApplyChanges();
+      return;
     }
+
+    // CASO 2: Si hay usos seleccionados, aplicar cambios a la plantilla Y a esos usos específicos
+    this.store.updateCustomTemplate(pending.id, pending.changes);
+
+    // Esperar a que Angular actualice los signals antes de aplicar cambios a usos
+    setTimeout(() => {
+      // Aplicar cambios de campos solo a los usos seleccionados
+      if (pending.changes.fields) {
+        console.log('Applying field changes to selected uses:', pending.changes.fields);
+        this.store.applyFieldChangesToUses(pending.id, selectedUseIds, pending.changes.fields);
+      }
+
+      // Actualizar la referencia del template seleccionado con los datos más recientes
+      const updatedTemplate = this.customTemplates().find(t => t.id === pending.id);
+      if (updatedTemplate) {
+        this.selectedTemplate.set(updatedTemplate);
+      }
+
+      this.closeApplyChanges();
+    }, 0);
   }
 
   formatDate(dateString: string): string {
@@ -409,6 +529,13 @@ export class TemplatesComponent {
 
   closeAllInitialTemplates(): void {
     this.showAllInitial.set(false);
+  }
+
+  onViewInitialFromList(template: Template): void {
+    this.selectedInitial.set(template);
+    this.viewedInitialFromAllModal.set(true); // Marcar que viene del modal "Ver todas"
+    this.showAllInitial.set(false);
+    this.showViewInitial.set(true);
   }
 
   createQuick(): void {

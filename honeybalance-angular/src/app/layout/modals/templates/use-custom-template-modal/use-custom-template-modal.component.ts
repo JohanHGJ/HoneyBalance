@@ -2,11 +2,12 @@ import { Component, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CustomTemplate, CustomField } from '../../../../core/models/template.models';
+import { AddCustomCategoryModalComponent } from '../add-custom-category-modal/add-custom-category-modal.component';
 
 @Component({
   selector: 'app-use-custom-template-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AddCustomCategoryModalComponent],
   template: `
   <div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50" (click)="close.emit()">
     <div class="relative bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl w-full max-w-xl shadow-2xl max-h-[85vh] overflow-y-auto overflow-x-hidden border border-[#FFD8A9]/20" (click)="$event.stopPropagation()">
@@ -18,10 +19,10 @@ import { CustomTemplate, CustomField } from '../../../../core/models/template.mo
       <div class="relative flex items-center justify-between p-6 sticky top-0 bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl z-10">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl flex items-center justify-center"
-               [style.backgroundColor]="(template()?.color || '#FFD8A9') + '20'"
-               [style.borderWidth]="'1px'"
-               [style.borderStyle]="'solid'"
-               [style.borderColor]="(template()?.color || '#FFD8A9') + '30'">
+              [style.backgroundColor]="(template()?.color || '#FFD8A9') + '20'"
+              [style.borderWidth]="'1px'"
+              [style.borderStyle]="'solid'"
+              [style.borderColor]="(template()?.color || '#FFD8A9') + '30'">
             <svg class="w-5 h-5" [style.color]="template()?.color || '#FFD8A9'" fill="currentColor" viewBox="0 0 16 16">
               <circle cx="8" cy="8" r="6"></circle>
             </svg>
@@ -46,108 +47,132 @@ import { CustomTemplate, CustomField } from '../../../../core/models/template.mo
 
             <!-- Campo tipo category (selector de categorías con iconos) -->
             @if (field.type === 'category') {
-              <div class="grid grid-cols-4 gap-2 w-full">
-                @for (category of categories; track category.value) {
+              <div class="grid grid-cols-4 gap-3 w-full">
+                @for (category of categories(); track category.value) {
                   <button
                     type="button"
-                    class="flex flex-col items-center gap-1.5 p-3 rounded-xl border transition-all min-w-0"
+                    class="flex flex-col items-center justify-center gap-2.5 p-4 rounded-xl border transition-all min-w-0"
                     [class.border-white/10]="form[field.name] !== category.value"
-                    [class.bg-white/[0.02]]="form[field.name] !== category.value"
+                    [class.bg-black/40]="form[field.name] !== category.value"
                     [class.border-[#9b87f5]]="form[field.name] === category.value"
                     [class.bg-[#9b87f5]/10]="form[field.name] === category.value"
                     (click)="setValue(field.name, category.value)"
                   >
-                    <svg class="w-6 h-6 flex-shrink-0"
-                         [class.text-gray-400]="form[field.name] !== category.value"
-                         [class.text-[#9b87f5]]="form[field.name] === category.value"
-                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      @switch (category.value) {
-                        @case ('Alimentos') {
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                        }
-                        @case ('Vivienda') {
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
-                        }
-                        @case ('Transporte') {
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
-                        }
-                        @case ('Restaurantes') {
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                        }
-                        @case ('Salud') {
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
-                        }
-                        @case ('Entretenimiento') {
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                        }
-                        @case ('Ropa') {
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
-                        }
-                        @case ('Educación') {
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"></path>
-                        }
-                        @case ('Viajes') {
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
-                        }
-                        @case ('Regalos') {
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"></path>
-                        }
-                        @case ('Cafetería') {
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
-                        }
-                        @default {
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                        }
-                      }
+                    <svg class="w-8 h-8 flex-shrink-0"
+                        [class.text-gray-400]="form[field.name] !== category.value"
+                        [class.text-[#9b87f5]]="form[field.name] === category.value"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="category.iconPath"></path>
                     </svg>
-                    <span class="text-[10px] text-center leading-tight truncate w-full"
+                    <span class="text-xs text-center leading-tight truncate w-full"
                           [class.text-gray-400]="form[field.name] !== category.value"
                           [class.text-[#9b87f5]]="form[field.name] === category.value">
                       {{ category.label }}
                     </span>
                   </button>
                 }
+                
+                <!-- Botón para agregar categoría personalizada -->
+                <button
+                  type="button"
+                  class="flex flex-col items-center justify-center gap-2.5 p-4 rounded-xl border border-dashed border-white/20 transition-all min-w-0 hover:border-[#FFD8A9]/50 hover:bg-[#FFD8A9]/5"
+                  (click)="openAddCategoryModal(field.name)"
+                >
+                  <svg class="w-8 h-8 flex-shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                  </svg>
+                  <span class="text-xs text-center leading-tight truncate w-full text-gray-400">Agregar</span>
+                </button>
               </div>
             }
 
             <!-- Campo tipo texto -->
-            @if (field.type === 'text') {
+            @else if (field.type === 'text') {
               <input
                 type="text"
-                class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 text-[#F9F9F9] placeholder-[#F9F9F9]/30 focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 focus:outline-none backdrop-blur-sm transition-all"
+                class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 border text-[#F9F9F9] placeholder-[#F9F9F9]/30 focus:ring-2 focus:outline-none backdrop-blur-sm transition-all"
+                [class.border-[#FFD8A9]/20]="!hasFieldError(field.name)"
+                [class.focus:border-[#FFD8A9]/60]="!hasFieldError(field.name)"
+                [class.focus:ring-[#FFD8A9]/20]="!hasFieldError(field.name)"
+                [class.border-red-500/50]="hasFieldError(field.name)"
+                [class.focus:border-red-500]="hasFieldError(field.name)"
+                [class.focus:ring-red-500/20]="hasFieldError(field.name)"
                 [(ngModel)]="form[field.name]"
                 [name]="field.id"
                 [required]="field.required"
+                (ngModelChange)="validateTextField(field.name, form[field.name])"
+                (blur)="validateTextField(field.name, form[field.name])"
                 placeholder="Ingresa {{ field.name.toLowerCase() }}"
               />
+              @if (hasFieldError(field.name)) {
+                <p class="text-red-400 text-xs mt-1 flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                  </svg>
+                  {{ getFieldError(field.name) }}
+                </p>
+              }
             }
 
             <!-- Campo tipo número -->
-            @if (field.type === 'number') {
+            @else if (field.type === 'number') {
               <input
                 type="number"
                 step="0.01"
-                class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 text-[#F9F9F9] placeholder-[#F9F9F9]/30 focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 focus:outline-none backdrop-blur-sm transition-all"
+                min="0"
+                class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 border text-[#F9F9F9] placeholder-[#F9F9F9]/30 focus:ring-2 focus:outline-none backdrop-blur-sm transition-all"
+                [class.border-[#FFD8A9]/20]="!hasFieldError(field.name)"
+                [class.focus:border-[#FFD8A9]/60]="!hasFieldError(field.name)"
+                [class.focus:ring-[#FFD8A9]/20]="!hasFieldError(field.name)"
+                [class.border-red-500/50]="hasFieldError(field.name)"
+                [class.focus:border-red-500]="hasFieldError(field.name)"
+                [class.focus:ring-red-500/20]="hasFieldError(field.name)"
                 [(ngModel)]="form[field.name]"
                 [name]="field.id"
                 [required]="field.required"
+                (ngModelChange)="validateNumberField(field.name, form[field.name])"
+                (blur)="validateNumberField(field.name, form[field.name])"
                 placeholder="Ingresa {{ field.name.toLowerCase() }}"
               />
+              @if (hasFieldError(field.name)) {
+                <p class="text-red-400 text-xs mt-1 flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                  </svg>
+                  {{ getFieldError(field.name) }}
+                </p>
+              }
             }
 
             <!-- Campo tipo fecha -->
-            @if (field.type === 'date') {
+            @else if (field.type === 'date') {
               <input
                 type="date"
-                class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 text-[#F9F9F9] focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 focus:outline-none backdrop-blur-sm transition-all"
+                class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 border text-[#F9F9F9] focus:ring-2 focus:outline-none backdrop-blur-sm transition-all"
+                [class.border-[#FFD8A9]/20]="!hasFieldError(field.name)"
+                [class.focus:border-[#FFD8A9]/60]="!hasFieldError(field.name)"
+                [class.focus:ring-[#FFD8A9]/20]="!hasFieldError(field.name)"
+                [class.border-red-500/50]="hasFieldError(field.name)"
+                [class.focus:border-red-500]="hasFieldError(field.name)"
+                [class.focus:ring-red-500/20]="hasFieldError(field.name)"
                 [(ngModel)]="form[field.name]"
                 [name]="field.id"
                 [required]="field.required"
+                (ngModelChange)="validateDateField(field.name, form[field.name])"
+                (blur)="validateDateField(field.name, form[field.name])"
               />
+              @if (hasFieldError(field.name)) {
+                <p class="text-red-400 text-xs mt-1 flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                  </svg>
+                  {{ getFieldError(field.name) }}
+                </p>
+              }
             }
 
             <!-- Campo tipo opciones -->
-            @if (field.type === 'options') {
+            @else if (field.type === 'options') {
               @if (field.name === 'Tipo') {
                 <!-- Botones de Ingreso/Gastos -->
                 <div class="grid grid-cols-2 gap-3">
@@ -213,6 +238,14 @@ import { CustomTemplate, CustomField } from '../../../../core/models/template.mo
       </form>
     </div>
   </div>
+
+  <!-- Modal para agregar categor\u00eda personalizada -->
+  @if (showAddCategory()) {
+    <app-add-custom-category-modal
+      (close)="closeAddCategoryModal()"
+      (submit)="handleNewCategory($event)"
+    />
+  }
   `,
 })
 export class UseCustomTemplateModalComponent {
@@ -221,21 +254,86 @@ export class UseCustomTemplateModalComponent {
   submit = output<Record<string, any>>();
 
   form: Record<string, any> = {};
+  showAddCategory = signal(false);
+  currentFieldName = signal<string>('');
 
-  categories = [
-    { value: 'Alimentos', label: 'Alimentos' },
-    { value: 'Vivienda', label: 'Vivienda' },
-    { value: 'Transporte', label: 'Transporte' },
-    { value: 'Restaurantes', label: 'Restaurantes' },
-    { value: 'Salud', label: 'Salud' },
-    { value: 'Entretenimiento', label: 'Entretenimiento' },
-    { value: 'Ropa', label: 'Ropa' },
-    { value: 'Educación', label: 'Educación' },
-    { value: 'Viajes', label: 'Viajes' },
-    { value: 'Regalos', label: 'Regalos' },
-    { value: 'Cafetería', label: 'Cafetería' },
-    { value: 'Servicios', label: 'Servicios' },
-  ];
+  // Errores de validación
+  fieldErrors: Map<string, string> = new Map();
+
+  // Regex para validar solo caracteres normales
+  private textRegex = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s\.,;:¿?¡!\-]+$/;
+
+  categories = signal([
+    { value: 'Alimentos', label: 'Alimentos', iconPath: 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z' },
+    { value: 'Vivienda', label: 'Vivienda', iconPath: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
+    { value: 'Transporte', label: 'Transporte', iconPath: 'M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4' },
+    { value: 'Restaurantes', label: 'Restaurantes', iconPath: 'M12 6v6m0 0v6m0-6h6m-6 0H6' },
+    { value: 'Salud', label: 'Salud', iconPath: 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z' },
+    { value: 'Entretenimiento', label: 'Entretenimiento', iconPath: 'M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z' },
+    { value: 'Ropa', label: 'Ropa', iconPath: 'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z' },
+    { value: 'Educación', label: 'Educación', iconPath: 'M12 14l9-5-9-5-9 5 9 5z' },
+    { value: 'Viajes', label: 'Viajes', iconPath: 'M12 19l9 2-9-18-9 18 9-2zm0 0v-8' },
+    { value: 'Regalos', label: 'Regalos', iconPath: 'M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7' },
+    { value: 'Cafetería', label: 'Cafetería', iconPath: 'M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z' },
+    { value: 'Servicios', label: 'Servicios', iconPath: 'M13 10V3L4 14h7v7l9-11h-7z' },
+  ]);
+
+  ngOnInit() {
+    this.loadCustomCategories();
+  }
+
+  loadCustomCategories() {
+    const stored = localStorage.getItem('hb_custom_categories');
+    if (stored) {
+      try {
+        const customCats = JSON.parse(stored);
+        this.categories.update(cats => [...cats, ...customCats]);
+      } catch (e) {
+        console.error('Error loading custom categories:', e);
+      }
+    }
+  }
+
+  saveCustomCategories() {
+    const defaultCount = 12; // Número de categorías predeterminadas
+    const customCats = this.categories().slice(defaultCount);
+    localStorage.setItem('hb_custom_categories', JSON.stringify(customCats));
+  }
+
+  deleteCustomCategory(categoryValue: string, event: Event) {
+    event.stopPropagation();
+    const defaultCount = 12;
+    const currentCategories = this.categories();
+    const index = currentCategories.findIndex(cat => cat.value === categoryValue);
+    
+    // Solo permitir eliminar categorías personalizadas (después de las 12 predeterminadas)
+    if (index >= defaultCount) {
+      this.categories.update(cats => cats.filter(cat => cat.value !== categoryValue));
+      this.saveCustomCategories();
+    }
+  }
+
+  isCustomCategory(categoryValue: string): boolean {
+    const defaultCount = 12;
+    const index = this.categories().findIndex(cat => cat.value === categoryValue);
+    return index >= defaultCount;
+  }
+
+  openAddCategoryModal(fieldName: string) {
+    this.currentFieldName.set(fieldName);
+    this.showAddCategory.set(true);
+  }
+
+  closeAddCategoryModal() {
+    this.showAddCategory.set(false);
+  }
+
+  handleNewCategory(category: { value: string; label: string; iconPath: string }) {
+    this.categories.update(cats => [...cats, category]);
+    this.saveCustomCategories();
+    this.setValue(this.currentFieldName(), category.value);
+    this.closeAddCategoryModal();
+  }
 
   setValue(key: string, value: any) {
     this.form[key] = value;
@@ -279,6 +377,82 @@ export class UseCustomTemplateModalComponent {
       }
     }
     return true;
+  }
+
+  // Validaciones individuales por tipo de campo
+  validateTextField(fieldName: string, fieldValue: any): void {
+    this.fieldErrors.delete(fieldName);
+
+    if (!fieldValue || typeof fieldValue !== 'string') return;
+
+    const trimmed = fieldValue.trim();
+    if (trimmed.length < 3) {
+      this.fieldErrors.set(fieldName, 'Debe tener al menos 3 caracteres');
+      return;
+    }
+    if (trimmed.length > 30) {
+      this.fieldErrors.set(fieldName, 'No puede exceder 30 caracteres');
+      return;
+    }
+    if (!this.textRegex.test(trimmed)) {
+      this.fieldErrors.set(fieldName, 'Solo se permiten letras, números y puntuación básica');
+      return;
+    }
+  }
+
+  validateNumberField(fieldName: string, fieldValue: any): void {
+    this.fieldErrors.delete(fieldName);
+
+    if (!fieldValue && fieldValue !== 0) return;
+
+    const num = typeof fieldValue === 'string' ? parseFloat(fieldValue) : fieldValue;
+    if (isNaN(num)) {
+      this.fieldErrors.set(fieldName, 'Debe ser un número válido');
+      return;
+    }
+    if (num < 0) {
+      this.fieldErrors.set(fieldName, 'Debe ser un número positivo');
+      return;
+    }
+    if (num > 999999999) {
+      this.fieldErrors.set(fieldName, 'El valor es demasiado grande');
+      return;
+    }
+  }
+
+  validateDateField(fieldName: string, fieldValue: any): void {
+    this.fieldErrors.delete(fieldName);
+
+    if (!fieldValue) return;
+
+    const dateValue = new Date(fieldValue);
+    if (isNaN(dateValue.getTime())) {
+      this.fieldErrors.set(fieldName, 'Fecha inválida');
+      return;
+    }
+
+    const today = new Date();
+    const maxFuture = new Date();
+    maxFuture.setFullYear(today.getFullYear() + 5);
+    const minPast = new Date();
+    minPast.setFullYear(today.getFullYear() - 10);
+
+    if (dateValue > maxFuture) {
+      this.fieldErrors.set(fieldName, 'La fecha no puede ser mayor a 5 años en el futuro');
+      return;
+    }
+    if (dateValue < minPast) {
+      this.fieldErrors.set(fieldName, 'La fecha no puede ser mayor a 10 años en el pasado');
+      return;
+    }
+  }
+
+  getFieldError(fieldName: string): string {
+    return this.fieldErrors.get(fieldName) || '';
+  }
+
+  hasFieldError(fieldName: string): boolean {
+    return this.fieldErrors.has(fieldName);
   }
 
   onSubmit(): void {

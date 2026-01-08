@@ -130,16 +130,27 @@ import { Template } from '../../../../core/models/template.models';
                 <span>{{ template.fields?.length || 0 }} campos personalizables</span>
               </div>
 
-              <!-- Botón de acción -->
-              <button 
-                (click)="viewTemplate(template)"
-                class="w-full px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] text-[#0F0F0F] font-semibold hover:shadow-lg hover:shadow-[#FFD8A9]/30 transition-all duration-200 flex items-center justify-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                </svg>
-                Ver detalles
-              </button>
+              <!-- Botones de acción -->
+              <div class="flex items-center gap-2">
+                <button 
+                  (click)="viewTemplate(template)"
+                  class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#FFD8A9]/20 text-[#FFD8A9] font-medium hover:bg-[#FFD8A9]/30 transition-all duration-200 flex items-center justify-center gap-1.5 text-xs">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                  </svg>
+                  Ver detalles
+                </button>
+                
+                <button 
+                  (click)="useTemplate(template); $event.stopPropagation()"
+                  class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#FFD8A9]/5 text-[#FFD8A9]/80 border border-[#FFD8A9]/15 hover:bg-[#FFD8A9]/10 hover:text-[#FFD8A9] hover:border-[#FFD8A9]/25 transition-all duration-200 flex items-center justify-center gap-1.5 font-medium text-xs">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                  </svg>
+                  Usar plantilla
+                </button>
+              </div>
             </div>
           }
         </div>
@@ -206,6 +217,8 @@ export class ViewAllInitialTemplatesModalComponent {
   private store = inject(TemplatesStoreService);
   
   close = output<void>();
+  viewDetails = output<Template>();
+  useInitial = output<Template>();
   
   templates = this.store.initialTemplates;
   searchTerm = '';
@@ -241,9 +254,11 @@ export class ViewAllInitialTemplatesModalComponent {
   }
 
   viewTemplate(template: Template): void {
-    // Cerrar esta modal y abrir la modal de vista detallada
+    this.viewDetails.emit(template);
+  }
+
+  useTemplate(template: Template): void {
+    this.useInitial.emit(template);
     this.close.emit();
-    // Aquí necesitamos comunicarnos con el componente padre para abrir la modal de vista
-    // Por ahora solo cerramos esta modal
   }
 }
