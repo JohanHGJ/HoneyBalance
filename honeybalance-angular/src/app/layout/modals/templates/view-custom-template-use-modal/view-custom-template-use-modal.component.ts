@@ -198,10 +198,16 @@ export class ViewCustomTemplateUseModalComponent {
 
   getUseFields() {
     const currentUse = this.use();
-    const templateFields = this.template()?.fields || [];
     if (!currentUse) return [];
     
-    // Solo retornar campos que existen en use.data
+    // Si el uso tiene campos guardados, usarlos (estructura del momento de creación/última actualización)
+    if (currentUse.fields && currentUse.fields.length > 0) {
+      return currentUse.fields;
+    }
+    
+    // Si no tiene campos guardados (usos antiguos), usar los campos actuales de la plantilla
+    // y filtrar solo los que el uso tiene en sus datos (retrocompatibilidad)
+    const templateFields = this.template()?.fields || [];
     return templateFields.filter(field => currentUse.data.hasOwnProperty(field.name));
   }
 

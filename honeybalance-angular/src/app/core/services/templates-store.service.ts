@@ -50,7 +50,13 @@ export class TemplatesStoreService {
     if (idx < 0) return;
     const t = list[idx];
     const nextUseId = Math.max(0, ...t.uses.map(u => u.id), 0) + 1;
-    const use: CustomTemplateUse = { id: nextUseId, data, createdAt: new Date().toISOString() };
+    // Guardar una copia de los campos actuales de la plantilla en el uso
+    const use: CustomTemplateUse = { 
+      id: nextUseId, 
+      data, 
+      fields: JSON.parse(JSON.stringify(t.fields)), // Copia profunda de los campos
+      createdAt: new Date().toISOString() 
+    };
     const updated = { ...t, uses: [...t.uses, use] };
     const next = [...list];
     next[idx] = updated;
@@ -128,6 +134,11 @@ export class TemplatesStoreService {
     if (templateIndex < 0) return;
 
     const template = list[templateIndex];
+    const oldFields = template.fields; // Los campos ANTES de la actualización
+    
+    // Crear un mapa de campos antiguos por ID para comparación
+    const oldFieldsById = new Map(oldFields.map(f => [f.id, f]));
+    const newFieldsById = new Map(newFields.map(f => [f.id, f]));
     
     // Crear nueva lista de usos actualizados
     const updatedUses = template.uses.map(use => {
@@ -138,34 +149,175 @@ export class TemplatesStoreService {
 
       console.log(`Updating use ${use.id} with new fields`);
 
-      // Empezar con todos los datos existentes del uso
-      const updatedData: Record<string, any> = { ...use.data };
+      // Empezar con un objeto vacío
+      const updatedData: Record<string, any> = {};
       
-      // Agregar solo los campos NUEVOS que no existían antes
-      newFields.forEach(field => {
-        // Si el campo NO existía en el uso, agregarlo con valor inicial
-        if (!use.data.hasOwnProperty(field.name)) {
-          console.log(`Adding new field "${field.name}" to use ${use.id}`);
-          switch (field.type) {
+      // Procesar cada campo nuevo
+      newFields.forEach(newField => {
+        const oldField = oldFieldsById.get(newField.id);
+        
+        // CASO 1: Campo completamente nuevo (no existía antes)
+        if (!oldField) {
+          console.log(`Adding new field "${newField.name}" to use ${use.id}`);
+          // Agregar con valor inicial según el tipo
+          switch (newField.type) {
             case 'boolean':
-              updatedData[field.name] = false;
+              updatedData[newField.name] = false;
               break;
             case 'number':
-              updatedData[field.name] = 0;
+              updatedData[newField.name] = 0;
               break;
             default:
-              updatedData[field.name] = '';
+              updatedData[newField.name] = '';
+          }
+        } 
+        // CASO 2: Campo existente que pudo haber cambiado de nombre
+        else {
+          // Si el campo cambió de nombre, mover el valor de la clave antigua a la nueva
+          if (oldField.name !== newField.name) {
+            console.log(`Renaming field "${oldField.name}" to "${newField.name}" in use ${use.id}`);
+            updatedData[newField.name] = use.data[oldField.name] ?? '';
+          } else {
+            // El campo existe y no cambió de nombre, mantener su valor
+            updatedData[newField.name] = use.data[oldField.name] ?? '';
           }
         }
-        // Si el campo ya existía, mantener su valor (no hacer nada)
       });
 
       return { ...use, data: updatedData };
     });
 
-    console.log('Updated uses count:', updatedUses.filter((use, idx) => useIds.includes(template.uses[idx].id)).length);
+    console.log('Updated uses count:', updatedUses.filter(u => useIds.includes(u.id)).length);
 
     // Actualizar el template con los usos modificados
+    const updatedTemplate = { ...template, uses: updatedUses };
+    const updatedList = [...list];
+    updatedList[templateIndex] = updatedTemplate;
+    
+    this.customTemplates.set(updatedList);
+    this.saveToStorage();
+  }
+
+  applyFieldChangesToUsesWithOldFields(templateId: number, useIds: number[], oldFields: CustomField[], newFields: CustomField[]): void {
+    // Validación de parámetros
+    if (!newFields || !Array.isArray(newFields)) {
+      console.error('newFields is undefined or not an array:', newFields);
+      return;
+    }
+
+    // Si no hay usos seleccionados, no hacer nada
+    if (!useIds || useIds.length === 0) {
+      console.log('No use IDs provided - skipping field changes');
+      return;
+    }
+
+    console.log('Applying field changes to', useIds.length, 'selected uses with old fields comparison');
+
+    // Obtener la lista actualizada de templates
+    const list = this.customTemplates();
+    const templateIndex = list.findIndex(t => t.id === templateId);
+    if (templateIndex < 0) return;
+
+    const template = list[templateIndex];
+    
+    // Crear un mapa de campos antiguos por ID para comparación
+    const oldFieldsById = new Map(oldFields.map(f => [f.id, f]));
+    
+    // Crear nueva lista de usos actualizados
+    const updatedUses = template.uses.map(use => {
+      // Solo actualizar los usos seleccionados
+      if (!useIds.includes(use.id)) {
+        return use; // Retornar el uso sin cambios
+      }
+
+      console.log(`Updating use ${use.id} with field changes`);
+
+      // Empezar con un objeto vacío
+      const updatedData: Record<string, any> = {};
+      
+      // Procesar cada campo nuevo
+      newFields.forEach(newField => {
+        const oldField = oldFieldsById.get(newField.id);
+        
+        // CASO 1: Campo completamente nuevo (no existía antes)
+        if (!oldField) {
+          console.log(`Adding new field "${newField.name}" to use ${use.id}`);
+          // Agregar con valor inicial según el tipo
+          switch (newField.type) {
+            case 'boolean':
+              updatedData[newField.name] = false;
+              break;
+            case 'number':
+              updatedData[newField.name] = 0;
+              break;
+            default:
+              updatedData[newField.name] = '';
+          }
+        } 
+        // CASO 2: Campo existente que pudo haber cambiado de nombre
+        else {
+          // Si el campo cambió de nombre, mover el valor de la clave antigua a la nueva
+          if (oldField.name !== newField.name) {
+            console.log(`Renaming field "${oldField.name}" to "${newField.name}" in use ${use.id}`);
+            updatedData[newField.name] = use.data[oldField.name] ?? '';
+          } else {
+            // El campo existe y no cambió de nombre, mantener su valor
+            updatedData[newField.name] = use.data[oldField.name] ?? '';
+          }
+        }
+      });
+
+      // Actualizar el uso con los nuevos datos Y los nuevos campos
+      return { 
+        ...use, 
+        data: updatedData,
+        fields: JSON.parse(JSON.stringify(newFields)) // Actualizar campos del uso
+      };
+    });
+
+    console.log('Updated uses count:', updatedUses.filter(u => useIds.includes(u.id)).length);
+
+    // Actualizar el template con los usos modificados
+    const updatedTemplate = { ...template, uses: updatedUses };
+    const updatedList = [...list];
+    updatedList[templateIndex] = updatedTemplate;
+    
+    this.customTemplates.set(updatedList);
+    this.saveToStorage();
+  }
+
+  preserveUsesFieldsBeforeTemplateUpdate(templateId: number, currentFields: CustomField[], useIds?: number[]): void {
+    console.log('Preserving original fields for uses before template update');
+    
+    const list = this.customTemplates();
+    const templateIndex = list.findIndex(t => t.id === templateId);
+    if (templateIndex < 0) return;
+
+    const template = list[templateIndex];
+    
+    // Si no se especifican useIds, preservar para TODOS los usos
+    const targetUseIds = useIds || template.uses.map(u => u.id);
+    
+    const updatedUses = template.uses.map(use => {
+      // Solo preservar campos en los usos indicados
+      if (!targetUseIds.includes(use.id)) {
+        return use;
+      }
+      
+      // Si el uso ya tiene campos guardados, no sobrescribir
+      if (use.fields) {
+        return use;
+      }
+      
+      // Guardar una copia de los campos actuales de la plantilla
+      console.log(`Preserving current fields for use ${use.id}`);
+      return {
+        ...use,
+        fields: JSON.parse(JSON.stringify(currentFields))
+      };
+    });
+
+    // Actualizar el template con los usos que tienen campos preservados
     const updatedTemplate = { ...template, uses: updatedUses };
     const updatedList = [...list];
     updatedList[templateIndex] = updatedTemplate;
@@ -179,14 +331,36 @@ export class TemplatesStoreService {
       const raw = localStorage.getItem(this.STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as CustomTemplate[];
-        // Migración: agregar createdAt a plantillas existentes que no lo tengan
-        const migrated = parsed.map(t => ({
-          ...t,
-          createdAt: t.createdAt || new Date().toISOString()
-        }));
+        let needsSave = false;
+        
+        // Migración: agregar createdAt y fields a usos existentes
+        const migrated = parsed.map(t => {
+          if (!t.createdAt) needsSave = true;
+          
+          // Migrar usos: asignar campos actuales de la plantilla a usos que no los tengan
+          const migratedUses = t.uses.map(use => {
+            if (!use.fields) {
+              needsSave = true;
+              return {
+                ...use,
+                fields: JSON.parse(JSON.stringify(t.fields)) // Copia profunda
+              };
+            }
+            return use;
+          });
+          
+          return {
+            ...t,
+            createdAt: t.createdAt || new Date().toISOString(),
+            uses: migratedUses
+          };
+        });
+        
         this.customTemplates.set(migrated);
-        // Guardar la migración
-        if (parsed.some(t => !t.createdAt)) {
+        
+        // Guardar la migración si hubo cambios
+        if (needsSave) {
+          console.log('Migrating existing uses with current template fields');
           this.saveToStorage();
         }
       }

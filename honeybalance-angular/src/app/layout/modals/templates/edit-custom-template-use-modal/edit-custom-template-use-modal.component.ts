@@ -343,11 +343,17 @@ export class EditCustomTemplateUseModalComponent {
   }
 
   getUseFields() {
-    const templateFields = this.template()?.fields || [];
-    const useData = this.use()?.data || {};
+    const use = this.use();
     
-    // Solo retornar los campos que el uso realmente tiene en sus datos
-    // Esto previene que aparezcan campos nuevos agregados después de crear el uso
+    // Si el uso tiene campos guardados, usarlos (estructura del momento de creación/última actualización)
+    if (use?.fields && use.fields.length > 0) {
+      return use.fields;
+    }
+    
+    // Si no tiene campos guardados (usos antiguos), usar los campos actuales de la plantilla
+    // y filtrar solo los que el uso tiene en sus datos (retrocompatibilidad)
+    const templateFields = this.template()?.fields || [];
+    const useData = use?.data || {};
     return templateFields.filter(field => useData.hasOwnProperty(field.name));
   }
 

@@ -9,6 +9,7 @@ export interface CustomField {
 export interface CustomTemplateUse {
   id: number;
   data: Record<string, any>;
+  fields?: CustomField[]; // Campos en el momento de crear el uso
   createdAt: string;
 }
 

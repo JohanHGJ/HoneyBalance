@@ -53,7 +53,6 @@ export class TemplatesComponent {
     { id: 'overview', label: 'Dashboard', icon: 'layout-dashboard', route: '/dashboard' },
     { id: 'goals', label: 'Metas', icon: 'target', route: '/dashboard/metas' },
     { id: 'templates', label: 'Plantillas', icon: 'file-text', route: '/dashboard/templates' },
-    { id: 'settings', label: 'Configuración', icon: 'settings', route: '/dashboard/settings' },
   ];
 
   customTemplates = this.store.customTemplates;
@@ -473,14 +472,22 @@ export class TemplatesComponent {
 
     // CASO 1: Si no hay usos seleccionados (continuar sin aplicar)
     // Solo actualizar los metadatos de la plantilla (nombre, descripción, color)
-    // pero NO los campos, para que solo afecten a futuros usos
+    // Los campos se actualizan en la plantilla pero NO en los usos existentes
     if (selectedUseIds.length === 0) {
-      console.log('No uses selected - only updating template metadata for future uses');
+      console.log('No uses selected - preserving existing uses structure');
+      
+      // IMPORTANTE: Antes de actualizar, asegurar que todos los usos tengan guardados sus campos originales
+      const oldTemplate = this.customTemplates().find(t => t.id === pending.id);
+      if (oldTemplate) {
+        this.store.preserveUsesFieldsBeforeTemplateUpdate(pending.id, oldTemplate.fields);
+      }
+      
+      // Actualizar la plantilla (los nuevos campos solo afectarán a futuros usos)
       this.store.updateCustomTemplate(pending.id, {
         name: pending.changes.name,
         description: pending.changes.description,
         color: pending.changes.color,
-        fields: pending.changes.fields // Actualizar campos en el template para futuros usos
+        fields: pending.changes.fields
       });
       
       this.closeApplyChanges();
@@ -488,16 +495,34 @@ export class TemplatesComponent {
     }
 
     // CASO 2: Si hay usos seleccionados, aplicar cambios a la plantilla Y a esos usos específicos
+    
+    // IMPORTANTE: Capturar los campos antiguos y la plantilla ANTES de actualizar
+    const oldTemplate = this.customTemplates().find(t => t.id === pending.id);
+    const oldFields = oldTemplate?.fields || [];
+    const allUseIds = oldTemplate?.uses.map(u => u.id) || [];
+    const nonSelectedUseIds = allUseIds.filter(id => !selectedUseIds.includes(id));
+    
+    console.log('Old fields before update:', oldFields);
+    console.log('New fields to apply:', pending.changes.fields);
+    console.log('Selected uses:', selectedUseIds.length, 'Non-selected uses:', nonSelectedUseIds.length);
+    
+    // Preservar campos originales en usos NO seleccionados
+    if (nonSelectedUseIds.length > 0) {
+      console.log('Preserving fields for non-selected uses');
+      this.store.preserveUsesFieldsBeforeTemplateUpdate(pending.id, oldFields, nonSelectedUseIds);
+    }
+    
+    // Aplicar cambios de campos solo a los usos seleccionados
+    if (pending.changes.fields && selectedUseIds.length > 0) {
+      console.log('Applying field changes to selected uses');
+      this.store.applyFieldChangesToUsesWithOldFields(pending.id, selectedUseIds, oldFields, pending.changes.fields);
+    }
+    
+    // Ahora actualizar la plantilla con los nuevos campos
     this.store.updateCustomTemplate(pending.id, pending.changes);
 
-    // Esperar a que Angular actualice los signals antes de aplicar cambios a usos
+    // Esperar a que Angular actualice los signals
     setTimeout(() => {
-      // Aplicar cambios de campos solo a los usos seleccionados
-      if (pending.changes.fields) {
-        console.log('Applying field changes to selected uses:', pending.changes.fields);
-        this.store.applyFieldChangesToUses(pending.id, selectedUseIds, pending.changes.fields);
-      }
-
       // Actualizar la referencia del template seleccionado con los datos más recientes
       const updatedTemplate = this.customTemplates().find(t => t.id === pending.id);
       if (updatedTemplate) {
@@ -508,19 +533,19 @@ export class TemplatesComponent {
     }, 0);
   }
 
+  getVisibleUses(template: CustomTemplate): CustomTemplateUse[] {
+    // Ordenar por fecha de creación descendente (más reciente primero) y tomar los primeros 4
+    return [...template.uses]
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 4);
+  }
+
   formatDate(dateString: string): string {
     const date = new Date(dateString);
     const day = date.getDate().toString().padStart(2, '0');
     const month = (date.getMonth() + 1).toString().padStart(2, '0');
     const year = date.getFullYear();
     return `${day}/${month}/${year}`;
-  }
-
-  getVisibleUses(template: CustomTemplate): CustomTemplateUse[] {
-    // Ordenar por fecha de creación descendente (más reciente primero) y tomar los primeros 4
-    return [...template.uses]
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-      .slice(0, 4);
   }
 
   openAllInitialTemplates(): void {
