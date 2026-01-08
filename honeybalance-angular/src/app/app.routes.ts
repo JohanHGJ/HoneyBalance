@@ -13,6 +13,15 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
+    // Ruta del módulo de Transacciones - gestión de ingresos y gastos
+    path: 'dashboard/transacciones',
+    loadComponent: () =>
+      import('./features/transacciones/transacciones.component').then(
+        (m) => m.TransaccionesComponent
+      ),
+    canActivate: [authGuard],
+  },
+  {
     path: 'dashboard/metas',
     loadComponent: () => import('./features/metas/metas.component').then((m) => m.MetasComponent),
     canActivate: [authGuard],

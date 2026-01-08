@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
@@ -20,7 +20,9 @@ import {
   Goal,
 } from '../../shared/components/dashboard/goal-item/goal-item.component';
 import { EstadisticasService } from '../../core/services/estadisticas.service';
-// Eliminado uso de Templates
+import { TransaccionesService } from '../transacciones/services/transacciones.service';
+import { MetasService } from '../metas/services/metas.service';
+import { formatCurrency } from '../../shared/utils/currency.utils';
 import { NgApexchartsModule } from 'ng-apexcharts';
 import type {
   ApexAxisChartSeries,
@@ -70,112 +72,83 @@ export class DashboardComponent implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
   private estadisticasService = inject(EstadisticasService);
-  // TemplatesService eliminado
+  private transaccionesService = inject(TransaccionesService);
+  private metasService = inject(MetasService);
 
   user = signal<User | null>(null);
   sidebarCollapsed = signal<boolean>(false);
 
-  // Sidebar items
+  // Sidebar items - Menú de navegación lateral
   sidebarItems: SidebarItem[] = [
     { id: 'overview', label: 'Dashboard', icon: 'layout-dashboard', route: '/dashboard' },
-    { id: 'goals', label: 'Metas', icon: 'target', route: '/dashboard/metas' },
+    {
+      id: 'transactions',
+      label: 'Transacciones',
+      icon: 'receipt',
+      route: '/dashboard/transacciones',
+    },
     { id: 'templates', label: 'Plantillas', icon: 'file-text', route: '/dashboard/templates' },
+    { id: 'goals', label: 'Metas', icon: 'target', route: '/dashboard/metas' },
     { id: 'settings', label: 'Configuración', icon: 'settings', route: '/dashboard/settings' },
   ];
 
-  // Stats cards data (mock data - reemplazar con datos reales del backend)
-  statsCards: StatsCardData[] = [
-    {
-      title: 'Balance Total',
-      value: '$2,450,000',
-      icon: 'wallet',
-      trend: 12.5,
-      color: '#FFD8A9',
-    },
-    {
-      title: 'Ingresos del Mes',
-      value: '$3,200,000',
-      icon: 'trending-up',
-      trend: 8.2,
-      color: '#4ADE80',
-    },
-    {
-      title: 'Gastos del Mes',
-      value: '$1,750,000',
-      icon: 'trending-down',
-      trend: -3.1,
-      color: '#EF4444',
-    },
-  ];
+  // =====================================
+  // DATOS REACTIVOS DESDE TransaccionesService
+  // =====================================
 
-  // Transacciones recientes (mock data)
-  recentTransactions: Transaction[] = [
-    {
-      id: 1,
-      descripcion: 'Salario Mensual',
-      monto: 4500000,
-      tipo: 'ingreso',
-      fecha: '2025-12-05',
-      categoria: 'Salario',
-    },
-    {
-      id: 2,
-      descripcion: 'Arriendo Apartamento',
-      monto: 1200000,
-      tipo: 'gasto',
-      fecha: '2025-12-03',
-      categoria: 'Vivienda',
-    },
-    {
-      id: 3,
-      descripcion: 'Supermercado Éxito',
-      monto: 350000,
-      tipo: 'gasto',
-      fecha: '2025-12-02',
-      categoria: 'Alimentación',
-    },
-    {
-      id: 4,
-      descripcion: 'Freelance Diseño Web',
-      monto: 800000,
-      tipo: 'ingreso',
-      fecha: '2025-12-01',
-      categoria: 'Freelance',
-    },
-    {
-      id: 5,
-      descripcion: 'Netflix + Spotify',
-      monto: 45000,
-      tipo: 'gasto',
-      fecha: '2025-11-30',
-      categoria: 'Suscripciones',
-    },
-  ];
+  /** Stats cards conectadas a datos reales del TransaccionesService */
+  statsCards = computed<StatsCardData[]>(() => {
+    const balance = this.transaccionesService.balance();
+    const ingresos = this.transaccionesService.totalIngresos();
+    const gastos = this.transaccionesService.totalGastos();
 
-  // Metas de ahorro (mock data)
-  savingsGoals: Goal[] = [
-    {
-      id: 1,
-      nombre: 'Fondo de Emergencia',
-      montoObjetivo: 5000000,
-      montoActual: 3200000,
-      color: '#4ADE80',
-    },
-    {
-      id: 2,
-      nombre: 'Vacaciones 2025',
-      montoObjetivo: 3000000,
-      montoActual: 1500000,
-      color: '#3B82F6',
-    },
-    {
-      id: 3,
-      nombre: 'Nuevo Portátil',
-      montoObjetivo: 2500000,
-      montoActual: 800000,
-      color: '#8B5CF6',
-    },
-  ];
+    return [
+      {
+        title: 'Balance Total',
+        value: formatCurrency(balance),
+        icon: 'wallet',
+        color: '#FFD8A9',
+      },
+      {
+        title: 'Ingresos Totales',
+        value: formatCurrency(ingresos),
+        icon: 'trending-up',
+        color: '#4ADE80',
+      },
+      {
+        title: 'Gastos Totales',
+        value: formatCurrency(gastos),
+        icon: 'trending-down',
+        color: '#EF4444',
+      },
+    ];
+  });
+
+  /** Transacciones recientes desde el servicio (últimas 5) */
+  recentTransactions = computed<Transaction[]>(() => {
+    return this.transaccionesService.ultimasTransacciones().map((t, index) => ({
+      id: index + 1,
+      descripcion: t.nombre,
+      monto: t.monto,
+      tipo: t.tipo,
+      fecha: t.fecha,
+      categoria: t.categoria || 'Sin categoría',
+    }));
+  });
+
+  /** Metas de ahorro desde el servicio (últimas 3) */
+  savingsGoals = computed<Goal[]>(() => {
+    return this.metasService
+      .metas()
+      .slice(0, 3)
+      .map((meta, index) => ({
+        id: index + 1,
+        nombre: meta.nombre,
+        montoObjetivo: meta.montoObjetivo,
+        montoActual: meta.montoActual,
+        color: meta.color,
+      }));
+  });
 
   ngOnInit(): void {
     // Obtener el usuario actual

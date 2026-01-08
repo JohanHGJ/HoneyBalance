@@ -1,0 +1,350 @@
+/**
+ * Estilos del componente Transacciones
+ * Consistente con el diseño del Dashboard y Metas
+ */
+
+// Layout base del dashboard
+.dashboard-layout {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f0f0f, #1c1c1c 50%, #0f0f0f);
+}
+
+.dashboard-main {
+  transition: all 0.3s ease-in-out;
+  margin-left: 280px;
+
+  &.sidebar-collapsed {
+    margin-left: 80px;
+  }
+}
+
+.dashboard-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(17, 17, 17, 0.8);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255, 216, 169, 0.15);
+  padding: 20px 32px;
+}
+
+.dashboard-content {
+  padding: 24px 32px;
+}
+
+// Contenedor principal tipo card/panel
+.transacciones-container {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+// Header de la sección
+.transacciones-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+// Botón para agregar transacción
+.btn-agregar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: rgba(255, 216, 169, 0.1);
+  border: 1px solid rgba(255, 216, 169, 0.2);
+  color: #ffd8a9;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 216, 169, 0.2);
+    border-color: rgba(255, 216, 169, 0.3);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+// Estado vacío - cuando no hay transacciones
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  color: rgba(249, 249, 249, 0.3);
+}
+
+.btn-crear-primera {
+  padding: 10px 20px;
+  border-radius: 12px;
+  background: rgba(255, 216, 169, 0.1);
+  border: 1px solid rgba(255, 216, 169, 0.2);
+  color: #ffd8a9;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 216, 169, 0.2);
+    border-color: rgba(255, 216, 169, 0.3);
+  }
+}
+
+// Lista de transacciones
+.transacciones-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+// Item individual de transacción
+.transaccion-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: rgba(15, 15, 15, 0.3);
+  border: 1px solid rgba(255, 216, 169, 0.08);
+  border-radius: 12px;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 216, 169, 0.05);
+    border-color: rgba(255, 216, 169, 0.15);
+  }
+}
+
+// Icono de la transacción
+.transaccion-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+
+  // Estilo para ingresos - verde
+  &.ingreso {
+    background: rgba(74, 222, 128, 0.15);
+    border: 1px solid rgba(74, 222, 128, 0.25);
+    color: #4ade80;
+  }
+
+  // Estilo para gastos - rojo
+  &.gasto {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    color: #ef4444;
+  }
+}
+
+// Información de la transacción
+.transaccion-info {
+  flex: 1;
+  min-width: 0; // Permite text-overflow
+}
+
+.transaccion-nombre {
+  color: #f9f9f9;
+  font-weight: 500;
+  font-size: 15px;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.transaccion-fecha {
+  color: rgba(249, 249, 249, 0.5);
+  font-size: 13px;
+}
+
+// Monto de la transacción
+.transaccion-monto {
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+
+  // Color verde para ingresos
+  &.ingreso {
+    color: #4ade80;
+  }
+
+  // Color rojo para gastos
+  &.gasto {
+    color: #ef4444;
+  }
+}
+
+// Menú de acciones (tres puntos)
+.transaccion-menu {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.menu-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  color: rgba(249, 249, 249, 0.5);
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover,
+  &.active {
+    background: rgba(255, 216, 169, 0.1);
+    color: #ffd8a9;
+  }
+}
+
+// Dropdown del menú
+.transaccion-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 4px;
+  min-width: 140px;
+  background: rgba(30, 30, 30, 0.98);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 216, 169, 0.15);
+  border-radius: 12px;
+  padding: 6px;
+  z-index: 50;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  animation: dropdownFadeIn 0.15s ease-out;
+}
+
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  color: #f9f9f9;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: left;
+
+  &:hover {
+    background: rgba(255, 216, 169, 0.1);
+    color: #ffd8a9;
+  }
+
+  // Estilo especial para eliminar
+  &.delete {
+    color: #ef4444;
+
+    &:hover {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+    }
+  }
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+// Responsive - ajustes para pantallas pequeñas
+@media (max-width: 768px) {
+  .dashboard-main {
+    margin-left: 0;
+    padding-top: 64px;
+
+    &.sidebar-collapsed {
+      margin-left: 0;
+    }
+  }
+
+  .dashboard-header {
+    padding: 16px 20px;
+  }
+
+  .dashboard-content {
+    padding: 20px;
+  }
+
+  .transacciones-container {
+    padding: 16px;
+  }
+
+  .transacciones-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .btn-agregar {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .transaccion-item {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .transaccion-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .transaccion-nombre {
+    font-size: 14px;
+  }
+
+  .transaccion-monto {
+    font-size: 14px;
+  }
+}
+
+// Prevenir scroll horizontal
+.dashboard-layout,
+.dashboard-main,
+.dashboard-content {
+  overflow-x: hidden;
+  max-width: 100%;
+}

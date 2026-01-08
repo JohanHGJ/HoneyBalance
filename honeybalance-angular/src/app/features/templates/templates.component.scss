@@ -25,10 +25,10 @@
   /* FIX: Usar min-width: 0 en lugar de width fijo para evitar overflow */
   min-width: 0;
   overflow-x: hidden;
-}
 
-.dashboard-main.sidebar-collapsed {
-  margin-left: 80px;
+  &.sidebar-collapsed {
+    margin-left: 80px;
+  }
 }
 
 /* ========================================
@@ -42,29 +42,17 @@
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(255, 216, 169, 0.15);
-  padding: 20px 24px;
+  padding: 20px 32px;
 }
 
 /* ========================================
    CONTENIDO PRINCIPAL
    ======================================== */
 .dashboard-content {
-  padding: 24px;
+  padding: 24px 32px;
   box-sizing: border-box;
   /* FIX: Contenedor con overflow controlado */
   overflow-x: hidden;
-}
-
-@media (min-width: 640px) {
-  .dashboard-content {
-    padding: 24px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .dashboard-content {
-    padding: 32px;
-  }
 }
 
 /* ========================================
