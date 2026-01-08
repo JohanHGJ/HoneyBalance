@@ -49,10 +49,18 @@ export class TemplatesComponent {
   }
 
   sidebarCollapsed = signal<boolean>(false);
+  // Sidebar items - Menú de navegación lateral
   sidebarItems: SidebarItem[] = [
     { id: 'overview', label: 'Dashboard', icon: 'layout-dashboard', route: '/dashboard' },
-    { id: 'goals', label: 'Metas', icon: 'target', route: '/dashboard/metas' },
+    {
+      id: 'transactions',
+      label: 'Transacciones',
+      icon: 'receipt',
+      route: '/dashboard/transacciones',
+    },
     { id: 'templates', label: 'Plantillas', icon: 'file-text', route: '/dashboard/templates' },
+    { id: 'goals', label: 'Metas', icon: 'target', route: '/dashboard/metas' },
+    { id: 'settings', label: 'Configuración', icon: 'settings', route: '/dashboard/settings' },
   ];
 
   customTemplates = this.store.customTemplates;
@@ -111,7 +119,13 @@ export class TemplatesComponent {
         fields: [
           { id: '1', name: 'Nombre', type: 'text', required: true },
           { id: '2', name: 'Categoría', type: 'category', required: true },
-          { id: '3', name: 'Tipo', type: 'options', required: true, defaultValue: ['Ingreso', 'Gasto'] },
+          {
+            id: '3',
+            name: 'Tipo',
+            type: 'options',
+            required: true,
+            defaultValue: ['Ingreso', 'Gasto'],
+          },
           { id: '4', name: 'Doctor', type: 'text', required: false },
           { id: '5', name: 'Descripción de la cita', type: 'text', required: false },
           { id: '6', name: 'Costo', type: 'number', required: false },
@@ -128,7 +142,13 @@ export class TemplatesComponent {
         fields: [
           { id: '1', name: 'Nombre', type: 'text', required: true },
           { id: '2', name: 'Categoría', type: 'category', required: true },
-          { id: '3', name: 'Tipo', type: 'options', required: true, defaultValue: ['Ingreso', 'Gasto'] },
+          {
+            id: '3',
+            name: 'Tipo',
+            type: 'options',
+            required: true,
+            defaultValue: ['Ingreso', 'Gasto'],
+          },
           { id: '4', name: 'Servicio', type: 'text', required: false },
           { id: '5', name: 'Costo mensual', type: 'number', required: false },
           { id: '6', name: 'Fecha de renovación', type: 'date', required: false },
@@ -145,7 +165,13 @@ export class TemplatesComponent {
         fields: [
           { id: '1', name: 'Nombre', type: 'text', required: true },
           { id: '2', name: 'Categoría', type: 'category', required: true },
-          { id: '3', name: 'Tipo', type: 'options', required: true, defaultValue: ['Ingreso', 'Gasto'] },
+          {
+            id: '3',
+            name: 'Tipo',
+            type: 'options',
+            required: true,
+            defaultValue: ['Ingreso', 'Gasto'],
+          },
           { id: '4', name: 'Hogar', type: 'number', required: false },
           { id: '5', name: 'Transporte', type: 'number', required: false },
           { id: '6', name: 'Comida', type: 'number', required: false },
@@ -164,8 +190,20 @@ export class TemplatesComponent {
         fields: [
           { id: '1', name: 'Nombre', type: 'text', required: true },
           { id: '2', name: 'Categoría', type: 'category', required: true },
-          { id: '3', name: 'Tipo', type: 'options', required: true, defaultValue: ['Ingreso', 'Gasto'] },
-          { id: '4', name: 'Método de pago', type: 'options', required: false, defaultValue: ['Transferencia', 'Efectivo', 'Insumos'] },
+          {
+            id: '3',
+            name: 'Tipo',
+            type: 'options',
+            required: true,
+            defaultValue: ['Ingreso', 'Gasto'],
+          },
+          {
+            id: '4',
+            name: 'Método de pago',
+            type: 'options',
+            required: false,
+            defaultValue: ['Transferencia', 'Efectivo', 'Insumos'],
+          },
           { id: '5', name: 'Tipo de ingreso', type: 'text', required: false },
           { id: '6', name: 'Cantidad', type: 'number', required: false },
           { id: '7', name: 'Descripción', type: 'text', required: false },
@@ -181,7 +219,13 @@ export class TemplatesComponent {
         fields: [
           { id: '1', name: 'Nombre', type: 'text', required: true },
           { id: '2', name: 'Categoría', type: 'category', required: true },
-          { id: '3', name: 'Tipo', type: 'options', required: true, defaultValue: ['Ingreso', 'Gasto', 'Carro', 'Casa', 'Viaje'] },
+          {
+            id: '3',
+            name: 'Tipo',
+            type: 'options',
+            required: true,
+            defaultValue: ['Ingreso', 'Gasto', 'Carro', 'Casa', 'Viaje'],
+          },
           { id: '4', name: 'Destinación', type: 'text', required: false },
           { id: '5', name: 'Fecha de inicio', type: 'date', required: false },
           { id: '6', name: 'Fecha final', type: 'date', required: false },
@@ -198,13 +242,43 @@ export class TemplatesComponent {
         fields: [
           { id: '1', name: 'Nombre', type: 'text', required: true },
           { id: '2', name: 'Categoría', type: 'category', required: true },
-          { id: '3', name: 'Tipo', type: 'options', required: true, defaultValue: ['Ingreso', 'Gasto'] },
-          { id: '4', name: 'Nombre del servicio', type: 'options', required: false, defaultValue: ['Servicios', 'Internet', 'Arriendo', 'Comida'] },
+          {
+            id: '3',
+            name: 'Tipo',
+            type: 'options',
+            required: true,
+            defaultValue: ['Ingreso', 'Gasto'],
+          },
+          {
+            id: '4',
+            name: 'Nombre del servicio',
+            type: 'options',
+            required: false,
+            defaultValue: ['Servicios', 'Internet', 'Arriendo', 'Comida'],
+          },
           { id: '5', name: 'Fecha de pago', type: 'date', required: false },
           { id: '6', name: 'Monto', type: 'number', required: false },
-          { id: '7', name: 'Frecuencia de pago', type: 'options', required: false, defaultValue: ['Diario', 'Semanal', 'Mensual', 'Anual'] },
-          { id: '8', name: 'Método de pago', type: 'options', required: false, defaultValue: ['Transferencia', 'Efectivo', 'Insumos'] },
-          { id: '9', name: 'Estado', type: 'options', required: false, defaultValue: ['Pagado', 'Pendiente'] },
+          {
+            id: '7',
+            name: 'Frecuencia de pago',
+            type: 'options',
+            required: false,
+            defaultValue: ['Diario', 'Semanal', 'Mensual', 'Anual'],
+          },
+          {
+            id: '8',
+            name: 'Método de pago',
+            type: 'options',
+            required: false,
+            defaultValue: ['Transferencia', 'Efectivo', 'Insumos'],
+          },
+          {
+            id: '9',
+            name: 'Estado',
+            type: 'options',
+            required: false,
+            defaultValue: ['Pagado', 'Pendiente'],
+          },
         ],
       },
     ];

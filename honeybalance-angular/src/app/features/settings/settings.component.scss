@@ -1,0 +1,552 @@
+// Estilos para el componente de Configuración
+// Diseño con menú lateral izquierdo y secciones de contenido
+
+.dashboard-layout {
+  @apply min-h-screen bg-gradient-to-br from-[#0F0F0F] via-[#1C1C1C] to-[#0F0F0F];
+}
+
+.dashboard-main {
+  @apply transition-all duration-300 ease-in-out;
+  margin-left: 280px;
+
+  &.sidebar-collapsed {
+    margin-left: 80px;
+  }
+}
+
+.dashboard-header {
+  @apply bg-[#111111]/80 backdrop-blur-lg border-b border-[#FFD8A9]/15 px-8 py-5 sticky top-0 z-30;
+
+  .header-content {
+    @apply flex items-center gap-3;
+  }
+
+  .header-icon {
+    @apply w-10 h-10 rounded-xl bg-gradient-to-br from-[#FFD8A9]/20 to-[#EBA94E]/10 
+           flex items-center justify-center border border-[#FFD8A9]/20;
+  }
+}
+
+// ========================
+// Container de Configuración
+// ========================
+.settings-container {
+  @apply flex gap-0 min-h-[calc(100vh-88px)];
+}
+
+// ========================
+// Sidebar de Configuración
+// ========================
+.settings-sidebar {
+  @apply w-64 bg-[#111111]/60 border-r border-[#FFD8A9]/10 p-4 flex-shrink-0;
+}
+
+.settings-nav {
+  @apply flex flex-col gap-1;
+}
+
+.settings-nav-item {
+  @apply relative flex items-center gap-3 px-4 py-3 rounded-xl text-[#F9F9F9]/70 
+         transition-all duration-200 cursor-pointer text-left w-full
+         hover:bg-[#FFD8A9]/10 hover:text-[#F9F9F9];
+
+  &.active {
+    @apply bg-gradient-to-r from-[#FFD8A9]/15 to-transparent text-[#FFD8A9] font-medium;
+
+    .nav-item-icon {
+      @apply text-[#FFD8A9];
+    }
+  }
+}
+
+.nav-item-icon {
+  @apply w-5 h-5 flex items-center justify-center text-[#F9F9F9]/50 transition-colors;
+
+  svg {
+    @apply w-5 h-5;
+  }
+}
+
+.nav-item-label {
+  @apply text-sm;
+}
+
+.nav-item-indicator {
+  @apply absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-[#FFD8A9] rounded-r-full;
+}
+
+// ========================
+// Contenido Principal
+// ========================
+.settings-content {
+  @apply flex-1 p-8 overflow-y-auto;
+}
+
+.settings-section {
+  @apply max-w-3xl;
+}
+
+.section-header {
+  @apply mb-5;
+}
+
+.section-title {
+  @apply text-base font-semibold text-[#FFD8A9] mb-1;
+}
+
+.section-description {
+  @apply text-[#F9F9F9]/50 text-xs;
+}
+
+// ========================
+// Sección de Perfil - Avatar
+// ========================
+.profile-avatar-section {
+  @apply flex items-center gap-6 mb-6 p-5 rounded-2xl bg-[#1C1C1C]/50 border border-[#FFD8A9]/10;
+}
+
+.avatar-container {
+  @apply relative cursor-pointer;
+}
+
+.avatar {
+  @apply relative w-20 h-20 rounded-full overflow-hidden border-2 border-[#FFD8A9]/30
+         transition-all duration-300;
+
+  &.hovered {
+    @apply border-[#FFD8A9] shadow-lg shadow-[#FFD8A9]/20;
+  }
+}
+
+.avatar-img {
+  @apply w-full h-full object-cover;
+}
+
+.avatar-placeholder {
+  @apply w-full h-full bg-gradient-to-br from-[#FFD8A9] to-[#EBA94E] 
+         flex items-center justify-center;
+
+  span {
+    @apply text-xl font-bold text-[#0F0F0F];
+  }
+}
+
+.avatar-overlay {
+  @apply absolute inset-0 bg-black/60 flex flex-col items-center justify-center gap-1
+         opacity-0 transition-opacity duration-300 text-white text-xs;
+
+  .avatar:hover & {
+    @apply opacity-100;
+  }
+}
+
+.avatar-info {
+  @apply flex flex-col;
+
+  .avatar-name {
+    @apply text-base font-semibold text-[#F9F9F9] mb-0.5;
+  }
+
+  .avatar-email {
+    @apply text-xs text-[#F9F9F9]/60 mb-2;
+  }
+}
+
+.btn-remove-avatar {
+  @apply text-xs text-red-400/80 hover:text-red-400 transition-colors
+         disabled:opacity-30 disabled:cursor-not-allowed;
+}
+
+// ========================
+// Formularios
+// ========================
+.profile-form,
+.preferences-form,
+.notifications-form {
+  @apply space-y-4;
+}
+
+.form-grid {
+  @apply grid grid-cols-1 md:grid-cols-2 gap-4;
+}
+
+.form-group {
+  @apply flex flex-col gap-1.5;
+
+  &.full-width {
+    @apply md:col-span-2;
+  }
+}
+
+.form-label {
+  @apply text-xs font-medium text-[#FFD8A9];
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+  @apply w-full px-3 py-2.5 rounded-xl bg-[#1C1C1C]/70 border border-[#FFD8A9]/20 
+         text-[#F9F9F9] text-sm placeholder-[#F9F9F9]/30
+         focus:outline-none focus:ring-2 focus:ring-[#FFD8A9]/30 focus:border-[#FFD8A9]/40
+         transition-all duration-200;
+
+  &[readonly] {
+    @apply bg-[#1C1C1C]/40 text-[#F9F9F9]/50 cursor-not-allowed;
+  }
+}
+
+.form-textarea {
+  @apply resize-none;
+}
+
+.form-select {
+  @apply cursor-pointer appearance-none bg-no-repeat;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23FFD8A9'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-size: 20px;
+  padding-right: 44px;
+
+  option {
+    @apply bg-[#1C1C1C] text-[#F9F9F9];
+  }
+}
+
+.form-hint {
+  @apply text-xs text-[#F9F9F9]/40;
+}
+
+.input-with-prefix {
+  @apply relative;
+
+  .input-prefix {
+    @apply absolute left-4 top-1/2 -translate-y-1/2 text-[#F9F9F9]/40;
+  }
+
+  .form-input.with-prefix {
+    @apply pl-8;
+  }
+}
+
+.form-actions {
+  @apply flex justify-end gap-4 pt-4 border-t border-[#FFD8A9]/10;
+}
+
+// ========================
+// Botones
+// ========================
+.btn-primary {
+  @apply px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] 
+         text-[#0F0F0F] text-sm font-semibold 
+         hover:shadow-lg hover:shadow-[#FFD8A9]/30 
+         disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none
+         transition-all duration-200;
+}
+
+.btn-secondary {
+  @apply px-5 py-2.5 rounded-xl border border-[#FFD8A9]/30 text-[#FFD8A9] text-sm
+         hover:bg-[#FFD8A9]/10 transition-all duration-200;
+}
+
+.btn-outline {
+  @apply px-4 py-2 rounded-lg border border-[#FFD8A9]/30 text-[#FFD8A9] text-xs
+         hover:bg-[#FFD8A9]/10 transition-all duration-200;
+}
+
+.btn-danger {
+  @apply px-4 py-2 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-xs
+         hover:bg-red-500/20 transition-all duration-200;
+}
+
+// ========================
+// Cards de Preferencias
+// ========================
+.preference-card {
+  @apply flex items-center justify-between gap-4 p-4 rounded-xl 
+         bg-[#1C1C1C]/50 border border-[#FFD8A9]/10
+         hover:border-[#FFD8A9]/20 transition-all duration-200;
+}
+
+.preference-info {
+  @apply flex items-center gap-3 flex-1;
+}
+
+.preference-icon {
+  @apply w-10 h-10 rounded-xl bg-[#FFD8A9]/10 flex items-center justify-center text-[#FFD8A9]
+         flex-shrink-0;
+}
+
+.preference-title {
+  @apply text-sm text-[#F9F9F9] font-medium mb-0.5;
+}
+
+.preference-desc {
+  @apply text-xs text-[#F9F9F9]/50;
+}
+
+// ========================
+// Selector de Tema
+// ========================
+.theme-selector {
+  @apply flex gap-2;
+}
+
+.theme-option {
+  @apply flex flex-col items-center gap-1.5 p-2.5 rounded-xl border border-[#FFD8A9]/10
+         cursor-pointer transition-all duration-200
+         hover:border-[#FFD8A9]/30;
+
+  &.active {
+    @apply border-[#FFD8A9] bg-[#FFD8A9]/10;
+  }
+
+  span {
+    @apply text-xs text-[#F9F9F9]/70;
+  }
+}
+
+.theme-preview {
+  @apply w-8 h-8 rounded-lg;
+
+  &.theme-light {
+    @apply bg-gradient-to-br from-white to-gray-200;
+  }
+
+  &.theme-dark {
+    @apply bg-gradient-to-br from-[#2C2C2C] to-[#1C1C1C];
+  }
+
+  &.theme-auto {
+    background: linear-gradient(135deg, #f5f5f5 50%, #2c2c2c 50%);
+  }
+}
+
+// ========================
+// Notificaciones - Toggle
+// ========================
+.notification-group {
+  @apply mb-6;
+}
+
+.notification-group-title {
+  @apply text-xs font-medium text-[#FFD8A9]/80 uppercase tracking-wider mb-3;
+}
+
+.toggle-card {
+  @apply flex items-center justify-between p-4 rounded-xl 
+         bg-[#1C1C1C]/30 border border-[#FFD8A9]/10 mb-2
+         hover:border-[#FFD8A9]/20 transition-all duration-200;
+}
+
+.toggle-info {
+  h4 {
+    @apply text-sm text-[#F9F9F9] font-medium mb-0.5;
+  }
+
+  p {
+    @apply text-xs text-[#F9F9F9]/50;
+  }
+}
+
+.toggle-switch {
+  @apply relative inline-flex h-6 w-11 items-center rounded-full cursor-pointer;
+
+  input {
+    @apply sr-only;
+  }
+
+  .toggle-slider {
+    @apply absolute inset-0 rounded-full bg-[#2C2C2C] border border-[#FFD8A9]/20
+           transition-all duration-200;
+
+    &::before {
+      content: '';
+      @apply absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-[#F9F9F9]/50
+             transition-all duration-200;
+    }
+  }
+
+  input:checked + .toggle-slider {
+    @apply bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E];
+
+    &::before {
+      @apply translate-x-5 bg-[#0F0F0F];
+    }
+  }
+}
+
+// ========================
+// Seguridad
+// ========================
+.security-cards,
+.privacy-cards {
+  @apply space-y-3;
+}
+
+.security-card,
+.privacy-card {
+  @apply flex items-center gap-3 p-4 rounded-xl 
+         bg-[#1C1C1C]/50 border border-[#FFD8A9]/10
+         hover:border-[#FFD8A9]/20 transition-all duration-200;
+}
+
+.security-icon,
+.privacy-icon {
+  @apply w-10 h-10 rounded-xl bg-[#FFD8A9]/10 flex items-center justify-center text-[#FFD8A9]
+         flex-shrink-0;
+}
+
+.security-info,
+.privacy-info {
+  @apply flex-1;
+
+  h3 {
+    @apply text-sm text-[#F9F9F9] font-medium mb-0.5;
+  }
+
+  p {
+    @apply text-xs text-[#F9F9F9]/50;
+  }
+}
+
+.security-badge {
+  @apply inline-block px-2 py-0.5 rounded text-xs mt-1;
+
+  &.badge-active {
+    @apply bg-green-500/20 text-green-400;
+  }
+
+  &.badge-inactive {
+    @apply bg-red-500/20 text-red-400;
+  }
+}
+
+// ========================
+// Zona de Peligro
+// ========================
+.danger-zone {
+  @apply mt-8 pt-6 border-t border-red-500/20;
+}
+
+.danger-title {
+  @apply text-xs font-medium text-red-400/80 uppercase tracking-wider mb-3;
+}
+
+.danger-card {
+  @apply flex items-center justify-between p-4 rounded-xl 
+         bg-red-500/5 border border-red-500/20;
+}
+
+.danger-info {
+  h4 {
+    @apply text-sm text-[#F9F9F9] font-medium mb-0.5;
+  }
+
+  p {
+    @apply text-xs text-[#F9F9F9]/50;
+  }
+}
+
+// ========================
+// Toast
+// ========================
+.toast {
+  @apply fixed bottom-6 right-6 flex items-center gap-2 px-4 py-3 rounded-xl 
+         shadow-xl z-50 text-sm;
+
+  &.toast-success {
+    @apply bg-green-500/20 border border-green-500/30 text-green-400;
+  }
+}
+
+// ========================
+// Animaciones
+// ========================
+.animate-fadeIn {
+  animation: fadeIn 0.3s ease-out;
+}
+
+.animate-slideIn {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+// ========================
+// Responsive
+// ========================
+@media (max-width: 1024px) {
+  .settings-container {
+    @apply flex-col;
+  }
+
+  .settings-sidebar {
+    @apply w-full border-r-0 border-b border-[#FFD8A9]/10;
+  }
+
+  .settings-nav {
+    @apply flex-row flex-wrap;
+  }
+
+  .settings-nav-item {
+    @apply flex-1 min-w-max justify-center;
+  }
+
+  .nav-item-indicator {
+    @apply hidden;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-main {
+    margin-left: 0;
+
+    &.sidebar-collapsed {
+      margin-left: 0;
+    }
+  }
+
+  .profile-avatar-section {
+    @apply flex-col text-center;
+  }
+
+  .preference-card {
+    @apply flex-col items-start;
+  }
+
+  .form-select {
+    @apply w-full mt-3;
+  }
+
+  .theme-selector {
+    @apply w-full mt-3;
+  }
+
+  .security-card,
+  .privacy-card {
+    @apply flex-col items-start;
+
+    .btn-outline {
+      @apply w-full mt-3;
+    }
+  }
+}

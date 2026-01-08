@@ -10,10 +10,10 @@
     <header class="dashboard-header">
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-2xl font-bold text-[#FFD8A9]">
+          <h1 class="text-xl font-semibold text-[#FFD8A9]">
             Bienvenido, {{ user()?.nombreCompleto || 'Usuario' }}
           </h1>
-          <p class="text-[#F9F9F9]/60 text-sm mt-1">
+          <p class="text-[#F9F9F9]/60 text-xs mt-1">
             Aquí está el resumen de tu actividad financiera
           </p>
         </div>
@@ -33,7 +33,7 @@
       <!-- Stats Cards -->
       <section class="mb-8">
         <div class="stats-grid">
-          @for (card of statsCards; track card.title) {
+          @for (card of statsCards(); track card.title) {
           <app-stats-card [data]="card"></app-stats-card>
           }
         </div>
@@ -45,7 +45,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Ingresos vs Gastos Chart -->
           <div class="chart-container">
-            <h3 class="text-lg font-bold text-[#FFD8A9] mb-4">Ingresos vs Gastos</h3>
+            <h3 class="text-base font-semibold text-[#FFD8A9] mb-4">Ingresos vs Gastos</h3>
             <apx-chart
               [series]="lineSeries"
               [chart]="lineChartOptions.chart"
@@ -62,8 +62,8 @@
           </div>
           <!-- Segundo panel reservado -->
           <div class="chart-container">
-            <h3 class="text-lg font-bold text-[#FFD8A9] mb-4">Panel disponible</h3>
-            <div class="text-[#F9F9F9]/60 text-sm">
+            <h3 class="text-base font-semibold text-[#FFD8A9] mb-4">Panel disponible</h3>
+            <div class="text-[#F9F9F9]/60 text-xs">
               Este espacio queda libre para futuras métricas.
             </div>
           </div>
@@ -76,15 +76,15 @@
           <!-- Transacciones Recientes -->
           <div class="card-container">
             <div class="card-header">
-              <h3 class="text-lg font-bold text-[#FFD8A9]">Transacciones Recientes</h3>
+              <h3 class="text-base font-semibold text-[#FFD8A9]">Transacciones Recientes</h3>
               <span class="text-xs text-[#F9F9F9]/50">Últimos 5 movimientos</span>
             </div>
             <div class="transactions-list">
-              @for (transaction of recentTransactions; track transaction.id) {
+              @for (transaction of recentTransactions(); track transaction.id) {
               <app-transaction-item [transaction]="transaction"></app-transaction-item>
               } @empty {
               <div class="empty-state">
-                <p class="text-[#F9F9F9]/50 text-sm">No hay transacciones recientes</p>
+                <p class="text-[#F9F9F9]/50 text-xs">No hay transacciones recientes</p>
               </div>
               }
             </div>
@@ -93,7 +93,7 @@
           <!-- Metas de Ahorro -->
           <div class="card-container">
             <div class="card-header">
-              <h3 class="text-lg font-bold text-[#FFD8A9]">Metas de Ahorro</h3>
+              <h3 class="text-base font-semibold text-[#FFD8A9]">Metas de Ahorro</h3>
               <a
                 routerLink="/dashboard/metas"
                 class="text-xs text-[#FFD8A9]/70 hover:text-[#FFD8A9] transition-colors"
@@ -101,11 +101,11 @@
               >
             </div>
             <div class="goals-list">
-              @for (goal of savingsGoals; track goal.id) {
+              @for (goal of savingsGoals(); track goal.id) {
               <app-goal-item [goal]="goal"></app-goal-item>
               } @empty {
               <div class="empty-state">
-                <p class="text-[#F9F9F9]/50 text-sm">No hay metas configuradas</p>
+                <p class="text-[#F9F9F9]/50 text-xs">No hay metas configuradas</p>
               </div>
               }
             </div>

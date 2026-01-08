@@ -1,0 +1,509 @@
+<div class="dashboard-layout">
+  <!-- Sidebar principal -->
+  <app-dashboard-sidebar
+    [collapsed]="sidebarCollapsed()"
+    [items]="sidebarItems"
+    (onToggle)="onSidebarToggle($event)"
+    (onLogout)="onLogout()"
+  ></app-dashboard-sidebar>
+
+  <!-- Contenido principal -->
+  <div class="dashboard-main" [class.sidebar-collapsed]="sidebarCollapsed()">
+    <!-- Header -->
+    <div class="dashboard-header">
+      <div class="header-content">
+        <!-- <div class="header-icon">
+          <img src="/assets/icons/config.svg" alt="Configuración" width="24" height="24" />
+        </div> -->
+        <div>
+          <h1 class="text-xl font-semibold text-[#FFD8A9]">Configuración</h1>
+          <p class="text-[#F9F9F9]/60 text-xs mt-1">Personaliza tu experiencia en HoneyBalance</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contenido de Configuración -->
+    <div class="settings-container">
+      <!-- Menú lateral de configuración -->
+      <aside class="settings-sidebar">
+        <nav class="settings-nav">
+          @for (section of settingsSections; track section.id) {
+          <button
+            (click)="selectSection(section.id)"
+            [class.active]="activeSection() === section.id"
+            class="settings-nav-item"
+          >
+            <div class="nav-item-icon" [innerHTML]="section.icon"></div>
+            <span class="nav-item-label">{{ section.label }}</span>
+            @if (activeSection() === section.id) {
+            <div class="nav-item-indicator"></div>
+            }
+          </button>
+          }
+        </nav>
+      </aside>
+
+      <!-- Panel de contenido -->
+      <main class="settings-content">
+        <!-- Sección: Perfil -->
+        @if (activeSection() === 'profile') {
+        <div class="settings-section animate-fadeIn">
+          <div class="section-header">
+            <h2 class="section-title">Perfil</h2>
+            <p class="section-description">
+              Administra tu información personal y cómo te ven otros usuarios
+            </p>
+          </div>
+
+          <!-- Avatar/Foto de perfil -->
+          <div class="profile-avatar-section">
+            <div
+              class="avatar-container"
+              (mouseenter)="avatarHovered.set(true)"
+              (mouseleave)="avatarHovered.set(false)"
+              (click)="triggerAvatarUpload()"
+            >
+              <div class="avatar" [class.hovered]="avatarHovered()">
+                @if (userAvatar()) {
+                <img [src]="userAvatar()" alt="Avatar" class="avatar-img" />
+                } @else {
+                <div class="avatar-placeholder">
+                  <span>{{ getInitials() }}</span>
+                </div>
+                }
+                <div class="avatar-overlay">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
+                    ></path>
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"
+                    ></path>
+                  </svg>
+                  <span>Cambiar foto</span>
+                </div>
+              </div>
+              <input
+                #avatarInput
+                type="file"
+                accept="image/*"
+                class="hidden"
+                (change)="onAvatarChange($event)"
+              />
+            </div>
+            <div class="avatar-info">
+              <h3 class="avatar-name">
+                {{ profileForm.controls.nombreCompleto.value || 'Tu nombre' }}
+              </h3>
+              <p class="avatar-email">{{ userEmail() }}</p>
+              <button class="btn-remove-avatar" (click)="removeAvatar()" [disabled]="!userAvatar()">
+                Eliminar foto
+              </button>
+            </div>
+          </div>
+
+          <!-- Formulario de perfil -->
+          <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="profile-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Nombre completo</label>
+                <input
+                  type="text"
+                  formControlName="nombreCompleto"
+                  class="form-input"
+                  placeholder="Ingresa tu nombre completo"
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Nombre de usuario</label>
+                <div class="input-with-prefix">
+                  <span class="input-prefix">@</span>
+                  <input
+                    type="text"
+                    formControlName="username"
+                    class="form-input with-prefix"
+                    placeholder="usuario123"
+                  />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Correo electrónico</label>
+                <input
+                  type="email"
+                  formControlName="email"
+                  class="form-input"
+                  placeholder="correo@ejemplo.com"
+                  [readonly]="true"
+                />
+                <span class="form-hint">El correo no se puede modificar</span>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn-secondary" (click)="resetProfileForm()">
+                Cancelar
+              </button>
+              <button type="submit" class="btn-primary" [disabled]="!profileForm.dirty">
+                Guardar cambios
+              </button>
+            </div>
+          </form>
+        </div>
+        }
+
+        <!-- Sección: Preferencias -->
+        @if (activeSection() === 'preferences') {
+        <div class="settings-section animate-fadeIn">
+          <div class="section-header">
+            <h2 class="section-title">Preferencias</h2>
+            <p class="section-description">
+              Personaliza la apariencia y el comportamiento de la aplicación
+            </p>
+          </div>
+
+          <form
+            [formGroup]="preferencesForm"
+            (ngSubmit)="savePreferences()"
+            class="preferences-form"
+          >
+            <!-- Moneda -->
+            <div class="preference-card">
+              <div class="preference-info">
+                <div class="preference-icon">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                    ></path>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="preference-title">Moneda</h3>
+                  <p class="preference-desc">Selecciona la moneda para mostrar tus finanzas</p>
+                </div>
+              </div>
+              <select formControlName="moneda" class="form-select">
+                @for (currency of currencies; track currency.code) {
+                <option [value]="currency.code">{{ currency.symbol }} {{ currency.name }}</option>
+                }
+              </select>
+            </div>
+
+            <!-- Idioma -->
+            <div class="preference-card">
+              <div class="preference-info">
+                <div class="preference-icon">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"
+                    ></path>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="preference-title">Idioma</h3>
+                  <p class="preference-desc">Cambia el idioma de la interfaz</p>
+                </div>
+              </div>
+              <select formControlName="idioma" class="form-select">
+                <option value="es">Español</option>
+                <option value="en">English</option>
+                <option value="pt">Português</option>
+              </select>
+            </div>
+
+            <!-- Tema -->
+            <div class="preference-card">
+              <div class="preference-info">
+                <div class="preference-icon">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+                    ></path>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="preference-title">Tema</h3>
+                  <p class="preference-desc">Elige el tema de la aplicación</p>
+                </div>
+              </div>
+              <div class="theme-selector">
+                @for (theme of themes; track theme.id) {
+                <button
+                  type="button"
+                  [class.active]="preferencesForm.controls.tema.value === theme.id"
+                  (click)="preferencesForm.controls.tema.setValue(theme.id)"
+                  class="theme-option"
+                >
+                  <div class="theme-preview" [ngClass]="'theme-' + theme.id"></div>
+                  <span>{{ theme.label }}</span>
+                </button>
+                }
+              </div>
+            </div>
+
+            <!-- Formato de fecha -->
+            <div class="preference-card">
+              <div class="preference-info">
+                <div class="preference-icon">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                    ></path>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="preference-title">Formato de fecha</h3>
+                  <p class="preference-desc">Cómo se mostrarán las fechas</p>
+                </div>
+              </div>
+              <select formControlName="formatoFecha" class="form-select">
+                <option value="DD/MM/YYYY">DD/MM/YYYY (31/12/2025)</option>
+                <option value="MM/DD/YYYY">MM/DD/YYYY (12/31/2025)</option>
+                <option value="YYYY-MM-DD">YYYY-MM-DD (2025-12-31)</option>
+              </select>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn-secondary" (click)="resetPreferencesForm()">
+                Restablecer
+              </button>
+              <button type="submit" class="btn-primary" [disabled]="!preferencesForm.dirty">
+                Guardar preferencias
+              </button>
+            </div>
+          </form>
+        </div>
+        }
+
+        <!-- Sección: Notificaciones -->
+        @if (activeSection() === 'notifications') {
+        <div class="settings-section animate-fadeIn">
+          <div class="section-header">
+            <h2 class="section-title">Notificaciones</h2>
+            <p class="section-description">
+              Configura cómo y cuándo recibir alertas y recordatorios
+            </p>
+          </div>
+
+          <form
+            [formGroup]="notificationsForm"
+            (ngSubmit)="saveNotifications()"
+            class="notifications-form"
+          >
+            <div class="notification-group">
+              <h3 class="notification-group-title">Alertas de transacciones</h3>
+
+              <div class="toggle-card">
+                <div class="toggle-info">
+                  <h4>Nuevas transacciones</h4>
+                  <p>Recibe notificaciones cuando se registre una nueva transacción</p>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" formControlName="nuevasTransacciones" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-card">
+                <div class="toggle-info">
+                  <h4>Alertas de gastos altos</h4>
+                  <p>Notificarte cuando un gasto supere el límite establecido</p>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" formControlName="alertasGastos" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-card">
+                <div class="toggle-info">
+                  <h4>Resumen semanal</h4>
+                  <p>Recibe un resumen de tus finanzas cada semana</p>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" formControlName="resumenSemanal" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="notification-group">
+              <h3 class="notification-group-title">Metas</h3>
+
+              <div class="toggle-card">
+                <div class="toggle-info">
+                  <h4>Progreso de metas</h4>
+                  <p>Actualizaciones sobre el avance hacia tus metas</p>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" formControlName="progresoMetas" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-card">
+                <div class="toggle-info">
+                  <h4>Metas próximas a vencer</h4>
+                  <p>Recordatorios de metas con fecha límite cercana</p>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" formControlName="metasProximas" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary" [disabled]="!notificationsForm.dirty">
+                Guardar notificaciones
+              </button>
+            </div>
+          </form>
+        </div>
+        }
+
+        <!-- Sección: Seguridad -->
+        @if (activeSection() === 'security') {
+        <div class="settings-section animate-fadeIn">
+          <div class="section-header">
+            <h2 class="section-title">Seguridad</h2>
+            <p class="section-description">Protege tu cuenta y gestiona la autenticación</p>
+          </div>
+
+          <div class="security-cards">
+            <!-- Cambiar contraseña -->
+            <div class="security-card">
+              <div class="security-icon">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                  ></path>
+                </svg>
+              </div>
+              <div class="security-info">
+                <h3>Cambiar contraseña</h3>
+                <p>Actualiza tu contraseña regularmente para mayor seguridad</p>
+              </div>
+              <button class="btn-outline" (click)="openChangePasswordModal()">Cambiar</button>
+            </div>
+
+            <!-- Autenticación de dos factores -->
+            <div class="security-card">
+              <div class="security-icon">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                  ></path>
+                </svg>
+              </div>
+              <div class="security-info">
+                <h3>Autenticación de dos factores</h3>
+                <p>Añade una capa extra de seguridad a tu cuenta</p>
+                <span class="security-badge badge-inactive">Desactivado</span>
+              </div>
+              <button class="btn-outline" (click)="setup2FA()">Configurar</button>
+            </div>
+          </div>
+
+          <!-- Zona de peligro -->
+          <div class="danger-zone">
+            <h3 class="danger-title">Zona de peligro</h3>
+            <div class="danger-card">
+              <div class="danger-info">
+                <h4>Eliminar cuenta</h4>
+                <p>Una vez eliminada, no podrás recuperar tu información</p>
+              </div>
+              <button class="btn-danger" (click)="deleteAccount()">Eliminar cuenta</button>
+            </div>
+          </div>
+        </div>
+        }
+
+        <!-- Sección: Datos y privacidad -->
+        @if (activeSection() === 'privacy') {
+        <div class="settings-section animate-fadeIn">
+          <div class="section-header">
+            <h2 class="section-title">Datos y privacidad</h2>
+            <p class="section-description">
+              Controla tus datos personales y opciones de privacidad
+            </p>
+          </div>
+
+          <div class="privacy-cards">
+            <div class="privacy-card">
+              <div class="privacy-icon">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                  ></path>
+                </svg>
+              </div>
+              <div class="privacy-info">
+                <h3>Exportar mis datos</h3>
+                <p>Descarga una copia de toda tu información</p>
+              </div>
+              <button class="btn-outline" (click)="exportData()">Exportar</button>
+            </div>
+
+            <div class="privacy-card">
+              <div class="privacy-icon">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                  ></path>
+                </svg>
+              </div>
+              <div class="privacy-info">
+                <h3>Historial de actividad</h3>
+                <p>Revisa el registro de acciones en tu cuenta</p>
+              </div>
+              <button class="btn-outline" (click)="viewActivityLog()">Ver historial</button>
+            </div>
+          </div>
+        </div>
+        }
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- Toast de éxito -->
+@if (showToast()) {
+<div class="toast toast-success animate-slideIn">
+  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+  </svg>
+  <span>{{ toastMessage() }}</span>
+</div>
+}

@@ -78,6 +78,8 @@ export interface SidebarItem {
           <div class="sidebar-item-icon">
             @if (item.id === 'overview' || item.icon === 'layout-dashboard') {
             <img src="/assets/icons/dashboard.svg" alt="Dashboard" width="24" height="24" />
+            } @else if (item.id === 'transactions' || item.icon === 'receipt') {
+            <img src="/assets/icons/transaction.svg" alt="Transacciones" width="24" height="24" />
             } @else if (item.id === 'goals' || item.icon === 'target') {
             <img src="/assets/icons/goal.svg" alt="Metas" width="24" height="24" />
             } @else if (item.id === 'templates' || item.icon === 'file-text') {

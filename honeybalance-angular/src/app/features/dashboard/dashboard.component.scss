@@ -22,13 +22,13 @@
 }
 
 .dashboard-content {
-  @apply p-8;
+  @apply px-8 py-6;
 }
 
 .section-title {
-  @apply text-2xl font-bold;
-  @apply bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent;
-  @apply mb-6;
+  @apply text-lg font-semibold;
+  @apply text-[#FFD8A9];
+  @apply mb-4;
 }
 
 .stats-grid {

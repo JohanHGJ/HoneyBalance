@@ -37,11 +37,18 @@ export class MetasComponent implements OnInit {
   selectedMeta: Meta | null = null;
   openMenuId: string | null = null;
 
-  // Sidebar items - mismo que el dashboard
+  // Sidebar items - Menú de navegación lateral
   sidebarItems: SidebarItem[] = [
     { id: 'overview', label: 'Dashboard', icon: 'layout-dashboard', route: '/dashboard' },
-    { id: 'goals', label: 'Metas', icon: 'target', route: '/dashboard/metas' },
+    {
+      id: 'transactions',
+      label: 'Transacciones',
+      icon: 'receipt',
+      route: '/dashboard/transacciones',
+    },
     { id: 'templates', label: 'Plantillas', icon: 'file-text', route: '/dashboard/templates' },
+    { id: 'goals', label: 'Metas', icon: 'target', route: '/dashboard/metas' },
+    { id: 'settings', label: 'Configuración', icon: 'settings', route: '/dashboard/settings' },
   ];
 
   // Signals del servicio de metas
