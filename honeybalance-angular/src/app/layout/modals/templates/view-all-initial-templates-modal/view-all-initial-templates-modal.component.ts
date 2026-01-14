@@ -67,89 +67,96 @@ import { Template } from '../../../../core/models/template.models';
       <div class="relative px-6 pb-6 overflow-y-auto max-h-[calc(90vh-220px)] custom-scrollbar">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           @for (template of filteredTemplates(); track template.id) {
-            <div class="bg-[#0F0F0F]/30 border border-[#FFD8A9]/10 rounded-xl p-5 hover:border-[#FFD8A9]/30 hover:bg-[#0F0F0F]/50 transition-all duration-200 group">
+            <div class="bg-gradient-to-br from-[#252525] to-[#1f1f1f] rounded-2xl p-6 relative border border-white/5 group transition-all duration-200">
+              
+              <!-- Badge de categoría (top-right) -->
+              <div class="absolute top-3 right-3">
+                <span class="px-3 py-1 rounded-lg text-xs font-medium bg-[#FFD8A9]/15 text-[#FFD8A9]/90 border border-[#FFD8A9]/25">
+                  {{ template.category }}
+                </span>
+              </div>
+
               <!-- Header de la tarjeta -->
-              <div class="flex items-start gap-3 mb-4">
-                <div class="w-10 h-10 rounded-lg bg-[#FFD8A9]/10 border border-[#FFD8A9]/20 flex items-center justify-center flex-shrink-0 group-hover:bg-[#FFD8A9]/20 transition-all duration-200">
+              <div class="flex items-start gap-3 mb-3 mt-6">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-[#FFD8A9]/20 border border-[#FFD8A9]/30 transition-all duration-200 group-hover:scale-110 group-hover:shadow-lg"
+                     style="box-shadow: 0 0 20px rgba(255, 216, 169, 0.15)">
                   @switch (template.icon) {
                     @case ('Heart') {
-                      <svg class="w-5 h-5 text-[#FFD8A9]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg class="w-5 h-5 text-[#FFD8A9] transition-transform duration-200 group-hover:rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
                       </svg>
                     }
                     @case ('Tv') {
-                      <svg class="w-5 h-5 text-[#FFD8A9]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg class="w-5 h-5 text-[#FFD8A9] transition-transform duration-200 group-hover:rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
                       </svg>
                     }
                     @case ('TrendingDown') {
-                      <svg class="w-5 h-5 text-[#FFD8A9]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg class="w-5 h-5 text-[#FFD8A9] transition-transform duration-200 group-hover:rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path>
                       </svg>
                     }
                     @case ('TrendingUp') {
-                      <svg class="w-5 h-5 text-[#FFD8A9]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg class="w-5 h-5 text-[#FFD8A9] transition-transform duration-200 group-hover:rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
                       </svg>
                     }
                     @case ('DollarSign') {
-                      <svg class="w-5 h-5 text-[#FFD8A9]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg class="w-5 h-5 text-[#FFD8A9] transition-transform duration-200 group-hover:rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                       </svg>
                     }
                     @case ('Calendar') {
-                      <svg class="w-5 h-5 text-[#FFD8A9]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg class="w-5 h-5 text-[#FFD8A9] transition-transform duration-200 group-hover:rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                       </svg>
                     }
                     @default {
-                      <svg class="w-5 h-5 text-[#FFD8A9]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg class="w-5 h-5 text-[#FFD8A9] transition-transform duration-200 group-hover:rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                       </svg>
                     }
                   }
                 </div>
-                <div class="flex-1 min-w-0">
-                  <h3 class="text-[#F9F9F9] font-medium text-base mb-1 truncate">{{ template.title }}</h3>
-                  <span class="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-[#FFD8A9]/10 text-[#FFD8A9] border border-[#FFD8A9]/20">
-                    {{ template.category }}
-                  </span>
+                
+                <!-- Nombre -->
+                <div class="flex-1 min-w-0 mt-0.5">
+                  <h3 class="text-white font-semibold text-sm mb-1 truncate">{{ template.title }}</h3>
                 </div>
               </div>
 
               <!-- Descripción -->
               @if (template.description) {
-                <p class="text-[#F9F9F9]/60 text-sm mb-4 line-clamp-2">{{ template.description }}</p>
+                <div class="space-y-1.5 mb-4 mt-3">
+                  <p class="text-gray-400 text-xs line-clamp-2">{{ template.description }}</p>
+                </div>
               }
 
-              <!-- Info de campos -->
-              <div class="flex items-center gap-2 mb-4 text-[#F9F9F9]/40 text-xs">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                </svg>
-                <span>{{ template.fields?.length || 0 }} campos personalizables</span>
-              </div>
-
-              <!-- Botones de acción -->
-              <div class="flex items-center gap-2">
-                <button 
-                  (click)="viewTemplate(template)"
-                  class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#FFD8A9]/20 text-[#FFD8A9] font-medium hover:bg-[#FFD8A9]/30 transition-all duration-200 flex items-center justify-center gap-1.5 text-xs">
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+              <!-- Footer con info y botones -->
+              <div class="flex items-center justify-between pt-3 border-t border-white/10">
+                <div class="flex items-center gap-1.5 text-gray-500 text-xs">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                   </svg>
-                  Ver detalles
-                </button>
-                
-                <button 
-                  (click)="useTemplate(template); $event.stopPropagation()"
-                  class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#FFD8A9]/5 text-[#FFD8A9]/80 border border-[#FFD8A9]/15 hover:bg-[#FFD8A9]/10 hover:text-[#FFD8A9] hover:border-[#FFD8A9]/25 transition-all duration-200 flex items-center justify-center gap-1.5 font-medium text-xs">
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                  </svg>
-                  Usar plantilla
-                </button>
+                  {{ template.fields?.length || 0 }} campos
+                </div>
+                <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                  <button 
+                    (click)="viewTemplate(template)"
+                    class="w-8 h-8 rounded-xl bg-white/5 text-gray-400 border border-white/10 hover:bg-white/10 hover:text-white hover:scale-110 active:scale-95 transition-all duration-200 flex items-center justify-center shadow-lg">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                    </svg>
+                  </button>
+                  <button 
+                    (click)="useTemplate(template)"
+                    class="w-8 h-8 rounded-xl bg-[#FFD8A9]/15 text-[#FFD8A9] border border-[#FFD8A9]/30 hover:scale-110 active:scale-95 transition-all duration-200 flex items-center justify-center shadow-lg">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                  </button>
+                </div>
               </div>
             </div>
           }

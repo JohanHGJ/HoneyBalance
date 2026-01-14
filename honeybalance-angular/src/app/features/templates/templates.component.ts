@@ -157,7 +157,7 @@ export class TemplatesComponent {
       },
       {
         id: 3,
-        title: 'Gastos',
+        title: 'Compras o Consumo',
         category: 'Finanzas',
         amount: 0,
         icon: 'TrendingDown',
@@ -182,7 +182,7 @@ export class TemplatesComponent {
       },
       {
         id: 4,
-        title: 'Ingresos',
+        title: 'Movimientos',
         category: 'Finanzas',
         amount: 0,
         icon: 'TrendingUp',

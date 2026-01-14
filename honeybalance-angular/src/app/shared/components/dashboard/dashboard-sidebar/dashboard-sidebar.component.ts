@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LogoComponent } from '../../logo/logo.component';
 import { Router, RouterModule } from '@angular/router';
@@ -15,6 +15,7 @@ export interface SidebarItem {
   selector: 'app-dashboard-sidebar',
   standalone: true,
   imports: [CommonModule, RouterModule, LogoComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <aside [class.collapsed]="collapsed()" class="sidebar">
       <!-- Logo Header -->
@@ -77,15 +78,55 @@ export interface SidebarItem {
         >
           <div class="sidebar-item-icon">
             @if (item.id === 'overview' || item.icon === 'layout-dashboard') {
-            <img src="/assets/icons/dashboard.svg" alt="Dashboard" width="24" height="24" />
+            <lottie-player
+              src="/assets/animation/dashboard.json"
+              background="transparent"
+              speed="0.5"
+              loop
+              autoplay
+              renderer="svg"
+              style="width: 24px; height: 24px; display: block;"
+            ></lottie-player>
             } @else if (item.id === 'transactions' || item.icon === 'receipt') {
-            <img src="/assets/icons/transaction.svg" alt="Transacciones" width="24" height="24" />
+            <lottie-player
+              src="/assets/animation/transaction.json"
+              background="transparent"
+              speed="0.5"
+              loop
+              autoplay
+              renderer="svg"
+              style="width: 24px; height: 24px; display: block;"
+            ></lottie-player>
             } @else if (item.id === 'goals' || item.icon === 'target') {
-            <img src="/assets/icons/goal.svg" alt="Metas" width="24" height="24" />
+            <lottie-player
+              src="/assets/animation/goals.json"
+              background="transparent"
+              speed="0.5"
+              loop
+              autoplay
+              renderer="svg"
+              style="width: 24px; height: 24px; display: block;"
+            ></lottie-player>
             } @else if (item.id === 'templates' || item.icon === 'file-text') {
-            <img src="/assets/icons/template.svg" alt="Plantillas" width="24" height="24" />
+            <lottie-player
+              src="/assets/animation/templates.json"
+              background="transparent"
+              speed="0.5"
+              loop
+              autoplay
+              renderer="svg"
+              style="width: 24px; height: 24px; display: block;"
+            ></lottie-player>
             } @else if (item.id === 'settings' || item.icon === 'settings') {
-            <img src="/assets/icons/config.svg" alt="Configuración" width="24" height="24" />
+            <lottie-player
+              src="/assets/animation/config.json"
+              background="transparent"
+              speed="0.5"
+              loop
+              autoplay
+              renderer="svg"
+              style="width: 24px; height: 24px; display: block;"
+            ></lottie-player>
             } @else {
             <i [class]="'lucide-' + item.icon"></i>
             }

@@ -1,14 +1,28 @@
 import { Component, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { trigger, state, style, transition, animate } from '@angular/animations';
 
 @Component({
   selector: 'app-add-custom-category-modal',
   standalone: true,
   imports: [CommonModule, FormsModule],
+  animations: [
+    trigger('fadeScale', [
+      state('in', style({ opacity: 1, transform: 'scale(1)' })),
+      state('out', style({ opacity: 0, transform: 'scale(0.92)' })),
+      transition('void => in', [
+        style({ opacity: 0, transform: 'scale(0.92)' }),
+        animate('400ms ease-in-out')
+      ]),
+      transition('in => out', [
+        animate('400ms ease-in-out', style({ opacity: 0, transform: 'scale(0.92)' }))
+      ])
+    ])
+  ],
   template: `
-  <div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-[60]" (click)="close.emit()">
-    <div class="relative bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl w-full max-w-lg shadow-2xl border border-[#FFD8A9]/20" (click)="$event.stopPropagation()">
+  <div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-[60]" (click)="closeModal()">
+    <div [@fadeScale]="closing ? 'out' : 'in'" class="relative bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl w-full max-w-lg shadow-2xl border border-[#FFD8A9]/20" (click)="$event.stopPropagation()">
       <!-- Decorative glow effects -->
       <div class="absolute -top-20 -right-20 w-40 h-40 bg-[#FFD8A9]/10 rounded-full blur-3xl pointer-events-none"></div>
       <div class="absolute -bottom-20 -left-20 w-40 h-40 bg-[#EBA94E]/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -16,7 +30,7 @@ import { FormsModule } from '@angular/forms';
       <!-- Header -->
       <div class="relative flex items-center justify-between p-6">
         <h2 class="text-lg font-bold bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent">Agregar Categoría Personalizada</h2>
-        <button class="w-7 h-7 rounded-lg text-[#F9F9F9]/70 text-[20px] hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center" (click)="close.emit()">
+        <button class="w-7 h-7 rounded-lg text-[#F9F9F9]/70 text-[20px] hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center" (click)="closeModal()">
           ×
         </button>
       </div>
@@ -27,7 +41,7 @@ import { FormsModule } from '@angular/forms';
         <div>
           <label class="block text-sm text-[#FFD8A9]/90 mb-2 font-medium">
             Nombre de la categoría
-            <span class="text-red-400 ml-1">*</span>
+            <span class="text-[#EBA94E] ml-1">*</span>
           </label>
           <input 
             type="text"
@@ -41,7 +55,7 @@ import { FormsModule } from '@angular/forms';
         <div>
           <label class="block text-sm text-[#FFD8A9]/90 mb-3 font-medium">
             Selecciona un ícono
-            <span class="text-red-400 ml-1">*</span>
+            <span class="text-[#EBA94E] ml-1">*</span>
           </label>
           <div class="grid grid-cols-6 gap-2 max-h-64 overflow-y-auto p-2 rounded-xl bg-[#0F0F0F]/30">
             @for (icon of availableIcons; track icon.name) {
@@ -87,7 +101,7 @@ import { FormsModule } from '@angular/forms';
         <button 
           type="button"
           class="px-6 py-3 rounded-xl bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white active:scale-95 transition-all duration-200 font-medium"
-          (click)="close.emit()">
+          (click)="closeModal()">
           Cancelar
         </button>
         <button 
@@ -106,6 +120,7 @@ export class AddCustomCategoryModalComponent {
   close = output<void>();
   submit = output<{ value: string; label: string; iconPath: string }>();
 
+  closing = false;
   categoryName = '';
   selectedIcon = '';
 
@@ -157,4 +172,7 @@ export class AddCustomCategoryModalComponent {
       iconPath: icon?.path || ''
     });
   }
-}
+  closeModal(): void {
+    this.closing = true;
+    setTimeout(() => this.close.emit(), 400);
+  }}

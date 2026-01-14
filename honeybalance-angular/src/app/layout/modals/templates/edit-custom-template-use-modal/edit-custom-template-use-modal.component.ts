@@ -1,6 +1,7 @@
 import { Component, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { trigger, state, style, transition, animate } from '@angular/animations';
 import {
   CustomTemplate,
   CustomTemplateUse,
@@ -12,9 +13,40 @@ import { AddCustomCategoryModalComponent } from '../add-custom-category-modal/ad
   selector: 'app-edit-custom-template-use-modal',
   standalone: true,
   imports: [CommonModule, FormsModule, AddCustomCategoryModalComponent],
+  animations: [
+    trigger('fadeScale', [
+      state('in', style({ opacity: 1, transform: 'scale(1)' })),
+      state('out', style({ opacity: 0, transform: 'scale(0.92)' })),
+      transition('void => in', [
+        style({ opacity: 0, transform: 'scale(0.92)' }),
+        animate('400ms ease-in-out')
+      ]),
+      transition('in => out', [
+        animate('400ms ease-in-out', style({ opacity: 0, transform: 'scale(0.92)' }))
+      ])
+    ])
+  ],
+  styles: [`
+    select.has-placeholder {
+      color: rgba(249, 249, 249, 0.4);
+      font-style: normal;
+    }
+    select:not(.has-placeholder) {
+      color: #F9F9F9;
+      font-style: normal;
+    }
+    select option {
+      color: #F9F9F9;
+      background-color: #0F0F0F;
+      font-style: normal;
+    }
+    select option:disabled {
+      display: none;
+    }
+  `],
   template: `
-  <div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50" (click)="close.emit()">
-    <div class="relative bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl w-full max-w-xl shadow-2xl max-h-[85vh] border border-[#FFD8A9]/20 flex flex-col" (click)="$event.stopPropagation()">
+  <div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50" (click)="closeModal()">
+    <div [@fadeScale]="closing ? 'out' : 'in'" class="relative bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl w-full max-w-xl shadow-2xl max-h-[85vh] border border-[#FFD8A9]/20 flex flex-col" (click)="$event.stopPropagation()">
       <!-- Decorative glow effects -->
       <div class="absolute -top-20 -right-20 w-40 h-40 bg-[#FFD8A9]/10 rounded-full blur-3xl pointer-events-none"></div>
       <div class="absolute -bottom-20 -left-20 w-40 h-40 bg-[#EBA94E]/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -33,7 +65,7 @@ import { AddCustomCategoryModalComponent } from '../add-custom-category-modal/ad
           </div>
           <h2 class="text-lg font-bold bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent">Editar: {{ template()?.name || 'Plantilla' }}</h2>
         </div>
-        <button class="w-7 h-7 rounded-lg text-[#F9F9F9]/70 text-[20px] hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center" (click)="close.emit()">
+        <button class="w-7 h-7 rounded-lg text-[#F9F9F9]/70 text-[20px] hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center" (click)="closeModal()">
           ×
         </button>
       </div>
@@ -45,7 +77,7 @@ import { AddCustomCategoryModalComponent } from '../add-custom-category-modal/ad
             <label class="block text-sm text-[#FFD8A9]/90 mb-2 font-medium">
               {{ field.name }}
               @if (field.required) {
-                <span class="text-red-400 ml-1">*</span>
+                <span class="text-[#EBA94E] ml-1">*</span>
               }
             </label>
 
@@ -106,13 +138,7 @@ import { AddCustomCategoryModalComponent } from '../add-custom-category-modal/ad
             <!-- Campo tipo texto -->
             @else if (field.type === 'text') {
               <input type="text" 
-                    class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 border text-[#F9F9F9] placeholder-[#F9F9F9]/30 focus:outline-none focus:ring-2 backdrop-blur-sm transition-all"
-                    [class.border-[#FFD8A9]/20]="!hasFieldError(field.name)"
-                    [class.focus:border-[#FFD8A9]/60]="!hasFieldError(field.name)"
-                    [class.focus:ring-[#FFD8A9]/20]="!hasFieldError(field.name)"
-                    [class.border-red-500/50]="hasFieldError(field.name)"
-                    [class.focus:border-red-500]="hasFieldError(field.name)"
-                    [class.focus:ring-red-500/20]="hasFieldError(field.name)"
+                    class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 text-[#F9F9F9] placeholder-[#F9F9F9]/30 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 backdrop-blur-sm transition-all"
                     [(ngModel)]="form[field.name]" 
                     [name]="field.id" 
                     [required]="field.required"
@@ -120,10 +146,8 @@ import { AddCustomCategoryModalComponent } from '../add-custom-category-modal/ad
                     (blur)="validateTextField(field.name, form[field.name])"
                     placeholder="Ingresa {{ field.name.toLowerCase() }}" />
               @if (hasFieldError(field.name)) {
-                <p class="text-red-400 text-xs mt-1 flex items-center gap-1">
-                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-                  </svg>
+                <p class="text-[#EBA94E] text-xs mt-1 flex items-center gap-1">
+                  <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
                   {{ getFieldError(field.name) }}
                 </p>
               }
@@ -132,15 +156,10 @@ import { AddCustomCategoryModalComponent } from '../add-custom-category-modal/ad
             <!-- Campo tipo número -->
             @else if (field.type === 'number') {
               <input type="number" 
+                    inputmode="numeric"
                     step="0.01"
                     min="0"
-                    class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 border text-[#F9F9F9] placeholder-[#F9F9F9]/30 focus:outline-none focus:ring-2 backdrop-blur-sm transition-all"
-                    [class.border-[#FFD8A9]/20]="!hasFieldError(field.name)"
-                    [class.focus:border-[#FFD8A9]/60]="!hasFieldError(field.name)"
-                    [class.focus:ring-[#FFD8A9]/20]="!hasFieldError(field.name)"
-                    [class.border-red-500/50]="hasFieldError(field.name)"
-                    [class.focus:border-red-500]="hasFieldError(field.name)"
-                    [class.focus:ring-red-500/20]="hasFieldError(field.name)"
+                    class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 text-[#F9F9F9] placeholder-[#F9F9F9]/30 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 backdrop-blur-sm transition-all"
                     [(ngModel)]="form[field.name]" 
                     [name]="field.id" 
                     [required]="field.required"
@@ -148,10 +167,8 @@ import { AddCustomCategoryModalComponent } from '../add-custom-category-modal/ad
                     (blur)="validateNumberField(field.name, form[field.name])"
                     placeholder="Ingresa {{ field.name.toLowerCase() }}" />
               @if (hasFieldError(field.name)) {
-                <p class="text-red-400 text-xs mt-1 flex items-center gap-1">
-                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-                  </svg>
+                <p class="text-[#EBA94E] text-xs mt-1 flex items-center gap-1">
+                  <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
                   {{ getFieldError(field.name) }}
                 </p>
               }
@@ -160,23 +177,15 @@ import { AddCustomCategoryModalComponent } from '../add-custom-category-modal/ad
             <!-- Campo tipo fecha -->
             @else if (field.type === 'date') {
               <input type="date" 
-                    class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 border text-[#F9F9F9] placeholder-[#F9F9F9]/30 focus:outline-none focus:ring-2 backdrop-blur-sm transition-all"
-                    [class.border-[#FFD8A9]/20]="!hasFieldError(field.name)"
-                    [class.focus:border-[#FFD8A9]/60]="!hasFieldError(field.name)"
-                    [class.focus:ring-[#FFD8A9]/20]="!hasFieldError(field.name)"
-                    [class.border-red-500/50]="hasFieldError(field.name)"
-                    [class.focus:border-red-500]="hasFieldError(field.name)"
-                    [class.focus:ring-red-500/20]="hasFieldError(field.name)"
+                    class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 text-[#F9F9F9] placeholder-[#F9F9F9]/30 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 backdrop-blur-sm transition-all"
                     [(ngModel)]="form[field.name]" 
                     [name]="field.id" 
                     [required]="field.required"
                     (ngModelChange)="validateDateField(field.name, form[field.name])"
                     (blur)="validateDateField(field.name, form[field.name])" />
               @if (hasFieldError(field.name)) {
-                <p class="text-red-400 text-xs mt-1 flex items-center gap-1">
-                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-                  </svg>
+                <p class="text-[#EBA94E] text-xs mt-1 flex items-center gap-1">
+                  <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
                   {{ getFieldError(field.name) }}
                 </p>
               }
@@ -214,10 +223,11 @@ import { AddCustomCategoryModalComponent } from '../add-custom-category-modal/ad
                 </div>
               } @else {
                 <select class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 text-[#F9F9F9] focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 backdrop-blur-sm transition-all"
+                        [class.has-placeholder]="!form[field.name] || form[field.name] === ''"
                         [(ngModel)]="form[field.name]" 
                         [name]="field.id" 
                         [required]="field.required">
-                  <option value="">Selecciona una opción</option>
+                  <option value="" disabled hidden>Selecciona una opción</option>
                   @for (option of getOptionsArray(field); track option) {
                     <option [value]="option">{{ option }}</option>
                   }
@@ -242,7 +252,7 @@ import { AddCustomCategoryModalComponent } from '../add-custom-category-modal/ad
         <div class="relative flex items-center justify-end gap-3 pt-4">
           <button type="button" 
                   class="px-6 py-3 rounded-xl bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white active:scale-95 transition-all duration-200 font-medium"
-                  (click)="close.emit()">
+                  (click)="closeModal()">
             Cancelar
           </button>
           <button type="submit" 
@@ -270,6 +280,7 @@ export class EditCustomTemplateUseModalComponent {
   close = output<void>();
   submit = output<Record<string, any>>();
 
+  closing = false;
   form: Record<string, any> = {};
   originalForm: Record<string, any> = {};
   showAddCategory = signal(false);
@@ -492,5 +503,10 @@ export class EditCustomTemplateUseModalComponent {
   onSubmit(): void {
     if (!this.isFormValid() || !this.hasChanges()) return;
     this.submit.emit(this.form);
+  }
+
+  closeModal(): void {
+    this.closing = true;
+    setTimeout(() => this.close.emit(), 400);
   }
 }

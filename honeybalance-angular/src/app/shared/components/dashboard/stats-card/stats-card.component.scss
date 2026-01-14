@@ -1,22 +1,47 @@
 .stats-card {
-  @apply bg-gradient-to-br from-[#1C1C1C]/90 to-[#0F0F0F]/90;
-  @apply backdrop-blur-xl rounded-2xl;
-  @apply border border-[#FFD8A9]/20;
-  @apply p-6;
   @apply relative overflow-hidden;
-  @apply transition-all duration-300;
-  @apply hover:border-[#FFD8A9]/40;
-  @apply hover:shadow-lg hover:shadow-[#FFD8A9]/10;
-  @apply hover:scale-[1.02];
+  @apply p-5 rounded-2xl;
+  background: rgba(13, 13, 13, 0.6);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 216, 169, 0.12);
+  box-shadow: 
+    0 4px 24px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 216, 169, 0.08);
+  @apply transition-all duration-500 ease-out;
+  
+  // Glass effect interno
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 40%;
+    background: linear-gradient(180deg, rgba(255, 216, 169, 0.04) 0%, transparent 100%);
+    pointer-events: none;
+  }
+  
+  &:hover {
+    border-color: rgba(255, 216, 169, 0.35);
+    background: rgba(20, 20, 20, 0.8);
+    box-shadow: 
+      0 12px 40px rgba(0, 0, 0, 0.8),
+      0 0 0 1px rgba(255, 216, 169, 0.2),
+      0 0 30px rgba(255, 216, 169, 0.1),
+      inset 0 1px 0 rgba(255, 216, 169, 0.15);
+    transform: translateY(-6px) scale(1.02);
+  }
 }
 
 .stats-card-glow {
-  @apply absolute inset-0 opacity-0;
-  @apply transition-opacity duration-300;
+  @apply absolute inset-0;
+  opacity: 0.3;
+  @apply transition-opacity duration-500;
   @apply pointer-events-none;
+  filter: blur(40px);
 
   .stats-card:hover & {
-    @apply opacity-100;
+    opacity: 0.5;
   }
 }
 
@@ -26,12 +51,32 @@
 
 .stats-icon {
   @apply flex-shrink-0;
-  @apply w-14 h-14 rounded-xl;
+  @apply w-10 h-10 rounded-lg;
   @apply flex items-center justify-center;
-  @apply transition-transform duration-300;
+  @apply transition-all duration-500;
+  position: relative;
+  
+  // Glow suave en el icono
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    padding: 2px;
+    background: linear-gradient(135deg, currentColor, transparent);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
 
   .stats-card:hover & {
-    @apply scale-110;
+    transform: scale(1.05);
+    
+    &::after {
+      opacity: 0.3;
+    }
   }
 }
 
@@ -40,13 +85,21 @@
 }
 
 .stats-title {
-  @apply text-sm text-[#F9F9F9]/60 mb-1 font-medium;
+  @apply text-xs uppercase tracking-wider;
+  font-family: 'Titulo';
+  font-weight: normal;
+  color: #FFD8A9;
+  opacity: 0.7;
+  @apply mb-2;
+  letter-spacing: 0.1em;
 }
 
 .stats-value {
-  @apply text-2xl md:text-3xl font-bold;
-  @apply bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent;
+  @apply text-xl md:text-2xl font-bold;
+  color: #E5E5E5;
   @apply mb-2;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 .stats-trend {

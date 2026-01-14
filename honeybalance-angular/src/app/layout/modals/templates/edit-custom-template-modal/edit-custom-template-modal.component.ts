@@ -1,4 +1,5 @@
 import { Component, input, output, signal } from '@angular/core';
+import { trigger, state, style, transition, animate } from '@angular/animations';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CustomTemplate, CustomField } from '../../../../core/models/template.models';
@@ -12,9 +13,20 @@ interface ExtendedCustomField extends CustomField {
   selector: 'app-edit-custom-template-modal',
   standalone: true,
   imports: [CommonModule, FormsModule, ConfirmDeleteFieldModalComponent],
+  animations: [
+    trigger('fadeScale', [
+      state('in', style({ opacity: 1, transform: 'scale(1)' })),
+      state('out', style({ opacity: 0, transform: 'scale(0.92)' })),
+      transition('void => in', [
+        style({ opacity: 0, transform: 'scale(0.92)' }),
+        animate('400ms ease-in-out'),
+      ]),
+      transition('in => out', [animate('400ms ease-in-out')]),
+    ]),
+  ],
   template: `
-  <div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50" (click)="close.emit()">
-    <div class="relative bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl w-full max-w-xl shadow-2xl border border-[#FFD8A9]/20 max-h-[85vh] flex flex-col" (click)="$event.stopPropagation()">
+  <div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50" (click)="closeModal()">
+    <div [@fadeScale]="closing ? 'out' : 'in'" class="relative bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl w-full max-w-xl shadow-2xl border border-[#FFD8A9]/20 max-h-[85vh] flex flex-col" (click)="$event.stopPropagation()">
       <!-- Decorative glow effects -->
       <div class="absolute -top-20 -right-20 w-40 h-40 bg-[#FFD8A9]/10 rounded-full blur-3xl pointer-events-none"></div>
       <div class="absolute -bottom-20 -left-20 w-40 h-40 bg-[#EBA94E]/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -25,7 +37,7 @@ interface ExtendedCustomField extends CustomField {
           <h2 class="text-lg font-bold bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent">Editar plantilla</h2>
         </div>
         <button
-          (click)="close.emit()"
+          (click)="closeModal()"
           class="w-7 h-7 rounded-lg text-[#F9F9F9]/70 text-[20px] hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center"
           type="button">
           ×
@@ -41,21 +53,13 @@ interface ExtendedCustomField extends CustomField {
             [(ngModel)]="name" 
             name="name" 
             placeholder="Ej: Gastos mensuales"
-            class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 border text-[#F9F9F9] placeholder-[#F9F9F9]/30 focus:outline-none focus:ring-2 backdrop-blur-sm transition-all"
-            [class.border-[#FFD8A9]/20]="!nameError"
-            [class.focus:border-[#FFD8A9]/60]="!nameError"
-            [class.focus:ring-[#FFD8A9]/20]="!nameError"
-            [class.border-red-500/50]="nameError"
-            [class.focus:border-red-500]="nameError"
-            [class.focus:ring-red-500/20]="nameError"
+            class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 text-[#F9F9F9] placeholder-[#F9F9F9]/30 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 backdrop-blur-sm transition-all"
             (ngModelChange)="validateTemplateName()"
             (blur)="validateTemplateName()"
             required />
           @if (nameError) {
-            <p class="text-red-400 text-xs mt-1 flex items-center gap-1">
-              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-              </svg>
+            <p class="text-[#EBA94E] text-xs mt-1 flex items-center gap-1">
+              <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
               {{ nameError }}
             </p>
           }
@@ -153,13 +157,7 @@ interface ExtendedCustomField extends CustomField {
                   <div>
                     <label class="block text-xs text-[#F9F9F9]/60 mb-1.5">Nombre del campo {{ i + 1 }}</label>
                     <input 
-                      class="w-full px-3 py-2 rounded-lg bg-[#0F0F0F]/50 border text-[#F9F9F9] text-sm placeholder-[#F9F9F9]/30 focus:outline-none focus:ring-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                      [class.border-[#FFD8A9]/20]="!hasFieldError('field-name-' + i)"
-                      [class.focus:border-[#FFD8A9]/60]="!hasFieldError('field-name-' + i)"
-                      [class.focus:ring-[#FFD8A9]/20]="!hasFieldError('field-name-' + i)"
-                      [class.border-red-500/50]="hasFieldError('field-name-' + i)"
-                      [class.focus:border-red-500]="hasFieldError('field-name-' + i)"
-                      [class.focus:ring-red-500/20]="hasFieldError('field-name-' + i)"
+                      class="w-full px-3 py-2 rounded-lg bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 text-[#F9F9F9] text-sm placeholder-[#F9F9F9]/30 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                       [(ngModel)]="field.name"
                       [name]="'field-name-' + i"
                       [disabled]="isDefault(field)"
@@ -168,10 +166,8 @@ interface ExtendedCustomField extends CustomField {
                       placeholder="Nombre"
                     />
                     @if (hasFieldError('field-name-' + i)) {
-                      <p class="text-red-400 text-xs mt-1 flex items-center gap-1">
-                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-                        </svg>
+                      <p class="text-[#EBA94E] text-xs mt-1 flex items-center gap-1">
+                        <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
                         {{ getFieldError('field-name-' + i) }}
                       </p>
                     }
@@ -197,13 +193,7 @@ interface ExtendedCustomField extends CustomField {
                   <div class="mb-3">
                     <label class="block text-xs text-[#F9F9F9]/60 mb-1.5">Opciones (separadas por coma)</label>
                     <input 
-                      class="w-full px-3 py-2 rounded-lg bg-[#0F0F0F]/50 border text-[#F9F9F9] text-sm placeholder-[#F9F9F9]/30 focus:outline-none focus:ring-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                      [class.border-[#FFD8A9]/20]="!hasFieldError('field-options-' + i)"
-                      [class.focus:border-[#FFD8A9]/60]="!hasFieldError('field-options-' + i)"
-                      [class.focus:ring-[#FFD8A9]/20]="!hasFieldError('field-options-' + i)"
-                      [class.border-red-500/50]="hasFieldError('field-options-' + i)"
-                      [class.focus:border-red-500]="hasFieldError('field-options-' + i)"
-                      [class.focus:ring-red-500/20]="hasFieldError('field-options-' + i)"
+                      class="w-full px-3 py-2 rounded-lg bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 text-[#F9F9F9] text-sm placeholder-[#F9F9F9]/30 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                       [(ngModel)]="field.options"
                       [name]="'field-options-' + i"
                       [disabled]="isDefault(field)"
@@ -212,10 +202,8 @@ interface ExtendedCustomField extends CustomField {
                       placeholder="Ej: Mañana, Tarde, Noche"
                     />
                     @if (hasFieldError('field-options-' + i)) {
-                      <p class="text-red-400 text-xs mt-1 flex items-center gap-1">
-                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-                        </svg>
+                      <p class="text-[#EBA94E] text-xs mt-1 flex items-center gap-1">
+                        <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
                         {{ getFieldError('field-options-' + i) }}
                       </p>
                     }
@@ -246,7 +234,7 @@ interface ExtendedCustomField extends CustomField {
                   @if (!isDefault(field)) {
                     <button 
                       type="button" 
-                      class="text-red-400 text-sm hover:text-red-300 transition-colors"
+                      class="text-[#EF4444] text-sm hover:text-[#DC2626] transition-colors"
                       (click)="openDeleteFieldConfirm(i, field.name)"
                     >
                       Eliminar
@@ -263,7 +251,7 @@ interface ExtendedCustomField extends CustomField {
           <button 
             type="button" 
             class="px-6 py-3 rounded-xl bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white active:scale-95 transition-all duration-200 font-medium"
-            (click)="close.emit()">
+            (click)="closeModal()">
             Cancelar
           </button>
           <button 
@@ -293,6 +281,7 @@ export class EditCustomTemplateModalComponent {
   submit = output<{ name: string; description: string; color: string; fields: CustomField[] }>();
   updateMetadata = output<{ name: string; description: string; color: string }>();
 
+  closing = false;
   name = '';
   description = '';
   color = '#FFD8A9';
@@ -554,5 +543,10 @@ export class EditCustomTemplateModalComponent {
 
   getFieldError(key: string): string {
     return this.fieldErrors.get(key) || '';
+  }
+
+  closeModal(): void {
+    this.closing = true;
+    setTimeout(() => this.close.emit(), 400);
   }
 }

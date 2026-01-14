@@ -24,6 +24,7 @@ import { TransaccionesService } from '../transacciones/services/transacciones.se
 import { MetasService } from '../metas/services/metas.service';
 import { formatCurrency } from '../../shared/utils/currency.utils';
 import { NgApexchartsModule } from 'ng-apexcharts';
+import { fadeInUp, staggerFadeIn } from '../../shared/animations';
 import type {
   ApexAxisChartSeries,
   ApexChart,
@@ -67,6 +68,7 @@ type LineOptions = {
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
+  animations: [fadeInUp, staggerFadeIn],
 })
 export class DashboardComponent implements OnInit {
   private authService = inject(AuthService);
@@ -104,22 +106,22 @@ export class DashboardComponent implements OnInit {
 
     return [
       {
-        title: 'Balance Total',
-        value: formatCurrency(balance),
-        icon: 'wallet',
-        color: '#FFD8A9',
-      },
-      {
         title: 'Ingresos Totales',
         value: formatCurrency(ingresos),
         icon: 'trending-up',
-        color: '#4ADE80',
+        color: '#6B9B6E',
       },
       {
         title: 'Gastos Totales',
         value: formatCurrency(gastos),
         icon: 'trending-down',
-        color: '#EF4444',
+        color: '#CC6B6B',
+      },
+      {
+        title: 'Balance Total',
+        value: formatCurrency(balance),
+        icon: 'wallet',
+        color: '#C4A574',
       },
     ];
   });
@@ -232,8 +234,20 @@ export class DashboardComponent implements OnInit {
       type: 'area',
       height: 320,
       toolbar: { show: false },
-      foreColor: '#EAEAEA',
+      foreColor: '#F9F9F9',
       background: 'transparent',
+      animations: {
+        enabled: true,
+        speed: 1200,
+        animateGradually: {
+          enabled: true,
+          delay: 180,
+        },
+        dynamicAnimation: {
+          enabled: true,
+          speed: 400,
+        },
+      },
     },
     xaxis: {
       categories: [
@@ -250,28 +264,87 @@ export class DashboardComponent implements OnInit {
         'Nov',
         'Dic',
       ],
-      axisBorder: { color: 'rgba(255,216,169,0.2)' },
-      axisTicks: { color: 'rgba(255,216,169,0.2)' },
+      axisBorder: { 
+        show: true, 
+        color: 'rgba(255,216,169,0.08)' 
+      },
+      axisTicks: { 
+        show: true, 
+        color: 'rgba(255,216,169,0.08)' 
+      },
+      labels: {
+        style: {
+          colors: '#F9F9F9',
+          fontSize: '11px',
+        },
+      },
     },
-    stroke: { curve: 'smooth', width: 3 },
+    stroke: { 
+      curve: 'smooth', 
+      width: 2.5,
+    },
     dataLabels: { enabled: false },
-    legend: { position: 'top', labels: { colors: '#FFD8A9' } },
+    legend: { 
+      position: 'top', 
+      labels: { 
+        colors: '#FFD8A9',
+        useSeriesColors: false,
+      },
+      fontSize: '12px',
+      fontWeight: 500,
+    },
     grid: {
-      borderColor: 'rgba(255,216,169,0.12)',
+      borderColor: 'rgba(255,216,169,0.04)',
+      strokeDashArray: 3,
       xaxis: { lines: { show: false } },
       yaxis: { lines: { show: true } },
+      padding: {
+        top: 0,
+        right: 10,
+        bottom: 0,
+        left: 10,
+      },
     },
-    markers: { size: 0 },
-    tooltip: { theme: 'dark' },
-    colors: ['#22c55e', '#ef4444'],
+    markers: { 
+      size: 0,
+      hover: {
+        size: 6,
+        sizeOffset: 3,
+      },
+    },
+    tooltip: { 
+      theme: 'dark',
+      style: {
+        fontSize: '12px',
+      },
+      x: {
+        show: true,
+      },
+      y: {
+        formatter: (val: number) =>
+          new Intl.NumberFormat('es-CO', {
+            style: 'currency',
+            currency: 'COP',
+            maximumFractionDigits: 0,
+          }).format(val),
+      },
+      marker: {
+        show: true,
+      },
+      custom: undefined,
+    },
+    colors: ['#6B9B6E', '#CC6B6B'],
     fill: {
       type: 'gradient',
       gradient: {
         shade: 'dark',
-        shadeIntensity: 0.3,
-        opacityFrom: 0.25,
+        type: 'vertical',
+        shadeIntensity: 0.2,
+        gradientToColors: ['#6B9B6E20', '#CC6B6B20'],
+        inverseColors: false,
+        opacityFrom: 0.4,
         opacityTo: 0.05,
-        stops: [0, 90, 100],
+        stops: [0, 85, 100],
       },
     },
   };
@@ -304,17 +377,45 @@ export class DashboardComponent implements OnInit {
             type: 'area',
             height: 320,
             toolbar: { show: false },
-            foreColor: '#EAEAEA',
+            foreColor: '#F9F9F9',
             background: 'transparent',
+            animations: {
+              enabled: true,
+              speed: 1200,
+              animateGradually: {
+                enabled: true,
+                delay: 180,
+              },
+              dynamicAnimation: {
+                enabled: true,
+                speed: 400,
+              },
+            },
           },
-          colors: ['#22c55e', '#ef4444'],
-          stroke: { curve: 'smooth', width: 3 },
+          colors: ['#6B9B6E', '#CC6B6B'],
+          stroke: { 
+            curve: 'smooth', 
+            width: 2.5,
+          },
           dataLabels: { enabled: false },
-          markers: { size: 0 },
+          markers: { 
+            size: 0,
+            hover: {
+              size: 6,
+              sizeOffset: 3,
+            },
+          },
           grid: {
-            borderColor: 'rgba(255,216,169,0.12)',
+            borderColor: 'rgba(255,216,169,0.04)',
+            strokeDashArray: 3,
             xaxis: { lines: { show: false } },
             yaxis: { lines: { show: true } },
+            padding: {
+              top: 0,
+              right: 10,
+              bottom: 0,
+              left: 10,
+            },
           },
           xaxis: {
             categories: [
@@ -331,11 +432,29 @@ export class DashboardComponent implements OnInit {
               'Nov',
               'Dic',
             ],
-            axisBorder: { color: 'rgba(255,216,169,0.2)' },
-            axisTicks: { color: 'rgba(255,216,169,0.2)' },
+            axisBorder: { 
+              show: true, 
+              color: 'rgba(255,216,169,0.08)' 
+            },
+            axisTicks: { 
+              show: true, 
+              color: 'rgba(255,216,169,0.08)' 
+            },
+            labels: {
+              style: {
+                colors: '#F9F9F9',
+                fontSize: '11px',
+              },
+            },
           },
           tooltip: {
             theme: 'dark',
+            style: {
+              fontSize: '12px',
+            },
+            x: {
+              show: true,
+            },
             y: {
               formatter: (val: number) =>
                 new Intl.NumberFormat('es-CO', {
@@ -344,20 +463,31 @@ export class DashboardComponent implements OnInit {
                   maximumFractionDigits: 0,
                 }).format(val),
             },
+            marker: {
+              show: true,
+            },
           },
           fill: {
             type: 'gradient',
             gradient: {
               shade: 'dark',
-              shadeIntensity: 0.3,
-              opacityFrom: 0.25,
+              type: 'vertical',
+              shadeIntensity: 0.2,
+              gradientToColors: ['#6B9B6E20', '#CC6B6B20'],
+              inverseColors: false,
+              opacityFrom: 0.4,
               opacityTo: 0.05,
-              stops: [0, 90, 100],
+              stops: [0, 85, 100],
             },
           },
           legend: {
             position: 'top',
-            labels: { colors: '#FFD8A9' },
+            labels: { 
+              colors: '#FFD8A9',
+              useSeriesColors: false,
+            },
+            fontSize: '12px',
+            fontWeight: 500,
           },
         };
       },

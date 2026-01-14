@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { trigger, state, style, transition, animate } from '@angular/animations';
 import { Meta, MetaCategoria, CATEGORIAS_META } from '../../models/meta.model';
 
 interface EditFormData {
@@ -27,6 +28,27 @@ interface EditFormData {
   imports: [CommonModule, FormsModule],
   templateUrl: './edit-meta-modal.component.html',
   styleUrl: './edit-meta-modal.component.scss',
+  animations: [
+    trigger('fadeScale', [
+      state('in', style({ opacity: 1, transform: 'scale(1)' })),
+      state('out', style({ opacity: 0, transform: 'scale(0.92)' })),
+      transition('void => in', [
+        style({ opacity: 0, transform: 'scale(0.92)' }),
+        animate('400ms ease-in-out')
+      ]),
+      transition('in => out', [
+        animate('400ms ease-in-out', style({ opacity: 0, transform: 'scale(0.92)' }))
+      ])
+    ])
+  ],
+  styles: [
+    `
+      select option {
+        background-color: #0f0f0f;
+        color: #f9f9f9;
+      }
+    `,
+  ],
 })
 export class EditMetaModalComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input({ required: true }) meta!: Meta;
@@ -34,6 +56,7 @@ export class EditMetaModalComponent implements OnInit, AfterViewInit, OnDestroy 
   @Output() updated = new EventEmitter<Partial<Meta>>();
   @ViewChild('modalRef') modalRef!: ElementRef<HTMLElement>;
 
+  closing = false;
   categorias = CATEGORIAS_META;
   formData: EditFormData = {
     nombre: '',
@@ -116,7 +139,7 @@ export class EditMetaModalComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   onCancel(): void {
-    this.closed.emit();
+    this.closeModal();
   }
 
   onSubmit(): void {
@@ -134,6 +157,11 @@ export class EditMetaModalComponent implements OnInit, AfterViewInit, OnDestroy 
     };
 
     this.updated.emit(updatedData);
-    this.closed.emit();
+    this.closeModal();
+  }
+
+  closeModal(): void {
+    this.closing = true;
+    setTimeout(() => this.closed.emit(), 400);
   }
 }

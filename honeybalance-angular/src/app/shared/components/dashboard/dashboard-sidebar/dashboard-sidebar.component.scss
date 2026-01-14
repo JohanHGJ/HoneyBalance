@@ -1,6 +1,7 @@
 .sidebar {
   @apply fixed left-0 top-0 h-screen;
-  @apply bg-[#111111] border-r border-[#FFD8A9]/15;
+  background: #fff1;
+  @apply border-r border-[#FFD8A9]/15;
   @apply flex flex-col;
   @apply transition-all duration-300 ease-in-out;
   @apply z-40;
@@ -13,13 +14,14 @@
 
 .sidebar-header {
   @apply flex items-center justify-between;
-  @apply px-6 py-5;
+  @apply px-4 py-5;
   @apply border-b border-[#FFD8A9]/10;
   height: 73px;
 }
 
 .sidebar-logo {
   @apply flex items-center gap-3;
+  padding-left: 0;
 }
 
 .logo-icon {
@@ -72,17 +74,41 @@
 .sidebar-item {
   @apply flex items-center gap-3;
   @apply px-4 py-3 rounded-xl;
-  @apply text-[#F9F9F9]/70;
-  @apply hover:bg-[#FFD8A9]/10 hover:text-[#FFD8A9];
+  color: rgba(253, 253, 253, 0.7);
+  @apply hover:bg-[#F9F9F9]/5;
   @apply transition-all duration-200;
   @apply cursor-pointer;
   @apply relative;
   @apply no-underline;
 
+  // Iconos en blanco por defecto
+  img {
+    filter: brightness(0) invert(1);
+    opacity: 0.7;
+    transition: filter 0.2s ease, opacity 0.2s ease;
+  }
+
+  lottie-player {
+    filter: brightness(0) invert(1);
+    opacity: 0.7;
+    transition: filter 0.15s ease, opacity 0.15s ease;
+    will-change: filter, opacity;
+  }
+
   &.active {
     @apply bg-gradient-to-r from-[#FFD8A9]/20 to-[#EBA94E]/20;
     @apply text-[#FFD8A9];
     @apply shadow-sm shadow-[#FFD8A9]/20;
+
+    // Iconos en dorado cuando está activo
+    img {
+      filter: brightness(0) saturate(100%) invert(88%) sepia(18%) saturate(1077%) hue-rotate(324deg) brightness(101%) contrast(101%);
+    }
+
+    lottie-player {
+      filter: brightness(0) saturate(100%) invert(88%) sepia(18%) saturate(1077%) hue-rotate(324deg) brightness(101%) contrast(101%);
+      opacity: 1;
+    }
 
     &::before {
       content: '';

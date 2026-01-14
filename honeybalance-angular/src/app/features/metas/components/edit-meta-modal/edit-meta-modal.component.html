@@ -1,38 +1,51 @@
 <div
-  class="modal-overlay"
+  class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-[60] modal-overlay"
   role="dialog"
   aria-modal="true"
   aria-labelledby="edit-meta-title"
   (click)="onOverlayClick($event)"
-  #modalRef
   tabindex="-1"
+  #modalRef
 >
-  <div class="modal-content">
-    <!-- Header -->
-    <div class="modal-header">
-      <h2 id="edit-meta-title">Editar Meta</h2>
-      <button class="close-btn" (click)="onCancel()" aria-label="Cerrar modal" type="button">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-    </div>
+  <div
+    [@fadeScale]="closing ? 'out' : 'in'"
+    class="relative bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl w-full max-w-md shadow-2xl border border-[#FFD8A9]/20"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Decorative glow effects -->
+    <div
+      class="absolute -top-20 -right-20 w-40 h-40 bg-[#FFD8A9]/10 rounded-full blur-3xl pointer-events-none"
+    ></div>
+    <div
+      class="absolute -bottom-20 -left-20 w-40 h-40 bg-[#EBA94E]/10 rounded-full blur-3xl pointer-events-none"
+    ></div>
 
-    <!-- Body -->
-    <div class="modal-body">
-      <form (ngSubmit)="onSubmit()" #editMetaForm="ngForm">
+    <!-- Close (X) button -->
+    <button
+      type="button"
+      (click)="onCancel()"
+      aria-label="Cerrar"
+      class="absolute top-2 right-2 w-7 h-7 rounded-lg text-[#F9F9F9]/70 text-[20px] hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center z-10"
+    >
+      x
+    </button>
+
+    <!-- Content -->
+    <div class="relative p-8">
+      <h2
+        id="edit-meta-title"
+        class="text-3xl font-bold mb-2 bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent"
+      >
+        Editar Meta
+      </h2>
+      <p class="text-[#F9F9F9]/60 mb-6 text-sm">Actualiza la información de tu meta</p>
+
+      <form (ngSubmit)="onSubmit()" #editMetaForm="ngForm" class="space-y-5">
         <!-- Nombre de la meta -->
-        <div class="form-group">
-          <label for="nombre">Nombre de la meta</label>
+        <div>
+          <label for="nombre" class="block text-sm font-medium mb-2 text-[#FFD8A9]/90"
+            >Nombre de la meta</label
+          >
           <input
             type="text"
             id="nombre"
@@ -43,23 +56,33 @@
             maxlength="50"
             #nombreInput="ngModel"
             placeholder="Ej: Vacaciones, Fondo de emergencia..."
+            class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] placeholder-[#F9F9F9]/30 border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm"
           />
           @if (nombreInput.invalid && nombreInput.touched) {
-          <span class="error-text">El nombre debe tener al menos 3 caracteres</span>
+          <p class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1">
+            <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
+            El nombre debe tener al menos 3 caracteres
+          </p>
           }
         </div>
 
         <!-- Categoría -->
-        <div class="form-group">
-          <label for="categoria">Categoría</label>
-          <div class="category-select-wrapper">
-            <span class="category-icon">{{ getSelectedCategoryIcon() }}</span>
+        <div>
+          <label for="categoria" class="block text-sm font-medium mb-2 text-[#FFD8A9]/90"
+            >Categoría</label
+          >
+          <div class="relative">
+            <span
+              class="absolute left-4 top-1/2 -translate-y-1/2 text-xl"
+              >{{ getSelectedCategoryIcon() }}</span
+            >
             <select
               id="categoria"
               name="categoria"
               [(ngModel)]="formData.categoria"
               required
               #categoriaInput="ngModel"
+              class="w-full px-4 py-3 pl-12 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm"
             >
               @for (categoria of categorias; track categoria.id) {
               <option [value]="categoria.id">
@@ -71,20 +94,32 @@
         </div>
 
         <!-- Monto Actual (solo lectura) -->
-        <div class="form-group">
-          <label for="montoActual">Monto actual ahorrado</label>
-          <div class="readonly-field">
-            <span class="currency-symbol">$</span>
-            <span class="readonly-value">{{ formatNumber(formData.montoActual) }}</span>
+        <div>
+          <label for="montoActual" class="block text-sm font-medium mb-2 text-[#FFD8A9]/90"
+            >Monto actual ahorrado</label
+          >
+          <div
+            class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/30 text-[#FFD8A9] border border-[#FFD8A9]/10 flex items-center gap-2"
+          >
+            <span class="font-semibold">$</span>
+            <span class="font-semibold">{{ formatNumber(formData.montoActual) }}</span>
           </div>
-          <span class="hint-text">Este monto se gestiona desde "Agregar/Retirar dinero"</span>
+          <p class="text-[#F9F9F9]/40 text-xs mt-1.5">
+            Este monto se gestiona desde "Agregar/Retirar dinero"
+          </p>
         </div>
 
         <!-- Monto Objetivo -->
-        <div class="form-group">
-          <label for="montoObjetivo">Monto objetivo</label>
-          <div class="input-with-prefix">
-            <span class="currency-symbol">$</span>
+        <div>
+          <label for="montoObjetivo" class="block text-sm font-medium mb-2 text-[#FFD8A9]/90"
+            >Monto objetivo (COP)</label
+          >
+          <div class="relative">
+            <span
+              class="absolute left-4 top-1/2 -translate-y-1/2 text-[#FFD8A9]/60 font-semibold"
+            >
+              $
+            </span>
             <input
               type="number"
               id="montoObjetivo"
@@ -95,19 +130,23 @@
               max="999999999"
               #montoObjetivoInput="ngModel"
               placeholder="0"
+              class="w-full px-4 py-3 pl-8 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] placeholder-[#F9F9F9]/30 border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm"
             />
           </div>
           @if (montoObjetivoInput.invalid && montoObjetivoInput.touched) {
-          <span class="error-text">
+          <p class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1">
+            <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
             @if (formData.montoObjetivo < formData.montoActual) { El objetivo no puede ser menor al
             monto actual } @else { Ingresa un monto objetivo válido }
-          </span>
+          </p>
           }
         </div>
 
         <!-- Fecha Objetivo -->
-        <div class="form-group">
-          <label for="fechaObjetivo">Fecha objetivo</label>
+        <div>
+          <label for="fechaObjetivo" class="block text-sm font-medium mb-2 text-[#FFD8A9]/90"
+            >Fecha objetivo</label
+          >
           <input
             type="date"
             id="fechaObjetivo"
@@ -116,19 +155,29 @@
             required
             [min]="minDate"
             #fechaObjetivoInput="ngModel"
+            class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm"
           />
           @if (fechaObjetivoInput.invalid && fechaObjetivoInput.touched) {
-          <span class="error-text">Selecciona una fecha futura válida</span>
+          <p class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1">
+            <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
+            Selecciona una fecha futura válida
+          </p>
           }
         </div>
 
-        <!-- Actions -->
-        <div class="form-actions">
-          <button type="button" class="btn-cancel" (click)="onCancel()">Cancelar</button>
+        <!-- Botones -->
+        <div class="flex gap-3 pt-4">
+          <button
+            type="button"
+            (click)="onCancel()"
+            class="flex-1 px-6 py-3 rounded-xl border border-[#FFD8A9]/30 text-[#F9F9F9] hover:bg-[#FFD8A9]/10 transition-all font-medium"
+          >
+            Cancelar
+          </button>
           <button
             type="submit"
-            class="btn-submit"
             [disabled]="editMetaForm.invalid || !hasChanges()"
+            class="flex-1 px-6 py-3 rounded-xl bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] text-[#0F0F0F] font-semibold hover:shadow-lg hover:shadow-[#FFD8A9]/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Guardar Cambios
           </button>

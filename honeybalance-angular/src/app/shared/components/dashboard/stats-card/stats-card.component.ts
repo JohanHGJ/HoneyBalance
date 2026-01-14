@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, OnInit, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 export interface StatsCardData {
@@ -47,7 +47,7 @@ export interface StatsCardData {
         <!-- Content -->
         <div class="stats-content">
           <h3 class="stats-title">{{ data().title }}</h3>
-          <p class="stats-value">{{ data().value }}</p>
+          <p class="stats-value">{{ animatedValue() }}</p>
 
           <!-- Trend -->
           @if (data().trend !== undefined) {
@@ -90,8 +90,55 @@ export interface StatsCardData {
   `,
   styleUrl: './stats-card.component.scss',
 })
-export class StatsCardComponent {
+export class StatsCardComponent implements OnInit {
   data = input.required<StatsCardData>();
+  animatedValue = signal<string>('$0');
+  
+  constructor() {
+    // Effect que se ejecuta cuando cambia el valor
+    effect(() => {
+      const value = this.data().value;
+      this.animateValue(value);
+    });
+  }
+  
+  ngOnInit(): void {
+    this.animateValue(this.data().value);
+  }
+  
+  private animateValue(targetValue: string): void {
+    // Extraer el número del string (ej: "$1,234,567" -> 1234567)
+    const numericValue = parseFloat(targetValue.replace(/[^0-9.-]/g, ''));
+    
+    if (isNaN(numericValue)) {
+      this.animatedValue.set(targetValue);
+      return;
+    }
+    
+    const duration = 1200; // 1.2 segundos
+    const steps = 60;
+    const increment = numericValue / steps;
+    let current = 0;
+    let step = 0;
+    
+    const timer = setInterval(() => {
+      step++;
+      current += increment;
+      
+      if (step >= steps) {
+        clearInterval(timer);
+        this.animatedValue.set(targetValue);
+      } else {
+        // Formatear el valor actual
+        const formatted = new Intl.NumberFormat('es-CO', {
+          style: 'currency',
+          currency: 'COP',
+          maximumFractionDigits: 0,
+        }).format(current);
+        this.animatedValue.set(formatted);
+      }
+    }, duration / steps);
+  }
 
   // Mapeo de iconos a paths SVG
   getIconPath(icon: string): string {

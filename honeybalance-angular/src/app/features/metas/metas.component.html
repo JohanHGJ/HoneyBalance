@@ -270,7 +270,7 @@
                   </svg>
                   Editar Meta
                 </button>
-                <button class="delete-btn" (click)="deleteMeta(meta.id)">
+                <button class="delete-btn" (click)="openDeleteModal(meta)">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -346,4 +346,13 @@
   (closed)="closeEditModal()"
   (updated)="onMetaUpdated($event)"
 ></app-edit-meta-modal>
+}
+
+<!-- Modal de eliminar meta -->
+@if (showDeleteModal && selectedMeta) {
+<app-delete-meta-modal
+  [meta]="selectedMeta"
+  (closed)="closeDeleteModal()"
+  (confirmed)="onDeleteConfirmed()"
+></app-delete-meta-modal>
 }

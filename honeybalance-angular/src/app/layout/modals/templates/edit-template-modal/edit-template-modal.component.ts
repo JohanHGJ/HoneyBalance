@@ -107,6 +107,7 @@ import { trigger, state, style, transition, animate } from '@angular/animations'
               </span>
               <input
                 type="number"
+                inputmode="numeric"
                 formControlName="monto"
                 placeholder="0"
                 min="0"

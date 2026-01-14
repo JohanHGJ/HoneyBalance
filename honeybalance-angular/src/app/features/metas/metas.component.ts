@@ -11,6 +11,7 @@ import { Meta } from './models/meta.model';
 import { CreateMetaModalComponent } from './components/create-meta-modal/create-meta-modal.component';
 import { ManageMoneyModalComponent } from './components/manage-money-modal/manage-money-modal.component';
 import { EditMetaModalComponent } from './components/edit-meta-modal/edit-meta-modal.component';
+import { DeleteMetaModalComponent } from './components/delete-meta-modal/delete-meta-modal.component';
 
 @Component({
   selector: 'app-metas',
@@ -21,6 +22,7 @@ import { EditMetaModalComponent } from './components/edit-meta-modal/edit-meta-m
     CreateMetaModalComponent,
     ManageMoneyModalComponent,
     EditMetaModalComponent,
+    DeleteMetaModalComponent,
   ],
   templateUrl: './metas.component.html',
   styleUrl: './metas.component.scss',
@@ -34,6 +36,7 @@ export class MetasComponent implements OnInit {
   showCreateModal = false;
   showManageMoneyModal = false;
   showEditModal = false;
+  showDeleteModal = false;
   selectedMeta: Meta | null = null;
   openMenuId: string | null = null;
 
@@ -153,9 +156,22 @@ export class MetasComponent implements OnInit {
     this.openMenuId = this.openMenuId === metaId ? null : metaId;
   }
 
-  deleteMeta(metaId: string): void {
-    this.metasService.deleteMeta(metaId);
+  openDeleteModal(meta: Meta): void {
+    this.selectedMeta = meta;
+    this.showDeleteModal = true;
     this.openMenuId = null;
+  }
+
+  closeDeleteModal(): void {
+    this.showDeleteModal = false;
+    this.selectedMeta = null;
+  }
+
+  onDeleteConfirmed(): void {
+    if (this.selectedMeta) {
+      this.metasService.deleteMeta(this.selectedMeta.id);
+      this.closeDeleteModal();
+    }
   }
 
   getProgreso(meta: Meta): number {

@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { trigger, state, style, transition, animate } from '@angular/animations';
 import { Meta } from '../../models/meta.model';
 
 @Component({
@@ -19,6 +20,19 @@ import { Meta } from '../../models/meta.model';
   imports: [CommonModule, FormsModule],
   templateUrl: './manage-money-modal.component.html',
   styleUrl: './manage-money-modal.component.scss',
+  animations: [
+    trigger('fadeScale', [
+      state('in', style({ opacity: 1, transform: 'scale(1)' })),
+      state('out', style({ opacity: 0, transform: 'scale(0.92)' })),
+      transition('void => in', [
+        style({ opacity: 0, transform: 'scale(0.92)' }),
+        animate('400ms ease-in-out')
+      ]),
+      transition('in => out', [
+        animate('400ms ease-in-out', style({ opacity: 0, transform: 'scale(0.92)' }))
+      ])
+    ])
+  ],
 })
 export class ManageMoneyModalComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input({ required: true }) meta!: Meta;
@@ -27,6 +41,7 @@ export class ManageMoneyModalComponent implements OnInit, AfterViewInit, OnDestr
   @Output() moneyWithdrawn = new EventEmitter<number>();
   @ViewChild('modalRef') modalRef!: ElementRef<HTMLElement>;
 
+  closing = false;
   modo: 'agregar' | 'retirar' = 'agregar';
   monto: number | null = null;
 
@@ -94,7 +109,7 @@ export class ManageMoneyModalComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   onCancel(): void {
-    this.closed.emit();
+    this.closeModal();
   }
 
   onSubmit(): void {
@@ -105,7 +120,12 @@ export class ManageMoneyModalComponent implements OnInit, AfterViewInit, OnDestr
     } else {
       this.moneyWithdrawn.emit(this.monto!);
     }
-    this.closed.emit();
+    this.closeModal();
+  }
+
+  closeModal(): void {
+    this.closing = true;
+    setTimeout(() => this.closed.emit(), 400);
   }
 
   formatCurrency(amount: number): string {

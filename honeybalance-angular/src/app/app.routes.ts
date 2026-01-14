@@ -34,6 +34,12 @@ export const routes: Routes = [
   },
   // Ruta por defecto - redirigir a home
   {
+    path: 'dashboard/settings',
+    loadComponent: () =>
+      import('./features/settings/settings.component').then((m) => m.SettingsComponent),
+    canActivate: [authGuard],
+  },
+  {
     path: '**',
     redirectTo: '',
   },
