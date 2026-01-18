@@ -51,7 +51,7 @@ import { trigger, state, style, transition, animate } from '@angular/animations'
 
       <div class="relative">
         <h2
-          class="text-3xl font-bold mb-2 bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent"
+          class="text-xl font-bold mb-2 bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent"
         >
           Editar Plantilla
         </h2>

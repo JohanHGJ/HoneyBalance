@@ -2,17 +2,19 @@ import { Component, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { trigger, state, style, transition, animate } from '@angular/animations';
+import { MatSelectModule } from '@angular/material/select';
 import {
   CustomTemplate,
   CustomTemplateUse,
   CustomField,
 } from '../../../../core/models/template.models';
 import { AddCustomCategoryModalComponent } from '../add-custom-category-modal/add-custom-category-modal.component';
+import { NumbersOnlyDirective } from '../../../../shared/directives/numbers-only.directive';
 
 @Component({
   selector: 'app-edit-custom-template-use-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, AddCustomCategoryModalComponent],
+  imports: [CommonModule, FormsModule, MatSelectModule, AddCustomCategoryModalComponent, NumbersOnlyDirective],
   animations: [
     trigger('fadeScale', [
       state('in', style({ opacity: 1, transform: 'scale(1)' })),
@@ -26,24 +28,6 @@ import { AddCustomCategoryModalComponent } from '../add-custom-category-modal/ad
       ])
     ])
   ],
-  styles: [`
-    select.has-placeholder {
-      color: rgba(249, 249, 249, 0.4);
-      font-style: normal;
-    }
-    select:not(.has-placeholder) {
-      color: #F9F9F9;
-      font-style: normal;
-    }
-    select option {
-      color: #F9F9F9;
-      background-color: #0F0F0F;
-      font-style: normal;
-    }
-    select option:disabled {
-      display: none;
-    }
-  `],
   template: `
   <div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50" (click)="closeModal()">
     <div [@fadeScale]="closing ? 'out' : 'in'" class="relative bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl w-full max-w-xl shadow-2xl max-h-[85vh] border border-[#FFD8A9]/20 flex flex-col" (click)="$event.stopPropagation()">
@@ -53,20 +37,9 @@ import { AddCustomCategoryModalComponent } from '../add-custom-category-modal/ad
       
       <!-- Header -->
       <div class="relative flex items-center justify-between p-6 flex-shrink-0">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl flex items-center justify-center"
-              [style.backgroundColor]="(template()?.color || '#FFD8A9') + '20'"
-              [style.borderWidth]="'1px'"
-              [style.borderStyle]="'solid'"
-              [style.borderColor]="(template()?.color || '#FFD8A9') + '30'">
-            <svg class="w-5 h-5" [style.color]="template()?.color || '#FFD8A9'" fill="currentColor" viewBox="0 0 16 16">
-              <circle cx="8" cy="8" r="6"></circle>
-            </svg>
-          </div>
-          <h2 class="text-lg font-bold bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent">Editar: {{ template()?.name || 'Plantilla' }}</h2>
-        </div>
+        <h2 class="text-xl font-bold bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent">Editar: {{ template()?.name || 'Plantilla' }}</h2>
         <button class="w-7 h-7 rounded-lg text-[#F9F9F9]/70 text-[20px] hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center" (click)="closeModal()">
-          ×
+          x
         </button>
       </div>
 
@@ -142,8 +115,8 @@ import { AddCustomCategoryModalComponent } from '../add-custom-category-modal/ad
                     [(ngModel)]="form[field.name]" 
                     [name]="field.id" 
                     [required]="field.required"
-                    (ngModelChange)="validateTextField(field.name, form[field.name])"
-                    (blur)="validateTextField(field.name, form[field.name])"
+                    (ngModelChange)="validateTextField(field.name, form[field.name], field.required)"
+                    (blur)="validateTextField(field.name, form[field.name], field.required)"
                     placeholder="Ingresa {{ field.name.toLowerCase() }}" />
               @if (hasFieldError(field.name)) {
                 <p class="text-[#EBA94E] text-xs mt-1 flex items-center gap-1">
@@ -155,17 +128,29 @@ import { AddCustomCategoryModalComponent } from '../add-custom-category-modal/ad
 
             <!-- Campo tipo número -->
             @else if (field.type === 'number') {
-              <input type="number" 
-                    inputmode="numeric"
-                    step="0.01"
-                    min="0"
-                    class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 text-[#F9F9F9] placeholder-[#F9F9F9]/30 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 backdrop-blur-sm transition-all"
-                    [(ngModel)]="form[field.name]" 
-                    [name]="field.id" 
-                    [required]="field.required"
-                    (ngModelChange)="validateNumberField(field.name, form[field.name])"
-                    (blur)="validateNumberField(field.name, form[field.name])"
-                    placeholder="Ingresa {{ field.name.toLowerCase() }}" />
+              <div class="hb-number-wrapper">
+                <input type="number" 
+                      inputmode="numeric"
+                      appNumbersOnly
+                      step="0.01"
+                      min="0"
+                      class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 text-[#F9F9F9] placeholder-[#F9F9F9]/30 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 backdrop-blur-sm transition-all"
+                      [(ngModel)]="form[field.name]" 
+                      [name]="field.id" 
+                      [required]="field.required"
+                      (ngModelChange)="validateNumberField(field.name, form[field.name], field.required)"
+                      (blur)="validateNumberField(field.name, form[field.name], field.required)"
+                      placeholder="Ingresa {{ field.name.toLowerCase() }}"
+                      #numberInput />
+                <div class="hb-number-arrows">
+                  <button type="button" (click)="incrementNumber(field.name, numberInput)" tabindex="-1">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+                  </button>
+                  <button type="button" (click)="decrementNumber(field.name, numberInput)" tabindex="-1">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                  </button>
+                </div>
+              </div>
               @if (hasFieldError(field.name)) {
                 <p class="text-[#EBA94E] text-xs mt-1 flex items-center gap-1">
                   <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
@@ -181,8 +166,8 @@ import { AddCustomCategoryModalComponent } from '../add-custom-category-modal/ad
                     [(ngModel)]="form[field.name]" 
                     [name]="field.id" 
                     [required]="field.required"
-                    (ngModelChange)="validateDateField(field.name, form[field.name])"
-                    (blur)="validateDateField(field.name, form[field.name])" />
+                    (ngModelChange)="validateDateField(field.name, form[field.name], field.required)"
+                    (blur)="validateDateField(field.name, form[field.name], field.required)" />
               @if (hasFieldError(field.name)) {
                 <p class="text-[#EBA94E] text-xs mt-1 flex items-center gap-1">
                   <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
@@ -204,7 +189,7 @@ import { AddCustomCategoryModalComponent } from '../add-custom-category-modal/ad
                       [class.bg-white/[0.02]]="form[field.name] !== option"
                       [class.border-[#9b87f5]]="form[field.name] === option"
                       [class.bg-[#9b87f5]/10]="form[field.name] === option"
-                      (click)="setValue(field.name, option)"
+                      (click)="setValueAndValidate(field.name, option, field.required)"
                     >
                       @if (option === 'Ingreso') {
                         <svg class="w-6 h-6" [class.text-gray-400]="form[field.name] !== option" [class.text-[#9b87f5]]="form[field.name] === option" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -222,16 +207,27 @@ import { AddCustomCategoryModalComponent } from '../add-custom-category-modal/ad
                   }
                 </div>
               } @else {
-                <select class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 text-[#F9F9F9] focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 backdrop-blur-sm transition-all"
-                        [class.has-placeholder]="!form[field.name] || form[field.name] === ''"
-                        [(ngModel)]="form[field.name]" 
-                        [name]="field.id" 
-                        [required]="field.required">
-                  <option value="" disabled hidden>Selecciona una opción</option>
+                <mat-select
+                  class="hb-select-trigger w-full"
+                  [panelClass]="'hb-select-panel'"
+                  [(ngModel)]="form[field.name]"
+                  [name]="field.id"
+                  [required]="field.required"
+                  (ngModelChange)="validateOptionsField(field.name, form[field.name], field.required)"
+                  (blur)="validateOptionsField(field.name, form[field.name], field.required)"
+                  placeholder="Selecciona una opción"
+                  disableRipple
+                >
                   @for (option of getOptionsArray(field); track option) {
-                    <option [value]="option">{{ option }}</option>
+                    <mat-option [value]="option">{{ option }}</mat-option>
                   }
-                </select>
+                </mat-select>
+                @if (hasFieldError(field.name)) {
+                  <p class="text-[#EBA94E] text-xs mt-1 flex items-center gap-1">
+                    <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
+                    {{ getFieldError(field.name) }}
+                  </p>
+                }
               }
             }
 
@@ -372,6 +368,21 @@ export class EditCustomTemplateUseModalComponent {
     this.form[key] = value;
   }
 
+  setValueAndValidate(key: string, value: any, isRequired: boolean = false) {
+    this.form[key] = value;
+    this.validateOptionsField(key, value, isRequired);
+  }
+
+  validateOptionsField(fieldName: string, fieldValue: any, isRequired: boolean = false): void {
+    this.fieldErrors.delete(fieldName);
+
+    // Validar campo obligatorio vacío
+    if (isRequired && (!fieldValue || fieldValue === '')) {
+      this.fieldErrors.set(fieldName, 'Este campo no puede estar vacío');
+      return;
+    }
+  }
+
   openAddCategoryModal(fieldName: string) {
     this.currentFieldName.set(fieldName);
     this.showAddCategory.set(true);
@@ -414,8 +425,14 @@ export class EditCustomTemplateUseModalComponent {
   }
 
   // Validaciones individuales por tipo de campo
-  validateTextField(fieldName: string, fieldValue: any): void {
+  validateTextField(fieldName: string, fieldValue: any, isRequired: boolean = false): void {
     this.fieldErrors.delete(fieldName);
+
+    // Validar campo obligatorio vacío
+    if (isRequired && (!fieldValue || (typeof fieldValue === 'string' && fieldValue.trim() === ''))) {
+      this.fieldErrors.set(fieldName, 'Este campo no puede estar vacío');
+      return;
+    }
 
     if (!fieldValue || typeof fieldValue !== 'string') return;
 
@@ -434,8 +451,14 @@ export class EditCustomTemplateUseModalComponent {
     }
   }
 
-  validateNumberField(fieldName: string, fieldValue: any): void {
+  validateNumberField(fieldName: string, fieldValue: any, isRequired: boolean = false): void {
     this.fieldErrors.delete(fieldName);
+
+    // Validar campo obligatorio vacío
+    if (isRequired && (fieldValue === null || fieldValue === undefined || fieldValue === '')) {
+      this.fieldErrors.set(fieldName, 'Este campo no puede estar vacío');
+      return;
+    }
 
     if (!fieldValue && fieldValue !== 0) return;
 
@@ -454,8 +477,14 @@ export class EditCustomTemplateUseModalComponent {
     }
   }
 
-  validateDateField(fieldName: string, fieldValue: any): void {
+  validateDateField(fieldName: string, fieldValue: any, isRequired: boolean = false): void {
     this.fieldErrors.delete(fieldName);
+
+    // Validar campo obligatorio vacío
+    if (isRequired && !fieldValue) {
+      this.fieldErrors.set(fieldName, 'Este campo no puede estar vacío');
+      return;
+    }
 
     if (!fieldValue) return;
 
@@ -472,11 +501,11 @@ export class EditCustomTemplateUseModalComponent {
     minPast.setFullYear(today.getFullYear() - 10);
 
     if (dateValue > maxFuture) {
-      this.fieldErrors.set(fieldName, 'La fecha no puede ser mayor a 5 años en el futuro');
+      this.fieldErrors.set(fieldName, 'La fecha no puede ser mayor a 5 años');
       return;
     }
     if (dateValue < minPast) {
-      this.fieldErrors.set(fieldName, 'La fecha no puede ser mayor a 10 años en el pasado');
+      this.fieldErrors.set(fieldName, 'La fecha no puede ser menor a 10 años');
       return;
     }
   }
@@ -487,6 +516,26 @@ export class EditCustomTemplateUseModalComponent {
 
   hasFieldError(fieldName: string): boolean {
     return this.fieldErrors.has(fieldName);
+  }
+
+  incrementNumber(fieldName: string, inputElement: HTMLInputElement): void {
+    const currentValue = parseFloat(this.form[fieldName]) || 0;
+    const step = parseFloat(inputElement.step) || 1;
+    this.form[fieldName] = (currentValue + step).toFixed(2);
+    this.validateNumberField(fieldName, this.form[fieldName], inputElement.required);
+  }
+
+  decrementNumber(fieldName: string, inputElement: HTMLInputElement): void {
+    const currentValue = parseFloat(this.form[fieldName]) || 0;
+    const step = parseFloat(inputElement.step) || 1;
+    const min = parseFloat(inputElement.min);
+    const newValue = currentValue - step;
+    if (!isNaN(min) && newValue < min) {
+      this.form[fieldName] = min.toFixed(2);
+    } else {
+      this.form[fieldName] = newValue.toFixed(2);
+    }
+    this.validateNumberField(fieldName, this.form[fieldName], inputElement.required);
   }
 
   hasChanges(): boolean {

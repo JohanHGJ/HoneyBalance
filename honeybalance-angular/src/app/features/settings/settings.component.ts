@@ -46,6 +46,7 @@ export class SettingsComponent implements OnInit {
   private auth = inject(AuthService);
   private router = inject(Router);
 
+  user = signal<any>(null);
   // Estado del sidebar principal
   sidebarCollapsed = signal<boolean>(false);
 
@@ -167,6 +168,7 @@ export class SettingsComponent implements OnInit {
   private loadUserData(): void {
     const user = this.auth.getCurrentUser();
     if (user) {
+      this.user.set(user);
       this.profileForm.patchValue({
         nombreCompleto: user.nombreCompleto || '',
         email: user.correo || '',
@@ -216,15 +218,14 @@ export class SettingsComponent implements OnInit {
   /**
    * Obtiene las iniciales del nombre del usuario
    */
-  getInitials(): string {
-    const name = this.profileForm.controls.nombreCompleto.value || '';
-    if (!name) return 'U';
-    return name
-      .split(' ')
-      .map((n) => n[0])
-      .join('')
-      .toUpperCase()
-      .substring(0, 2);
+  getInitials(name?: string): string {
+    const nombreCompleto = name || this.profileForm.controls.nombreCompleto.value || '';
+    if (!nombreCompleto) return 'U';
+    const parts = nombreCompleto.split(' ');
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return nombreCompleto.substring(0, 2).toUpperCase();
   }
 
   /**

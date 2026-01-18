@@ -1,14 +1,26 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { trigger, state, style, transition, animate } from '@angular/animations';
 import { Template } from '../../../../core/models/template.models';
 
 @Component({
   selector: 'app-view-initial-template-modal',
   standalone: true,
   imports: [CommonModule],
+  animations: [
+    trigger('fadeScale', [
+      state('in', style({ opacity: 1, transform: 'scale(1)' })),
+      state('out', style({ opacity: 0, transform: 'scale(0.92)' })),
+      transition('void => in', [
+        style({ opacity: 0, transform: 'scale(0.92)' }),
+        animate('400ms ease-in-out'),
+      ]),
+      transition('in => out', [animate('400ms ease-in-out')]),
+    ]),
+  ],
   template: `
-  <div class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn" (click)="close.emit()">
-    <div class="relative bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl border border-[#FFD8A9]/20 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden animate-scaleIn" (click)="$event.stopPropagation()">
+  <div class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" (click)="closeModal()">
+    <div [@fadeScale]="closing() ? 'out' : 'in'" class="relative bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl border border-[#FFD8A9]/20 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden" (click)="$event.stopPropagation()">
       <!-- Decorative glow effects -->
       <div class="absolute -top-20 -right-20 w-40 h-40 bg-[#FFD8A9]/10 rounded-full blur-3xl pointer-events-none"></div>
       <div class="absolute -bottom-20 -left-20 w-40 h-40 bg-[#EBA94E]/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -22,14 +34,14 @@ import { Template } from '../../../../core/models/template.models';
             </svg>
           </div>
           <div>
-            <h2 class="text-lg font-bold bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent">{{ template()?.title }}</h2>
+            <h2 class="text-xl font-bold bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent">{{ template()?.title }}</h2>
             <p class="text-sm text-[#F9F9F9]/60">{{ template()?.category }}</p>
           </div>
         </div>
         <button 
           class="w-7 h-7 rounded-lg text-[#F9F9F9]/70 text-[20px] hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center"
-          (click)="close.emit()">
-          ×
+          (click)="closeModal()">
+          x
         </button>
       </div>
 
@@ -54,7 +66,7 @@ import { Template } from '../../../../core/models/template.models';
                       <div class="flex items-center gap-2 mb-1">
                         <h4 class="text-white font-medium">{{ field.name }}</h4>
                         @if (field.required) {
-                          <span class="px-2 py-0.5 text-xs rounded-full bg-red-500/20 text-red-400 border border-red-500/30">
+                          <span class="px-2 py-0.5 text-xs rounded-full bg-[#EBA94E]/20 text-[#EBA94E] border border-[#EBA94E]/30">
                             Requerido
                           </span>
                         }
@@ -109,7 +121,7 @@ import { Template } from '../../../../core/models/template.models';
         <button 
           type="button" 
           class="px-6 py-3 rounded-xl bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white active:scale-95 transition-all duration-200 font-medium"
-          (click)="close.emit()">
+          (click)="closeModal()">
           Cerrar
         </button>
       </div>
@@ -117,34 +129,6 @@ import { Template } from '../../../../core/models/template.models';
   </div>
   `,
   styles: [`
-    .animate-fadeIn {
-      animation: fadeIn 0.2s ease-out;
-    }
-
-    .animate-scaleIn {
-      animation: scaleIn 0.3s ease-out;
-    }
-
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-      }
-      to {
-        opacity: 1;
-      }
-    }
-
-    @keyframes scaleIn {
-      from {
-        opacity: 0;
-        transform: scale(0.95);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
-
     .custom-scrollbar::-webkit-scrollbar {
       width: 8px;
     }
@@ -166,6 +150,12 @@ import { Template } from '../../../../core/models/template.models';
 export class ViewInitialTemplateModalComponent {
   template = input<Template | null>(null);
   close = output<void>();
+  closing = signal(false);
+
+  closeModal(): void {
+    this.closing.set(true);
+    setTimeout(() => this.close.emit(), 400);
+  }
 
   getFieldTypeLabel(type: string): string {
     const labels: Record<string, string> = {

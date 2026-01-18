@@ -32,6 +32,7 @@ export class MetasComponent implements OnInit {
   private router = inject(Router);
   private metasService = inject(MetasService);
 
+  user = signal<any>(null);
   sidebarCollapsed = signal<boolean>(false);
   showCreateModal = false;
   showManageMoneyModal = false;
@@ -66,6 +67,8 @@ export class MetasComponent implements OnInit {
       next: (user: any) => {
         if (!user) {
           this.router.navigate(['/']);
+        } else {
+          this.user.set(user);
         }
       },
       error: () => {
@@ -90,6 +93,15 @@ export class MetasComponent implements OnInit {
   onLogout(): void {
     this.authService.logout();
     this.router.navigate(['/']);
+  }
+
+  getInitials(name: string): string {
+    if (!name) return 'U';
+    const parts = name.split(' ');
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return name.substring(0, 2).toUpperCase();
   }
 
   openCreateModal(): void {

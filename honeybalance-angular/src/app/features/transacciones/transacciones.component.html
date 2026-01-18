@@ -15,10 +15,21 @@
   <!-- Contenido principal -->
   <div class="dashboard-main" [class.sidebar-collapsed]="sidebarCollapsed()">
     <!-- Header del módulo -->
-    <div class="dashboard-header">
-      <h1 class="text-xl font-semibold text-[#FFD8A9]">Transacciones</h1>
-      <p class="text-[#F9F9F9]/60 text-xs mt-1">Gestiona todas tus transacciones</p>
-    </div>
+    <header class="dashboard-header">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-[20px] font-normal text-[#FFD8A9]" style="font-family: 'Titulo'">Transacciones</h1>
+          <p class="text-[#FDFDFD]/70 text-xs mt-1 text-[14px]">Gestiona todas tus transacciones</p>
+        </div>
+        @if (user()) {
+        <div
+          class="w-12 h-12 rounded-full bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] flex items-center justify-center border-2 border-[#FFD8A9]/30"
+        >
+          <span class="text-[#0F0F0F] font-bold text-lg">{{getInitials(user()!.nombreCompleto || user()!.email)}}</span>
+        </div>
+        }
+      </div>
+    </header>
 
     <!-- Contenido scrollable -->
     <div class="dashboard-content">
@@ -246,7 +257,7 @@
                   </svg>
                   Editar
                 </button>
-                <button class="dropdown-item delete" (click)="deleteTransaccion(transaccion.id)">
+                <button class="dropdown-item delete" (click)="deleteTransaccion(transaccion)">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -276,4 +287,13 @@
   (closed)="closeCreateModal()"
   (created)="onTransaccionCreated($event)"
 ></app-create-transaccion-modal>
+}
+
+<!-- Modal de confirmación de eliminación -->
+@if (showDeleteModal() && transaccionToDelete()) {
+<app-delete-transaccion-modal
+  [transaccion]="transaccionToDelete()!"
+  (closed)="closeDeleteModal()"
+  (confirmed)="confirmDelete()"
+></app-delete-transaccion-modal>
 }

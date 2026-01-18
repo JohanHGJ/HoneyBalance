@@ -7,17 +7,28 @@
   ></app-dashboard-sidebar>
 
   <div class="dashboard-main" [class.sidebar-collapsed]="sidebarCollapsed()">
-    <div class="dashboard-header">
-      <h1 class="text-xl font-semibold text-[#FFD8A9]">Plantillas</h1>
-      <p class="text-[#F9F9F9]/60 text-xs mt-1">Crea plantillas personalizadas y usa las iniciales</p>
-    </div>
+    <header class="dashboard-header">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-[20px] font-normal text-[#FFD8A9]" style="font-family: 'Titulo'">Plantillas</h1>
+          <p class="text-[#FDFDFD]/70 text-xs mt-1 text-[14px]">Crea plantillas personalizadas y usa las plantillas iniciales</p>
+        </div>
+        @if (user()) {
+        <div
+          class="w-12 h-12 rounded-full bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] flex items-center justify-center border-2 border-[#FFD8A9]/30"
+        >
+          <span class="text-[#0F0F0F] font-bold text-lg">{{getInitials(user()!.nombreCompleto || user()!.email)}}</span>
+        </div>
+        }
+      </div>
+    </header>
     <div class="dashboard-content">
   <!-- Header fuera del contenedor -->
   <div class="flex items-center justify-between mb-6">
     <div>
       <h2 class="text-[#FFD8A9] text-base font-semibold">Plantillas Personalizadas</h2>
     </div>
-    <button class="px-4 py-2 rounded-xl bg-[#FFD8A9]/10 text-[#FFD8A9] border border-[#FFD8A9]/20 hover:bg-[#FFD8A9]/20 transition-all duration-200 text-sm flex items-center gap-2" (click)="openCreate()">
+    <button class="px-4 py-2 rounded-xl bg-[#FFD8A9]/10 text-[#FFD8A9] border border-[#FFD8A9]/20 hover:bg-[#FFD8A9]/20 hover:-translate-y-px active:translate-y-0 transition-all duration-200 text-sm flex items-center gap-2" (click)="openCreate()">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
       </svg>
@@ -34,7 +45,7 @@
           </svg>
         </div>
         <p class="text-gray-400 mb-4">No tienes plantillas personalizadas aún</p>
-        <button class="px-4 py-2 rounded-xl bg-[#FFD8A9]/10 text-[#FFD8A9] border border-[#FFD8A9]/20 hover:bg-[#FFD8A9]/20 transition-all duration-200 text-sm" (click)="openCreate()">Crear primera plantilla</button>
+        <button class="px-4 py-2 rounded-xl bg-[#FFD8A9]/10 text-[#FFD8A9] border border-[#FFD8A9]/20 hover:bg-[#FFD8A9]/20 hover:-translate-y-px active:translate-y-0 transition-all duration-200 text-sm" (click)="openCreate()">Crear primera plantilla</button>
       </div>
     } @else {
       <div class="space-y-6">

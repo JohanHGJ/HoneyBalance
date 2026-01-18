@@ -15,12 +15,13 @@ import {
 import { TransaccionesService } from './services/transacciones.service';
 import { Transaccion } from './models/transaccion.model';
 import { CreateTransaccionModalComponent } from './components/create-transaccion-modal/create-transaccion-modal.component';
+import { DeleteTransaccionModalComponent } from './components/delete-transaccion-modal/delete-transaccion-modal.component';
 import { formatCurrency, formatCurrencyWithSign } from '../../shared/utils/currency.utils';
 
 @Component({
   selector: 'app-transacciones',
   standalone: true,
-  imports: [CommonModule, DashboardSidebarComponent, CreateTransaccionModalComponent],
+  imports: [CommonModule, DashboardSidebarComponent, CreateTransaccionModalComponent, DeleteTransaccionModalComponent],
   templateUrl: './transacciones.component.html',
   styleUrl: './transacciones.component.scss',
 })
@@ -29,14 +30,21 @@ export class TransaccionesComponent implements OnInit {
   private router = inject(Router);
   private transaccionesService = inject(TransaccionesService);
 
+  user = signal<any>(null);
   // Estado del sidebar
   sidebarCollapsed = signal<boolean>(false);
 
   // Control del modal de creación/edición
   showCreateModal = signal<boolean>(false);
 
+  // Control del modal de eliminación
+  showDeleteModal = signal<boolean>(false);
+
   // Transacción seleccionada para editar (null = crear nueva)
   selectedTransaccion = signal<Transaccion | null>(null);
+
+  // Transacción seleccionada para eliminar
+  transaccionToDelete = signal<Transaccion | null>(null);
 
   // Control del menú dropdown de acciones (como en Metas)
   openMenuId: string | null = null;
@@ -68,6 +76,8 @@ export class TransaccionesComponent implements OnInit {
       next: (user: any) => {
         if (!user) {
           this.router.navigate(['/']);
+        } else {
+          this.user.set(user);
         }
       },
       error: () => {
@@ -97,6 +107,15 @@ export class TransaccionesComponent implements OnInit {
   onLogout(): void {
     this.authService.logout();
     this.router.navigate(['/']);
+  }
+
+  getInitials(name: string): string {
+    if (!name) return 'U';
+    const parts = name.split(' ');
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return name.substring(0, 2).toUpperCase();
   }
 
   /** Abre el modal para crear nueva transacción */
@@ -136,11 +155,23 @@ export class TransaccionesComponent implements OnInit {
   }
 
   /** Elimina una transacción con confirmación */
-  deleteTransaccion(id: string): void {
-    // Confirmación antes de eliminar
-    if (confirm('¿Estás seguro de que deseas eliminar esta transacción?')) {
-      this.transaccionesService.deleteTransaccion(id);
-      this.openMenuId = null;
+  deleteTransaccion(transaccion: Transaccion): void {
+    this.transaccionToDelete.set(transaccion);
+    this.showDeleteModal.set(true);
+    this.openMenuId = null;
+  }
+
+  /** Cierra el modal de eliminación */
+  closeDeleteModal(): void {
+    this.showDeleteModal.set(false);
+    this.transaccionToDelete.set(null);
+  }
+
+  /** Confirma la eliminación de la transacción */
+  confirmDelete(): void {
+    const transaccion = this.transaccionToDelete();
+    if (transaccion) {
+      this.transaccionesService.deleteTransaccion(transaccion.id);
     }
   }
 

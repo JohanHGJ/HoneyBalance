@@ -14,11 +14,12 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { MetasService } from '../../services/metas.service';
 import { Meta, MetaCategoriaInfo, CATEGORIAS_META } from '../../models/meta.model';
 import { trigger, state, style, animate, transition } from '@angular/animations';
+import { NumbersOnlyDirective } from '../../../../shared/directives/numbers-only.directive';
 
 @Component({
   selector: 'app-create-meta-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, NumbersOnlyDirective],
   templateUrl: './create-meta-modal.component.html',
   styleUrl: './create-meta-modal.component.scss',
   animations: [
@@ -132,5 +133,19 @@ export class CreateMetaModalComponent implements OnInit, AfterViewInit, OnDestro
   closeModal(): void {
     this.closing = true;
     setTimeout(() => this.closed.emit(), 400);
+  }
+
+  incrementMonto(fieldName: string, inputElement: HTMLInputElement): void {
+    const currentValue = this.form.get(fieldName)?.value || 0;
+    const step = parseFloat(inputElement.step) || 1000;
+    this.form.get(fieldName)?.setValue(currentValue + step);
+  }
+
+  decrementMonto(fieldName: string, inputElement: HTMLInputElement): void {
+    const currentValue = this.form.get(fieldName)?.value || 0;
+    const step = parseFloat(inputElement.step) || 1000;
+    const min = parseFloat(inputElement.min) || 0;
+    const newValue = currentValue - step;
+    this.form.get(fieldName)?.setValue(newValue < min ? min : newValue);
   }
 }

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, signal } from '@angular/core';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -13,8 +13,12 @@ type NewField = { id: number; nombre: string; tipo: FieldType; obligatorio: bool
   animations: [
     trigger('fadeScale', [
       state('in', style({ opacity: 1, transform: 'scale(1)' })),
-      transition('void => in', [style({ opacity: 0, transform: 'scale(0.95)' }), animate('200ms ease-out')]),
-      transition('in => void', [animate('160ms ease-in', style({ opacity: 0, transform: 'scale(0.95)' }))]),
+      state('out', style({ opacity: 0, transform: 'scale(0.92)' })),
+      transition('void => in', [
+        style({ opacity: 0, transform: 'scale(0.92)' }),
+        animate('400ms ease-in-out'),
+      ]),
+      transition('in => out', [animate('400ms ease-in-out')]),
     ]),
   ],
   templateUrl: './create-template-modal.component.html',
@@ -25,6 +29,7 @@ export class CreateTemplateModalComponent {
   @Output() create = new EventEmitter<{ nombre: string; categoria: string; descripcion?: string; campos: { id: string; label: string; type: 'text' | 'number' | 'date'; value?: any }[] }>();
 
   visible = true;
+  closing = signal(false);
 
   // Campos obligatorios (no se pueden eliminar)
   nombrePlantilla = '';
@@ -50,7 +55,12 @@ export class CreateTemplateModalComponent {
     this.campos = this.campos.filter(c => c.id !== id);
   }
 
-  onCancel(): void { this.close.emit(); }
+  closeModal(): void {
+    this.closing.set(true);
+    setTimeout(() => this.close.emit(), 400);
+  }
+
+  onCancel(): void { this.closeModal(); }
   onCreate(): void {
     const campos = this.campos.map((c, idx) => {
       const typeMap: Record<FieldType, 'text'|'number'|'date'> = { texto: 'text', número: 'number', fecha: 'date', opciones: 'text' };

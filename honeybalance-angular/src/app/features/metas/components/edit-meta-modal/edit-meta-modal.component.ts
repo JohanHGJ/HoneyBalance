@@ -13,6 +13,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { Meta, MetaCategoria, CATEGORIAS_META } from '../../models/meta.model';
+import { NumbersOnlyDirective } from '../../../../shared/directives/numbers-only.directive';
 
 interface EditFormData {
   nombre: string;
@@ -25,7 +26,7 @@ interface EditFormData {
 @Component({
   selector: 'app-edit-meta-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, NumbersOnlyDirective],
   templateUrl: './edit-meta-modal.component.html',
   styleUrl: './edit-meta-modal.component.scss',
   animations: [
@@ -163,5 +164,17 @@ export class EditMetaModalComponent implements OnInit, AfterViewInit, OnDestroy 
   closeModal(): void {
     this.closing = true;
     setTimeout(() => this.closed.emit(), 400);
+  }
+
+  incrementMontoObjetivo(inputElement: HTMLInputElement): void {
+    const step = parseFloat(inputElement.step) || 1000;
+    this.formData.montoObjetivo = (this.formData.montoObjetivo || 0) + step;
+  }
+
+  decrementMontoObjetivo(inputElement: HTMLInputElement): void {
+    const step = parseFloat(inputElement.step) || 1000;
+    const min = this.formData.montoActual || 0;
+    const newValue = (this.formData.montoObjetivo || 0) - step;
+    this.formData.montoObjetivo = newValue < min ? min : newValue;
   }
 }

@@ -26,23 +26,25 @@ import {
   CATEGORIAS_TRANSACCION,
   CategoriaInfo,
 } from '../../models/transaccion.model';
+import { NumbersOnlyDirective } from '../../../../shared/directives/numbers-only.directive';
 
 @Component({
   selector: 'app-create-transaccion-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, NumbersOnlyDirective],
   templateUrl: './create-transaccion-modal.component.html',
   styleUrl: './create-transaccion-modal.component.scss',
   animations: [
     // Animación de entrada/salida del modal
     trigger('fadeScale', [
       state('in', style({ opacity: 1, transform: 'scale(1)' })),
-      transition(':enter', [
-        style({ opacity: 0, transform: 'scale(0.95)' }),
-        animate('150ms ease-out'),
+      state('out', style({ opacity: 0, transform: 'scale(0.92)' })),
+      transition('void => in', [
+        style({ opacity: 0, transform: 'scale(0.92)' }),
+        animate('400ms ease-in-out'),
       ]),
-      transition(':leave', [
-        animate('100ms ease-in', style({ opacity: 0, transform: 'scale(0.95)' })),
+      transition('in => out', [
+        animate('400ms ease-in-out', style({ opacity: 0, transform: 'scale(0.92)' })),
       ]),
     ]),
   ],
@@ -59,6 +61,9 @@ export class CreateTransaccionModalComponent implements OnInit, AfterViewInit, O
 
   private fb = inject(FormBuilder);
   private transaccionesService = inject(TransaccionesService);
+
+  /** Estado de cierre para animación */
+  closing = false;
 
   /** Formulario reactivo con validaciones */
   form!: FormGroup;
@@ -198,7 +203,8 @@ export class CreateTransaccionModalComponent implements OnInit, AfterViewInit, O
    * Cancela y cierra el modal
    */
   onCancel(): void {
-    this.closed.emit();
+    this.closing = true;
+    setTimeout(() => this.closed.emit(), 400);
   }
 
   /**
@@ -245,6 +251,28 @@ export class CreateTransaccionModalComponent implements OnInit, AfterViewInit, O
       this.created.emit(nuevaTransaccion);
     }
 
-    this.closed.emit();
+    this.closing = true;
+    setTimeout(() => this.closed.emit(), 400);
+  }
+
+  /**
+   * Incrementa el monto según el step del input
+   * @param input - Referencia al input de monto
+   */
+  incrementMonto(input: HTMLInputElement): void {
+    const step = Number(input.step) || 0.01;
+    const current = this.form.get('monto')?.value || 0;
+    this.form.patchValue({ monto: parseFloat((current + step).toFixed(2)) });
+  }
+
+  /**
+   * Decrementa el monto según el step del input
+   * @param input - Referencia al input de monto
+   */
+  decrementMonto(input: HTMLInputElement): void {
+    const step = Number(input.step) || 0.01;
+    const min = Number(input.min) || 0.01;
+    const current = this.form.get('monto')?.value || 0;
+    this.form.patchValue({ monto: Math.max(min, parseFloat((current - step).toFixed(2))) });
   }
 }

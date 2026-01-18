@@ -13,11 +13,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { Meta } from '../../models/meta.model';
+import { NumbersOnlyDirective } from '../../../../shared/directives/numbers-only.directive';
 
 @Component({
   selector: 'app-manage-money-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, NumbersOnlyDirective],
   templateUrl: './manage-money-modal.component.html',
   styleUrl: './manage-money-modal.component.scss',
   animations: [
@@ -145,5 +146,19 @@ export class ManageMoneyModalComponent implements OnInit, AfterViewInit, OnDestr
       return `$${(amount / 1000).toFixed(amount % 1000 === 0 ? 0 : 1)}k`;
     }
     return `$${amount}`;
+  }
+
+  incrementMonto(input: HTMLInputElement): void {
+    const step = Number(input.step) || 1000;
+    const max = this.maxMonto;
+    const current = this.monto || 0;
+    const newVal = current + step;
+    this.monto = max ? Math.min(newVal, max) : newVal;
+  }
+
+  decrementMonto(input: HTMLInputElement): void {
+    const step = Number(input.step) || 1000;
+    const current = this.monto || 0;
+    this.monto = Math.max(0, current - step);
   }
 }

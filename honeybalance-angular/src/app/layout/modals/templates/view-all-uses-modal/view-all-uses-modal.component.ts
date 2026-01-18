@@ -1,12 +1,24 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { trigger, state, style, transition, animate } from '@angular/animations';
 import { CustomTemplate, CustomTemplateUse } from '../../../../core/models/template.models';
 
 @Component({
   selector: 'app-view-all-uses-modal',
   standalone: true,
   imports: [CommonModule, FormsModule],
+  animations: [
+    trigger('fadeScale', [
+      state('in', style({ opacity: 1, transform: 'scale(1)' })),
+      state('out', style({ opacity: 0, transform: 'scale(0.92)' })),
+      transition('void => in', [
+        style({ opacity: 0, transform: 'scale(0.92)' }),
+        animate('400ms ease-in-out'),
+      ]),
+      transition('in => out', [animate('400ms ease-in-out')]),
+    ]),
+  ],
   styles: [`
     @keyframes fadeIn {
       from { opacity: 0; }
@@ -59,8 +71,9 @@ import { CustomTemplate, CustomTemplateUse } from '../../../../core/models/templ
     }
   `],
   template: `
-  <div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn" (click)="close.emit()">
-    <div class="relative bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl w-full max-w-5xl shadow-2xl max-h-[90vh] overflow-hidden flex flex-col border border-[#FFD8A9]/20 animate-scaleIn" 
+  <div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50" (click)="closeModal()">
+    <div [@fadeScale]="closing() ? 'out' : 'in'" 
+         class="relative bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl w-full max-w-5xl shadow-2xl max-h-[90vh] overflow-hidden flex flex-col border border-[#FFD8A9]/20" 
          (click)="$event.stopPropagation()"
          [style.--template-color]="template()?.color || '#FFD8A9'">
       <!-- Decorative glow effects -->
@@ -69,24 +82,12 @@ import { CustomTemplate, CustomTemplateUse } from '../../../../core/models/templ
       
       <!-- Header -->
       <div class="relative flex items-center justify-between p-6">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl flex items-center justify-center transition-transform duration-200 hover:scale-110"
-               [style.backgroundColor]="(template()?.color || '#FFD8A9') + '20'"
-               [style.borderWidth]="'1px'"
-               [style.borderStyle]="'solid'"
-               [style.borderColor]="(template()?.color || '#FFD8A9') + '30'"
-               [style.boxShadow]="'0 0 20px ' + ((template()?.color || '#FFD8A9') + '15')">
-            <svg class="w-5 h-5" [style.color]="template()?.color || '#FFD8A9'" fill="currentColor" viewBox="0 0 16 16">
-              <circle cx="8" cy="8" r="6"></circle>
-            </svg>
-          </div>
-          <div>
-            <h2 class="text-lg font-bold bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent">{{ template()?.name || 'Plantilla' }}</h2>
-            <p class="text-[#F9F9F9]/60 text-sm">{{ template()?.uses?.length || 0 }} {{ (template()?.uses?.length || 0) === 1 ? 'entrada' : 'entradas' }}</p>
-          </div>
+        <div>
+          <h2 class="text-xl font-bold bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent">{{ template()?.name || 'Plantilla' }}</h2>
+          <p class="text-[#F9F9F9]/60 text-sm">{{ template()?.uses?.length || 0 }} {{ (template()?.uses?.length || 0) === 1 ? 'entrada' : 'entradas' }}</p>
         </div>
-        <button class="w-7 h-7 rounded-lg text-[#F9F9F9]/70 text-[20px] hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center" (click)="close.emit()">
-          ×
+        <button class="w-7 h-7 rounded-lg text-[#F9F9F9]/70 text-[20px] hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center" (click)="closeModal()">
+          x
         </button>
       </div>
 
@@ -238,7 +239,7 @@ import { CustomTemplate, CustomTemplateUse } from '../../../../core/models/templ
           <div class="flex items-start gap-3 mb-4">
             <div class="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center flex-shrink-0 border border-red-500/20">
               <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
               </svg>
             </div>
             <div class="flex-1">
@@ -248,7 +249,7 @@ import { CustomTemplate, CustomTemplateUse } from '../../../../core/models/templ
           </div>
           <div class="flex items-center justify-end gap-3">
             <button type="button"
-                    class="px-6 py-3 rounded-xl bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white active:scale-95 transition-all duration-200 font-medium"
+                    class="px-6 py-3 rounded-xl bg-[#2A2A2A] text-[#F9F9F9]/70 hover:bg-[#333333] transition-all duration-200 font-medium"
                     (click)="confirming = false">
               Cancelar
             </button>
@@ -271,10 +272,16 @@ export class ViewAllUsesModalComponent {
   deleteUse = output<CustomTemplateUse>();
   viewUse = output<CustomTemplateUse>();
 
+  closing = signal(false);
   query = '';
   confirming = false;
   toDelete: CustomTemplateUse | null = null;
   searchFocused = false;
+
+  closeModal(): void {
+    this.closing.set(true);
+    setTimeout(() => this.close.emit(), 400);
+  }
 
   getEntries(use: CustomTemplateUse): [string, any][] {
     return Object.entries(use.data);

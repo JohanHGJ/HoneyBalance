@@ -2,12 +2,71 @@
    TEMPLATES COMPONENT - ESTILOS OPTIMIZADOS
    ======================================== */
 
-/* Efecto glass reutilizable */
+/* Efecto glass reutilizable - Cards principales */
 .glass-effect {
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(12, 12, 12, 0.9);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 216, 169, 0.15);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  box-shadow: 
+    0 4px 20px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 216, 169, 0.08);
+
+  /* Línea decorativa superior */
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 216, 169, 0.25), transparent);
+    border-radius: inherit;
+    z-index: 1;
+  }
+
+  &:hover {
+    background: rgba(18, 18, 18, 0.95);
+    border-color: rgba(255, 216, 169, 0.3);
+    box-shadow: 
+      0 8px 32px rgba(0, 0, 0, 0.6),
+      0 0 25px rgba(255, 216, 169, 0.08),
+      inset 0 1px 0 rgba(255, 216, 169, 0.15);
+
+    &::before {
+      background: linear-gradient(90deg, transparent, rgba(255, 216, 169, 0.45), transparent);
+    }
+  }
+}
+
+/* Sub-cards dentro de glass-effect (usos de plantillas) */
+.glass-effect .bg-\[\#1a1a1a\] {
+  background: rgba(20, 20, 20, 0.8) !important;
+  border: 1px solid rgba(255, 216, 169, 0.1);
+  transition: all 0.3s ease;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 216, 169, 0.12), transparent);
+    border-radius: 16px 16px 0 0;
+  }
+
+  &:hover {
+    background: rgba(30, 30, 30, 0.95) !important;
+    border-color: rgba(255, 216, 169, 0.25);
+
+    &::before {
+      background: linear-gradient(90deg, transparent, rgba(255, 216, 169, 0.35), transparent);
+    }
+  }
 }
 
 /* ========================================
@@ -15,7 +74,10 @@
    ======================================== */
 .dashboard-layout {
   min-height: 100vh;
-  background: linear-gradient(135deg, #0f0f0f, #1c1c1c 50%, #0f0f0f);
+  background: 
+    radial-gradient(circle at 20% 30%, rgba(255, 216, 169, 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(235, 169, 78, 0.02) 0%, transparent 50%),
+    linear-gradient(135deg, #000000 0%, #000000 50%, #000000 100%);
   overflow-x: hidden; /* Previene scroll horizontal */
 }
 
@@ -38,11 +100,12 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgba(17, 17, 17, 0.8);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(255, 216, 169, 0.15);
+  background: #000000;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 216, 169, 0.1);
   padding: 20px 32px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
 }
 
 /* ========================================
@@ -165,10 +228,39 @@
 }
 
 .card-group {
-  background: #1c1c1c;
-  border: 1px solid rgba(255, 216, 169, 0.12);
+  background: rgba(12, 12, 12, 0.9);
+  border: 1px solid rgba(255, 216, 169, 0.15);
   border-radius: 16px;
   padding: 16px;
+  position: relative;
+  box-shadow: 
+    0 4px 20px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 216, 169, 0.08);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 216, 169, 0.25), transparent);
+    border-radius: 16px 16px 0 0;
+  }
+
+  &:hover {
+    border-color: rgba(255, 216, 169, 0.25);
+    box-shadow: 
+      0 8px 32px rgba(0, 0, 0, 0.6),
+      0 0 20px rgba(255, 216, 169, 0.06),
+      inset 0 1px 0 rgba(255, 216, 169, 0.12);
+    transform: translateX(4px);
+
+    &::before {
+      background: linear-gradient(90deg, transparent, rgba(255, 216, 169, 0.4), transparent);
+    }
+  }
 }
 
 .card-header {
@@ -209,8 +301,32 @@
   gap: 16px;
   padding: 16px;
   border-radius: 16px;
-  background: #161616;
+  background: rgba(18, 18, 18, 0.9);
   border: 1px solid rgba(255, 216, 169, 0.12);
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 216, 169, 0.15), transparent);
+    border-radius: 16px 16px 0 0;
+  }
+
+  &:hover {
+    background: rgba(25, 25, 25, 0.95);
+    border-color: rgba(255, 216, 169, 0.22);
+    box-shadow: 0 0 18px rgba(255, 216, 169, 0.05);
+    transform: translateY(-2px);
+
+    &::before {
+      background: linear-gradient(90deg, transparent, rgba(255, 216, 169, 0.28), transparent);
+    }
+  }
 }
 
 .card h3 {

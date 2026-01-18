@@ -27,30 +27,42 @@ import { Meta } from '../../models/meta.model';
     >
       <div
         [@fadeScale]="closing ? 'out' : 'in'"
-        class="relative bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl w-full max-w-md shadow-2xl border border-[#EF4444]/30"
+        class="relative bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl w-full max-w-md shadow-2xl border border-[#FFD8A9]/20"
         (click)="$event.stopPropagation()"
       >
         <!-- Decorative glow effects -->
         <div
-          class="absolute -top-20 -right-20 w-40 h-40 bg-[#EF4444]/10 rounded-full blur-3xl pointer-events-none"
+          class="absolute -top-20 -right-20 w-40 h-40 bg-[#FFD8A9]/10 rounded-full blur-3xl pointer-events-none"
         ></div>
         <div
-          class="absolute -bottom-20 -left-20 w-40 h-40 bg-[#DC2626]/10 rounded-full blur-3xl pointer-events-none"
+          class="absolute -bottom-20 -left-20 w-40 h-40 bg-[#EBA94E]/10 rounded-full blur-3xl pointer-events-none"
         ></div>
 
         <!-- Close (X) button -->
         <button
           type="button"
-          (click)="closeModal()"
+          (click)="closeModal(); $event.stopPropagation()"
           aria-label="Cerrar"
-          class="absolute top-2 right-2 w-7 h-7 rounded-lg text-[#F9F9F9]/70 text-[20px] hover:text-[#EF4444] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center"
+          class="absolute top-2 right-2 w-7 h-7 rounded-lg text-[#F9F9F9]/70 hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center z-10"
         >
-          x
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            ></path>
+          </svg>
         </button>
 
         <!-- Content -->
         <div class="relative p-6">
-          <!-- Icon Warning -->
+          <!-- Icon Trash -->
           <div class="flex justify-center mb-4">
             <div
               class="w-16 h-16 rounded-full bg-[#EF4444]/20 flex items-center justify-center border border-[#EF4444]/30"
@@ -65,16 +77,16 @@ import { Meta } from '../../models/meta.model';
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-width="2"
-                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
                 ></path>
               </svg>
             </div>
           </div>
 
           <h2
-            class="text-2xl font-bold mb-2 text-center bg-gradient-to-r from-[#EF4444] to-[#DC2626] bg-clip-text text-transparent"
+            class="text-2xl font-bold mb-2 text-center bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent"
           >
-            ¿Eliminar Meta?
+            Eliminar Meta
           </h2>
           <p class="text-[#F9F9F9]/60 mb-6 text-sm text-center">
             Esta acción no se puede deshacer
@@ -117,14 +129,14 @@ import { Meta } from '../../models/meta.model';
             <button
               type="button"
               (click)="closeModal()"
-              class="flex-1 px-6 py-3 rounded-xl border border-[#FFD8A9]/30 text-[#F9F9F9] hover:bg-[#FFD8A9]/10 transition-all font-medium"
+              class="flex-1 px-6 py-3 rounded-xl bg-[#2A2A2A] text-[#F9F9F9]/70 hover:text-[#fdfdfd] hover:bg-[#333333] transition-all font-medium text-sm"
             >
               Cancelar
             </button>
             <button
               type="button"
               (click)="confirmed.emit()"
-              class="flex-1 px-6 py-3 rounded-xl bg-gradient-to-r from-[#EF4444] to-[#DC2626] text-white font-semibold hover:shadow-lg hover:shadow-[#EF4444]/30 transition-all"
+              class="flex-1 px-6 py-3 rounded-xl border border-[#EF4444]/50 bg-[#EF4444]/10 text-[#EF4444] font-medium hover:bg-[#EF4444]/20 transition-all text-sm"
             >
               Eliminar
             </button>

@@ -13,8 +13,9 @@
 	background: #1C1C1C; border: 1px solid rgba(255,216,169,0.15); border-radius: 16px; color: #F9F9F9; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
 }
 .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid rgba(255,216,169,0.12); }
-.modal-header h2 { font-weight: 600; color: #F9F9F9; font-size: 16px; letter-spacing: 0.2px; }
-.modal-header .close { width: 36px; height: 36px; border-radius: 10px; background: #2a2a2a; border: 1px solid rgba(255,216,169,0.12); color: #FFD8A9; }
+.modal-header h2 { font-weight: 700; font-size: 20px; letter-spacing: 0.2px; background: linear-gradient(to right, #FFD8A9, #EBA94E); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.modal-header .close { width: 28px; height: 28px; border-radius: 8px; background: transparent; border: none; color: rgba(249,249,249,0.7); font-size: 20px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.modal-header .close:hover { color: #FFD8A9; background: rgba(15,15,15,0.7); }
 .modal-body { padding: 16px; display: grid; gap: 12px; overflow: auto; }
 label { color: #F9F9F9; font-size: 12px; }
 input, select { width: 100%; padding: 11px 13px; border-radius: 10px; background: #111111; border: 1px solid rgba(255,216,169,0.2); color: #F9F9F9; font-size: 12px; }

@@ -31,7 +31,7 @@ import { Router } from '@angular/router';
         <!-- Paso 1: Solicitar Email -->
         <div *ngIf="!showTokenInput()">
           <h2
-            class="text-3xl font-bold mb-2 bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent"
+            class="text-xl font-bold mb-2 bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent"
           >
             Recuperar Contraseña
           </h2>
@@ -101,7 +101,7 @@ import { Router } from '@angular/router';
         <!-- Paso 2: Ingresar Token y Nueva Contraseña -->
         <div *ngIf="showTokenInput()">
           <h2
-            class="text-3xl font-bold mb-2 bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent"
+            class="text-xl font-bold mb-2 bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent"
           >
             Restablecer Contraseña
           </h2>

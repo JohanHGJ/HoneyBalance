@@ -10,17 +10,21 @@
   <!-- Contenido principal -->
   <div class="dashboard-main" [class.sidebar-collapsed]="sidebarCollapsed()">
     <!-- Header -->
-    <div class="dashboard-header">
-      <div class="header-content">
-        <!-- <div class="header-icon">
-          <img src="/assets/icons/config.svg" alt="Configuración" width="24" height="24" />
-        </div> -->
+    <header class="dashboard-header">
+      <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-xl font-semibold text-[#FFD8A9]">Configuración</h1>
-          <p class="text-[#F9F9F9]/60 text-xs mt-1">Personaliza tu experiencia en HoneyBalance</p>
+          <h1 class="text-[20px] font-normal text-[#FFD8A9]" style="font-family: 'Titulo'">Configuración</h1>
+          <p class="text-[#FDFDFD]/70 text-xs mt-1 text-[14px]">Personaliza tu experiencia en HoneyBalance</p>
         </div>
+        @if (user()) {
+        <div
+          class="w-12 h-12 rounded-full bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] flex items-center justify-center border-2 border-[#FFD8A9]/30"
+        >
+          <span class="text-[#0F0F0F] font-bold text-lg">{{getInitials(user()!.nombreCompleto || user()!.email)}}</span>
+        </div>
+        }
       </div>
-    </div>
+    </header>
 
     <!-- Contenido de Configuración -->
     <div class="settings-container">

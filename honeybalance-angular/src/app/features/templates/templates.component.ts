@@ -44,11 +44,21 @@ export class TemplatesComponent {
   private store = inject(TemplatesStoreService);
   private authService = inject(AuthService);
 
+  user = signal<any>(null);
+  sidebarCollapsed = signal<boolean>(false);
+
   onLogout(): void {
     this.authService.logout();
   }
 
-  sidebarCollapsed = signal<boolean>(false);
+  getInitials(name: string): string {
+    if (!name) return 'U';
+    const parts = name.split(' ');
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return name.substring(0, 2).toUpperCase();
+  }
   // Sidebar items - Menú de navegación lateral
   sidebarItems: SidebarItem[] = [
     { id: 'overview', label: 'Dashboard', icon: 'layout-dashboard', route: '/dashboard' },
@@ -108,6 +118,13 @@ export class TemplatesComponent {
   };
 
   ngOnInit(): void {
+    // Obtener información del usuario
+    this.authService.getUser().subscribe((userData) => {
+      if (userData) {
+        this.user.set(userData);
+      }
+    });
+
     const initial: Template[] = [
       {
         id: 1,

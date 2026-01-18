@@ -34,7 +34,7 @@ interface ExtendedCustomField extends CustomField {
       <!-- Header -->
       <div class="relative flex items-center justify-between p-6 flex-shrink-0">
         <div>
-          <h2 class="text-lg font-bold bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent">Editar plantilla</h2>
+          <h2 class="text-xl font-bold bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent">Editar plantilla</h2>
         </div>
         <button
           (click)="closeModal()"

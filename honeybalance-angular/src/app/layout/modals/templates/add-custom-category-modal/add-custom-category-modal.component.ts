@@ -29,9 +29,9 @@ import { trigger, state, style, transition, animate } from '@angular/animations'
       
       <!-- Header -->
       <div class="relative flex items-center justify-between p-6">
-        <h2 class="text-lg font-bold bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent">Agregar Categoría Personalizada</h2>
+        <h2 class="text-xl font-bold bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent">Agregar Categoría Personalizada</h2>
         <button class="w-7 h-7 rounded-lg text-[#F9F9F9]/70 text-[20px] hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center" (click)="closeModal()">
-          ×
+          x
         </button>
       </div>
 

@@ -7,10 +7,21 @@
   ></app-dashboard-sidebar>
 
   <div class="dashboard-main" [class.sidebar-collapsed]="sidebarCollapsed()">
-    <div class="dashboard-header">
-      <h1 class="text-xl font-semibold text-[#FFD8A9]">Metas de Ahorro</h1>
-      <p class="text-[#F9F9F9]/60 text-xs mt-1">Visualiza y gestiona tus objetivos financieros</p>
-    </div>
+    <header class="dashboard-header">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-[20px] font-normal text-[#FFD8A9]" style="font-family: 'Titulo'">Metas de Ahorro</h1>
+          <p class="text-[#FDFDFD]/70 text-xs mt-1 text-[14px]">Visualiza y gestiona tus objetivos financieros</p>
+        </div>
+        @if (user()) {
+        <div
+          class="w-12 h-12 rounded-full bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] flex items-center justify-center border-2 border-[#FFD8A9]/30"
+        >
+          <span class="text-[#0F0F0F] font-bold text-lg">{{getInitials(user()!.nombreCompleto || user()!.email)}}</span>
+        </div>
+        }
+      </div>
+    </header>
 
     <div class="dashboard-content">
       <!-- Contenedor principal con estilo glass -->

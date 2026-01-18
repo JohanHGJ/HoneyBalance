@@ -213,6 +213,83 @@ p {
 /* ===== HONEYBALANCE DIALOG PANEL (ajuste al contenido, sin scroll interno) ===== */
 /* .hb-dialog-panel no se utiliza actualmente; eliminado para simplificar */
 
+/* ===== NUMBER INPUT SPIN BUTTONS - Estilo HoneyBalance ===== */
+/* Personaliza las flechas de incremento/decremento para inputs numéricos */
+
+/* Ocultar flechas nativas en Firefox */
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Ocultar flechas nativas en WebKit/Blink */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Clase para inputs numéricos con flechas personalizadas estilo HoneyBalance */
+.hb-number-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  
+  input[type="number"] {
+    padding-right: 40px !important;
+    -moz-appearance: textfield;
+    
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  }
+  
+  /* Contenedor de flechas personalizadas */
+  .hb-number-arrows {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 10;
+    
+    button {
+      width: 22px;
+      height: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 216, 169, 0.08);
+      border: 1px solid rgba(255, 216, 169, 0.15);
+      border-radius: 4px;
+      color: rgba(255, 216, 169, 0.6);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      padding: 0;
+      
+      &:hover {
+        background: rgba(255, 216, 169, 0.15);
+        border-color: rgba(255, 216, 169, 0.35);
+        color: #FFD8A9;
+      }
+      
+      &:active {
+        background: rgba(255, 216, 169, 0.25);
+        transform: scale(0.92);
+      }
+      
+      svg {
+        width: 10px;
+        height: 10px;
+        stroke-width: 2.5;
+      }
+    }
+  }
+}
+
 /* ===== SCROLL BAR (Opcional) ===== */
 ::-webkit-scrollbar {
   width: 10px;
@@ -294,16 +371,23 @@ p {
 .hb-select-panel .mat-mdc-option {
   color: #f9f9f9;
   border-radius: 0.5rem;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .hb-select-panel .mat-mdc-option:hover,
 .hb-select-panel .mat-mdc-option.mat-mdc-option-active {
   background: rgba(255, 216, 169, 0.08);
+  color: #FFD8A9;
 }
 
 .hb-select-panel .mat-mdc-option.mat-mdc-option-selected {
   background: rgba(255, 216, 169, 0.12);
-  color: #ffffff;
+  color: #FFD8A9;
+}
+
+.hb-select-panel .mat-mdc-option.mat-mdc-option-selected:hover {
+  background: rgba(255, 216, 169, 0.15);
+  color: #FFD8A9;
 }
 
 /* Scrollbar del panel (opcional) */

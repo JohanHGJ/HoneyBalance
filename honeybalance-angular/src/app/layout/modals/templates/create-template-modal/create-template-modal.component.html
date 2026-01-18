@@ -1,8 +1,8 @@
-<div class="modal-overlay">
-  <div class="modal" [@fadeScale]="'in'" tabindex="0" (keydown.escape)="onCancel()">
+<div class="modal-overlay" (click)="closeModal()">
+  <div class="modal" [@fadeScale]="closing() ? 'out' : 'in'" tabindex="0" (keydown.escape)="closeModal()" (click)="$event.stopPropagation()">
   <div class="modal-header">
     <h2>Crear plantilla personalizada</h2>
-    <button class="close" (click)="onCancel()">✕</button>
+    <button class="close" (click)="closeModal()">x</button>
   </div>
 
   <div class="modal-body">

@@ -35,7 +35,7 @@
     <div class="relative p-8">
       <h2
         id="modal-title"
-        class="text-3xl font-bold mb-2 bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent"
+        class="text-xl font-bold mb-2 bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent"
       >
         Gestionar Dinero
       </h2>
@@ -124,9 +124,9 @@
         <label for="monto" class="block text-sm font-medium mb-2 text-[#FFD8A9]/90"
           >Monto a {{ modo === 'agregar' ? 'agregar' : 'retirar' }}</label
         >
-        <div class="relative">
+        <div class="relative hb-number-wrapper">
           <span
-            class="absolute left-4 top-1/2 -translate-y-1/2 text-[#FFD8A9]/60 font-semibold"
+            class="absolute left-4 top-1/2 -translate-y-1/2 text-[#FFD8A9]/60 font-semibold z-10"
           >
             $
           </span>
@@ -134,12 +134,22 @@
             type="number"
             id="monto"
             [(ngModel)]="monto"
+            appNumbersOnly
             placeholder="0"
             min="0"
             step="1000"
             [max]="maxMonto"
+            #montoInput
             class="w-full px-4 py-3 pl-8 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] placeholder-[#F9F9F9]/30 border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm"
           />
+          <div class="hb-number-arrows">
+            <button type="button" (click)="incrementMonto(montoInput)" tabindex="-1">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+            </button>
+            <button type="button" (click)="decrementMonto(montoInput)" tabindex="-1">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+          </div>
         </div>
         <p class="text-[#F9F9F9]/40 text-xs mt-1.5">
           @if (modo === 'agregar') { Puedes agregar hasta {{ formatCurrency(montoRestante) }} para
