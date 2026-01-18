@@ -1,8 +1,13 @@
 <div class="container relative z-10 mx-auto px-4 md:px-8 lg:px-24">
   <!-- Título y Descripción -->
-  <div class="text-center mb-16 animate-fade-in-up" appInViewport [appInViewportThreshold]="0.2" [appInViewportOnce]="true">
-    <h2 class="text-[#F9F9F9] mb-4">¿Por qué usar HoneyBalance?</h2>
-    <p class="text-[#F9F9F9] opacity-80 max-w-2xl mx-auto">
+  <div
+    class="text-center mb-12 md:mb-14 animate-fade-in-up"
+    appInViewport
+    [appInViewportThreshold]="0.2"
+    [appInViewportOnce]="true"
+  >
+    <h2 class="text-[#F9F9F9] mb-3">¿Por qué usar HoneyBalance?</h2>
+    <p class="text-[#F9F9F9] opacity-80 section-description">
       Diseñado específicamente para pequeños negocios que buscan simplicidad y eficiencia.
     </p>
   </div>
@@ -18,12 +23,12 @@
       [appInViewportOnce]="true"
     >
       <div
-        class="bg-[#1C1C1C] rounded-2xl p-6 shadow-md hover:shadow-lg hover:shadow-[#FFD8A9]/10 transition-all duration-300 border border-[#F9F9F9]/10 h-full hover-lift"
+        class="bg-[#1C1C1C] rounded-2xl p-5 md:p-6 shadow-md hover:shadow-lg hover:shadow-[#FFD8A9]/10 transition-all duration-300 border border-[#F9F9F9]/10 h-full hover-lift"
       >
         <!-- Icono -->
         <div
-          class="rounded-xl mb-5 flex items-center justify-center icon-container w-24 h-24 overflow-hidden p-0"
-          style="background-color:transparent"
+          class="rounded-xl mb-4 flex items-center justify-center icon-container w-20 h-20 md:w-24 md:h-24 overflow-hidden p-0"
+          style="background-color: transparent"
         >
           <!-- Zap Icon (easy to use animation) -->
           <dotlottie-player
@@ -34,7 +39,7 @@
             loop
             autoplay
             class="w-24 h-24"
-            style="width:6rem;height:6rem;transform:scale(1.25);transform-origin:center;"
+            style="width: 6rem; height: 6rem; transform: scale(1.25); transform-origin: center"
           ></dotlottie-player>
 
           <!-- Dollar Sign Icon (free animation) -->
@@ -46,7 +51,7 @@
             loop
             autoplay
             class="w-24 h-24"
-            style="width:6rem;height:6rem;transform:scale(1.25);transform-origin:center;"
+            style="width: 6rem; height: 6rem; transform: scale(1.25); transform-origin: center"
           ></dotlottie-player>
 
           <!-- Smartphone Icon (view animation) -->
@@ -58,7 +63,7 @@
             loop
             autoplay
             class="w-24 h-24"
-            style="width:6rem;height:6rem;transform:scale(1.25);transform-origin:center;"
+            style="width: 6rem; height: 6rem; transform: scale(1.25); transform-origin: center"
           ></dotlottie-player>
 
           <!-- Heart Icon (intuitive design animation, enlarged, no container bg) -->
@@ -70,7 +75,7 @@
             loop
             autoplay
             class="w-24 h-24"
-            style="width:6rem;height:6rem;transform:scale(1.25);transform-origin:center;"
+            style="width: 6rem; height: 6rem; transform: scale(1.25); transform-origin: center"
           ></dotlottie-player>
         </div>
 
@@ -78,7 +83,7 @@
         <h3 class="text-[#F9F9F9] mb-2">{{ reason.title }}</h3>
 
         <!-- Descripción -->
-        <p class="text-[#F9F9F9] opacity-80 text-sm">{{ reason.description }}</p>
+        <p class="text-[#F9F9F9] opacity-80 text-sm leading-relaxed">{{ reason.description }}</p>
       </div>
     </div>
   </div>
