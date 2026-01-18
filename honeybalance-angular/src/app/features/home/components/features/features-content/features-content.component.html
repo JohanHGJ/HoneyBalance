@@ -1,8 +1,13 @@
 <div class="container relative z-10 mx-auto px-4 md:px-8 lg:px-24">
   <!-- Título y Descripción -->
-  <div class="text-center mb-16 animate-fade-in-up" appInViewport [appInViewportThreshold]="0.2" [appInViewportOnce]="true">
-    <h2 class="text-[#F9F9F9] mb-4">¿Qué es HoneyBalance?</h2>
-    <p class="text-[#F9F9F9] opacity-80 max-w-2xl mx-auto">
+  <div
+    class="text-center mb-12 md:mb-14 animate-fade-in-up"
+    appInViewport
+    [appInViewportThreshold]="0.2"
+    [appInViewportOnce]="true"
+  >
+    <h2 class="text-[#F9F9F9] mb-3">¿Qué es HoneyBalance?</h2>
+    <p class="text-[#F9F9F9] opacity-80 section-description">
       Una plataforma diseñada para simplificar la gestión financiera de pequeños negocios y
       emprendimientos caseros.
     </p>
@@ -20,11 +25,11 @@
       [appInViewportOnce]="true"
     >
       <div
-        class="bg-[#0F0F0F] rounded-2xl p-8 shadow-md hover:shadow-xl hover:shadow-[#FFD8A9]/10 transition-all duration-300 border border-[#F9F9F9]/10 h-full hover-lift"
+        class="bg-[#0F0F0F] rounded-2xl p-6 md:p-8 shadow-md hover:shadow-xl hover:shadow-[#FFD8A9]/10 transition-all duration-300 border border-[#F9F9F9]/10 h-full hover-lift"
       >
         <!-- Icono -->
         <div
-          class="w-16 h-16 rounded-xl mb-6 flex items-center justify-center icon-container"
+          class="w-14 h-14 md:w-16 md:h-16 rounded-xl mb-5 flex items-center justify-center icon-container"
           [style.background-color]="feature.color + '30'"
         >
           <!-- Trending Up con Lottie -->
@@ -36,7 +41,7 @@
             loop
             autoplay
             class="w-12 h-12"
-            style="width:3rem;height:3rem"
+            style="width: 3rem; height: 3rem"
           ></dotlottie-player>
 
           <!-- Receipt Icon (wallet animation) -->
@@ -48,7 +53,7 @@
             loop
             autoplay
             class="w-12 h-12"
-            style="width:3rem;height:3rem"
+            style="width: 3rem; height: 3rem"
           ></dotlottie-player>
 
           <!-- Package Icon (inventory animation) -->
@@ -60,19 +65,21 @@
             loop
             autoplay
             class="w-12 h-12"
-            style="width:3rem;height:3rem"
+            style="width: 3rem; height: 3rem"
           ></dotlottie-player>
         </div>
 
         <!-- Título -->
-        <h3 class="text-[#F9F9F9] mb-3">{{ feature.title }}</h3>
+        <h3 class="text-[#F9F9F9] mb-2">{{ feature.title }}</h3>
 
         <!-- Descripción -->
-        <p class="text-[#F9F9F9] opacity-80">{{ feature.description }}</p>
-        
+        <p class="text-[#F9F9F9] opacity-80 text-sm md:text-base leading-relaxed">
+          {{ feature.description }}
+        </p>
+
         <!-- Línea de progreso animada -->
         <div
-          class="h-1 rounded-full mt-6 progress-line"
+          class="h-1 rounded-full mt-5 progress-line"
           [style.background-color]="feature.color"
         ></div>
       </div>
