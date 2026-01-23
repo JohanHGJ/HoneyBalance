@@ -18,6 +18,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatSelectModule } from '@angular/material/select';
 import { trigger, state, style, animate, transition } from '@angular/animations';
 import { TransaccionesService } from '../../services/transacciones.service';
 import {
@@ -31,7 +32,7 @@ import { NumbersOnlyDirective } from '../../../../shared/directives/numbers-only
 @Component({
   selector: 'app-create-transaccion-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, NumbersOnlyDirective],
+  imports: [CommonModule, ReactiveFormsModule, NumbersOnlyDirective, MatSelectModule],
   templateUrl: './create-transaccion-modal.component.html',
   styleUrl: './create-transaccion-modal.component.scss',
   animations: [
@@ -224,35 +225,37 @@ export class CreateTransaccionModalComponent implements OnInit, AfterViewInit, O
 
     if (this.isEditMode && this.transaccion) {
       // Modo edición: actualizar transacción existente
-      const transaccionActualizada = this.transaccionesService.updateTransaccion(
-        this.transaccion.id,
-        {
+      this.transaccionesService
+        .updateTransaccion(this.transaccion.id, {
           nombre: formValue.nombre.trim(),
           monto: formValue.monto,
           tipo: formValue.tipo,
           fecha: formValue.fecha,
           categoria: formValue.categoria || undefined,
-        }
-      );
-
-      if (transaccionActualizada) {
-        this.created.emit(transaccionActualizada);
-      }
+        })
+        .subscribe((transaccionActualizada) => {
+          if (transaccionActualizada) {
+            this.created.emit(transaccionActualizada);
+          }
+          this.closing = true;
+          setTimeout(() => this.closed.emit(), 400);
+        });
     } else {
       // Modo creación: crear nueva transacción
-      const nuevaTransaccion = this.transaccionesService.createTransaccion({
-        nombre: formValue.nombre.trim(),
-        monto: formValue.monto,
-        tipo: formValue.tipo,
-        fecha: formValue.fecha,
-        categoria: formValue.categoria || undefined,
-      });
-
-      this.created.emit(nuevaTransaccion);
+      this.transaccionesService
+        .createTransaccion({
+          nombre: formValue.nombre.trim(),
+          monto: formValue.monto,
+          tipo: formValue.tipo,
+          fecha: formValue.fecha,
+          categoria: formValue.categoria || undefined,
+        })
+        .subscribe((nuevaTransaccion) => {
+          this.created.emit(nuevaTransaccion);
+          this.closing = true;
+          setTimeout(() => this.closed.emit(), 400);
+        });
     }
-
-    this.closing = true;
-    setTimeout(() => this.closed.emit(), 400);
   }
 
   /**

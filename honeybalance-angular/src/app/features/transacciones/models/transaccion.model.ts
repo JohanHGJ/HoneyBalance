@@ -3,6 +3,8 @@
  * @description Define las interfaces y tipos para gestionar transacciones financieras
  */
 
+import { TransaccionResponseDto } from '../../../core/models/api-models';
+
 /**
  * Tipo de transacción - puede ser ingreso o gasto
  */
@@ -12,8 +14,10 @@ export type TipoTransaccion = 'ingreso' | 'gasto';
  * Interfaz principal de una transacción financiera
  */
 export interface Transaccion {
-  /** Identificador único de la transacción */
+  /** Identificador único local de la transacción */
   id: string;
+  /** ID del backend (si está sincronizada) */
+  transaccionId?: number;
   /** Nombre descriptivo de la transacción */
   nombre: string;
   /** Monto de la transacción (siempre positivo) */
@@ -26,6 +30,8 @@ export interface Transaccion {
   categoria?: string;
   /** Fecha de creación del registro */
   createdAt: string;
+  /** Indica si está sincronizada con el backend */
+  sincronizadoConBackend?: boolean;
 }
 
 /**
@@ -37,6 +43,23 @@ export interface CreateTransaccionDto {
   tipo: TipoTransaccion;
   fecha: string;
   categoria?: string;
+}
+
+/**
+ * Convierte una respuesta del backend a modelo local
+ */
+export function fromBackendTransaccion(dto: TransaccionResponseDto): Transaccion {
+  return {
+    id: `txn_backend_${dto.transaccionId}`,
+    transaccionId: dto.transaccionId,
+    nombre: dto.nombre,
+    monto: dto.monto,
+    tipo: dto.tipo,
+    fecha: dto.fecha,
+    categoria: dto.categoria,
+    createdAt: dto.fechaCreacion,
+    sincronizadoConBackend: true,
+  };
 }
 
 /**

@@ -4,33 +4,57 @@
  * Incluye: estado vacío, lista de transacciones, modal de creación/edición y acciones
  */
 
-import { Component, OnInit, inject, signal, HostListener } from '@angular/core';
+import { Component, OnInit, inject, signal, HostListener, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import {
   DashboardSidebarComponent,
   SidebarItem,
 } from '../../shared/components/dashboard/dashboard-sidebar/dashboard-sidebar.component';
+import { UserMenuComponent } from '../../shared/components/user-menu/user-menu.component';
 import { TransaccionesService } from './services/transacciones.service';
 import { Transaccion } from './models/transaccion.model';
 import { CreateTransaccionModalComponent } from './components/create-transaccion-modal/create-transaccion-modal.component';
 import { DeleteTransaccionModalComponent } from './components/delete-transaccion-modal/delete-transaccion-modal.component';
-import { formatCurrency, formatCurrencyWithSign } from '../../shared/utils/currency.utils';
+import { ViewAllTransaccionesModalComponent } from './components/view-all-transacciones-modal/view-all-transacciones-modal.component';
+import { UserPreferencesService } from '../../core/services/user-preferences.service';
+import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
+import { ToastService } from '../../core/services/toast.service';
+import { fadeInUp } from '../../shared/animations';
+
+/** Número máximo de transacciones visibles antes de mostrar "Ver todas" */
+const MAX_VISIBLE_TRANSACCIONES = 7;
 
 @Component({
   selector: 'app-transacciones',
   standalone: true,
-  imports: [CommonModule, DashboardSidebarComponent, CreateTransaccionModalComponent, DeleteTransaccionModalComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatSelectModule,
+    DashboardSidebarComponent,
+    UserMenuComponent,
+    CreateTransaccionModalComponent,
+    DeleteTransaccionModalComponent,
+    ViewAllTransaccionesModalComponent,
+  ],
   templateUrl: './transacciones.component.html',
   styleUrl: './transacciones.component.scss',
+  animations: [fadeInUp],
 })
 export class TransaccionesComponent implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
   private transaccionesService = inject(TransaccionesService);
+  private prefs = inject(UserPreferencesService);
+  private configService = inject(ConfiguracionesUsuarioService);
+  private toast = inject(ToastService);
 
   user = signal<any>(null);
+  userAvatar = signal<string | null>(null);
   // Estado del sidebar
   sidebarCollapsed = signal<boolean>(false);
 
@@ -40,11 +64,52 @@ export class TransaccionesComponent implements OnInit {
   // Control del modal de eliminación
   showDeleteModal = signal<boolean>(false);
 
+  // Control del modal de ver todas
+  showViewAllModal = signal<boolean>(false);
+
   // Transacción seleccionada para editar (null = crear nueva)
   selectedTransaccion = signal<Transaccion | null>(null);
 
   // Transacción seleccionada para eliminar
   transaccionToDelete = signal<Transaccion | null>(null);
+
+  // Búsqueda local
+  searchTerm = signal<string>('');
+
+  // Filtros de fecha
+  selectedMonth = signal<number | null>(null);
+  selectedYear = signal<number | null>(null);
+
+  // Lista de meses para el selector
+  readonly months = [
+    { value: 0, label: 'Enero' },
+    { value: 1, label: 'Febrero' },
+    { value: 2, label: 'Marzo' },
+    { value: 3, label: 'Abril' },
+    { value: 4, label: 'Mayo' },
+    { value: 5, label: 'Junio' },
+    { value: 6, label: 'Julio' },
+    { value: 7, label: 'Agosto' },
+    { value: 8, label: 'Septiembre' },
+    { value: 9, label: 'Octubre' },
+    { value: 10, label: 'Noviembre' },
+    { value: 11, label: 'Diciembre' },
+  ];
+
+  // Años disponibles (calculados dinámicamente)
+  availableYears = computed(() => {
+    const all = this.transacciones();
+    const years = new Set<number>();
+    const currentYear = new Date().getFullYear();
+    years.add(currentYear); // Siempre incluir el año actual
+
+    all.forEach((t) => {
+      const year = new Date(t.fecha).getFullYear();
+      years.add(year);
+    });
+
+    return Array.from(years).sort((a, b) => b - a); // Más reciente primero
+  });
 
   // Control del menú dropdown de acciones (como en Metas)
   openMenuId: string | null = null;
@@ -70,6 +135,111 @@ export class TransaccionesComponent implements OnInit {
   totalGastos = this.transaccionesService.totalGastos;
   balance = this.transaccionesService.balance;
 
+  // Nombre de la moneda para mostrar en UI
+  currencyName = computed(() => this.prefs.currencyName());
+
+  // Transacciones filtradas por búsqueda y fecha (solo las primeras MAX_VISIBLE)
+  filteredTransacciones = computed(() => {
+    let filtered = this.transacciones();
+    const term = this.searchTerm().toLowerCase().trim();
+    const month = this.selectedMonth();
+    const year = this.selectedYear();
+
+    // Filtrar por mes/año
+    if (month !== null || year !== null) {
+      filtered = filtered.filter((t) => {
+        const date = new Date(t.fecha);
+        const matchMonth = month === null || date.getMonth() === month;
+        const matchYear = year === null || date.getFullYear() === year;
+        return matchMonth && matchYear;
+      });
+    }
+
+    // Filtrar por término de búsqueda
+    if (term) {
+      filtered = filtered.filter(
+        (t) =>
+          t.nombre.toLowerCase().includes(term) ||
+          t.categoria?.toLowerCase().includes(term) ||
+          t.tipo.toLowerCase().includes(term) ||
+          this.formatCurrency(t.monto).toLowerCase().includes(term),
+      );
+    }
+
+    return filtered.slice(0, MAX_VISIBLE_TRANSACCIONES);
+  });
+
+  // Indica si hay más transacciones que las visibles
+  hasMoreTransacciones = computed(() => {
+    let filtered = this.transacciones();
+    const term = this.searchTerm().toLowerCase().trim();
+    const month = this.selectedMonth();
+    const year = this.selectedYear();
+
+    // Filtrar por mes/año
+    if (month !== null || year !== null) {
+      filtered = filtered.filter((t) => {
+        const date = new Date(t.fecha);
+        const matchMonth = month === null || date.getMonth() === month;
+        const matchYear = year === null || date.getFullYear() === year;
+        return matchMonth && matchYear;
+      });
+    }
+
+    // Filtrar por término de búsqueda
+    if (term) {
+      filtered = filtered.filter(
+        (t) =>
+          t.nombre.toLowerCase().includes(term) ||
+          t.categoria?.toLowerCase().includes(term) ||
+          t.tipo.toLowerCase().includes(term) ||
+          this.formatCurrency(t.monto).toLowerCase().includes(term),
+      );
+    }
+
+    return filtered.length > MAX_VISIBLE_TRANSACCIONES;
+  });
+
+  // Total de transacciones (filtradas o todas)
+  totalTransacciones = computed(() => {
+    let filtered = this.transacciones();
+    const term = this.searchTerm().toLowerCase().trim();
+    const month = this.selectedMonth();
+    const year = this.selectedYear();
+
+    // Filtrar por mes/año
+    if (month !== null || year !== null) {
+      filtered = filtered.filter((t) => {
+        const date = new Date(t.fecha);
+        const matchMonth = month === null || date.getMonth() === month;
+        const matchYear = year === null || date.getFullYear() === year;
+        return matchMonth && matchYear;
+      });
+    }
+
+    // Filtrar por término de búsqueda
+    if (term) {
+      filtered = filtered.filter(
+        (t) =>
+          t.nombre.toLowerCase().includes(term) ||
+          t.categoria?.toLowerCase().includes(term) ||
+          t.tipo.toLowerCase().includes(term) ||
+          this.formatCurrency(t.monto).toLowerCase().includes(term),
+      );
+    }
+
+    return filtered.length;
+  });
+
+  // Indica si hay algún filtro activo
+  hasActiveFilters = computed(() => {
+    return (
+      this.selectedMonth() !== null ||
+      this.selectedYear() !== null ||
+      this.searchTerm().trim() !== ''
+    );
+  });
+
   ngOnInit(): void {
     // Verificar autenticación al cargar el componente
     this.authService.getUser().subscribe({
@@ -84,6 +254,18 @@ export class TransaccionesComponent implements OnInit {
         this.router.navigate(['/']);
       },
     });
+
+    // Cargar avatar del usuario
+    const savedAvatar = this.configService.obtenerAvatar();
+    if (savedAvatar) {
+      this.userAvatar.set(savedAvatar);
+    }
+  }
+
+  onPhotoChanged(photoData: string): void {
+    this.userAvatar.set(photoData);
+    this.configService.guardarAvatar(photoData);
+    this.toast.success('Foto de perfil actualizada');
   }
 
   /**
@@ -171,17 +353,19 @@ export class TransaccionesComponent implements OnInit {
   confirmDelete(): void {
     const transaccion = this.transaccionToDelete();
     if (transaccion) {
-      this.transaccionesService.deleteTransaccion(transaccion.id);
+      this.transaccionesService.deleteTransaccion(transaccion.id).subscribe(() => {
+        this.closeDeleteModal();
+      });
     }
   }
 
   /**
-   * Formatea un monto usando el helper centralizado
+   * Formatea un monto usando el servicio de preferencias de usuario
    * @param amount - Monto a formatear
    * @returns String formateado ej: $1.500,00
    */
   formatCurrency(amount: number): string {
-    return formatCurrency(amount);
+    return this.prefs.formatCurrency(amount);
   }
 
   /**
@@ -191,7 +375,7 @@ export class TransaccionesComponent implements OnInit {
    * @returns String formateado ej: +$500,00 o $500,00
    */
   formatCurrencyWithSign(amount: number, tipo: 'ingreso' | 'gasto'): string {
-    return formatCurrencyWithSign(amount, tipo);
+    return this.prefs.formatCurrencyWithSign(amount, tipo);
   }
 
   /**
@@ -200,12 +384,7 @@ export class TransaccionesComponent implements OnInit {
    * @returns Fecha formateada legible
    */
   formatDate(dateStr: string): string {
-    const date = new Date(dateStr);
-    return date.toLocaleDateString('es-ES', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
+    return this.prefs.formatDate(dateStr);
   }
 
   /**
@@ -236,5 +415,49 @@ export class TransaccionesComponent implements OnInit {
 
     // Iconos por defecto según tipo
     return tipo === 'ingreso' ? 'arrow-up-right' : 'arrow-down-right';
+  }
+
+  /** Abre el modal de ver todas las transacciones */
+  openViewAllModal(): void {
+    this.showViewAllModal.set(true);
+  }
+
+  /** Cierra el modal de ver todas las transacciones */
+  closeViewAllModal(): void {
+    this.showViewAllModal.set(false);
+  }
+
+  /** Edita una transacción desde el modal de ver todas */
+  onEditFromViewAll(transaccion: Transaccion): void {
+    this.closeViewAllModal();
+    setTimeout(() => this.openEditModal(transaccion), 100);
+  }
+
+  /** Elimina una transacción desde el modal de ver todas */
+  onDeleteFromViewAll(transaccion: Transaccion): void {
+    this.closeViewAllModal();
+    setTimeout(() => this.deleteTransaccion(transaccion), 100);
+  }
+
+  /** Actualiza el término de búsqueda */
+  onSearchChange(term: string): void {
+    this.searchTerm.set(term);
+  }
+
+  /** Actualiza el mes seleccionado */
+  onMonthChange(month: number | null): void {
+    this.selectedMonth.set(month);
+  }
+
+  /** Actualiza el año seleccionado */
+  onYearChange(year: number | null): void {
+    this.selectedYear.set(year);
+  }
+
+  /** Limpia todos los filtros */
+  clearFilters(): void {
+    this.searchTerm.set('');
+    this.selectedMonth.set(null);
+    this.selectedYear.set(null);
   }
 }

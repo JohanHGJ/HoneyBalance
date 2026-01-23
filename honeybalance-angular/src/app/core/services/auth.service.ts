@@ -1,9 +1,10 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { BehaviorSubject, Observable, throwError } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { TokenService } from './token.service';
+import { UserStorageService } from './user-storage.service';
 import {
   LoginRequest,
   LoginResponse,
@@ -41,7 +42,9 @@ export class AuthService {
     private http: HttpClient,
     private tokenService: TokenService,
     private router: Router,
-    private toast: ToastService
+    private toast: ToastService,
+    private userStorage: UserStorageService,
+    private injector: Injector,
   ) {
     // Inicializar BehaviorSubjects
     this.isAuthenticatedSubject = new BehaviorSubject<boolean>(this.tokenService.isTokenValid());
@@ -70,6 +73,9 @@ export class AuthService {
    * Login de usuario usando JWT backend
    */
   login(credentials: LoginRequest): Observable<LoginResponse> {
+    // Limpiar datos de guest antes del login
+    this.userStorage.clearGuestData();
+
     // Usar el endpoint JWT del backend directamente
     return this.http.post<LoginResponse>(`${this.API_URL}/login`, credentials).pipe(
       tap((response) => {
@@ -85,12 +91,20 @@ export class AuthService {
           user: response.usuario,
         });
 
+        // Migrar datos legacy si existen (solo primera vez)
+        if (this.userStorage.hasLegacyData()) {
+          this.userStorage.migrateFromLegacyKeys();
+        }
+
+        // Notificar a los servicios para recargar datos del usuario actual
+        this.notifyServicesToReload();
+
         // Mostrar toast visible al usuario
         this.toast.success(`Bienvenido, ${response.usuario.nombreCompleto}`, '¡Login exitoso!');
       }),
       catchError((error) => {
         return throwError(() => error);
-      })
+      }),
     );
   }
 
@@ -99,9 +113,8 @@ export class AuthService {
    */
   register(userData: RegisterRequest): Observable<any> {
     return this.http.post(`${this.API_URL}/register`, userData).pipe(
-      tap((response) => {
-      }),
-      catchError(this.handleError.bind(this))
+      tap((response) => {}),
+      catchError(this.handleError.bind(this)),
     );
   }
 
@@ -109,6 +122,9 @@ export class AuthService {
    * Logout
    */
   logout(): void {
+    // Limpiar servicios en memoria antes de eliminar el token
+    this.notifyServicesToClear();
+
     this.tokenService.removeToken();
     this.isAuthenticatedSubject.next(false);
     this.currentUserSubject.next(null);
@@ -120,13 +136,75 @@ export class AuthService {
   }
 
   /**
+   * Notifica a los servicios que deben recargar datos del usuario actual
+   * Usa inyección lazy para evitar dependencias circulares
+   */
+  private notifyServicesToReload(): void {
+    try {
+      // Importación lazy de servicios para evitar dependencias circulares
+      import('../../features/transacciones/services/transacciones.service').then((m) => {
+        const transaccionesService = this.injector.get(m.TransaccionesService);
+        transaccionesService.reloadForCurrentUser();
+      });
+
+      import('./templates-store.service').then((m) => {
+        const templatesStore = this.injector.get(m.TemplatesStoreService);
+        templatesStore.reloadForCurrentUser();
+      });
+
+      import('../../features/metas/services/metas.service').then((m) => {
+        const metasService = this.injector.get(m.MetasService);
+        metasService.reloadForCurrentUser();
+      });
+
+      // Recargar configuraciones del usuario
+      import('./configuraciones-usuario.service').then((m) => {
+        const configuracionesService = this.injector.get(m.ConfiguracionesUsuarioService);
+        configuracionesService.reloadForCurrentUser();
+      });
+    } catch (error) {
+      console.error('[AuthService] Error notificando recarga a servicios:', error);
+    }
+  }
+
+  /**
+   * Notifica a los servicios que deben limpiar datos en memoria
+   * Se ejecuta ANTES de eliminar el token para que puedan identificar al usuario
+   */
+  private notifyServicesToClear(): void {
+    try {
+      import('../../features/transacciones/services/transacciones.service').then((m) => {
+        const transaccionesService = this.injector.get(m.TransaccionesService);
+        transaccionesService.clear();
+      });
+
+      import('./templates-store.service').then((m) => {
+        const templatesStore = this.injector.get(m.TemplatesStoreService);
+        templatesStore.clear();
+      });
+
+      import('../../features/metas/services/metas.service').then((m) => {
+        const metasService = this.injector.get(m.MetasService);
+        metasService.clear();
+      });
+
+      // Limpiar configuraciones del usuario
+      import('./configuraciones-usuario.service').then((m) => {
+        const configuracionesService = this.injector.get(m.ConfiguracionesUsuarioService);
+        configuracionesService.clear();
+      });
+    } catch (error) {
+      console.error('[AuthService] Error limpiando servicios:', error);
+    }
+  }
+
+  /**
    * Cambiar contraseña del usuario actual
    */
   changePassword(request: ChangePasswordRequest): Observable<void> {
     return this.http.post<void>(`${this.API_URL}/cambiar-password`, request).pipe(
-      tap(() => {
-      }),
-      catchError(this.handleError.bind(this))
+      tap(() => {}),
+      catchError(this.handleError.bind(this)),
     );
   }
 
@@ -140,7 +218,7 @@ export class AuthService {
         this.tokenService.setToken(
           this.tokenService.getToken()!,
           localStorage.getItem('honeybalance_token_exp')!,
-          user
+          user,
         );
         this.currentUserSubject.next(user);
         this.stateSubject.next({
@@ -149,7 +227,7 @@ export class AuthService {
           user: user,
         });
       }),
-      catchError(this.handleError.bind(this))
+      catchError(this.handleError.bind(this)),
     );
   }
 
@@ -158,9 +236,8 @@ export class AuthService {
    */
   forgotPassword(email: string): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(`${this.API_URL}/forgot-password`, { email }).pipe(
-      tap((response) => {
-      }),
-      catchError(this.handleError.bind(this))
+      tap((response) => {}),
+      catchError(this.handleError.bind(this)),
     );
   }
 
@@ -169,9 +246,8 @@ export class AuthService {
    */
   resetPassword(request: ResetPasswordRequest): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(`${this.API_URL}/reset-password`, request).pipe(
-      tap((response) => {
-      }),
-      catchError(this.handleError.bind(this))
+      tap((response) => {}),
+      catchError(this.handleError.bind(this)),
     );
   }
 
@@ -240,7 +316,6 @@ export class AuthService {
       token: isValid ? token : null,
       user: isValid ? user : null,
     });
-
   }
 
   /**

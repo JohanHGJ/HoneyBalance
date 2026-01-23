@@ -8,12 +8,14 @@ import {
   AfterViewInit,
   OnDestroy,
   OnInit,
+  inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { Meta } from '../../models/meta.model';
 import { NumbersOnlyDirective } from '../../../../shared/directives/numbers-only.directive';
+import { UserPreferencesService } from '../../../../core/services/user-preferences.service';
 
 @Component({
   selector: 'app-manage-money-modal',
@@ -27,15 +29,17 @@ import { NumbersOnlyDirective } from '../../../../shared/directives/numbers-only
       state('out', style({ opacity: 0, transform: 'scale(0.92)' })),
       transition('void => in', [
         style({ opacity: 0, transform: 'scale(0.92)' }),
-        animate('400ms ease-in-out')
+        animate('400ms ease-in-out'),
       ]),
       transition('in => out', [
-        animate('400ms ease-in-out', style({ opacity: 0, transform: 'scale(0.92)' }))
-      ])
-    ])
+        animate('400ms ease-in-out', style({ opacity: 0, transform: 'scale(0.92)' })),
+      ]),
+    ]),
   ],
 })
 export class ManageMoneyModalComponent implements OnInit, AfterViewInit, OnDestroy {
+  private prefs = inject(UserPreferencesService);
+
   @Input({ required: true }) meta!: Meta;
   @Output() closed = new EventEmitter<void>();
   @Output() moneyAdded = new EventEmitter<number>();
@@ -130,22 +134,20 @@ export class ManageMoneyModalComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   formatCurrency(amount: number): string {
-    return new Intl.NumberFormat('es-CO', {
-      style: 'currency',
-      currency: 'COP',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
+    return this.prefs.formatCurrency(amount);
   }
 
   formatQuickAmount(amount: number): string {
+    const config = this.prefs.currencyConfig();
+    const symbol = config.symbol;
+
     if (amount >= 1000000) {
-      return `$${(amount / 1000000).toFixed(1)}M`;
+      return `${symbol}${(amount / 1000000).toFixed(1)}M`;
     }
     if (amount >= 1000) {
-      return `$${(amount / 1000).toFixed(amount % 1000 === 0 ? 0 : 1)}k`;
+      return `${symbol}${(amount / 1000).toFixed(amount % 1000 === 0 ? 0 : 1)}k`;
     }
-    return `$${amount}`;
+    return `${symbol}${amount}`;
   }
 
   incrementMonto(input: HTMLInputElement): void {

@@ -34,7 +34,7 @@
     <div class="relative p-8">
       <h2
         id="edit-meta-title"
-        class="text-xl font-bold mb-10 bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent"
+        class="text-lg font-semibold mb-8 bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent"
       >
         Editar Meta
       </h2>
@@ -58,10 +58,10 @@
             class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] placeholder-[#F9F9F9]/30 border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm"
           />
           @if (nombreInput.invalid && nombreInput.touched) {
-          <p class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1">
-            <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
-            El nombre debe tener al menos 3 caracteres
-          </p>
+            <p class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1">
+              <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
+              El nombre debe tener al menos 3 caracteres
+            </p>
           }
         </div>
 
@@ -71,24 +71,32 @@
             >Categoría</label
           >
           <div class="relative">
-            <span
-              class="absolute left-4 top-1/2 -translate-y-1/2 text-xl"
-              >{{ getSelectedCategoryIcon() }}</span
+            <svg
+              class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 z-10 pointer-events-none text-[#FFD8A9]"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              stroke-width="2"
             >
-            <select
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                [attr.d]="getSelectedCategoryIcon()"
+              ></path>
+            </svg>
+            <mat-select
               id="categoria"
-              name="categoria"
               [(ngModel)]="formData.categoria"
+              name="categoria"
               required
-              #categoriaInput="ngModel"
-              class="w-full px-4 py-3 pl-12 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm"
+              [panelClass]="'hb-select-panel'"
+              class="hb-select-trigger w-full pl-12"
+              disableRipple
             >
               @for (categoria of categorias; track categoria.id) {
-              <option [value]="categoria.id">
-                {{ categoria.nombre }}
-              </option>
+                <mat-option [value]="categoria.id">{{ categoria.nombre }}</mat-option>
               }
-            </select>
+            </mat-select>
           </div>
         </div>
 
@@ -136,19 +144,26 @@
             />
             <div class="hb-number-arrows">
               <button type="button" (click)="incrementMontoObjetivo(montoObjetivoEl)" tabindex="-1">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+                </svg>
               </button>
               <button type="button" (click)="decrementMontoObjetivo(montoObjetivoEl)" tabindex="-1">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
               </button>
             </div>
           </div>
           @if (montoObjetivoInput.invalid && montoObjetivoInput.touched) {
-          <p class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1">
-            <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
-            @if (formData.montoObjetivo < formData.montoActual) { El objetivo no puede ser menor al
-            monto actual } @else { Ingresa un monto objetivo válido }
-          </p>
+            <p class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1">
+              <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
+              @if (formData.montoObjetivo < formData.montoActual) {
+                El objetivo no puede ser menor al monto actual
+              } @else {
+                Ingresa un monto objetivo válido
+              }
+            </p>
           }
         </div>
 
@@ -168,10 +183,10 @@
             class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm"
           />
           @if (fechaObjetivoInput.invalid && fechaObjetivoInput.touched) {
-          <p class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1">
-            <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
-            Selecciona una fecha futura válida
-          </p>
+            <p class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1">
+              <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
+              Selecciona una fecha futura válida
+            </p>
           }
         </div>
 

@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { AppCurrencyPipe } from '../../../pipes';
 
 export interface Goal {
   id: number;
@@ -12,7 +13,7 @@ export interface Goal {
 @Component({
   selector: 'app-goal-item',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, AppCurrencyPipe],
   template: `
     <div class="goal-item">
       <div class="goal-header">
@@ -29,8 +30,8 @@ export interface Goal {
       </div>
 
       <div class="goal-amounts">
-        <span class="goal-current">{{ formatCurrency(goal().montoActual) }}</span>
-        <span class="goal-target">de {{ formatCurrency(goal().montoObjetivo) }}</span>
+        <span class="goal-current">{{ goal().montoActual | appCurrency }}</span>
+        <span class="goal-target">de {{ goal().montoObjetivo | appCurrency }}</span>
       </div>
     </div>
   `,
@@ -47,14 +48,5 @@ export class GoalItemComponent {
   getGradient(): string {
     const color = this.goal().color || '#FFD8A9';
     return `linear-gradient(to right, ${color}, ${color}CC)`;
-  }
-
-  formatCurrency(amount: number): string {
-    return new Intl.NumberFormat('es-CO', {
-      style: 'currency',
-      currency: 'COP',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
   }
 }

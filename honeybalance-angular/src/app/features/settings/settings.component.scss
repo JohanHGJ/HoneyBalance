@@ -3,12 +3,11 @@
 
 .dashboard-layout {
   min-height: 100vh;
-  background: 
+  background:
     radial-gradient(circle at 20% 30%, rgba(255, 216, 169, 0.03) 0%, transparent 50%),
     radial-gradient(circle at 80% 70%, rgba(235, 169, 78, 0.02) 0%, transparent 50%),
     linear-gradient(135deg, #000000 0%, #000000 50%, #000000 100%);
 }
-
 
 .dashboard-main {
   @apply transition-all duration-300 ease-in-out;
@@ -43,7 +42,10 @@
 // Sidebar de Configuración
 // ========================
 .settings-sidebar {
-  @apply w-64 bg-[#111111]/60 border-r border-[#FFD8A9]/10 p-4 flex-shrink-0;
+  @apply bg-[#111111]/60 border-r border-[#FFD8A9]/10 p-3 flex-shrink-0;
+  width: 28%;
+  max-width: 280px;
+  min-width: 220px;
 }
 
 .settings-nav {
@@ -51,7 +53,7 @@
 }
 
 .settings-nav-item {
-  @apply relative flex items-center gap-3 px-4 py-3 rounded-xl text-[#F9F9F9]/70 
+  @apply relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#F9F9F9]/70 
          transition-all duration-200 cursor-pointer text-left w-full
          hover:bg-[#FFD8A9]/10 hover:text-[#F9F9F9];
 
@@ -65,15 +67,15 @@
 }
 
 .nav-item-icon {
-  @apply w-5 h-5 flex items-center justify-center text-[#F9F9F9]/50 transition-colors;
+  @apply w-4 h-4 flex items-center justify-center text-[#F9F9F9]/50 transition-colors;
 
   svg {
-    @apply w-5 h-5;
+    @apply w-4 h-4;
   }
 }
 
 .nav-item-label {
-  @apply text-sm;
+  @apply text-[13px] leading-relaxed;
 }
 
 .nav-item-indicator {
@@ -86,10 +88,11 @@
 .settings-content {
   @apply flex-1 p-8 overflow-y-auto;
   background: #000000;
+  width: 72%;
 }
 
 .settings-section {
-  @apply max-w-3xl;
+  @apply max-w-4xl;
 }
 
 .section-header {
@@ -128,7 +131,7 @@
   &:hover {
     background: rgba(20, 20, 20, 0.7);
     border-color: rgba(255, 216, 169, 0.25);
-    box-shadow: 
+    box-shadow:
       0 0 20px rgba(255, 216, 169, 0.05),
       inset 0 1px 0 rgba(255, 216, 169, 0.1);
 
@@ -200,11 +203,11 @@
 }
 
 .form-grid {
-  @apply grid grid-cols-1 md:grid-cols-2 gap-4;
+  @apply grid grid-cols-1 md:grid-cols-2 gap-5;
 }
 
 .form-group {
-  @apply flex flex-col gap-1.5;
+  @apply flex flex-col gap-2;
 
   &.full-width {
     @apply md:col-span-2;
@@ -212,14 +215,13 @@
 }
 
 .form-label {
-  @apply text-xs font-medium text-[#FFD8A9];
+  @apply text-[13px] font-medium text-[#FFD8A9] leading-relaxed;
 }
 
 .form-input,
-.form-select,
 .form-textarea {
-  @apply w-full px-3 py-2.5 rounded-xl bg-[#1C1C1C]/70 border border-[#FFD8A9]/20 
-         text-[#F9F9F9] text-sm placeholder-[#F9F9F9]/30
+  @apply w-full px-4 py-3 rounded-xl bg-[#1C1C1C]/70 border border-[#FFD8A9]/20 
+         text-[#F9F9F9] text-[15px] placeholder-[#F9F9F9]/30 leading-relaxed
          focus:outline-none focus:ring-2 focus:ring-[#FFD8A9]/30 focus:border-[#FFD8A9]/40
          transition-all duration-200;
 
@@ -230,18 +232,6 @@
 
 .form-textarea {
   @apply resize-none;
-}
-
-.form-select {
-  @apply cursor-pointer appearance-none bg-no-repeat;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23FFD8A9'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
-  background-position: right 12px center;
-  background-size: 20px;
-  padding-right: 44px;
-
-  option {
-    @apply bg-[#1C1C1C] text-[#F9F9F9];
-  }
 }
 
 .form-hint {
@@ -314,7 +304,7 @@
   &:hover {
     background: rgba(20, 20, 20, 0.7);
     border-color: rgba(255, 216, 169, 0.25);
-    box-shadow: 
+    box-shadow:
       0 0 20px rgba(255, 216, 169, 0.05),
       inset 0 1px 0 rgba(255, 216, 169, 0.1);
     transform: translateX(4px);
@@ -326,7 +316,16 @@
 }
 
 .preference-info {
-  @apply flex items-center gap-3 flex-1;
+  @apply flex items-center gap-3;
+  flex: 0 0 60%;
+  max-width: 60%;
+}
+
+/* Estilo del mat-select dentro de preference-card */
+.preference-card .hb-select-trigger {
+  flex: 0 0 38%;
+  max-width: 38%;
+  min-width: 180px;
 }
 
 .preference-icon {
@@ -418,7 +417,7 @@
   &:hover {
     background: rgba(20, 20, 20, 0.7);
     border-color: rgba(255, 216, 169, 0.25);
-    box-shadow: 
+    box-shadow:
       0 0 20px rgba(255, 216, 169, 0.05),
       inset 0 1px 0 rgba(255, 216, 169, 0.1);
     transform: translateX(4px);
@@ -496,7 +495,7 @@
   &:hover {
     background: rgba(20, 20, 20, 0.7);
     border-color: rgba(255, 216, 169, 0.25);
-    box-shadow: 
+    box-shadow:
       0 0 20px rgba(255, 216, 169, 0.05),
       inset 0 1px 0 rgba(255, 216, 169, 0.1);
     transform: translateX(4px);
@@ -634,6 +633,37 @@
   }
 }
 
+// Indicador de conexión al backend
+.backend-warning {
+  @apply flex items-center gap-2 px-4 py-3 mb-6 rounded-xl;
+  background: rgba(235, 169, 78, 0.1);
+  border: 1px solid rgba(235, 169, 78, 0.3);
+  color: #eba94e;
+  font-size: 13px;
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+// Badge de pendiente
+.badge-pending {
+  @apply inline-block mt-1 px-2 py-0.5 text-xs rounded-full;
+  background: rgba(235, 169, 78, 0.15);
+  color: #eba94e;
+}
+
+// Botón warning (naranja)
+.btn-warning {
+  border-color: rgba(235, 169, 78, 0.4) !important;
+  color: #eba94e !important;
+
+  &:hover {
+    background: rgba(235, 169, 78, 0.1) !important;
+    border-color: #eba94e !important;
+  }
+}
+
 @media (max-width: 768px) {
   .dashboard-main {
     margin-left: 0;
@@ -651,8 +681,11 @@
     @apply flex-col items-start;
   }
 
-  .form-select {
+  /* mat-select en responsive */
+  .preference-card .hb-select-trigger {
     @apply w-full mt-3;
+    max-width: 100%;
+    flex: none;
   }
 
   .theme-selector {

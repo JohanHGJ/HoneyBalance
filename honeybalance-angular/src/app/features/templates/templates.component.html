@@ -6,358 +6,647 @@
     (onLogout)="onLogout()"
   ></app-dashboard-sidebar>
 
-  <div class="dashboard-main" [class.sidebar-collapsed]="sidebarCollapsed()">
+  <div class="dashboard-main" [class.sidebar-collapsed]="sidebarCollapsed()" @fadeInUp>
     <header class="dashboard-header">
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-[20px] font-normal text-[#FFD8A9]" style="font-family: 'Titulo'">Plantillas</h1>
-          <p class="text-[#FDFDFD]/70 text-xs mt-1 text-[14px]">Crea plantillas personalizadas y usa las plantillas iniciales</p>
+          <h1 class="text-[20px] font-normal text-[#FFD8A9]" style="font-family: 'Titulo'">
+            Plantillas
+          </h1>
+          <p class="text-[#FDFDFD]/70 text-xs mt-1 text-[14px]">
+            Crea plantillas personalizadas y usa las plantillas iniciales
+          </p>
         </div>
         @if (user()) {
-        <div
-          class="w-12 h-12 rounded-full bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] flex items-center justify-center border-2 border-[#FFD8A9]/30"
-        >
-          <span class="text-[#0F0F0F] font-bold text-lg">{{getInitials(user()!.nombreCompleto || user()!.email)}}</span>
-        </div>
+          <app-user-menu
+            [userName]="user()!.nombreCompleto || 'Usuario'"
+            [userEmail]="user()!.correo || user()!.email || ''"
+            [userAvatar]="userAvatar()"
+            [initials]="getInitials(user()!.nombreCompleto || user()!.email)"
+            (logout)="onLogout()"
+            (photoChanged)="onPhotoChanged($event)"
+          ></app-user-menu>
         }
       </div>
     </header>
     <div class="dashboard-content">
-  <!-- Header fuera del contenedor -->
-  <div class="flex items-center justify-between mb-6">
-    <div>
-      <h2 class="text-[#FFD8A9] text-base font-semibold">Plantillas Personalizadas</h2>
-    </div>
-    <button class="px-4 py-2 rounded-xl bg-[#FFD8A9]/10 text-[#FFD8A9] border border-[#FFD8A9]/20 hover:bg-[#FFD8A9]/20 hover:-translate-y-px active:translate-y-0 transition-all duration-200 text-sm flex items-center gap-2" (click)="openCreate()">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-      </svg>
-      Nueva plantilla
-    </button>
-  </div>
-
-  <section class="mb-6">
-    @if (customTemplates().length === 0) {
-      <div class="text-center py-16">
-        <div class="w-16 h-16 rounded-2xl mx-auto mb-4 bg-white/[0.03] border border-white/[0.05] flex items-center justify-center">
-          <svg class="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-          </svg>
+      <!-- Header fuera del contenedor -->
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-[#FFD8A9] text-base font-semibold">Plantillas Personalizadas</h2>
         </div>
-        <p class="text-gray-400 mb-4">No tienes plantillas personalizadas aún</p>
-        <button class="px-4 py-2 rounded-xl bg-[#FFD8A9]/10 text-[#FFD8A9] border border-[#FFD8A9]/20 hover:bg-[#FFD8A9]/20 hover:-translate-y-px active:translate-y-0 transition-all duration-200 text-sm" (click)="openCreate()">Crear primera plantilla</button>
+        <button
+          class="px-4 py-2 rounded-xl bg-[#FFD8A9]/10 text-[#FFD8A9] border border-[#FFD8A9]/20 hover:bg-[#FFD8A9]/20 hover:-translate-y-px active:translate-y-0 transition-all duration-200 text-sm flex items-center gap-2"
+          (click)="openCreate()"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 4v16m8-8H4"
+            ></path>
+          </svg>
+          Nueva plantilla
+        </button>
       </div>
-    } @else {
-      <div class="space-y-6">
-        @for (template of customTemplates(); track template.id) {
-          <div class="glass-effect rounded-2xl p-6" [id]="'template-' + template.id">
-            <div class="flex items-center justify-between mb-6">
-              <div class="flex-1">
-                <h3 class="text-white text-xl mb-1">{{ template.name }}</h3>
-                @if (template.description) {
-                  <p class="text-gray-400 text-sm mb-2">{{ template.description }}</p>
-                }
-                <p class="text-gray-500 text-sm">{{ template.fields.length }} {{ template.fields.length === 1 ? 'campo personalizado' : 'campos personalizados' }}</p>
-              </div>
-              <button class="w-10 h-10 rounded-xl border border-[#FFD8A9]/30 bg-[#FFD8A9]/10 text-[#FFD8A9] hover:bg-[#FFD8A9]/20 transition-all duration-200 flex items-center justify-center text-lg font-light" (click)="openUse(template)">
-                +
-              </button>
-            </div>
-            
-            @if (template.uses.length === 0) {
-              <div class="py-16 text-center mb-6">
-                <div class="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center" 
-                     [style.backgroundColor]="(template.color || '#FFD8A9') + '20'"
-                     [style.borderWidth]="'1px'"
-                     [style.borderStyle]="'solid'"
-                     [style.borderColor]="(template.color || '#FFD8A9') + '30'">
-                  <svg class="w-8 h-8" [style.color]="template.color || '#FFD8A9'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                  </svg>
-                </div>
-                <p class="text-gray-400 mb-4">No has usado esta plantilla aún</p>
-                <button class="px-4 py-2 rounded-xl border transition-all duration-200 text-sm"
-                        [style.backgroundColor]="(template.color || '#FFD8A9') + '10'"
-                        [style.borderColor]="(template.color || '#FFD8A9') + '30'"
-                        [style.color]="template.color || '#FFD8A9'"
-                        (click)="openUse(template)">
-                  Usar plantilla por primera vez
-                </button>
-              </div>
-            } @else {
-              <!-- Grid de usos (máximo 4 visibles) -->
-              <div class="grid grid-cols-2 gap-4 mb-6">
-                @for (use of getVisibleUses(template); track use.id) {
-                  <div class="bg-[#1a1a1a] rounded-2xl p-4 relative hover:bg-[#1a1a1a]/80 transition-all duration-200">
-                    <div class="flex items-start gap-3">
-                      <!-- Icono -->
-                      <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
-                           [style.backgroundColor]="(template.color || '#FFD8A9') + '20'"
-                           [style.borderWidth]="'1px'"
-                           [style.borderStyle]="'solid'"
-                           [style.borderColor]="(template.color || '#FFD8A9') + '30'">
-                        <svg class="w-6 h-6" [style.color]="template.color || '#FFD8A9'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                        </svg>
-                      </div>
 
-                      <!-- Contenido principal -->
-                      <div class="flex-1 min-w-0">
-                        <!-- Nombre -->
-                        <h4 class="text-white text-base font-medium mb-1 truncate">{{ use.data['Nombre'] || 'Sin nombre' }}</h4>
-                        
-                        <!-- Categoría -->
-                        <p class="text-gray-400 text-sm mb-2 truncate">{{ use.data['Categoría'] || 'Sin categoría' }}</p>
-                        
-                        <!-- Tipo (Ingreso/Gasto) -->
-                        @if (use.data['Tipo']) {
-                          <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium mb-2"
+      <section class="mb-6">
+        @if (customTemplates().length === 0) {
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                ></path>
+              </svg>
+            </div>
+            <!-- Título con tipografía consistente (sin fuente decorativa) -->
+            <h3 class="empty-state-title">No tienes plantillas personalizadas aún</h3>
+            <p class="empty-state-desc">Crea tu primera plantilla para organizar tus datos</p>
+            <button class="btn-crear-primera" (click)="openCreate()">
+              Crear primera plantilla
+            </button>
+          </div>
+        } @else {
+          <div class="space-y-6">
+            @for (template of customTemplates(); track template.id) {
+              <div class="glass-effect rounded-2xl p-6" [id]="'template-' + template.id">
+                <div class="flex items-center justify-between mb-6">
+                  <div class="flex-1">
+                    <h3 class="text-white text-base font-medium mb-1">{{ template.name }}</h3>
+                    @if (template.description) {
+                      <p class="text-gray-400 text-sm mb-2">{{ template.description }}</p>
+                    }
+                    <p class="text-gray-500 text-sm">
+                      {{ template.fields.length }}
+                      {{
+                        template.fields.length === 1
+                          ? 'campo personalizado'
+                          : 'campos personalizados'
+                      }}
+                    </p>
+                  </div>
+                  <button
+                    class="w-10 h-10 rounded-xl border border-[#FFD8A9]/30 bg-[#FFD8A9]/10 text-[#FFD8A9] hover:bg-[#FFD8A9]/20 transition-all duration-200 flex items-center justify-center text-lg font-light"
+                    (click)="openUse(template)"
+                  >
+                    +
+                  </button>
+                </div>
+
+                @if (template.uses.length === 0) {
+                  <div class="py-16 text-center mb-6">
+                    <div
+                      class="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center"
+                      [style.backgroundColor]="(template.color || '#FFD8A9') + '20'"
+                      [style.borderWidth]="'1px'"
+                      [style.borderStyle]="'solid'"
+                      [style.borderColor]="(template.color || '#FFD8A9') + '30'"
+                    >
+                      <svg
+                        class="w-8 h-8"
+                        [style.color]="template.color || '#FFD8A9'"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                        ></path>
+                      </svg>
+                    </div>
+                    <p class="text-gray-400 mb-4">No has usado esta plantilla aún</p>
+                    <button
+                      class="px-4 py-2 rounded-xl border transition-all duration-200 text-sm"
+                      [style.backgroundColor]="(template.color || '#FFD8A9') + '10'"
+                      [style.borderColor]="(template.color || '#FFD8A9') + '30'"
+                      [style.color]="template.color || '#FFD8A9'"
+                      (click)="openUse(template)"
+                    >
+                      Usar plantilla por primera vez
+                    </button>
+                  </div>
+                } @else {
+                  <!-- Grid de usos (máximo 4 visibles) -->
+                  <div class="grid grid-cols-2 gap-4 mb-6">
+                    @for (use of getVisibleUses(template); track use.id) {
+                      <div
+                        class="bg-[#1a1a1a] rounded-2xl p-4 relative hover:bg-[#1a1a1a]/80 transition-all duration-200"
+                      >
+                        <div class="flex items-start gap-3">
+                          <!-- Icono -->
+                          <div
+                            class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
+                            [style.backgroundColor]="(template.color || '#FFD8A9') + '20'"
+                            [style.borderWidth]="'1px'"
+                            [style.borderStyle]="'solid'"
+                            [style.borderColor]="(template.color || '#FFD8A9') + '30'"
+                          >
+                            <svg
+                              class="w-6 h-6"
+                              [style.color]="template.color || '#FFD8A9'"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                              ></path>
+                            </svg>
+                          </div>
+
+                          <!-- Contenido principal -->
+                          <div class="flex-1 min-w-0">
+                            <!-- Nombre -->
+                            <h4 class="text-white text-base font-medium mb-1 truncate">
+                              {{ use.data['Nombre'] || 'Sin nombre' }}
+                            </h4>
+
+                            <!-- Categoría -->
+                            <p class="text-gray-400 text-sm mb-2 truncate">
+                              {{ use.data['Categoría'] || 'Sin categoría' }}
+                            </p>
+
+                            <!-- Tipo (Ingreso/Gasto) -->
+                            @if (use.data['Tipo']) {
+                              <span
+                                class="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium mb-2"
                                 [class.bg-green-500/10]="use.data['Tipo'] === 'Ingreso'"
                                 [class.text-green-400]="use.data['Tipo'] === 'Ingreso'"
                                 [class.bg-red-500/10]="use.data['Tipo'] === 'Gasto'"
-                                [class.text-red-400]="use.data['Tipo'] === 'Gasto'">
-                            {{ use.data['Tipo'] }}
-                          </span>
-                        }
-                        
-                        <!-- Fecha -->
-                        <p class="text-gray-500 text-xs">{{ formatDate(use.createdAt) }}</p>
+                                [class.text-red-400]="use.data['Tipo'] === 'Gasto'"
+                              >
+                                {{ use.data['Tipo'] }}
+                              </span>
+                            }
+
+                            <!-- Fecha -->
+                            <p class="text-gray-500 text-xs">{{ formatDate(use.createdAt) }}</p>
+                          </div>
+                        </div>
+
+                        <!-- Botones de acción (esquina inferior derecha) -->
+                        <div class="absolute bottom-3 right-3 flex items-center gap-2">
+                          <button
+                            type="button"
+                            class="w-8 h-8 rounded-xl bg-white/5 text-gray-400 border border-white/10 hover:bg-white/10 hover:text-white transition-all duration-200 flex items-center justify-center"
+                            (click)="openViewUse(template, use)"
+                            title="Ver detalles"
+                          >
+                            <svg
+                              class="w-4 h-4"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                              ></path>
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                              ></path>
+                            </svg>
+                          </button>
+                          <button
+                            type="button"
+                            class="w-8 h-8 rounded-xl bg-[#FFD8A9]/10 text-[#FFD8A9] border border-[#FFD8A9]/20 hover:bg-[#FFD8A9]/20 transition-all duration-200 flex items-center justify-center"
+                            (click)="openEditUse(template, use)"
+                            title="Editar"
+                          >
+                            <svg
+                              class="w-4 h-4"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                              ></path>
+                            </svg>
+                          </button>
+                          <button
+                            type="button"
+                            class="w-8 h-8 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-all duration-200 flex items-center justify-center"
+                            (click)="deleteUse(template, use)"
+                            title="Eliminar"
+                          >
+                            <svg
+                              class="w-4 h-4"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                              ></path>
+                            </svg>
+                          </button>
+                        </div>
                       </div>
-                    </div>
-
-                    <!-- Botones de acción (esquina inferior derecha) -->
-                    <div class="absolute bottom-3 right-3 flex items-center gap-2">
-                      <button type="button"
-                              class="w-8 h-8 rounded-xl bg-white/5 text-gray-400 border border-white/10 hover:bg-white/10 hover:text-white transition-all duration-200 flex items-center justify-center"
-                              (click)="openViewUse(template, use)"
-                              title="Ver detalles">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                        </svg>
-                      </button>
-                      <button type="button"
-                              class="w-8 h-8 rounded-xl bg-[#FFD8A9]/10 text-[#FFD8A9] border border-[#FFD8A9]/20 hover:bg-[#FFD8A9]/20 transition-all duration-200 flex items-center justify-center"
-                              (click)="openEditUse(template, use)"
-                              title="Editar">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                        </svg>
-                      </button>
-                      <button type="button"
-                              class="w-8 h-8 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-all duration-200 flex items-center justify-center"
-                              (click)="deleteUse(template, use)"
-                              title="Eliminar">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                        </svg>
-                      </button>
-                    </div>
+                    }
                   </div>
+
+                  <!-- Botón "Ver todas las entradas" si hay más de 4 usos -->
+                  @if (template.uses.length > 4) {
+                    <button
+                      class="w-full py-3 rounded-xl bg-white/[0.02] border border-white/[0.05] hover:bg-white/[0.04] transition-all duration-200 text-gray-300 text-sm flex items-center justify-center gap-2 mb-6"
+                      (click)="openAllUses(template)"
+                    >
+                      Ver todas las entradas ({{ template.uses.length }})
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M9 5l7 7-7 7"
+                        ></path>
+                      </svg>
+                    </button>
+                  }
                 }
+
+                <div class="pt-4 border-t border-white/10 flex items-center justify-end gap-3">
+                  <button
+                    class="px-4 py-2 rounded-lg text-sm text-gray-300 hover:bg-white/5 transition-all duration-200 flex items-center gap-2"
+                    (click)="openEdit(template)"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                      ></path>
+                    </svg>
+                    Editar plantilla
+                  </button>
+                  <button
+                    class="px-4 py-2 rounded-lg text-sm text-red-400 hover:bg-red-500/10 transition-all duration-200 flex items-center gap-2"
+                    (click)="openDelete(template)"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                      ></path>
+                    </svg>
+                    Eliminar plantilla
+                  </button>
+                </div>
               </div>
-
-              <!-- Botón "Ver todas las entradas" si hay más de 4 usos -->
-              @if (template.uses.length > 4) {
-                <button class="w-full py-3 rounded-xl bg-white/[0.02] border border-white/[0.05] hover:bg-white/[0.04] transition-all duration-200 text-gray-300 text-sm flex items-center justify-center gap-2 mb-6"
-                        (click)="openAllUses(template)">
-                  Ver todas las entradas ({{ template.uses.length }})
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                  </svg>
-                </button>
-              }
             }
-
-            <div class="pt-4 border-t border-white/10 flex items-center justify-end gap-3">
-              <button class="px-4 py-2 rounded-lg text-sm text-gray-300 hover:bg-white/5 transition-all duration-200 flex items-center gap-2" (click)="openEdit(template)">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                </svg>
-                Editar plantilla
-              </button>
-              <button class="px-4 py-2 rounded-lg text-sm text-red-400 hover:bg-red-500/10 transition-all duration-200 flex items-center gap-2" (click)="openDelete(template)">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                </svg>
-                Eliminar plantilla
-              </button>
-            </div>
           </div>
         }
-      </div>
-    }
-    
-    @if (showCreate()) {
-      <app-create-custom-template-modal (close)="closeCreate()" (create)="handleCreate($event)"></app-create-custom-template-modal>
-    }
-  </section>
-  @if (showUse()) {
-    <app-use-custom-template-modal [template]="selectedTemplate()" (close)="closeUse()" (submit)="handleSubmitUse($event)"></app-use-custom-template-modal>
-  }
-  @if (initialMenuOpenId() !== null) {
-    <div class="fixed inset-0 z-40" (click)="closeInitialMenu()"></div>
-  }
 
-  @if (showAllUses()) {
-    <app-view-all-uses-modal [template]="selectedTemplate()" (close)="closeAllUses()" (editUse)="onEditUseFromList($event)" (deleteUse)="onDeleteUseFromList($event)" (viewUse)="onViewUseFromList($event)"></app-view-all-uses-modal>
-  }
+        @if (showCreate()) {
+          <app-create-custom-template-modal
+            (close)="closeCreate()"
+            (create)="handleCreate($event)"
+          ></app-create-custom-template-modal>
+        }
+      </section>
+      @if (showUse()) {
+        <app-use-custom-template-modal
+          [template]="selectedTemplate()"
+          (close)="closeUse()"
+          (submit)="handleSubmitUse($event)"
+        ></app-use-custom-template-modal>
+      }
+      @if (initialMenuOpenId() !== null) {
+        <div class="fixed inset-0 z-40" (click)="closeInitialMenu()"></div>
+      }
 
-  @if (showEdit()) {
-    <app-edit-custom-template-modal [template]="selectedTemplate()" (close)="closeEdit()" (submit)="submitEdit($event)" (updateMetadata)="updateMetadata($event)"></app-edit-custom-template-modal>
-  }
+      @if (showAllUses()) {
+        <app-view-all-uses-modal
+          [template]="selectedTemplate()"
+          (close)="closeAllUses()"
+          (editUse)="onEditUseFromList($event)"
+          (deleteUse)="onDeleteUseFromList($event)"
+          (viewUse)="onViewUseFromList($event)"
+        ></app-view-all-uses-modal>
+      }
 
-  @if (showDelete()) {
-    <app-delete-custom-template-modal [template]="selectedTemplate()" (close)="closeDelete()" (confirm)="confirmDelete()"></app-delete-custom-template-modal>
-  }
+      @if (showEdit()) {
+        <app-edit-custom-template-modal
+          [template]="selectedTemplate()"
+          (close)="closeEdit()"
+          (submit)="submitEdit($event)"
+          (updateMetadata)="updateMetadata($event)"
+        ></app-edit-custom-template-modal>
+      }
 
-  @if (showEditUse()) {
-    <app-edit-custom-template-use-modal [template]="selectedTemplate()" [use]="getSelectedUse()" (close)="closeEditUse()" (submit)="submitEditUse($event)"></app-edit-custom-template-use-modal>
-  }
+      @if (showDelete()) {
+        <app-delete-custom-template-modal
+          [template]="selectedTemplate()"
+          (close)="closeDelete()"
+          (confirm)="confirmDelete()"
+        ></app-delete-custom-template-modal>
+      }
 
-  @if (showViewUse()) {
-    <app-view-custom-template-use-modal [template]="selectedTemplate()" [use]="getSelectedUse()" (close)="closeViewUse()"></app-view-custom-template-use-modal>
-  }
+      @if (showEditUse()) {
+        <app-edit-custom-template-use-modal
+          [template]="selectedTemplate()"
+          [use]="getSelectedUse()"
+          (close)="closeEditUse()"
+          (submit)="submitEditUse($event)"
+        ></app-edit-custom-template-use-modal>
+      }
 
-  @if (showDeleteUse()) {
-    <app-delete-custom-template-use-modal [template]="selectedTemplate()" [use]="getSelectedUse()" (close)="closeDeleteUse()" (confirm)="confirmDeleteUse()"></app-delete-custom-template-use-modal>
-  }
+      @if (showViewUse()) {
+        <app-view-custom-template-use-modal
+          [template]="selectedTemplate()"
+          [use]="getSelectedUse()"
+          (close)="closeViewUse()"
+        ></app-view-custom-template-use-modal>
+      }
 
-  @if (showApplyChanges()) {
-    <app-apply-changes-to-uses-modal [template]="selectedTemplate()" (close)="closeApplyChanges()" (apply)="applyChangesToUses($event)"></app-apply-changes-to-uses-modal>
-  }
+      @if (showDeleteUse()) {
+        <app-delete-custom-template-use-modal
+          [template]="selectedTemplate()"
+          [use]="getSelectedUse()"
+          (close)="closeDeleteUse()"
+          (confirm)="confirmDeleteUse()"
+        ></app-delete-custom-template-use-modal>
+      }
 
-  <!-- ========================================
+      @if (showApplyChanges()) {
+        <app-apply-changes-to-uses-modal
+          [template]="selectedTemplate()"
+          (close)="closeApplyChanges()"
+          (apply)="applyChangesToUses($event)"
+        ></app-apply-changes-to-uses-modal>
+      }
+
+      <!-- ========================================
        SECCIÓN: PLANTILLAS INICIALES
        ======================================== -->
-  <div class="flex items-center justify-between mb-6 mt-12">
-    <div>
-      <h2 class="text-[#FFD8A9] text-xl mb-2">Plantillas Iniciales</h2>
-      <p class="text-gray-400 text-sm">Plantillas predefinidas listas para usar. Selecciona una para crear tu propia versión personalizada.</p>
-    </div>
-    <button class="px-4 py-2 rounded-xl bg-white/[0.02] border border-white/[0.05] hover:bg-white/[0.04] transition-all duration-200 text-gray-300 text-sm flex items-center gap-2"
-            (click)="openAllInitialTemplates()">
-      Ver todas
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-      </svg>
-    </button>
-  </div>
-
-  <section class="mb-6">
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      @for (t of initialTemplates(); track t.id) {
-        <div class="glass-effect rounded-2xl p-5 hover:border-[#FFD8A9]/20 transition-all duration-200 group cursor-pointer"
-             (click)="openViewInitial(t)">
-          <!-- Header con icono dinámico según tipo -->
-          <div class="flex items-start gap-4 mb-4">
-            <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
-                 [ngClass]="{
-                   'bg-red-500/10 border border-red-500/20': t.icon === 'Heart',
-                   'bg-purple-500/10 border border-purple-500/20': t.icon === 'Tv',
-                   'bg-orange-500/10 border border-orange-500/20': t.icon === 'TrendingDown',
-                   'bg-green-500/10 border border-green-500/20': t.icon === 'TrendingUp',
-                   'bg-yellow-500/10 border border-yellow-500/20': t.icon === 'DollarSign',
-                   'bg-blue-500/10 border border-blue-500/20': t.icon === 'Calendar',
-                   'bg-[#FFD8A9]/10 border border-[#FFD8A9]/20': !t.icon
-                 }">
-              <!-- Iconos específicos por tipo de plantilla -->
-              @switch (t.icon) {
-                @case ('Heart') {
-                  <!-- Citas médicas / Salud -->
-                  <svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
-                  </svg>
-                }
-                @case ('Tv') {
-                  <!-- Suscripciones digitales -->
-                  <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
-                  </svg>
-                }
-                @case ('TrendingDown') {
-                  <!-- Gastos -->
-                  <svg class="w-6 h-6 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path>
-                  </svg>
-                }
-                @case ('TrendingUp') {
-                  <!-- Ingresos -->
-                  <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
-                  </svg>
-                }
-                @case ('DollarSign') {
-                  <!-- Inversiones -->
-                  <svg class="w-6 h-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                  </svg>
-                }
-                @case ('Calendar') {
-                  <!-- Pagos recurrentes -->
-                  <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                  </svg>
-                }
-                @default {
-                  <svg class="w-6 h-6 text-[#FFD8A9]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                  </svg>
-                }
-              }
-            </div>
-            <div class="flex-1 min-w-0">
-              <h3 class="text-white text-base font-medium mb-1 truncate">{{ t.title }}</h3>
-              <span class="inline-block px-2 py-0.5 rounded-md text-xs bg-white/5 text-gray-400 border border-white/10">
-                {{ t.category }}
-              </span>
-            </div>
-          </div>
-          
-          <!-- Descripción con información útil -->
-          @if (t.description) {
-            <p class="text-gray-500 text-sm mb-4 line-clamp-2">{{ t.description }}</p>
-          }
-          
-          <!-- Footer con info y acciones -->
-          <div class="flex items-center justify-between pt-3 border-t border-white/5">
-            <div class="flex items-center gap-1.5 text-gray-500 text-xs">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
-              </svg>
-              <span>{{ t.fields?.length || 0 }} campos</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <button 
-                class="px-3 py-1.5 rounded-lg bg-white/5 text-gray-400 border border-white/10 hover:bg-white/10 hover:text-white transition-all duration-200 text-xs font-medium flex items-center gap-1.5"
-                (click)="openViewInitial(t); $event.stopPropagation()"
-                title="Ver detalles">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                </svg>
-                Ver detalles
-              </button>
-              <button 
-                class="px-3 py-1.5 rounded-lg bg-[#FFD8A9]/10 text-[#FFD8A9] border border-[#FFD8A9]/20 hover:bg-[#FFD8A9]/20 transition-all duration-200 text-xs font-medium flex items-center gap-1.5"
-                (click)="onUseInitial(t); $event.stopPropagation()">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                </svg>
-                Usar plantilla
-              </button>
-            </div>
-          </div>
+      <div class="flex items-center justify-between mb-6 mt-12">
+        <div>
+          <h2 class="text-[#FFD8A9] text-base font-semibold mb-2">Plantillas Iniciales</h2>
+          <p class="text-gray-400 text-sm">
+            Plantillas predefinidas listas para usar. Selecciona una para crear tu propia versión
+            personalizada.
+          </p>
         </div>
+        <button
+          class="px-4 py-2 rounded-xl bg-white/[0.02] border border-white/[0.05] hover:bg-white/[0.04] transition-all duration-200 text-gray-300 text-sm flex items-center gap-2"
+          (click)="openAllInitialTemplates()"
+        >
+          Ver todas
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 5l7 7-7 7"
+            ></path>
+          </svg>
+        </button>
+      </div>
+
+      <section class="mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          @for (t of initialTemplates(); track t.id) {
+            <div
+              class="glass-effect rounded-2xl p-5 hover:border-[#FFD8A9]/20 transition-all duration-200 group cursor-pointer"
+              (click)="openViewInitial(t)"
+            >
+              <!-- Header con icono dinámico según tipo -->
+              <div class="flex items-start gap-4 mb-4">
+                <div
+                  class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
+                  [ngClass]="{
+                    'bg-red-500/10 border border-red-500/20': t.icon === 'Heart',
+                    'bg-purple-500/10 border border-purple-500/20': t.icon === 'Tv',
+                    'bg-orange-500/10 border border-orange-500/20': t.icon === 'TrendingDown',
+                    'bg-green-500/10 border border-green-500/20': t.icon === 'TrendingUp',
+                    'bg-yellow-500/10 border border-yellow-500/20': t.icon === 'DollarSign',
+                    'bg-blue-500/10 border border-blue-500/20': t.icon === 'Calendar',
+                    'bg-[#FFD8A9]/10 border border-[#FFD8A9]/20': !t.icon,
+                  }"
+                >
+                  <!-- Iconos específicos por tipo de plantilla -->
+                  @switch (t.icon) {
+                    @case ('Heart') {
+                      <!-- Citas médicas / Salud -->
+                      <svg
+                        class="w-6 h-6 text-red-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                        ></path>
+                      </svg>
+                    }
+                    @case ('Tv') {
+                      <!-- Suscripciones digitales -->
+                      <svg
+                        class="w-6 h-6 text-purple-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                        ></path>
+                      </svg>
+                    }
+                    @case ('TrendingDown') {
+                      <!-- Gastos -->
+                      <svg
+                        class="w-6 h-6 text-orange-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"
+                        ></path>
+                      </svg>
+                    }
+                    @case ('TrendingUp') {
+                      <!-- Ingresos -->
+                      <svg
+                        class="w-6 h-6 text-green-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
+                        ></path>
+                      </svg>
+                    }
+                    @case ('DollarSign') {
+                      <!-- Inversiones -->
+                      <svg
+                        class="w-6 h-6 text-yellow-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                        ></path>
+                      </svg>
+                    }
+                    @case ('Calendar') {
+                      <!-- Pagos recurrentes -->
+                      <svg
+                        class="w-6 h-6 text-blue-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                        ></path>
+                      </svg>
+                    }
+                    @default {
+                      <svg
+                        class="w-6 h-6 text-[#FFD8A9]"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                        ></path>
+                      </svg>
+                    }
+                  }
+                </div>
+                <div class="flex-1 min-w-0">
+                  <h3 class="text-white text-base font-medium mb-1 truncate">{{ t.title }}</h3>
+                  <span
+                    class="inline-block px-2 py-0.5 rounded-md text-xs bg-white/5 text-gray-400 border border-white/10"
+                  >
+                    {{ t.category }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Descripción con información útil -->
+              @if (t.description) {
+                <p class="text-gray-500 text-sm mb-4 line-clamp-2">{{ t.description }}</p>
+              }
+
+              <!-- Footer con info y acciones -->
+              <div class="flex items-center justify-between pt-3 border-t border-white/5">
+                <div class="flex items-center gap-1.5 text-gray-500 text-xs">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M4 6h16M4 10h16M4 14h16M4 18h16"
+                    ></path>
+                  </svg>
+                  <span>{{ t.fields?.length || 0 }} campos</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button
+                    class="px-3 py-1.5 rounded-lg bg-white/5 text-gray-400 border border-white/10 hover:bg-white/10 hover:text-white transition-all duration-200 text-xs font-medium flex items-center gap-1.5"
+                    (click)="openViewInitial(t); $event.stopPropagation()"
+                    title="Ver detalles"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                      ></path>
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                      ></path>
+                    </svg>
+                    Ver detalles
+                  </button>
+                  <button
+                    class="px-3 py-1.5 rounded-lg bg-[#FFD8A9]/10 text-[#FFD8A9] border border-[#FFD8A9]/20 hover:bg-[#FFD8A9]/20 transition-all duration-200 text-xs font-medium flex items-center gap-1.5"
+                    (click)="onUseInitial(t); $event.stopPropagation()"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M12 4v16m8-8H4"
+                      ></path>
+                    </svg>
+                    Usar plantilla
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+      @if (showViewInitial()) {
+        <app-view-initial-template-modal
+          [template]="selectedInitial()"
+          (close)="closeViewInitial()"
+        ></app-view-initial-template-modal>
+      }
+      @if (showAllInitial()) {
+        <app-view-all-initial-templates-modal
+          (close)="closeAllInitialTemplates()"
+          (viewDetails)="onViewInitialFromList($event)"
+          (useInitial)="onUseInitial($event)"
+        ></app-view-all-initial-templates-modal>
       }
     </div>
-  </section>
-  @if (showViewInitial()) {
-    <app-view-initial-template-modal [template]="selectedInitial()" (close)="closeViewInitial()"></app-view-initial-template-modal>
-  }
-  @if (showAllInitial()) {
-    <app-view-all-initial-templates-modal (close)="closeAllInitialTemplates()" (viewDetails)="onViewInitialFromList($event)" (useInitial)="onUseInitial($event)"></app-view-all-initial-templates-modal>
-  }
-</div>
-</div>
+  </div>
 </div>

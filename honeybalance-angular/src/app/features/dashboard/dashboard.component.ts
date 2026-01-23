@@ -19,11 +19,15 @@ import {
   GoalItemComponent,
   Goal,
 } from '../../shared/components/dashboard/goal-item/goal-item.component';
+import { UserMenuComponent } from '../../shared/components/user-menu/user-menu.component';
 import { EstadisticasService } from '../../core/services/estadisticas.service';
 import { TransaccionesService } from '../transacciones/services/transacciones.service';
 import { MetasService } from '../metas/services/metas.service';
-import { formatCurrency } from '../../shared/utils/currency.utils';
+import { UserPreferencesService } from '../../core/services/user-preferences.service';
+import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
+import { ToastService } from '../../core/services/toast.service';
 import { NgApexchartsModule } from 'ng-apexcharts';
+import { MatSelectModule } from '@angular/material/select';
 import { fadeInUp, staggerFadeIn } from '../../shared/animations';
 import type {
   ApexAxisChartSeries,
@@ -64,7 +68,9 @@ type LineOptions = {
     StatsCardComponent,
     TransactionItemComponent,
     GoalItemComponent,
+    UserMenuComponent,
     NgApexchartsModule,
+    MatSelectModule,
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
@@ -76,9 +82,52 @@ export class DashboardComponent implements OnInit {
   private estadisticasService = inject(EstadisticasService);
   private transaccionesService = inject(TransaccionesService);
   private metasService = inject(MetasService);
+  private prefs = inject(UserPreferencesService);
+  private configService = inject(ConfiguracionesUsuarioService);
+  private toast = inject(ToastService);
 
   user = signal<User | null>(null);
   sidebarCollapsed = signal<boolean>(false);
+  userAvatar = signal<string | null>(null);
+
+  // =====================================
+  // FILTROS DE PERIODO
+  // =====================================
+  readonly months = [
+    { value: 0, label: 'Todos' },
+    { value: 1, label: 'Enero' },
+    { value: 2, label: 'Febrero' },
+    { value: 3, label: 'Marzo' },
+    { value: 4, label: 'Abril' },
+    { value: 5, label: 'Mayo' },
+    { value: 6, label: 'Junio' },
+    { value: 7, label: 'Julio' },
+    { value: 8, label: 'Agosto' },
+    { value: 9, label: 'Septiembre' },
+    { value: 10, label: 'Octubre' },
+    { value: 11, label: 'Noviembre' },
+    { value: 12, label: 'Diciembre' },
+  ];
+
+  selectedMonth = signal<number>(new Date().getMonth() + 1);
+  selectedYear = signal<number>(new Date().getFullYear());
+
+  /** Años disponibles basados en las transacciones */
+  availableYears = computed<number[]>(() => {
+    const transacciones = this.transaccionesService.transaccionesOrdenadas();
+    const years = new Set<number>();
+    const currentYear = new Date().getFullYear();
+    years.add(currentYear);
+
+    transacciones.forEach((t) => {
+      if (t.fecha) {
+        const year = new Date(t.fecha).getFullYear();
+        if (!isNaN(year)) years.add(year);
+      }
+    });
+
+    return Array.from(years).sort((a, b) => b - a);
+  });
 
   // Sidebar items - Menú de navegación lateral
   sidebarItems: SidebarItem[] = [
@@ -98,28 +147,50 @@ export class DashboardComponent implements OnInit {
   // DATOS REACTIVOS DESDE TransaccionesService
   // =====================================
 
-  /** Stats cards conectadas a datos reales del TransaccionesService */
+  /** Nombre de la moneda actual para mostrar en UI */
+  currencyName = computed(() => this.prefs.currencyName());
+
+  /** Stats cards conectadas a datos reales del TransaccionesService, filtradas por periodo */
   statsCards = computed<StatsCardData[]>(() => {
-    const balance = this.transaccionesService.balance();
-    const ingresos = this.transaccionesService.totalIngresos();
-    const gastos = this.transaccionesService.totalGastos();
+    const transacciones = this.transaccionesService.transaccionesOrdenadas();
+    const mes = this.selectedMonth();
+    const anio = this.selectedYear();
+    const moneda = this.prefs.currencyName();
+
+    // Filtrar transacciones por periodo seleccionado
+    const filtradas = transacciones.filter((t) => {
+      if (!t.fecha) return false;
+      const fecha = new Date(t.fecha);
+      const yearMatch = fecha.getFullYear() === anio;
+      const monthMatch = mes === 0 || fecha.getMonth() + 1 === mes;
+      return yearMatch && monthMatch;
+    });
+
+    // Calcular totales filtrados
+    const ingresos = filtradas
+      .filter((t) => t.tipo === 'ingreso')
+      .reduce((sum, t) => sum + (t.monto || 0), 0);
+    const gastos = filtradas
+      .filter((t) => t.tipo === 'gasto')
+      .reduce((sum, t) => sum + (t.monto || 0), 0);
+    const balance = ingresos - gastos;
 
     return [
       {
-        title: 'Ingresos Totales',
-        value: formatCurrency(ingresos),
+        title: `Ingresos (${moneda})`,
+        value: this.prefs.formatCurrency(ingresos),
         icon: 'trending-up',
         color: '#6B9B6E',
       },
       {
-        title: 'Gastos Totales',
-        value: formatCurrency(gastos),
+        title: `Gastos (${moneda})`,
+        value: this.prefs.formatCurrency(gastos),
         icon: 'trending-down',
         color: '#CC6B6B',
       },
       {
-        title: 'Balance Total',
-        value: formatCurrency(balance),
+        title: `Balance (${moneda})`,
+        value: this.prefs.formatCurrency(balance),
         icon: 'wallet',
         color: '#C4A574',
       },
@@ -168,6 +239,12 @@ export class DashboardComponent implements OnInit {
       },
     });
 
+    // Cargar avatar del usuario
+    const savedAvatar = this.configService.obtenerAvatar();
+    if (savedAvatar) {
+      this.userAvatar.set(savedAvatar);
+    }
+
     // Cargar datos del dashboard (gráficas)
     this.loadDashboardData();
   }
@@ -194,6 +271,12 @@ export class DashboardComponent implements OnInit {
   onLogout(): void {
     this.authService.logout();
     this.router.navigate(['/']);
+  }
+
+  onPhotoChanged(photoData: string): void {
+    this.userAvatar.set(photoData);
+    this.configService.guardarAvatar(photoData);
+    this.toast.success('Foto de perfil actualizada');
   }
 
   getInitials(name: string): string {
@@ -264,13 +347,13 @@ export class DashboardComponent implements OnInit {
         'Nov',
         'Dic',
       ],
-      axisBorder: { 
-        show: true, 
-        color: 'rgba(255,216,169,0.08)' 
+      axisBorder: {
+        show: true,
+        color: 'rgba(255,216,169,0.08)',
       },
-      axisTicks: { 
-        show: true, 
-        color: 'rgba(255,216,169,0.08)' 
+      axisTicks: {
+        show: true,
+        color: 'rgba(255,216,169,0.08)',
       },
       labels: {
         style: {
@@ -279,14 +362,14 @@ export class DashboardComponent implements OnInit {
         },
       },
     },
-    stroke: { 
-      curve: 'smooth', 
+    stroke: {
+      curve: 'smooth',
       width: 2.5,
     },
     dataLabels: { enabled: false },
-    legend: { 
-      position: 'top', 
-      labels: { 
+    legend: {
+      position: 'top',
+      labels: {
         colors: '#FFD8A9',
         useSeriesColors: false,
       },
@@ -305,14 +388,14 @@ export class DashboardComponent implements OnInit {
         left: 10,
       },
     },
-    markers: { 
+    markers: {
       size: 0,
       hover: {
         size: 6,
         sizeOffset: 3,
       },
     },
-    tooltip: { 
+    tooltip: {
       theme: 'dark',
       style: {
         fontSize: '12px',
@@ -321,12 +404,7 @@ export class DashboardComponent implements OnInit {
         show: true,
       },
       y: {
-        formatter: (val: number) =>
-          new Intl.NumberFormat('es-CO', {
-            style: 'currency',
-            currency: 'COP',
-            maximumFractionDigits: 0,
-          }).format(val),
+        formatter: (val: number) => this.prefs.formatCurrency(val),
       },
       marker: {
         show: true,
@@ -393,12 +471,12 @@ export class DashboardComponent implements OnInit {
             },
           },
           colors: ['#6B9B6E', '#CC6B6B'],
-          stroke: { 
-            curve: 'smooth', 
+          stroke: {
+            curve: 'smooth',
             width: 2.5,
           },
           dataLabels: { enabled: false },
-          markers: { 
+          markers: {
             size: 0,
             hover: {
               size: 6,
@@ -432,13 +510,13 @@ export class DashboardComponent implements OnInit {
               'Nov',
               'Dic',
             ],
-            axisBorder: { 
-              show: true, 
-              color: 'rgba(255,216,169,0.08)' 
+            axisBorder: {
+              show: true,
+              color: 'rgba(255,216,169,0.08)',
             },
-            axisTicks: { 
-              show: true, 
-              color: 'rgba(255,216,169,0.08)' 
+            axisTicks: {
+              show: true,
+              color: 'rgba(255,216,169,0.08)',
             },
             labels: {
               style: {
@@ -456,12 +534,7 @@ export class DashboardComponent implements OnInit {
               show: true,
             },
             y: {
-              formatter: (val: number) =>
-                new Intl.NumberFormat('es-CO', {
-                  style: 'currency',
-                  currency: 'COP',
-                  maximumFractionDigits: 0,
-                }).format(val),
+              formatter: (val: number) => this.prefs.formatCurrency(val),
             },
             marker: {
               show: true,
@@ -482,7 +555,7 @@ export class DashboardComponent implements OnInit {
           },
           legend: {
             position: 'top',
-            labels: { 
+            labels: {
               colors: '#FFD8A9',
               useSeriesColors: false,
             },

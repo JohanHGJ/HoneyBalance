@@ -1,18 +1,33 @@
 /**
  * @fileoverview Componente de Configuración
  * @description Panel de configuración completo con menú lateral
- * Incluye: Perfil, Preferencias, Notificaciones, Seguridad y Privacidad
+ *
+ * INTEGRACIÓN CON BACKEND:
+ * - Perfil: GET/PUT /api/ConfiguracionesUsuario/usuario/{id}
+ * - Preferencias: PUT /api/ConfiguracionesUsuario/{id}
+ * - Notificaciones: Solo localStorage (backend no soporta)
+ * - Seguridad: Informativo (usar /auth/cambiar-password)
+ * - Privacidad: DELETE /api/ConfiguracionesUsuario/{id} + localStorage
+ *
+ * @see ConfiguracionesUsuarioService para detalles de integración
  */
 
-import { Component, OnInit, inject, signal, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
+import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
+import { ToastService } from '../../core/services/toast.service';
+import { ConfiguracionLocal } from '../../core/models/configuracion-usuario.model';
 import {
   DashboardSidebarComponent,
   SidebarItem,
 } from '../../shared/components/dashboard/dashboard-sidebar/dashboard-sidebar.component';
+import { UserMenuComponent } from '../../shared/components/user-menu/user-menu.component';
+import { fadeInUp } from '../../shared/animations';
 
 // Interfaces para las secciones de configuración
 interface SettingsSection {
@@ -35,16 +50,26 @@ interface Theme {
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, DashboardSidebarComponent],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    DashboardSidebarComponent,
+    UserMenuComponent,
+    MatSelectModule,
+  ],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss',
+  animations: [fadeInUp],
 })
-export class SettingsComponent implements OnInit {
+export class SettingsComponent implements OnInit, OnDestroy {
   @ViewChild('avatarInput') avatarInput!: ElementRef<HTMLInputElement>;
 
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
   private router = inject(Router);
+  private configService = inject(ConfiguracionesUsuarioService);
+  private toast = inject(ToastService);
+  private destroy$ = new Subject<void>();
 
   user = signal<any>(null);
   // Estado del sidebar principal
@@ -58,9 +83,16 @@ export class SettingsComponent implements OnInit {
   userAvatar = signal<string | null>(null);
   userEmail = signal<string>('usuario@ejemplo.com');
 
-  // Toast de notificaciones
+  // Toast de notificaciones (interno del componente)
   showToast = signal<boolean>(false);
   toastMessage = signal<string>('');
+
+  // Estados de carga y conexión (desde el servicio)
+  loading = this.configService.loading;
+  backendDisponible = this.configService.backendDisponible;
+
+  // ID de configuración del backend (si existe)
+  private configId: number | null = null;
 
   // Sidebar items - Menú de navegación lateral (con settings activo)
   sidebarItems: SidebarItem[] = [
@@ -136,7 +168,6 @@ export class SettingsComponent implements OnInit {
   // Formulario de Perfil
   profileForm = this.fb.group({
     nombreCompleto: ['', [Validators.required, Validators.minLength(2)]],
-    username: [''],
     email: ['', [Validators.required, Validators.email]],
   });
 
@@ -159,11 +190,19 @@ export class SettingsComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadUserData();
-    this.loadSavedSettings();
+    // Primero cargar configuración local (siempre actualizada)
+    this.cargarConfiguracionLocal();
+    // Luego intentar sincronizar con backend (no sobrescribe si local es más reciente)
+    this.sincronizarConBackendSiNecesario();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   /**
-   * Carga los datos del usuario actual
+   * Carga los datos del usuario actual desde AuthService
    */
   private loadUserData(): void {
     const user = this.auth.getCurrentUser();
@@ -171,48 +210,119 @@ export class SettingsComponent implements OnInit {
       this.user.set(user);
       this.profileForm.patchValue({
         nombreCompleto: user.nombreCompleto || '',
-        email: user.correo || '',
+        email: user.correo || user.email || '',
       });
-      this.userEmail.set(user.correo || 'usuario@ejemplo.com');
-
-      // Cargar avatar guardado
-      const savedAvatar = localStorage.getItem('hb_user_avatar');
-      if (savedAvatar) {
-        this.userAvatar.set(savedAvatar);
-      }
+      this.userEmail.set(user.correo || user.email || 'usuario@ejemplo.com');
     }
   }
 
   /**
-   * Carga la configuración guardada desde localStorage
+   * Sincroniza con el backend solo para obtener el configId si no lo tenemos
+   * NO sobrescribe los valores del formulario (la configuración local es la fuente de verdad)
    */
-  private loadSavedSettings(): void {
-    // Cargar perfil
-    const savedProfile = localStorage.getItem('hb_profile');
-    if (savedProfile) {
-      try {
-        const profile = JSON.parse(savedProfile);
-        this.profileForm.patchValue(profile);
-      } catch {}
+  private sincronizarConBackendSiNecesario(): void {
+    this.configService
+      .obtenerConfiguracion()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (configBackend) => {
+          if (configBackend) {
+            // Solo guardar el ID para futuras actualizaciones
+            this.configId = configBackend.configuracionId || null;
+            console.log('[SettingsComponent] ✅ ConfigId obtenido del backend:', this.configId);
+          }
+        },
+        error: () => {
+          console.log('[SettingsComponent] ⚠️ Backend no disponible, usando solo local');
+        },
+      });
+
+    // Cargar avatar (siempre local - backend no soporta archivos)
+    const savedAvatar = this.configService.obtenerAvatar();
+    if (savedAvatar) {
+      this.userAvatar.set(savedAvatar);
     }
 
-    // Cargar preferencias
-    const savedPreferences = localStorage.getItem('hb_preferences');
-    if (savedPreferences) {
-      try {
-        const preferences = JSON.parse(savedPreferences);
-        this.preferencesForm.patchValue(preferences);
-      } catch {}
+    // Cargar notificaciones (siempre local - backend no soporta)
+    const notificaciones = this.configService.obtenerNotificaciones();
+    this.notificationsForm.patchValue(notificaciones);
+  }
+
+  /**
+   * @deprecated Use cargarConfiguracionLocal() + sincronizarConBackendSiNecesario() instead
+   * Carga la configuración completa (backend + local)
+   * ESTRATEGIA: Backend primero, fallback a localStorage
+   */
+  private cargarConfiguracionCompleta(): void {
+    // 1. Intentar cargar del backend
+    this.configService
+      .obtenerConfiguracion()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (configBackend) => {
+          if (configBackend) {
+            // Configuración encontrada en backend
+            this.configId = configBackend.configuracionId || null;
+            this.aplicarConfiguracionBackend(configBackend);
+          } else {
+            // No hay config en backend - usar local
+            this.cargarConfiguracionLocal();
+          }
+        },
+        error: () => {
+          // Error de red - usar local
+          this.cargarConfiguracionLocal();
+        },
+      });
+
+    // 2. Cargar avatar (siempre local - backend no soporta archivos)
+    const savedAvatar = this.configService.obtenerAvatar();
+    if (savedAvatar) {
+      this.userAvatar.set(savedAvatar);
     }
 
-    // Cargar notificaciones
-    const savedNotifications = localStorage.getItem('hb_notifications');
-    if (savedNotifications) {
-      try {
-        const notifications = JSON.parse(savedNotifications);
-        this.notificationsForm.patchValue(notifications);
-      } catch {}
+    // 3. Cargar notificaciones (siempre local - backend no soporta)
+    const notificaciones = this.configService.obtenerNotificaciones();
+    this.notificationsForm.patchValue(notificaciones);
+  }
+
+  /**
+   * Aplica la configuración obtenida del backend a los formularios
+   */
+  private aplicarConfiguracionBackend(config: any): void {
+    // Preferencias
+    this.preferencesForm.patchValue({
+      moneda: config.monedaPreferida || 'COP',
+      idioma: config.idioma || 'es',
+      tema: config.tema || 'dark',
+      formatoFecha: config.formatoFecha || 'DD/MM/YYYY',
+    });
+
+    console.log('[SettingsComponent] ✅ Configuración aplicada desde backend');
+  }
+
+  /**
+   * Carga la configuración guardada desde localStorage (fallback)
+   */
+  private cargarConfiguracionLocal(): void {
+    const configLocal = this.configService.obtenerConfiguracionCombinada();
+
+    // Aplicar preferencias
+    this.preferencesForm.patchValue({
+      moneda: configLocal.moneda,
+      idioma: configLocal.idioma,
+      tema: configLocal.tema,
+      formatoFecha: configLocal.formatoFecha,
+    });
+
+    // Aplicar perfil
+    if (configLocal.nombreCompleto) {
+      this.profileForm.patchValue({
+        nombreCompleto: configLocal.nombreCompleto,
+      });
     }
+
+    console.log('[SettingsComponent] 📂 Configuración cargada desde localStorage');
   }
 
   /**
@@ -244,20 +354,26 @@ export class SettingsComponent implements OnInit {
 
   /**
    * Maneja el cambio de avatar
+   * NOTA: Solo localStorage - backend no soporta upload de archivos
    */
   onAvatarChange(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files[0]) {
       const file = input.files[0];
-      const reader = new FileReader();
 
+      // Validar tamaño (máximo 500KB para localStorage)
+      if (file.size > 500 * 1024) {
+        this.toast.error('La imagen es muy grande. Máximo 500KB.');
+        return;
+      }
+
+      const reader = new FileReader();
       reader.onload = (e) => {
         const result = e.target?.result as string;
         this.userAvatar.set(result);
-        localStorage.setItem('hb_user_avatar', result);
+        this.configService.guardarAvatar(result);
         this.showNotification('Foto de perfil actualizada');
       };
-
       reader.readAsDataURL(file);
     }
   }
@@ -267,18 +383,34 @@ export class SettingsComponent implements OnInit {
    */
   removeAvatar(): void {
     this.userAvatar.set(null);
-    localStorage.removeItem('hb_user_avatar');
+    this.configService.eliminarAvatar();
     this.showNotification('Foto de perfil eliminada');
   }
 
   /**
    * Guarda los cambios del perfil
+   * ESTRATEGIA: Backend primero, fallback a localStorage
    */
   saveProfile(): void {
     if (this.profileForm.valid) {
-      localStorage.setItem('hb_profile', JSON.stringify(this.profileForm.value));
-      this.profileForm.markAsPristine();
-      this.showNotification('Perfil guardado correctamente');
+      const profileData = this.profileForm.value;
+
+      // Guardar en backend (si hay conexión)
+      this.configService
+        .guardarConfiguracion({
+          nombreCompleto: profileData.nombreCompleto || undefined,
+        })
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: () => {
+            this.profileForm.markAsPristine();
+            this.showNotification('Perfil guardado correctamente');
+          },
+          error: () => {
+            // El servicio ya guarda en localStorage como fallback
+            this.profileForm.markAsPristine();
+          },
+        });
     }
   }
 
@@ -292,11 +424,29 @@ export class SettingsComponent implements OnInit {
 
   /**
    * Guarda las preferencias
+   * ESTRATEGIA: Backend primero, fallback a localStorage
    */
   savePreferences(): void {
-    localStorage.setItem('hb_preferences', JSON.stringify(this.preferencesForm.value));
-    this.preferencesForm.markAsPristine();
-    this.showNotification('Preferencias guardadas correctamente');
+    const prefsData = this.preferencesForm.value;
+
+    this.configService
+      .guardarConfiguracion({
+        moneda: prefsData.moneda || 'COP',
+        idioma: prefsData.idioma || 'es',
+        tema: prefsData.tema || 'dark',
+        formatoFecha: prefsData.formatoFecha || 'DD/MM/YYYY',
+      })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.preferencesForm.markAsPristine();
+          this.showNotification('Preferencias guardadas correctamente');
+        },
+        error: () => {
+          // El servicio ya guarda en localStorage como fallback
+          this.preferencesForm.markAsPristine();
+        },
+      });
   }
 
   /**
@@ -314,39 +464,68 @@ export class SettingsComponent implements OnInit {
 
   /**
    * Guarda las notificaciones
+   * NOTA: Solo localStorage - backend no tiene soporte para notificaciones
    */
   saveNotifications(): void {
-    localStorage.setItem('hb_notifications', JSON.stringify(this.notificationsForm.value));
+    const notifData = this.notificationsForm.value as ConfiguracionLocal['notificaciones'];
+    this.configService.guardarNotificaciones(notifData);
     this.notificationsForm.markAsPristine();
     this.showNotification('Notificaciones actualizadas');
   }
 
   /**
    * Abre el modal de cambio de contraseña
+   * NOTA: Usa endpoint /auth/cambiar-password (no ConfiguracionesUsuario)
    */
   openChangePasswordModal(): void {
-    // TODO: Implementar modal de cambio de contraseña
-    this.showNotification('Función próximamente disponible');
+    // TODO: Implementar modal usando AuthService.changePassword()
+    this.toast.info('Función próximamente disponible', 'Cambio de contraseña');
   }
 
   /**
    * Configura la autenticación de dos factores
+   * NOTA: Backend no soporta 2FA actualmente
    */
   setup2FA(): void {
-    // TODO: Implementar 2FA
-    this.showNotification('Función próximamente disponible');
+    this.toast.info('Requiere configuración adicional en el servidor', '2FA no disponible');
   }
 
   /**
    * Elimina la cuenta del usuario
+   * NOTA: Elimina configuración del backend + datos locales
    */
   deleteAccount(): void {
     if (
       confirm('¿Estás seguro de que deseas eliminar tu cuenta? Esta acción no se puede deshacer.')
     ) {
-      // TODO: Implementar eliminación de cuenta
-      this.showNotification('Función próximamente disponible');
+      // Eliminar configuración del backend si existe
+      if (this.configId) {
+        this.configService
+          .eliminarConfiguracion(this.configId)
+          .pipe(takeUntil(this.destroy$))
+          .subscribe({
+            next: () => {
+              this.limpiarYCerrarSesion();
+            },
+            error: () => {
+              // Si falla el backend, al menos limpiar local
+              this.limpiarYCerrarSesion();
+            },
+          });
+      } else {
+        this.limpiarYCerrarSesion();
+      }
     }
+  }
+
+  /**
+   * Limpia datos locales y cierra sesión
+   */
+  private limpiarYCerrarSesion(): void {
+    this.configService.limpiarDatosLocales();
+    this.toast.success('Datos eliminados correctamente');
+    this.auth.logout();
+    this.router.navigate(['/']);
   }
 
   /**
@@ -354,10 +533,10 @@ export class SettingsComponent implements OnInit {
    */
   exportData(): void {
     const data = {
-      profile: this.profileForm.value,
-      preferences: this.preferencesForm.value,
-      notifications: this.notificationsForm.value,
-      exportDate: new Date().toISOString(),
+      ...this.configService.exportarDatos(),
+      perfil: this.profileForm.value,
+      preferencias: this.preferencesForm.value,
+      notificaciones: this.notificationsForm.value,
     };
 
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -372,15 +551,30 @@ export class SettingsComponent implements OnInit {
   }
 
   /**
-   * Muestra el historial de actividad
+   * Limpia solo las configuraciones locales (sin eliminar cuenta)
    */
-  viewActivityLog(): void {
-    // TODO: Implementar historial de actividad
-    this.showNotification('Función próximamente disponible');
+  clearLocalData(): void {
+    if (
+      confirm(
+        '¿Estás seguro de que deseas limpiar las configuraciones locales? Esto no afecta tus datos en el servidor.',
+      )
+    ) {
+      this.configService.limpiarDatosLocales();
+      this.cargarConfiguracionCompleta(); // Recargar desde backend si está disponible
+      this.showNotification('Configuraciones locales eliminadas');
+    }
   }
 
   /**
-   * Muestra una notificación toast
+   * Muestra el historial de actividad
+   * NOTA: Backend no tiene endpoint para esto
+   */
+  viewActivityLog(): void {
+    this.toast.info('Funcionalidad pendiente de implementación en el servidor', 'Historial');
+  }
+
+  /**
+   * Muestra una notificación toast (interno del componente)
    */
   private showNotification(message: string): void {
     this.toastMessage.set(message);
@@ -397,6 +591,12 @@ export class SettingsComponent implements OnInit {
 
   onSidebarToggle(collapsed: boolean): void {
     this.sidebarCollapsed.set(collapsed);
+  }
+
+  onPhotoChanged(photoData: string): void {
+    this.userAvatar.set(photoData);
+    this.configService.guardarAvatar(photoData);
+    this.showNotification('Foto de perfil actualizada');
   }
 
   onLogout(): void {

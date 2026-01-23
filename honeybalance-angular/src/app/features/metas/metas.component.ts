@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, HostListener } from '@angular/core';
+import { Component, OnInit, inject, signal, HostListener, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
@@ -6,12 +6,17 @@ import {
   DashboardSidebarComponent,
   SidebarItem,
 } from '../../shared/components/dashboard/dashboard-sidebar/dashboard-sidebar.component';
+import { UserMenuComponent } from '../../shared/components/user-menu/user-menu.component';
 import { MetasService } from './services/metas.service';
 import { Meta } from './models/meta.model';
 import { CreateMetaModalComponent } from './components/create-meta-modal/create-meta-modal.component';
 import { ManageMoneyModalComponent } from './components/manage-money-modal/manage-money-modal.component';
 import { EditMetaModalComponent } from './components/edit-meta-modal/edit-meta-modal.component';
 import { DeleteMetaModalComponent } from './components/delete-meta-modal/delete-meta-modal.component';
+import { UserPreferencesService } from '../../core/services/user-preferences.service';
+import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
+import { ToastService } from '../../core/services/toast.service';
+import { fadeInUp } from '../../shared/animations';
 
 @Component({
   selector: 'app-metas',
@@ -19,6 +24,7 @@ import { DeleteMetaModalComponent } from './components/delete-meta-modal/delete-
   imports: [
     CommonModule,
     DashboardSidebarComponent,
+    UserMenuComponent,
     CreateMetaModalComponent,
     ManageMoneyModalComponent,
     EditMetaModalComponent,
@@ -26,13 +32,18 @@ import { DeleteMetaModalComponent } from './components/delete-meta-modal/delete-
   ],
   templateUrl: './metas.component.html',
   styleUrl: './metas.component.scss',
+  animations: [fadeInUp],
 })
 export class MetasComponent implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
   private metasService = inject(MetasService);
+  private prefs = inject(UserPreferencesService);
+  private configService = inject(ConfiguracionesUsuarioService);
+  private toast = inject(ToastService);
 
   user = signal<any>(null);
+  userAvatar = signal<string | null>(null);
   sidebarCollapsed = signal<boolean>(false);
   showCreateModal = false;
   showManageMoneyModal = false;
@@ -61,6 +72,9 @@ export class MetasComponent implements OnInit {
   totalObjetivo = this.metasService.totalObjetivo;
   progresoGeneral = this.metasService.progresoGeneral;
 
+  // Nombre de la moneda para mostrar en UI
+  currencyName = computed(() => this.prefs.currencyName());
+
   ngOnInit(): void {
     // Verificar autenticación
     this.authService.getUser().subscribe({
@@ -75,6 +89,18 @@ export class MetasComponent implements OnInit {
         this.router.navigate(['/']);
       },
     });
+
+    // Cargar avatar del usuario
+    const savedAvatar = this.configService.obtenerAvatar();
+    if (savedAvatar) {
+      this.userAvatar.set(savedAvatar);
+    }
+  }
+
+  onPhotoChanged(photoData: string): void {
+    this.userAvatar.set(photoData);
+    this.configService.guardarAvatar(photoData);
+    this.toast.success('Foto de perfil actualizada');
   }
 
   // Cerrar menú al hacer clic fuera
@@ -132,7 +158,7 @@ export class MetasComponent implements OnInit {
   onMoneyAdded(amount: number): void {
     if (this.selectedMeta) {
       const newAmount = this.selectedMeta.montoActual + amount;
-      this.metasService.updateMeta(this.selectedMeta.id, { montoActual: newAmount });
+      this.metasService.actualizarMonto(this.selectedMeta.id, newAmount).subscribe();
       console.log('Dinero agregado:', amount);
     }
   }
@@ -140,7 +166,7 @@ export class MetasComponent implements OnInit {
   onMoneyWithdrawn(amount: number): void {
     if (this.selectedMeta) {
       const newAmount = Math.max(this.selectedMeta.montoActual - amount, 0);
-      this.metasService.updateMeta(this.selectedMeta.id, { montoActual: newAmount });
+      this.metasService.actualizarMonto(this.selectedMeta.id, newAmount).subscribe();
       console.log('Dinero retirado:', amount);
     }
   }
@@ -159,7 +185,7 @@ export class MetasComponent implements OnInit {
 
   onMetaUpdated(updatedData: Partial<Meta>): void {
     if (this.selectedMeta) {
-      this.metasService.updateMeta(this.selectedMeta.id, updatedData);
+      this.metasService.updateMeta(this.selectedMeta.id, updatedData).subscribe();
       console.log('Meta actualizada:', updatedData);
     }
   }
@@ -181,7 +207,7 @@ export class MetasComponent implements OnInit {
 
   onDeleteConfirmed(): void {
     if (this.selectedMeta) {
-      this.metasService.deleteMeta(this.selectedMeta.id);
+      this.metasService.deleteMeta(this.selectedMeta.id).subscribe();
       this.closeDeleteModal();
     }
   }
@@ -199,11 +225,6 @@ export class MetasComponent implements OnInit {
   }
 
   formatCurrency(amount: number): string {
-    return new Intl.NumberFormat('es-CO', {
-      style: 'currency',
-      currency: 'COP',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
+    return this.prefs.formatCurrency(amount);
   }
 }

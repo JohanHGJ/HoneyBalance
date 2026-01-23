@@ -130,8 +130,7 @@
   font-weight: 500;
 }
 
-.field input,
-.field select {
+.field input {
   width: 100%;
   padding: 12px 16px;
   border-radius: 12px;
@@ -143,31 +142,30 @@
   backdrop-filter: blur(4px);
 }
 
+/* Select usa clase global .ui-select desde styles.scss */
+
 .field input::placeholder {
   color: rgba(249, 249, 249, 0.3);
 }
 
-.field input:focus,
-.field select:focus {
+.field input:focus {
   outline: none;
   border-color: rgba(255, 216, 169, 0.6);
   box-shadow: 0 0 0 3px rgba(255, 216, 169, 0.2);
 }
 
 // Estado de error en inputs
-.field input.input-error,
-.field select.input-error {
-  border-color: #EBA94E;
+.field input.input-error {
+  border-color: #eba94e;
 }
 
-.field input.input-error:focus,
-.field select.input-error:focus {
+.field input.input-error:focus {
   box-shadow: 0 0 0 3px rgba(235, 169, 78, 0.15);
 }
 
 // Texto de error
 .error-text {
-  color: #EBA94E;
+  color: #eba94e;
   font-size: 12px;
   margin-top: 6px;
   display: flex;
@@ -180,7 +178,7 @@
     width: 4px;
     height: 4px;
     border-radius: 50%;
-    background-color: #EBA94E;
+    background-color: #eba94e;
   }
 }
 
@@ -236,47 +234,32 @@
     color: rgba(255, 255, 255, 0.8);
   }
 
-  // Estado activo - Ingreso
+  // Estado activo - Ingreso (verde pastel)
   &.active.ingreso {
-    background: rgba(155, 135, 245, 0.1);
-    border-color: #9b87f5;
-    color: #9b87f5;
-    box-shadow: 0 0 0 3px rgba(155, 135, 245, 0.15);
+    background: rgba(107, 155, 110, 0.15);
+    border-color: #6b9b6e;
+    color: #6b9b6e;
+    box-shadow: 0 0 0 3px rgba(107, 155, 110, 0.15);
 
     svg {
-      color: #9b87f5;
+      color: #6b9b6e;
     }
   }
 
-  // Estado activo - Gasto
+  // Estado activo - Gasto (rojo pastel)
   &.active.gasto {
-    background: rgba(155, 135, 245, 0.1);
-    border-color: #9b87f5;
-    color: #9b87f5;
-    box-shadow: 0 0 0 3px rgba(155, 135, 245, 0.15);
+    background: rgba(204, 107, 107, 0.15);
+    border-color: #cc6b6b;
+    color: #cc6b6b;
+    box-shadow: 0 0 0 3px rgba(204, 107, 107, 0.15);
 
     svg {
-      color: #9b87f5;
+      color: #cc6b6b;
     }
   }
 }
 
-// Estilos del select
-.field select {
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='rgba(249,249,249,0.3)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 12px center;
-  padding-right: 40px;
-  cursor: pointer;
-}
-
-.field select option {
-  background-color: #0f0f0f;
-  color: #f9f9f9;
-}
+/* Select usa clase global .ui-select */
 
 // Estilos del input date
 .field input[type='date'] {

@@ -16,7 +16,12 @@
   max-height: min(90vh, 700px);
   display: flex;
   flex-direction: column;
-  background: linear-gradient(135deg, rgba(15, 15, 15, 0.95) 0%, rgba(28, 28, 28, 0.9) 50%, rgba(15, 15, 15, 0.95) 100%);
+  background: linear-gradient(
+    135deg,
+    rgba(15, 15, 15, 0.95) 0%,
+    rgba(28, 28, 28, 0.9) 50%,
+    rgba(15, 15, 15, 0.95) 100%
+  );
   backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 216, 169, 0.2);
   border-radius: 16px;
@@ -63,7 +68,7 @@
 .modal-title-gradient {
   font-weight: 700;
   font-size: 18px;
-  background: linear-gradient(to right, #FFD8A9, #EBA94E);
+  background: linear-gradient(to right, #ffd8a9, #eba94e);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -93,7 +98,7 @@
 
   &:hover {
     background: rgba(15, 15, 15, 0.7);
-    color: #FFD8A9;
+    color: #ffd8a9;
   }
 }
 
@@ -118,8 +123,7 @@
   font-weight: 500;
 }
 
-.field input,
-.field select {
+.field input {
   width: 100%;
   padding: 12px 16px;
   border-radius: 12px;
@@ -131,24 +135,23 @@
   backdrop-filter: blur(4px);
 }
 
+/* Select usa clase global .ui-select desde styles.scss */
+
 .field input::placeholder {
   color: rgba(249, 249, 249, 0.3);
 }
 
-.field input:focus,
-.field select:focus {
+.field input:focus {
   outline: none;
   border-color: rgba(255, 216, 169, 0.6);
   box-shadow: 0 0 0 3px rgba(255, 216, 169, 0.2);
 }
 
-.field input.input-error,
-.field select.input-error {
+.field input.input-error {
   border-color: #ef4444;
 }
 
-.field input.input-error:focus,
-.field select.input-error:focus {
+.field input.input-error:focus {
   box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
 }
 
@@ -176,22 +179,7 @@
   padding-left: 28px;
 }
 
-/* Select styling */
-.field select {
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='rgba(249,249,249,0.3)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 12px center;
-  padding-right: 40px;
-  cursor: pointer;
-}
-
-.field select option {
-  background-color: #0f0f0f;
-  color: #f9f9f9;
-}
+/* Select usa clase global .ui-select */
 
 /* Date input styling */
 .field input[type='date'] {
@@ -238,9 +226,9 @@
 .btn-primary {
   padding: 12px 24px;
   border-radius: 12px;
-  background: linear-gradient(to right, #FFD8A9, #EBA94E);
+  background: linear-gradient(to right, #ffd8a9, #eba94e);
   border: none;
-  color: #0F0F0F;
+  color: #0f0f0f;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -276,5 +264,25 @@
   .btn-primary,
   .btn-secondary {
     width: 100%;
+  }
+}
+
+/* Selector visual de categorías */
+.categoria-btn {
+  cursor: pointer;
+  min-height: 70px;
+
+  &:hover:not(.selected) {
+    background: rgba(255, 216, 169, 0.05);
+    border-color: rgba(255, 216, 169, 0.4);
+    transform: translateY(-1px);
+  }
+
+  &.selected {
+    box-shadow: 0 0 12px rgba(255, 216, 169, 0.15);
+  }
+
+  &:active {
+    transform: scale(0.98);
   }
 }

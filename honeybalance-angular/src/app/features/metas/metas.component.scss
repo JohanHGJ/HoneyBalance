@@ -2,7 +2,7 @@
 
 .dashboard-layout {
   min-height: 100vh;
-  background: 
+  background:
     radial-gradient(circle at 20% 30%, rgba(255, 216, 169, 0.03) 0%, transparent 50%),
     radial-gradient(circle at 80% 70%, rgba(235, 169, 78, 0.02) 0%, transparent 50%),
     linear-gradient(135deg, #000000 0%, #000000 50%, #000000 100%);
@@ -39,7 +39,7 @@
   border: 1px solid rgba(255, 216, 169, 0.12);
   border-radius: 16px;
   padding: 24px;
-  box-shadow: 
+  box-shadow:
     0 4px 24px rgba(0, 0, 0, 0.6),
     inset 0 1px 0 rgba(255, 216, 169, 0.05);
   position: relative;
@@ -175,20 +175,40 @@
 // Estado vacío
 .empty-state {
   text-align: center;
-  padding: 48px 24px;
+  padding: var(--space-2xl) var(--space-lg); /* espaciado consistente con variables globales */
+  max-width: 400px;
+  margin: 0 auto;
 }
 
 .empty-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 80px;
-  height: 80px;
-  margin: 0 auto 16px;
+  width: 72px; /* tamaño reducido para mejor proporción */
+  height: 72px;
+  margin: 0 auto var(--space-md); /* espaciado con variable global */
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.05);
   color: rgba(249, 249, 249, 0.3);
+}
+
+/* Título del estado vacío - tipografía controlada */
+.empty-state-title {
+  color: #f9f9f9;
+  font-size: var(--text-base); /* 16px - tamaño controlado */
+  font-weight: normal;
+  font-family: 'Titulo'; /* Sublime-Regular */
+  margin-bottom: var(--space-sm);
+  line-height: 1.4;
+}
+
+/* Descripción del estado vacío */
+.empty-state-desc {
+  color: rgba(249, 249, 249, 0.5);
+  font-size: var(--text-sm); /* 14px */
+  line-height: 1.5;
+  margin-bottom: var(--space-lg);
 }
 
 .btn-crear-primera {
@@ -238,7 +258,7 @@
   &:hover {
     background: rgba(20, 20, 20, 0.7);
     border-color: rgba(255, 216, 169, 0.25);
-    box-shadow: 
+    box-shadow:
       0 0 20px rgba(255, 216, 169, 0.05),
       inset 0 1px 0 rgba(255, 216, 169, 0.1);
     transform: translateX(4px);

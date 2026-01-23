@@ -1,7 +1,8 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { Meta } from '../../models/meta.model';
+import { UserPreferencesService } from '../../../../core/services/user-preferences.service';
 
 @Component({
   selector: 'app-delete-meta-modal',
@@ -13,12 +14,12 @@ import { Meta } from '../../models/meta.model';
       state('out', style({ opacity: 0, transform: 'scale(0.92)' })),
       transition('void => in', [
         style({ opacity: 0, transform: 'scale(0.92)' }),
-        animate('400ms ease-in-out')
+        animate('400ms ease-in-out'),
       ]),
       transition('in => out', [
-        animate('400ms ease-in-out', style({ opacity: 0, transform: 'scale(0.92)' }))
-      ])
-    ])
+        animate('400ms ease-in-out', style({ opacity: 0, transform: 'scale(0.92)' })),
+      ]),
+    ]),
   ],
   template: `
     <div
@@ -45,12 +46,7 @@ import { Meta } from '../../models/meta.model';
           aria-label="Cerrar"
           class="absolute top-2 right-2 w-7 h-7 rounded-lg text-[#F9F9F9]/70 hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center z-10"
         >
-          <svg
-            class="w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -88,26 +84,18 @@ import { Meta } from '../../models/meta.model';
           >
             Eliminar Meta
           </h2>
-          <p class="text-[#F9F9F9]/60 mb-6 text-sm text-center">
-            Esta acción no se puede deshacer
-          </p>
+          <p class="text-[#F9F9F9]/60 mb-6 text-sm text-center">Esta acción no se puede deshacer</p>
 
           <!-- Meta Info -->
-          <div
-            class="bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 rounded-xl p-4 mb-6"
-          >
+          <div class="bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 rounded-xl p-4 mb-6">
             <div class="space-y-2">
               <div class="flex justify-between items-start">
                 <span class="text-[#F9F9F9]/60 text-sm">Nombre:</span>
-                <span class="text-[#F9F9F9] font-semibold text-right">{{
-                  meta().nombre
-                }}</span>
+                <span class="text-[#F9F9F9] font-semibold text-right">{{ meta().nombre }}</span>
               </div>
               <div class="flex justify-between items-start">
                 <span class="text-[#F9F9F9]/60 text-sm">Monto Actual:</span>
-                <span class="text-[#FFD8A9] text-sm">{{
-                  formatCurrency(meta().montoActual)
-                }}</span>
+                <span class="text-[#FFD8A9] text-sm">{{ formatCurrency(meta().montoActual) }}</span>
               </div>
               <div class="flex justify-between items-start">
                 <span class="text-[#F9F9F9]/60 text-sm">Monto Objetivo:</span>
@@ -118,7 +106,7 @@ import { Meta } from '../../models/meta.model';
               <div class="flex justify-between items-start">
                 <span class="text-[#F9F9F9]/60 text-sm">Progreso:</span>
                 <span class="text-[#FFD8A9] font-semibold"
-                  >{{ getProgreso() | number : '1.0-0' }}%</span
+                  >{{ getProgreso() | number: '1.0-0' }}%</span
                 >
               </div>
             </div>
@@ -147,6 +135,8 @@ import { Meta } from '../../models/meta.model';
   `,
 })
 export class DeleteMetaModalComponent {
+  private prefs = inject(UserPreferencesService);
+
   meta = input.required<Meta>();
   closed = output<void>();
   confirmed = output<void>();
@@ -159,12 +149,7 @@ export class DeleteMetaModalComponent {
   }
 
   formatCurrency(amount: number): string {
-    return new Intl.NumberFormat('es-CO', {
-      style: 'currency',
-      currency: 'COP',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
+    return this.prefs.formatCurrency(amount);
   }
 
   closeModal(): void {

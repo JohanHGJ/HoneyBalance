@@ -107,7 +107,7 @@
 }
 
 body {
-  font-family: 'Titulo';
+  font-family: 'Titulo'; /* Sublime-Regular */
   background-color: var(--background);
   color: var(--foreground);
   -webkit-font-smoothing: antialiased;
@@ -123,7 +123,7 @@ html {
 
 /* ===== TIPOGRAFÍA ===== */
 h1 {
-  font-family: 'letra';
+  font-family: 'Titulo'; /* Sublime-Regular */
   font-size: var(--text-4xl);
   font-weight: 700;
   line-height: 1.2;
@@ -131,7 +131,7 @@ h1 {
 }
 
 h2 {
-  font-family: 'letra';
+  font-family: 'Titulo'; /* Sublime-Regular */
   font-size: var(--text-3xl);
   font-weight: 600;
   line-height: 1.25;
@@ -139,7 +139,7 @@ h2 {
 }
 
 h3 {
-  font-family: 'sub';
+  font-family: 'Titulo'; /* Sublime-Regular */
   font-size: var(--text-xl);
   font-weight: 500;
   line-height: 1.35;
@@ -177,47 +177,76 @@ p {
 
 /* ===== UTILITIES ===== */
 
-/* ===== FORM CONTROLS TWEAKS ===== */
-/* Color de las opciones del select del modal de reportes */
-.hb-report-select option {
-  color: #f9f9f9cc; /* mantener color de la letra */
-  background-color: #000000 !important; /* todo el fondo en negro */
-  border-color: #000000 !important;
-  outline-color: #000000 !important;
-  box-shadow: none !important;
-}
+/* ===== CLASE GLOBAL UNIFICADA PARA SELECTS (.ui-select) ===== */
+/* Estilo consistente para todos los selects/dropdowns del proyecto */
+/* Basado en el diseño del modal de reportes - Fase C */
+.ui-select {
+  width: 100%;
+  padding: 12px 40px 12px 16px; /* espacio extra a la derecha para flecha */
+  border-radius: 12px;
+  background: #0f0f0f; /* Fondo sólido negro como el mat-select */
+  border: 1px solid rgba(255, 216, 169, 0.2);
+  color: #f9f9f9;
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: all 0.2s ease;
 
-/* Estados de las opciones: también en negro */
-.hb-report-select option:hover,
-.hb-report-select option:focus,
-.hb-report-select option:checked {
-  background-color: #000000 !important;
-}
-
-/* Flecha del select: mismo color que el placeholder */
-.hb-report-select {
+  /* Ocultar flecha nativa y usar SVG personalizado */
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
-  padding-right: 2.5rem; /* espacio para la flecha */
   background-repeat: no-repeat;
-  background-position: right 0.75rem center;
-  background-size: 14px 14px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='rgba(249,249,249,0.3)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-size: 16px 16px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23FFD8A9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
 }
 
-/* Ocultar flecha nativa en IE/Edge clásico */
-.hb-report-select::-ms-expand {
+/* Estados hover y focus del select unificado */
+.ui-select:hover {
+  border-color: rgba(255, 216, 169, 0.4);
+  background-color: #141414;
+}
+
+.ui-select:focus,
+.ui-select:focus-visible {
+  outline: none;
+  border-color: rgba(255, 216, 169, 0.6);
+  box-shadow: 0 0 0 3px rgba(255, 216, 169, 0.15);
+  background-color: #0f0f0f;
+}
+
+/* Ocultar flecha nativa en IE/Edge */
+.ui-select::-ms-expand {
   display: none;
 }
 
-/* Evitar parpadeo de color al abrir el select (forzar fondo negro) */
-.hb-report-select,
-.hb-report-select:focus,
-.hb-report-select:focus-visible,
-.hb-report-select:active {
-  background-color: rgba(15, 15, 15, 0.5) !important; /* mismo color que los demás inputs */
-  -webkit-tap-highlight-color: transparent;
+/* Estilo de las opciones del dropdown - fondo negro sólido */
+.ui-select option {
+  color: #f9f9f9;
+  background-color: #0f0f0f;
+  padding: 12px 16px;
+  line-height: 1.6;
+}
+
+.ui-select option:hover,
+.ui-select option:focus,
+.ui-select option:checked {
+  background-color: #1a1a1a;
+  color: #ffd8a9;
+}
+
+/* Placeholder del select (primera opción disabled) */
+.ui-select option[value=''],
+.ui-select option:disabled {
+  color: rgba(249, 249, 249, 0.4);
+}
+
+/* ===== LEGACY CLASS ALIAS ===== */
+/* .hb-report-select es un alias de .ui-select para compatibilidad */
+.hb-report-select {
+  @extend .ui-select;
 }
 
 .font-titulo {
@@ -275,13 +304,13 @@ p {
 /* Personaliza las flechas de incremento/decremento para inputs numéricos */
 
 /* Ocultar flechas nativas en Firefox */
-input[type="number"] {
+input[type='number'] {
   -moz-appearance: textfield;
 }
 
 /* Ocultar flechas nativas en WebKit/Blink */
-input[type="number"]::-webkit-outer-spin-button,
-input[type="number"]::-webkit-inner-spin-button {
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
@@ -291,18 +320,18 @@ input[type="number"]::-webkit-inner-spin-button {
   position: relative;
   display: flex;
   align-items: center;
-  
-  input[type="number"] {
+
+  input[type='number'] {
     padding-right: 40px !important;
     -moz-appearance: textfield;
-    
+
     &::-webkit-outer-spin-button,
     &::-webkit-inner-spin-button {
       -webkit-appearance: none;
       margin: 0;
     }
   }
-  
+
   /* Contenedor de flechas personalizadas */
   .hb-number-arrows {
     position: absolute;
@@ -313,7 +342,7 @@ input[type="number"]::-webkit-inner-spin-button {
     flex-direction: column;
     gap: 2px;
     z-index: 10;
-    
+
     button {
       width: 22px;
       height: 14px;
@@ -327,18 +356,18 @@ input[type="number"]::-webkit-inner-spin-button {
       cursor: pointer;
       transition: all 0.2s ease;
       padding: 0;
-      
+
       &:hover {
         background: rgba(255, 216, 169, 0.15);
         border-color: rgba(255, 216, 169, 0.35);
-        color: #FFD8A9;
+        color: #ffd8a9;
       }
-      
+
       &:active {
         background: rgba(255, 216, 169, 0.25);
         transform: scale(0.92);
       }
-      
+
       svg {
         width: 10px;
         height: 10px;
@@ -348,29 +377,37 @@ input[type="number"]::-webkit-inner-spin-button {
   }
 }
 
-/* ===== SCROLL BAR (Opcional) ===== */
+/* ===== SCROLL BAR - Negro para camuflarse con el fondo ===== */
 ::-webkit-scrollbar {
-  width: 10px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--muted);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--primary);
-  border-radius: 5px;
+  background: #1a1a1a;
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--accent);
+  background: #2a2a2a;
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #1a1a1a transparent;
 }
 
 /* ===== MAT-SELECT: Apariencia consistente con inputs del modal ===== */
 /* Trigger cerrado con el mismo look & feel */
 .hb-select-trigger.mat-mdc-select {
-  display: block;
-  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  min-width: 140px;
   background-color: rgba(15, 15, 15, 0.5);
   color: #f9f9f9;
   border: 1px solid rgba(255, 216, 169, 0.2);
@@ -379,9 +416,29 @@ input[type="number"]::-webkit-inner-spin-button {
   -webkit-backdrop-filter: blur(2px);
 }
 
+/* Variante más compacta para filtros */
+.hb-select-trigger.hb-select-sm.mat-mdc-select {
+  min-width: 120px;
+}
+
 /* Padding interno del trigger y espacio para la flecha */
 .hb-select-trigger .mat-mdc-select-trigger {
   padding: 0.75rem 2.5rem 0.75rem 1rem;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+/* Variante compacta: padding reducido */
+.hb-select-trigger.hb-select-sm .mat-mdc-select-trigger {
+  padding: 0.5rem 2rem 0.5rem 0.75rem;
+  min-height: 36px;
+  font-size: 13px;
+}
+
+/* Cuando se usa con w-full de Tailwind, ocupa todo el ancho */
+.hb-select-trigger.w-full.mat-mdc-select {
+  width: 100%;
 }
 
 /* Placeholder y valor */
@@ -420,7 +477,9 @@ input[type="number"]::-webkit-inner-spin-button {
   );
   border: 1px solid rgba(255, 216, 169, 0.2);
   border-radius: 0.75rem !important;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 216, 169, 0.05);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 216, 169, 0.05);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   padding: 0.25rem;
@@ -429,32 +488,43 @@ input[type="number"]::-webkit-inner-spin-button {
 .hb-select-panel .mat-mdc-option {
   color: #f9f9f9;
   border-radius: 0.5rem;
-  transition: background 0.2s ease, color 0.2s ease;
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 14px;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
 .hb-select-panel .mat-mdc-option:hover,
 .hb-select-panel .mat-mdc-option.mat-mdc-option-active {
   background: rgba(255, 216, 169, 0.08);
-  color: #FFD8A9;
+  color: #ffd8a9;
 }
 
 .hb-select-panel .mat-mdc-option.mat-mdc-option-selected {
   background: rgba(255, 216, 169, 0.12);
-  color: #FFD8A9;
+  color: #ffd8a9;
 }
 
 .hb-select-panel .mat-mdc-option.mat-mdc-option-selected:hover {
   background: rgba(255, 216, 169, 0.15);
-  color: #FFD8A9;
+  color: #ffd8a9;
 }
 
-/* Scrollbar del panel (opcional) */
+/* Scrollbar del panel - negro camuflado */
 .hb-select-panel::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
+}
+.hb-select-panel::-webkit-scrollbar-track {
+  background: transparent;
 }
 .hb-select-panel::-webkit-scrollbar-thumb {
-  background: rgba(255, 216, 169, 0.4);
-  border-radius: 4px;
+  background: #2a2a2a;
+  border-radius: 3px;
+}
+.hb-select-panel::-webkit-scrollbar-thumb:hover {
+  background: #3a3a3a;
 }
 
 /* ==========================================================================

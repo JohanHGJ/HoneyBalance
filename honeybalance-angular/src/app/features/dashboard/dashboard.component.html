@@ -18,13 +18,14 @@
           </p>
         </div>
         @if (user()) {
-        <div
-          class="w-12 h-12 rounded-full bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] flex items-center justify-center border-2 border-[#FFD8A9]/30"
-        >
-          <span class="text-[#0F0F0F] font-bold text-lg">{{
-            getInitials(user()!.nombreCompleto || user()!.email)
-          }}</span>
-        </div>
+          <app-user-menu
+            [userName]="user()!.nombreCompleto || user()!.name || 'Usuario'"
+            [userEmail]="user()!.email || ''"
+            [userAvatar]="userAvatar()"
+            [initials]="getInitials(user()!.nombreCompleto || user()!.name || user()!.email)"
+            (logout)="onLogout()"
+            (photoChanged)="onPhotoChanged($event)"
+          ></app-user-menu>
         }
       </div>
     </header>
@@ -32,9 +33,35 @@
     <div class="dashboard-content">
       <!-- Stats Cards -->
       <section class="mb-8" @fadeInUp>
+        <!-- Period Filter -->
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-base font-semibold text-[#FFD8A9]">Resumen financiero</h2>
+          <div class="flex items-center gap-3">
+            <mat-select
+              [value]="selectedMonth()"
+              (selectionChange)="selectedMonth.set($event.value)"
+              class="hb-select-trigger hb-select-sm"
+              panelClass="hb-select-panel"
+            >
+              @for (month of months; track month.value) {
+                <mat-option [value]="month.value">{{ month.label }}</mat-option>
+              }
+            </mat-select>
+            <mat-select
+              [value]="selectedYear()"
+              (selectionChange)="selectedYear.set($event.value)"
+              class="hb-select-trigger hb-select-sm"
+              panelClass="hb-select-panel"
+            >
+              @for (year of availableYears(); track year) {
+                <mat-option [value]="year">{{ year }}</mat-option>
+              }
+            </mat-select>
+          </div>
+        </div>
         <div class="stats-grid" [@staggerFadeIn]="statsCards().length">
           @for (card of statsCards(); track card.title) {
-          <app-stats-card [data]="card"></app-stats-card>
+            <app-stats-card [data]="card"></app-stats-card>
           }
         </div>
       </section>
@@ -44,7 +71,12 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Ingresos vs Gastos Chart -->
           <div class="chart-container">
-            <h3 class="text-base font-semibold text-[#FFD8A9] mb-4">Ingresos vs Gastos</h3>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-semibold text-[#FFD8A9]">Ingresos vs Gastos</h3>
+              <span class="text-xs text-[#F9F9F9]/40 bg-[#FFD8A9]/10 px-2 py-1 rounded-full">{{
+                currencyName()
+              }}</span>
+            </div>
             <apx-chart
               [series]="lineSeries"
               [chart]="lineChartOptions.chart"
@@ -76,15 +108,17 @@
           <div class="card-container">
             <div class="card-header">
               <h3 class="text-base font-semibold text-[#FFD8A9]">Transacciones Recientes</h3>
-              <span class="text-xs text-[#F9F9F9]/50">Últimos 5 movimientos</span>
+              <span class="text-xs text-[#F9F9F9]/50"
+                >Últimos 5 movimientos · {{ currencyName() }}</span
+              >
             </div>
             <div class="transactions-list">
               @for (transaction of recentTransactions(); track transaction.id) {
-              <app-transaction-item [transaction]="transaction"></app-transaction-item>
+                <app-transaction-item [transaction]="transaction"></app-transaction-item>
               } @empty {
-              <div class="empty-state">
-                <p class="text-[#F9F9F9]/50 text-xs">No hay transacciones recientes</p>
-              </div>
+                <div class="empty-state">
+                  <p class="text-[#F9F9F9]/50 text-xs">No hay transacciones recientes</p>
+                </div>
               }
             </div>
           </div>
@@ -101,11 +135,11 @@
             </div>
             <div class="goals-list">
               @for (goal of savingsGoals(); track goal.id) {
-              <app-goal-item [goal]="goal"></app-goal-item>
+                <app-goal-item [goal]="goal"></app-goal-item>
               } @empty {
-              <div class="empty-state">
-                <p class="text-[#F9F9F9]/50 text-xs">No hay metas configuradas</p>
-              </div>
+                <div class="empty-state">
+                  <p class="text-[#F9F9F9]/50 text-xs">No hay metas configuradas</p>
+                </div>
               }
             </div>
           </div>

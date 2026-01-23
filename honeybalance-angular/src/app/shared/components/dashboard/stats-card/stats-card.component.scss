@@ -4,11 +4,11 @@
   background: rgba(13, 13, 13, 0.6);
   backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 216, 169, 0.12);
-  box-shadow: 
+  box-shadow:
     0 4px 24px rgba(0, 0, 0, 0.6),
     inset 0 1px 0 rgba(255, 216, 169, 0.08);
   @apply transition-all duration-500 ease-out;
-  
+
   // Glass effect interno
   &::before {
     content: '';
@@ -20,11 +20,11 @@
     background: linear-gradient(180deg, rgba(255, 216, 169, 0.04) 0%, transparent 100%);
     pointer-events: none;
   }
-  
+
   &:hover {
     border-color: rgba(255, 216, 169, 0.35);
     background: rgba(20, 20, 20, 0.8);
-    box-shadow: 
+    box-shadow:
       0 12px 40px rgba(0, 0, 0, 0.8),
       0 0 0 1px rgba(255, 216, 169, 0.2),
       0 0 30px rgba(255, 216, 169, 0.1),
@@ -55,7 +55,7 @@
   @apply flex items-center justify-center;
   @apply transition-all duration-500;
   position: relative;
-  
+
   // Glow suave en el icono
   &::after {
     content: '';
@@ -64,7 +64,9 @@
     border-radius: inherit;
     padding: 2px;
     background: linear-gradient(135deg, currentColor, transparent);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
     opacity: 0;
@@ -73,7 +75,7 @@
 
   .stats-card:hover & {
     transform: scale(1.05);
-    
+
     &::after {
       opacity: 0.3;
     }
@@ -86,9 +88,9 @@
 
 .stats-title {
   @apply text-xs uppercase tracking-wider;
-  font-family: 'Titulo';
+  font-family: 'Titulo'; /* Sublime-Regular */
   font-weight: normal;
-  color: #FFD8A9;
+  color: #ffd8a9;
   opacity: 0.7;
   @apply mb-2;
   letter-spacing: 0.1em;
@@ -96,7 +98,7 @@
 
 .stats-value {
   @apply text-xl md:text-2xl font-bold;
-  color: #E5E5E5;
+  color: #e5e5e5;
   @apply mb-2;
   line-height: 1.2;
   letter-spacing: -0.02em;

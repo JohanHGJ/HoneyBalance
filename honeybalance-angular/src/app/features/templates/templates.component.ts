@@ -1,12 +1,20 @@
-import { Component, signal, inject } from '@angular/core';
+import { Component, signal, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   DashboardSidebarComponent,
   SidebarItem,
 } from '../../shared/components/dashboard/dashboard-sidebar/dashboard-sidebar.component';
+import { UserMenuComponent } from '../../shared/components/user-menu/user-menu.component';
 import { TemplatesStoreService } from '../../core/services/templates-store.service';
 import { AuthService } from '../../core/services/auth.service';
-import { Template, CustomTemplate, CustomTemplateUse, CustomField } from '../../core/models/template.models';
+import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
+import { ToastService } from '../../core/services/toast.service';
+import {
+  Template,
+  CustomTemplate,
+  CustomTemplateUse,
+  CustomField,
+} from '../../core/models/template.models';
 import { UseCustomTemplateModalComponent } from '../../layout/modals/templates/use-custom-template-modal/use-custom-template-modal.component';
 import { ViewAllUsesModalComponent } from '../../layout/modals/templates/view-all-uses-modal/view-all-uses-modal.component';
 import { EditCustomTemplateModalComponent } from '../../layout/modals/templates/edit-custom-template-modal/edit-custom-template-modal.component';
@@ -18,6 +26,7 @@ import { ViewAllInitialTemplatesModalComponent } from '../../layout/modals/templ
 import { CreateCustomTemplateModalComponent } from '../../layout/modals/templates/create-custom-template-modal/create-custom-template-modal.component';
 import { DeleteCustomTemplateUseModalComponent } from '../../layout/modals/templates/delete-custom-template-use-modal/delete-custom-template-use-modal.component';
 import { ApplyChangesToUsesModalComponent } from '../../layout/modals/templates/apply-changes-to-uses-modal/apply-changes-to-uses-modal.component';
+import { fadeInUp } from '../../shared/animations';
 
 @Component({
   selector: 'app-templates',
@@ -25,6 +34,7 @@ import { ApplyChangesToUsesModalComponent } from '../../layout/modals/templates/
   imports: [
     CommonModule,
     DashboardSidebarComponent,
+    UserMenuComponent,
     CreateCustomTemplateModalComponent,
     UseCustomTemplateModalComponent,
     ViewAllUsesModalComponent,
@@ -39,13 +49,23 @@ import { ApplyChangesToUsesModalComponent } from '../../layout/modals/templates/
   ],
   templateUrl: './templates.component.html',
   styleUrl: './templates.component.scss',
+  animations: [fadeInUp],
 })
-export class TemplatesComponent {
+export class TemplatesComponent implements OnInit {
   private store = inject(TemplatesStoreService);
   private authService = inject(AuthService);
+  private configService = inject(ConfiguracionesUsuarioService);
+  private toast = inject(ToastService);
 
   user = signal<any>(null);
+  userAvatar = signal<string | null>(null);
   sidebarCollapsed = signal<boolean>(false);
+
+  onPhotoChanged(photoData: string): void {
+    this.userAvatar.set(photoData);
+    this.configService.guardarAvatar(photoData);
+    this.toast.success('Foto de perfil actualizada');
+  }
 
   onLogout(): void {
     this.authService.logout();
@@ -93,7 +113,10 @@ export class TemplatesComponent {
   viewedFromAllUsesModal = signal<boolean>(false);
   viewedInitialFromAllModal = signal<boolean>(false);
   showApplyChanges = signal<boolean>(false);
-  pendingTemplateChanges = signal<{ id: number; changes: { name: string; description: string; color: string; fields: CustomField[] } } | null>(null);
+  pendingTemplateChanges = signal<{
+    id: number;
+    changes: { name: string; description: string; color: string; fields: CustomField[] };
+  } | null>(null);
 
   // Computed para agrupar plantillas por letra inicial
   groupedTemplates = () => {
@@ -125,6 +148,13 @@ export class TemplatesComponent {
       }
     });
 
+    // Cargar avatar del usuario
+    const savedAvatar = this.configService.obtenerAvatar();
+    if (savedAvatar) {
+      this.userAvatar.set(savedAvatar);
+    }
+
+    // Inicializar plantillas iniciales
     const initial: Template[] = [
       {
         id: 1,
@@ -352,19 +382,19 @@ export class TemplatesComponent {
   submitEdit(payload: { name: string; description: string; color: string; fields: CustomField[] }) {
     const t = this.selectedTemplate();
     if (!t) return;
-    
+
     console.log('submitEdit received payload:', payload);
     console.log('Payload fields:', payload.fields);
-    
+
     // Guardar los cambios pendientes y el template
     this.pendingTemplateChanges.set({ id: t.id, changes: payload });
-    
+
     console.log('Pending changes set:', this.pendingTemplateChanges());
-    
+
     // Si hay usos, mostrar modal para seleccionar a cuáles aplicar
     if (t.uses && t.uses.length > 0) {
       // Actualizar el template seleccionado con los datos más recientes antes de mostrar la modal
-      const currentTemplate = this.customTemplates().find(template => template.id === t.id);
+      const currentTemplate = this.customTemplates().find((template) => template.id === t.id);
       if (currentTemplate) {
         this.selectedTemplate.set(currentTemplate);
       }
@@ -380,16 +410,16 @@ export class TemplatesComponent {
   updateMetadata(payload: { name: string; description: string; color: string }) {
     const t = this.selectedTemplate();
     if (!t) return;
-    
+
     // Actualizar solo metadatos sin mostrar modal de selección
     // Mantener los campos existentes
     this.store.updateCustomTemplate(t.id, {
       name: payload.name,
       description: payload.description,
       color: payload.color,
-      fields: t.fields
+      fields: t.fields,
     });
-    
+
     this.closeEdit();
   }
 
@@ -566,56 +596,66 @@ export class TemplatesComponent {
     // Los campos se actualizan en la plantilla pero NO en los usos existentes
     if (selectedUseIds.length === 0) {
       console.log('No uses selected - preserving existing uses structure');
-      
+
       // IMPORTANTE: Antes de actualizar, asegurar que todos los usos tengan guardados sus campos originales
-      const oldTemplate = this.customTemplates().find(t => t.id === pending.id);
+      const oldTemplate = this.customTemplates().find((t) => t.id === pending.id);
       if (oldTemplate) {
         this.store.preserveUsesFieldsBeforeTemplateUpdate(pending.id, oldTemplate.fields);
       }
-      
+
       // Actualizar la plantilla (los nuevos campos solo afectarán a futuros usos)
       this.store.updateCustomTemplate(pending.id, {
         name: pending.changes.name,
         description: pending.changes.description,
         color: pending.changes.color,
-        fields: pending.changes.fields
+        fields: pending.changes.fields,
       });
-      
+
       this.closeApplyChanges();
       return;
     }
 
     // CASO 2: Si hay usos seleccionados, aplicar cambios a la plantilla Y a esos usos específicos
-    
+
     // IMPORTANTE: Capturar los campos antiguos y la plantilla ANTES de actualizar
-    const oldTemplate = this.customTemplates().find(t => t.id === pending.id);
+    const oldTemplate = this.customTemplates().find((t) => t.id === pending.id);
     const oldFields = oldTemplate?.fields || [];
-    const allUseIds = oldTemplate?.uses.map(u => u.id) || [];
-    const nonSelectedUseIds = allUseIds.filter(id => !selectedUseIds.includes(id));
-    
+    const allUseIds = oldTemplate?.uses.map((u) => u.id) || [];
+    const nonSelectedUseIds = allUseIds.filter((id) => !selectedUseIds.includes(id));
+
     console.log('Old fields before update:', oldFields);
     console.log('New fields to apply:', pending.changes.fields);
-    console.log('Selected uses:', selectedUseIds.length, 'Non-selected uses:', nonSelectedUseIds.length);
-    
+    console.log(
+      'Selected uses:',
+      selectedUseIds.length,
+      'Non-selected uses:',
+      nonSelectedUseIds.length,
+    );
+
     // Preservar campos originales en usos NO seleccionados
     if (nonSelectedUseIds.length > 0) {
       console.log('Preserving fields for non-selected uses');
       this.store.preserveUsesFieldsBeforeTemplateUpdate(pending.id, oldFields, nonSelectedUseIds);
     }
-    
+
     // Aplicar cambios de campos solo a los usos seleccionados
     if (pending.changes.fields && selectedUseIds.length > 0) {
       console.log('Applying field changes to selected uses');
-      this.store.applyFieldChangesToUsesWithOldFields(pending.id, selectedUseIds, oldFields, pending.changes.fields);
+      this.store.applyFieldChangesToUsesWithOldFields(
+        pending.id,
+        selectedUseIds,
+        oldFields,
+        pending.changes.fields,
+      );
     }
-    
+
     // Ahora actualizar la plantilla con los nuevos campos
     this.store.updateCustomTemplate(pending.id, pending.changes);
 
     // Esperar a que Angular actualice los signals
     setTimeout(() => {
       // Actualizar la referencia del template seleccionado con los datos más recientes
-      const updatedTemplate = this.customTemplates().find(t => t.id === pending.id);
+      const updatedTemplate = this.customTemplates().find((t) => t.id === pending.id);
       if (updatedTemplate) {
         this.selectedTemplate.set(updatedTemplate);
       }

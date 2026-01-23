@@ -1,7 +1,8 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { Transaccion } from '../../models/transaccion.model';
+import { UserPreferencesService } from '../../../../core/services/user-preferences.service';
 
 @Component({
   selector: 'app-delete-transaccion-modal',
@@ -13,12 +14,12 @@ import { Transaccion } from '../../models/transaccion.model';
       state('out', style({ opacity: 0, transform: 'scale(0.92)' })),
       transition('void => in', [
         style({ opacity: 0, transform: 'scale(0.92)' }),
-        animate('400ms ease-in-out')
+        animate('400ms ease-in-out'),
       ]),
       transition('in => out', [
-        animate('400ms ease-in-out', style({ opacity: 0, transform: 'scale(0.92)' }))
-      ])
-    ])
+        animate('400ms ease-in-out', style({ opacity: 0, transform: 'scale(0.92)' })),
+      ]),
+    ]),
   ],
   template: `
     <div
@@ -46,7 +47,12 @@ import { Transaccion } from '../../models/transaccion.model';
           class="absolute top-3 right-3 w-7 h-7 rounded-lg text-[#F9F9F9]/70 hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center z-10"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            ></path>
           </svg>
         </button>
 
@@ -83,20 +89,21 @@ import { Transaccion } from '../../models/transaccion.model';
           </p>
 
           <!-- Transaccion Info -->
-          <div
-            class="bg-[#0F0F0F]/40 border border-[#FFD8A9]/15 rounded-xl p-4 mb-5"
-          >
+          <div class="bg-[#0F0F0F]/40 border border-[#FFD8A9]/15 rounded-xl p-4 mb-5">
             <div class="flex items-center justify-between">
               <div class="flex-1 min-w-0">
-                <h4 class="text-[#F9F9F9] font-medium text-sm truncate">{{ transaccion().nombre }}</h4>
+                <h4 class="text-[#F9F9F9] font-medium text-sm truncate">
+                  {{ transaccion().nombre }}
+                </h4>
                 <span class="text-[#F9F9F9]/40 text-xs">{{ formatDate(transaccion().fecha) }}</span>
               </div>
-              <span 
+              <span
                 class="font-semibold text-sm ml-3"
                 [class.text-[#4ade80]]="transaccion().tipo === 'ingreso'"
                 [class.text-[#ef4444]]="transaccion().tipo === 'gasto'"
               >
-                {{ transaccion().tipo === 'ingreso' ? '+' : '-' }}{{ formatCurrency(transaccion().monto) }}
+                {{ transaccion().tipo === 'ingreso' ? '+' : '-'
+                }}{{ formatCurrency(transaccion().monto) }}
               </span>
             </div>
           </div>
@@ -124,6 +131,8 @@ import { Transaccion } from '../../models/transaccion.model';
   `,
 })
 export class DeleteTransaccionModalComponent {
+  private prefs = inject(UserPreferencesService);
+
   transaccion = input.required<Transaccion>();
   closed = output<void>();
   confirmed = output<void>();
@@ -131,21 +140,11 @@ export class DeleteTransaccionModalComponent {
   closing = false;
 
   formatCurrency(amount: number): string {
-    return new Intl.NumberFormat('es-CO', {
-      style: 'currency',
-      currency: 'COP',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
+    return this.prefs.formatCurrency(amount);
   }
 
   formatDate(dateStr: string): string {
-    const date = new Date(dateStr + 'T00:00:00');
-    return date.toLocaleDateString('es-CO', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
+    return this.prefs.formatDate(dateStr);
   }
 
   closeModal(): void {

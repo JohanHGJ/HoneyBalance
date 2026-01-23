@@ -1,15 +1,44 @@
-import { Injectable, signal } from '@angular/core';
-import { CustomTemplate, Template, CustomTemplateUse, DEFAULT_FIELDS, CustomField } from '../models/template.models';
+import { Injectable, signal, inject } from '@angular/core';
+import {
+  CustomTemplate,
+  Template,
+  CustomTemplateUse,
+  DEFAULT_FIELDS,
+  CustomField,
+} from '../models/template.models';
+import { UserStorageService, StorageKey } from './user-storage.service';
 
 @Injectable({ providedIn: 'root' })
 export class TemplatesStoreService {
+  private userStorage = inject(UserStorageService);
+
   customTemplates = signal<CustomTemplate[]>([]);
   initialTemplates = signal<Template[]>([]);
 
-  private STORAGE_KEY = 'hb_templates_custom';
+  /** ID del usuario actual cargado */
+  private loadedUserId: number | null = null;
 
   constructor() {
     this.loadFromStorage();
+  }
+
+  /**
+   * Recarga los templates si el usuario cambió
+   * Debe llamarse después de login/logout
+   */
+  reloadForCurrentUser(): void {
+    const currentUserId = this.userStorage.getCurrentUserId();
+    if (currentUserId !== this.loadedUserId) {
+      this.loadFromStorage();
+    }
+  }
+
+  /**
+   * Limpia los templates en memoria (para logout)
+   */
+  clear(): void {
+    this.customTemplates.set([]);
+    this.loadedUserId = null;
   }
 
   initInitial(templates: Template[]): void {
@@ -18,12 +47,12 @@ export class TemplatesStoreService {
 
   createCustomTemplate(template: Omit<CustomTemplate, 'id' | 'uses' | 'createdAt'>): number {
     const current = this.customTemplates();
-    const nextId = Math.max(0, ...current.map(t => t.id)) + 1;
-    const newT: CustomTemplate = { 
-      ...template, 
-      id: nextId, 
+    const nextId = Math.max(0, ...current.map((t) => t.id)) + 1;
+    const newT: CustomTemplate = {
+      ...template,
+      id: nextId,
       uses: [],
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     };
     this.customTemplates.set([newT, ...current]);
     this.saveToStorage();
@@ -32,30 +61,32 @@ export class TemplatesStoreService {
 
   updateCustomTemplate(id: number, updated: Partial<Omit<CustomTemplate, 'id' | 'uses'>>): void {
     this.customTemplates.set(
-      this.customTemplates().map(t => (
-        t.id === id ? { ...t, ...updated, id, uses: t.uses, fields: updated.fields ?? t.fields } : t
-      ))
+      this.customTemplates().map((t) =>
+        t.id === id
+          ? { ...t, ...updated, id, uses: t.uses, fields: updated.fields ?? t.fields }
+          : t,
+      ),
     );
     this.saveToStorage();
   }
 
   deleteCustomTemplate(id: number): void {
-    this.customTemplates.set(this.customTemplates().filter(t => t.id !== id));
+    this.customTemplates.set(this.customTemplates().filter((t) => t.id !== id));
     this.saveToStorage();
   }
 
   addUse(templateId: number, data: Record<string, any>): void {
     const list = this.customTemplates();
-    const idx = list.findIndex(t => t.id === templateId);
+    const idx = list.findIndex((t) => t.id === templateId);
     if (idx < 0) return;
     const t = list[idx];
-    const nextUseId = Math.max(0, ...t.uses.map(u => u.id), 0) + 1;
+    const nextUseId = Math.max(0, ...t.uses.map((u) => u.id), 0) + 1;
     // Guardar una copia de los campos actuales de la plantilla en el uso
-    const use: CustomTemplateUse = { 
-      id: nextUseId, 
-      data, 
+    const use: CustomTemplateUse = {
+      id: nextUseId,
+      data,
       fields: JSON.parse(JSON.stringify(t.fields)), // Copia profunda de los campos
-      createdAt: new Date().toISOString() 
+      createdAt: new Date().toISOString(),
     };
     const updated = { ...t, uses: [...t.uses, use] };
     const next = [...list];
@@ -66,25 +97,27 @@ export class TemplatesStoreService {
 
   editUse(templateId: number, useId: number, data: Record<string, any>): void {
     this.customTemplates.set(
-      this.customTemplates().map(t =>
-        t.id === templateId ? { 
-          ...t, 
-          uses: t.uses.map(u => (
-            u.id === useId 
-              ? { ...u, data, createdAt: new Date().toISOString() } // Actualizar fecha al editar
-              : u
-          ))
-        } : t
-      )
+      this.customTemplates().map((t) =>
+        t.id === templateId
+          ? {
+              ...t,
+              uses: t.uses.map((u) =>
+                u.id === useId
+                  ? { ...u, data, createdAt: new Date().toISOString() } // Actualizar fecha al editar
+                  : u,
+              ),
+            }
+          : t,
+      ),
     );
     this.saveToStorage();
   }
 
   deleteUse(templateId: number, useId: number): void {
     this.customTemplates.set(
-      this.customTemplates().map(t =>
-        t.id === templateId ? { ...t, uses: t.uses.filter(u => u.id !== useId) } : t
-      )
+      this.customTemplates().map((t) =>
+        t.id === templateId ? { ...t, uses: t.uses.filter((u) => u.id !== useId) } : t,
+      ),
     );
     this.saveToStorage();
   }
@@ -94,22 +127,28 @@ export class TemplatesStoreService {
     let fields: CustomField[] = [
       { id: 'default-name', name: 'Nombre', type: 'text', required: true },
       { id: 'default-category', name: 'Categoría', type: 'category', required: true },
-      { id: 'default-type', name: 'Tipo', type: 'options', required: true, defaultValue: ['Ingreso', 'Gasto'] },
+      {
+        id: 'default-type',
+        name: 'Tipo',
+        type: 'options',
+        required: true,
+        defaultValue: ['Ingreso', 'Gasto'],
+      },
     ];
-    
+
     // Si el template tiene campos adicionales, agregarlos
     if (template.fields && template.fields.length > 0) {
-      const additionalFields = template.fields.filter(f => 
-        !['Nombre', 'Categoría', 'Tipo'].includes(f.name)
+      const additionalFields = template.fields.filter(
+        (f) => !['Nombre', 'Categoría', 'Tipo'].includes(f.name),
       );
       fields = [...fields, ...additionalFields];
     }
-    
-    return this.createCustomTemplate({ 
-      name: template.title, 
-      description: template.description, 
-      color: '#FFD8A9', 
-      fields 
+
+    return this.createCustomTemplate({
+      name: template.title,
+      description: template.description,
+      color: '#FFD8A9',
+      fields,
     });
   }
 
@@ -130,18 +169,18 @@ export class TemplatesStoreService {
 
     // Obtener la lista actualizada de templates
     const list = this.customTemplates();
-    const templateIndex = list.findIndex(t => t.id === templateId);
+    const templateIndex = list.findIndex((t) => t.id === templateId);
     if (templateIndex < 0) return;
 
     const template = list[templateIndex];
     const oldFields = template.fields; // Los campos ANTES de la actualización
-    
+
     // Crear un mapa de campos antiguos por ID para comparación
-    const oldFieldsById = new Map(oldFields.map(f => [f.id, f]));
-    const newFieldsById = new Map(newFields.map(f => [f.id, f]));
-    
+    const oldFieldsById = new Map(oldFields.map((f) => [f.id, f]));
+    const newFieldsById = new Map(newFields.map((f) => [f.id, f]));
+
     // Crear nueva lista de usos actualizados
-    const updatedUses = template.uses.map(use => {
+    const updatedUses = template.uses.map((use) => {
       // Solo actualizar los usos seleccionados
       if (!useIds.includes(use.id)) {
         return use; // Retornar el uso sin cambios
@@ -151,11 +190,11 @@ export class TemplatesStoreService {
 
       // Empezar con un objeto vacío
       const updatedData: Record<string, any> = {};
-      
+
       // Procesar cada campo nuevo
-      newFields.forEach(newField => {
+      newFields.forEach((newField) => {
         const oldField = oldFieldsById.get(newField.id);
-        
+
         // CASO 1: Campo completamente nuevo (no existía antes)
         if (!oldField) {
           console.log(`Adding new field "${newField.name}" to use ${use.id}`);
@@ -170,7 +209,7 @@ export class TemplatesStoreService {
             default:
               updatedData[newField.name] = '';
           }
-        } 
+        }
         // CASO 2: Campo existente que pudo haber cambiado de nombre
         else {
           // Si el campo cambió de nombre, mover el valor de la clave antigua a la nueva
@@ -187,18 +226,23 @@ export class TemplatesStoreService {
       return { ...use, data: updatedData };
     });
 
-    console.log('Updated uses count:', updatedUses.filter(u => useIds.includes(u.id)).length);
+    console.log('Updated uses count:', updatedUses.filter((u) => useIds.includes(u.id)).length);
 
     // Actualizar el template con los usos modificados
     const updatedTemplate = { ...template, uses: updatedUses };
     const updatedList = [...list];
     updatedList[templateIndex] = updatedTemplate;
-    
+
     this.customTemplates.set(updatedList);
     this.saveToStorage();
   }
 
-  applyFieldChangesToUsesWithOldFields(templateId: number, useIds: number[], oldFields: CustomField[], newFields: CustomField[]): void {
+  applyFieldChangesToUsesWithOldFields(
+    templateId: number,
+    useIds: number[],
+    oldFields: CustomField[],
+    newFields: CustomField[],
+  ): void {
     // Validación de parámetros
     if (!newFields || !Array.isArray(newFields)) {
       console.error('newFields is undefined or not an array:', newFields);
@@ -211,20 +255,24 @@ export class TemplatesStoreService {
       return;
     }
 
-    console.log('Applying field changes to', useIds.length, 'selected uses with old fields comparison');
+    console.log(
+      'Applying field changes to',
+      useIds.length,
+      'selected uses with old fields comparison',
+    );
 
     // Obtener la lista actualizada de templates
     const list = this.customTemplates();
-    const templateIndex = list.findIndex(t => t.id === templateId);
+    const templateIndex = list.findIndex((t) => t.id === templateId);
     if (templateIndex < 0) return;
 
     const template = list[templateIndex];
-    
+
     // Crear un mapa de campos antiguos por ID para comparación
-    const oldFieldsById = new Map(oldFields.map(f => [f.id, f]));
-    
+    const oldFieldsById = new Map(oldFields.map((f) => [f.id, f]));
+
     // Crear nueva lista de usos actualizados
-    const updatedUses = template.uses.map(use => {
+    const updatedUses = template.uses.map((use) => {
       // Solo actualizar los usos seleccionados
       if (!useIds.includes(use.id)) {
         return use; // Retornar el uso sin cambios
@@ -234,11 +282,11 @@ export class TemplatesStoreService {
 
       // Empezar con un objeto vacío
       const updatedData: Record<string, any> = {};
-      
+
       // Procesar cada campo nuevo
-      newFields.forEach(newField => {
+      newFields.forEach((newField) => {
         const oldField = oldFieldsById.get(newField.id);
-        
+
         // CASO 1: Campo completamente nuevo (no existía antes)
         if (!oldField) {
           console.log(`Adding new field "${newField.name}" to use ${use.id}`);
@@ -253,7 +301,7 @@ export class TemplatesStoreService {
             default:
               updatedData[newField.name] = '';
           }
-        } 
+        }
         // CASO 2: Campo existente que pudo haber cambiado de nombre
         else {
           // Si el campo cambió de nombre, mover el valor de la clave antigua a la nueva
@@ -268,52 +316,56 @@ export class TemplatesStoreService {
       });
 
       // Actualizar el uso con los nuevos datos Y los nuevos campos
-      return { 
-        ...use, 
+      return {
+        ...use,
         data: updatedData,
-        fields: JSON.parse(JSON.stringify(newFields)) // Actualizar campos del uso
+        fields: JSON.parse(JSON.stringify(newFields)), // Actualizar campos del uso
       };
     });
 
-    console.log('Updated uses count:', updatedUses.filter(u => useIds.includes(u.id)).length);
+    console.log('Updated uses count:', updatedUses.filter((u) => useIds.includes(u.id)).length);
 
     // Actualizar el template con los usos modificados
     const updatedTemplate = { ...template, uses: updatedUses };
     const updatedList = [...list];
     updatedList[templateIndex] = updatedTemplate;
-    
+
     this.customTemplates.set(updatedList);
     this.saveToStorage();
   }
 
-  preserveUsesFieldsBeforeTemplateUpdate(templateId: number, currentFields: CustomField[], useIds?: number[]): void {
+  preserveUsesFieldsBeforeTemplateUpdate(
+    templateId: number,
+    currentFields: CustomField[],
+    useIds?: number[],
+  ): void {
     console.log('Preserving original fields for uses before template update');
-    
+
     const list = this.customTemplates();
-    const templateIndex = list.findIndex(t => t.id === templateId);
+    const templateIndex = list.findIndex((t) => t.id === templateId);
     if (templateIndex < 0) return;
 
     const template = list[templateIndex];
-    
+
     // Si no se especifican useIds, preservar para TODOS los usos
-    const targetUseIds = useIds || template.uses.map(u => u.id);
-    
-    const updatedUses = template.uses.map(use => {
+    const targetUseIds = useIds || template.uses.map((u) => u.id);
+
+    const updatedUses = template.uses.map((use) => {
       // Solo preservar campos en los usos indicados
       if (!targetUseIds.includes(use.id)) {
         return use;
       }
-      
+
       // Si el uso ya tiene campos guardados, no sobrescribir
       if (use.fields) {
         return use;
       }
-      
+
       // Guardar una copia de los campos actuales de la plantilla
       console.log(`Preserving current fields for use ${use.id}`);
       return {
         ...use,
-        fields: JSON.parse(JSON.stringify(currentFields))
+        fields: JSON.parse(JSON.stringify(currentFields)),
       };
     });
 
@@ -321,56 +373,65 @@ export class TemplatesStoreService {
     const updatedTemplate = { ...template, uses: updatedUses };
     const updatedList = [...list];
     updatedList[templateIndex] = updatedTemplate;
-    
+
     this.customTemplates.set(updatedList);
     this.saveToStorage();
   }
 
   private loadFromStorage(): void {
     try {
-      const raw = localStorage.getItem(this.STORAGE_KEY);
+      this.loadedUserId = this.userStorage.getCurrentUserId();
+      const raw = this.userStorage.getItem<CustomTemplate[]>(StorageKey.TEMPLATES);
       if (raw) {
-        const parsed = JSON.parse(raw) as CustomTemplate[];
         let needsSave = false;
-        
+
         // Migración: agregar createdAt y fields a usos existentes
-        const migrated = parsed.map(t => {
+        const migrated = raw.map((t) => {
           if (!t.createdAt) needsSave = true;
-          
+
           // Migrar usos: asignar campos actuales de la plantilla a usos que no los tengan
-          const migratedUses = t.uses.map(use => {
+          const migratedUses = t.uses.map((use) => {
             if (!use.fields) {
               needsSave = true;
               return {
                 ...use,
-                fields: JSON.parse(JSON.stringify(t.fields)) // Copia profunda
+                fields: JSON.parse(JSON.stringify(t.fields)), // Copia profunda
               };
             }
             return use;
           });
-          
+
           return {
             ...t,
             createdAt: t.createdAt || new Date().toISOString(),
-            uses: migratedUses
+            uses: migratedUses,
           };
         });
-        
+
         this.customTemplates.set(migrated);
-        
+        console.log(
+          `[TemplatesStore] Cargados ${migrated.length} templates para usuario ${this.loadedUserId}`,
+        );
+
         // Guardar la migración si hubo cambios
         if (needsSave) {
-          console.log('Migrating existing uses with current template fields');
+          console.log('[TemplatesStore] Migrating existing uses with current template fields');
           this.saveToStorage();
         }
+      } else {
+        this.customTemplates.set([]);
       }
-    } catch {}
+    } catch (error) {
+      console.error('[TemplatesStore] Error cargando templates:', error);
+      this.customTemplates.set([]);
+    }
   }
 
   private saveToStorage(): void {
     try {
-      const data = JSON.stringify(this.customTemplates());
-      localStorage.setItem(this.STORAGE_KEY, data);
-    } catch {}
+      this.userStorage.setItem(StorageKey.TEMPLATES, this.customTemplates());
+    } catch (error) {
+      console.error('[TemplatesStore] Error guardando templates:', error);
+    }
   }
 }
