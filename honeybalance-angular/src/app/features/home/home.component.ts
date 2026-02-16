@@ -8,12 +8,14 @@ import {
   TestimonialsComponent,
   CtaSectionComponent,
 } from './components';
+import { AnimatedBackgroundComponent } from './components/hero/animated-background.component';
 
 @Component({
   selector: 'app-home',
   standalone: true,
   imports: [
     CommonModule,
+    AnimatedBackgroundComponent,
     HeroComponent,
     FeaturesComponent,
     WhyUseComponent,

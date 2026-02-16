@@ -8,10 +8,10 @@
     >
       <!-- Título y descripción centrados -->
       <div>
-        <h1 class="text-[#F9F9F9] mb-3 leading-tight text-3xl md:text-5xl font-demo font-light">
+        <h1 class="text-[#F9F9F9] mb-4 leading-tight text-3xl md:text-5xl font-demo font-light">
           Finanzas simples, decisiones inteligentes
         </h1>
-        <p class="text-[#F9F9F9] opacity-80 max-w-2xl mx-auto leading-relaxed">
+        <p class="text-[#F9F9F9] opacity-80 text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
           Organiza tus ingresos, gastos e inventario con facilidad. HoneyBalance simplifica tus
           números para que te enfoques en crecer.
         </p>
@@ -44,7 +44,7 @@
         <!-- Botón Ver cómo funciona -->
         <div class="hover-lift">
           <button
-            (click)="scrollToHowItWorks()"
+            (click)="demoClick.emit()"
             class="inline-flex items-center justify-center border-2 border-[#FFD8A9] text-[#FFD8A9] hover:bg-[#FFD8A9] hover:text-[#0F0F0F] transition-colors duration-200 px-8 py-3 rounded-lg text-base font-medium"
           >
             Ver cómo funciona

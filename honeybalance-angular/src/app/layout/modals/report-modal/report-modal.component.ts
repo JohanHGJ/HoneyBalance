@@ -191,19 +191,15 @@ export class ReportModalComponent {
       estado: 'Pendiente',
     };
 
-    console.log('Enviando reporte a la API:', payload);
-
     this.reportesService
       .crear(payload)
       .pipe(
         finalize(() => {
           this.loading = false;
-          console.log('Finalizó el proceso de envío');
-        })
+        }),
       )
       .subscribe({
         next: (response) => {
-          console.log('✅ Reporte enviado con éxito:', response);
           this.toastService.success('¡Gracias! Tu reporte ha sido enviado correctamente');
           this.reportForm.reset();
           this.dialogRef.close(true);

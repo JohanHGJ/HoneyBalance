@@ -1,32 +1,35 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { fadeInUp, scaleIn } from '../../../../shared/animations';
-import { AnimatedBackgroundComponent } from './animated-background.component';
 import { HeroContentComponent } from './hero-content/hero-content.component';
+import { InteractiveDemoComponent } from './interactive-demo/interactive-demo.component';
 import { ModalService } from '../../../../core/services/modal.service';
 import { RegisterModalComponent } from '../../../../layout/modals/register-modal/register-modal.component';
 
 @Component({
   selector: 'app-hero',
   standalone: true,
-  imports: [CommonModule, AnimatedBackgroundComponent, HeroContentComponent],
-  animations: [fadeInUp, scaleIn],
+  imports: [CommonModule, HeroContentComponent, InteractiveDemoComponent],
   styleUrls: ['./hero.component.scss'],
   template: `
-    <section id="hero" class="relative min-h-[100vh] flex items-center justify-center py-16 md:py-20 bg-gradient-to-b from-[#0F0F0F] via-[#151515] to-[#1C1C1C] overflow-hidden">
-      <div class="absolute inset-0 overflow-hidden">
-        <app-animated-background></app-animated-background>
-        <div class="absolute inset-0 pointer-events-none">
-          <div class="hero-glow"></div>
-        </div>
-      </div>
-
-      <app-hero-content (registerClick)="onRegisterClick()"></app-hero-content>
+    <section
+      id="hero"
+      class="relative min-h-[100vh] flex items-center justify-center py-16 md:py-20 section-bg overflow-hidden"
+    >
+      <app-hero-content
+        (registerClick)="onRegisterClick()"
+        (demoClick)="isDemoOpen = true"
+      ></app-hero-content>
     </section>
+
+    <app-interactive-demo
+      [isOpen]="isDemoOpen"
+      (close)="isDemoOpen = false"
+    />
   `,
 })
 export class HeroComponent {
   private modal = inject(ModalService);
+  isDemoOpen = false;
 
   onRegisterClick() {
     this.modal.openRegister(RegisterModalComponent);

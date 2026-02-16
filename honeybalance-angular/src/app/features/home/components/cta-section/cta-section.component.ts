@@ -1,6 +1,5 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { scaleIn } from '../../../../shared/animations';
 import { CtaSectionContentComponent } from './cta-section-content/cta-section-content.component';
 import { MatDialog } from '@angular/material/dialog';
 import { Overlay } from '@angular/cdk/overlay';
@@ -10,9 +9,8 @@ import { RegisterModalComponent } from '../../../../layout/modals/register-modal
   selector: 'app-cta-section',
   standalone: true,
   imports: [CommonModule, CtaSectionContentComponent],
-  animations: [scaleIn],
   template: `
-    <section class="relative pt-16 md:pt-20 pb-0 section-bg overflow-hidden" style="--section-bg-to:#18140E">
+    <section class="relative pt-16 md:pt-20 pb-0 section-bg overflow-hidden">
       <!-- Contenido presentacional -->
       <app-cta-section-content (registerClick)="handleRegister()"></app-cta-section-content>
     </section>

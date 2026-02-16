@@ -15,18 +15,17 @@ export class HeroContentComponent {
   private scroll = inject(ScrollService);
 
   @Output() registerClick = new EventEmitter<void>();
+  @Output() demoClick = new EventEmitter<void>();
 
   scrollY = 0;
   contentOpacity = 1;
 
   constructor() {
-    this.scroll.scrollY$
-      .pipe(takeUntilDestroyed())
-      .subscribe((y) => {
-        this.scrollY = y;
-        const fadeDistance = 500;
-        this.contentOpacity = Math.max(0, Math.min(1, 1 - y / fadeDistance));
-      });
+    this.scroll.scrollY$.pipe(takeUntilDestroyed()).subscribe((y) => {
+      this.scrollY = y;
+      const fadeDistance = 500;
+      this.contentOpacity = Math.max(0, Math.min(1, 1 - y / fadeDistance));
+    });
   }
 
   scrollToHowItWorks() {

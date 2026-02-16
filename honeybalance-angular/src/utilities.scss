@@ -78,13 +78,9 @@
   @apply absolute inset-0 bg-gradient-to-t from-peach/20 to-transparent;
 }
 
-/* Gradiente de sección reutilizable (dirección y stops como en "Cómo funciona") */
+/* Fondo uniforme semi-transparente para dejar ver el canvas de partículas (position: fixed) */
 .section-bg {
-  background: linear-gradient(
-    to top,
-    var(--section-bg-from, #0F0F0F),
-    var(--section-bg-to, #1C1C1C)
-  );
+  background: rgba(18, 18, 18, 0.40);
 }
 
 /* ===== SOMBRAS ===== */

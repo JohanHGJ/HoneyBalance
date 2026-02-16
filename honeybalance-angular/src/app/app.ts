@@ -16,7 +16,10 @@ export class App implements OnInit {
   title = 'HoneyBalance';
   showPublicLayout = true;
 
-  constructor(private router: Router, private authService: AuthService) {
+  constructor(
+    private router: Router,
+    private authService: AuthService,
+  ) {
     // Detectar cambios de ruta para controlar qué layout mostrar
     this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
@@ -29,6 +32,5 @@ export class App implements OnInit {
   ngOnInit(): void {
     // Inicializar estado de autenticación desde localStorage al cargar la app
     this.authService.refreshAuthState();
-    console.log('🔐 Estado de autenticación inicializado desde localStorage');
   }
 }

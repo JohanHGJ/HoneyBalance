@@ -4,13 +4,8 @@ import { Observable, throwError } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { ToastService } from './toast.service';
-import { Usuario } from '../models/api-models';
-import { Sesion } from '../models/api-models';
-
-export interface LoginRequest {
-  email: string;
-  password: string;
-}
+import { Usuario, Sesion } from '../models/api-models';
+import { LoginRequest } from '../models/auth.models';
 
 export interface RegisterRequest {
   name: string;
@@ -62,55 +57,32 @@ export class ApiService {
    * Login: Verifica credenciales y crea una sesión
    */
   login(payload: LoginRequest): Observable<LoginResponse> {
-    console.log('🔐 Iniciando proceso de login...');
-    console.log('📧 Email:', payload.email);
-
-    // 1. Buscar el usuario por email
     return this.http.get<Usuario[]>(`${this.apiUrl}/usuarios`).pipe(
       switchMap((usuarios) => {
-        console.log('👥 Usuarios encontrados:', usuarios.length);
         const usuario = usuarios.find((u) => u.email === payload.email);
 
         if (!usuario) {
-          console.error('❌ Usuario no encontrado');
           throw new Error('Usuario no encontrado');
         }
 
-        console.log('✅ Usuario encontrado:', usuario.nombreCompleto);
-
-        // ⚠️ TEMPORAL: No validamos contraseña aquí - debe hacerse en el backend
-        // TODO: Implementar endpoint /api/auth/login en el backend para validar credenciales
-        console.warn('⚠️ ADVERTENCIA: Validación de contraseña deshabilitada temporalmente');
-
-        console.log('✅ Contraseña aceptada (sin validación)');
-
-        // 3. Generar un token y crear la sesión
         const token = this.generateToken();
-        console.log('🎫 Token generado:', token);
 
         const fechaExpiracion = new Date();
-        // Expiración ajustada a 1 hora
         fechaExpiracion.setHours(fechaExpiracion.getHours() + 1);
         const fechaExpiracionISO = fechaExpiracion.toISOString();
-        console.log('⏰ Fecha expiración:', fechaExpiracionISO);
 
-        // DTO para crear sesión (sin navigation Usuario)
         const sesionCreateDto = {
           usuarioId: usuario.usuarioId,
           tokenSesion: token,
           fechaExpiracion: fechaExpiracionISO,
         };
 
-        console.log('📤 Enviando DTO de sesión al backend:', sesionCreateDto);
-        console.log('📤 URL:', `${this.apiUrl}/sesiones`);
-
         return this.http
           .post<Sesion>(`${this.apiUrl}/sesiones`, sesionCreateDto, {
             headers: { 'Content-Type': 'application/json' },
           })
           .pipe(
-            map((sesionCreada) => {
-              console.log('✅ Sesión creada exitosamente:', sesionCreada);
+            map(() => {
               return {
                 token: token,
                 expiresAt: fechaExpiracionISO,
@@ -122,18 +94,13 @@ export class ApiService {
               };
             }),
             catchError((error) => {
-              console.error('❌ Error al crear sesión:', error);
-              console.error('❌ Error status:', error.status);
-              console.error('❌ Error message:', error.message);
-              console.error('❌ Respuesta del servidor:', error.error);
               return this.handleError(error, 'Error al crear la sesión');
-            })
+            }),
           );
       }),
       catchError((error) => {
-        console.error('❌ Error general en login:', error);
         return this.handleError(error, 'Error al iniciar sesión');
-      })
+      }),
     );
   }
 
@@ -156,7 +123,7 @@ export class ApiService {
         email: usuario.email,
         name: usuario.nombreCompleto,
       })),
-      catchError((error) => this.handleError(error, 'No se pudo registrar el usuario'))
+      catchError((error) => this.handleError(error, 'No se pudo registrar el usuario')),
     );
   }
 
@@ -190,10 +157,10 @@ export class ApiService {
             id: usuario.usuarioId!.toString(),
             email: usuario.email,
             name: usuario.nombreCompleto,
-          }))
+          })),
         );
       }),
-      catchError((error) => this.handleError(error, 'No se pudo obtener el usuario actual'))
+      catchError((error) => this.handleError(error, 'No se pudo obtener el usuario actual')),
     );
   }
 
