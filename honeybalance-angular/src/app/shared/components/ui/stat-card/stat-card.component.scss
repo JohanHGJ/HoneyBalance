@@ -1,0 +1,33 @@
+.stat-card {
+  @apply p-5 rounded-2xl cursor-pointer;
+  @apply transition-all duration-200;
+
+  &:hover {
+    transform: scale(1.02);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.stat-card-icon {
+  @apply w-10 h-10 flex items-center justify-center mb-4;
+}
+
+.stat-card-title {
+  @apply text-xs mb-2;
+  font-family: 'Textos', system-ui, sans-serif;
+}
+
+.stat-card-value {
+  @apply text-2xl font-bold mb-1;
+}
+
+.stat-card-change {
+  @apply flex items-center gap-1;
+
+  span {
+    @apply text-xs;
+  }
+}

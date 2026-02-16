@@ -37,3 +37,31 @@ export const fadeIn = trigger('fadeIn', [
     animate('600ms ease-out', style({ opacity: 1 })),
   ]),
 ]);
+
+// Animación de barras de progreso para distribución de gastos (0.1s stagger)
+export const progressBarExpense = trigger('progressBarExpense', [
+  transition('* => *', [
+    query('.expense-bar', [
+      style({ width: '0%', opacity: 0 }),
+      stagger(100, [
+        animate('800ms ease-out',
+          style({ width: '*', opacity: 1 })
+        ),
+      ]),
+    ], { optional: true }),
+  ]),
+]);
+
+// Animación de barras de progreso para metas (0.15s stagger)
+export const progressBarGoal = trigger('progressBarGoal', [
+  transition('* => *', [
+    query('.goal-progress-bar', [
+      style({ width: '0%', opacity: 0 }),
+      stagger(150, [
+        animate('800ms ease-out',
+          style({ width: '*', opacity: 1 })
+        ),
+      ]),
+    ], { optional: true }),
+  ]),
+]);

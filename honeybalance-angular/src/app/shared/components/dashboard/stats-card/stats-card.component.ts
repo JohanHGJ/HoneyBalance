@@ -1,4 +1,4 @@
-import { Component, input, OnInit, signal, effect, inject } from '@angular/core';
+import { Component, input, output, OnInit, signal, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { UserPreferencesService } from '../../../../core/services/user-preferences.service';
 
@@ -6,8 +6,10 @@ export interface StatsCardData {
   title: string;
   value: string;
   icon: string;
-  trend?: number; // Porcentaje de cambio (positivo o negativo)
+  trend?: number | string; // Porcentaje de cambio o texto descriptivo
+  trendUp?: boolean; // Dirección explícita de la tendencia
   color?: string; // Color personalizado para el card
+  clickable?: boolean; // Si el card es clickeable
 }
 
 @Component({
@@ -15,7 +17,12 @@ export interface StatsCardData {
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="stats-card" [class.has-glow]="data().color">
+    <div
+      class="stats-card"
+      [class.has-glow]="data().color"
+      [class.clickable]="data().clickable"
+      (click)="data().clickable && cardClicked.emit()"
+    >
       <!-- Decorative glow -->
       @if (data().color) {
         <div
@@ -54,18 +61,18 @@ export interface StatsCardData {
           @if (data().trend !== undefined) {
             <div
               class="stats-trend"
-              [class.positive]="data().trend! > 0"
-              [class.negative]="data().trend! < 0"
+              [class.positive]="isTrendPositive()"
+              [class.negative]="isTrendNegative()"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                @if (data().trend! > 0) {
+                @if (isTrendPositive()) {
                   <path
                     stroke-linecap="round"
                     stroke-linejoin="round"
                     stroke-width="2"
                     d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
                   ></path>
-                } @else if (data().trend! < 0) {
+                } @else if (isTrendNegative()) {
                   <path
                     stroke-linecap="round"
                     stroke-linejoin="round"
@@ -81,7 +88,7 @@ export interface StatsCardData {
                   ></path>
                 }
               </svg>
-              <span>{{ data().trend! > 0 ? '+' : '' }}{{ data().trend }}%</span>
+              <span>{{ formatTrend() }}</span>
             </div>
           }
         </div>
@@ -94,6 +101,7 @@ export class StatsCardComponent implements OnInit {
   private prefs = inject(UserPreferencesService);
 
   data = input.required<StatsCardData>();
+  cardClicked = output<void>();
   animatedValue = signal<string>('$0');
 
   constructor() {
@@ -153,5 +161,61 @@ export class StatsCardComponent implements OnInit {
         'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
     };
     return icons[icon] || icons['wallet'];
+  }
+
+  // Helper para determinar si la tendencia es positiva
+  isTrendPositive(): boolean {
+    const trend = this.data().trend;
+    const trendUp = this.data().trendUp;
+
+    // Si hay trendUp explícito, usar ese
+    if (trendUp !== undefined) {
+      return trendUp;
+    }
+
+    // Si trend es número, verificar si es positivo
+    if (typeof trend === 'number') {
+      return trend > 0;
+    }
+
+    // Si es string, asumimos positivo por defecto
+    return true;
+  }
+
+  // Helper para determinar si la tendencia es negativa
+  isTrendNegative(): boolean {
+    const trend = this.data().trend;
+    const trendUp = this.data().trendUp;
+
+    // Si hay trendUp explícito, usar el inverso
+    if (trendUp !== undefined) {
+      return !trendUp;
+    }
+
+    // Si trend es número, verificar si es negativo
+    if (typeof trend === 'number') {
+      return trend < 0;
+    }
+
+    // Si es string, no es negativo
+    return false;
+  }
+
+  // Helper para formatear el trend
+  formatTrend(): string {
+    const trend = this.data().trend;
+
+    // Si es string, devolver tal cual
+    if (typeof trend === 'string') {
+      return trend;
+    }
+
+    // Si es número, formatear con % y signo
+    if (typeof trend === 'number') {
+      const sign = trend > 0 ? '+' : '';
+      return `${sign}${trend}%`;
+    }
+
+    return '';
   }
 }

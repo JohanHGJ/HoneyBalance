@@ -1,0 +1,22 @@
+.kpi-card {
+  @apply p-4 rounded-2xl bg-black;
+  @apply transition-all duration-200;
+}
+
+.kpi-card-inner {
+  @apply flex items-center gap-3;
+}
+
+.kpi-card-icon {
+  @apply p-2 rounded-lg border;
+  @apply flex items-center justify-center;
+  @apply flex-shrink-0;
+}
+
+.kpi-card-label {
+  @apply text-xs text-gray-400;
+}
+
+.kpi-card-value {
+  @apply text-2xl font-bold;
+}

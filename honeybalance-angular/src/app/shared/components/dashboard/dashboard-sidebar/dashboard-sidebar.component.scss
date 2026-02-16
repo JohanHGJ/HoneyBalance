@@ -1,68 +1,36 @@
 .sidebar {
-  @apply fixed left-0 top-0 h-screen;
+  @apply fixed left-0 h-screen;
+  top: 73px; /* Position below header */
   background: #fff1;
   @apply border-r border-[#FFD8A9]/15;
   @apply flex flex-col;
   @apply transition-all duration-300 ease-in-out;
-  @apply z-40;
+  @apply z-30;
   width: 280px;
+  height: calc(100vh - 73px); /* Subtract header height */
 
   &.collapsed {
     width: 80px;
   }
 }
 
-.sidebar-header {
-  @apply flex items-center justify-between;
-  @apply px-4 py-5;
-  @apply border-b border-[#FFD8A9]/10;
-  height: 73px;
-}
-
-.sidebar-logo {
-  @apply flex items-center gap-3;
-  padding-left: 0;
-}
-
-.logo-icon {
-  @apply flex-shrink-0;
-}
-
-.logo-text {
-  font-family: 'Titulo';
-  @apply text-[#FFD8A9] text-[16px];
-  @apply transition-opacity duration-200;
-}
-
-.sidebar-toggle {
-  @apply w-8 h-8 rounded-lg;
+.sidebar-toggle-btn {
+  @apply absolute;
+  @apply w-7 h-7 rounded-full;
   @apply flex items-center justify-center;
-  @apply text-[#FFD8A9]/70 hover:text-[#FFD8A9];
-  @apply hover:bg-[#FFD8A9]/10;
+  @apply bg-[#000000] text-[#FFD8A9]/80;
+  @apply hover:bg-[#FFD8A9]/15 hover:text-[#FFD8A9];
   @apply transition-all duration-200;
   @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD8A9]/50;
+  @apply border border-[#FFD8A9]/20;
+  right: -14px;
+  top: 50%;
+  transform: translateY(-50%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 
   svg {
     @apply transition-transform duration-300;
   }
-}
-
-/* Cuando el sidebar está colapsado, ocultar el toggle del header
-   y usar un botón flotante para evitar solaparse con el logo */
-.sidebar.collapsed .sidebar-toggle {
-  display: none;
-}
-
-.sidebar-toggle-fab {
-  @apply w-9 h-9 rounded-full;
-  @apply flex items-center justify-center;
-  @apply bg-[#FFD8A9]/15 text-[#FFD8A9];
-  @apply hover:bg-[#FFD8A9]/25 hover:text-[#FFD8A9];
-  @apply transition-all duration-200 shadow-md;
-  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD8A9]/50;
-  position: absolute;
-  right: -14px;
-  top: 56px; /* justo bajo el header, evita el logo */
 }
 
 .sidebar-nav {

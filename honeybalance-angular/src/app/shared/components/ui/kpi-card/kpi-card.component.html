@@ -1,0 +1,37 @@
+<div
+  class="kpi-card"
+  [style.box-shadow]="boxShadow()"
+  [style.transform]="'translateY(' + translateY() + ')'"
+  (mouseenter)="onHover(true)"
+  (mouseleave)="onHover(false)"
+>
+  <div class="kpi-card-inner">
+    <!-- Icono con fondo -->
+    <div
+      class="kpi-card-icon"
+      [style.background-color]="iconBg()"
+      [style.border-color]="iconBorder()"
+    >
+      <svg
+        class="w-5 h-5"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+        [style.color]="iconColor()"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          [attr.d]="getIconPath(icon())"
+        ></path>
+      </svg>
+    </div>
+
+    <!-- Contenido -->
+    <div>
+      <p class="kpi-card-label">{{ label() }}</p>
+      <p class="kpi-card-value" [style.color]="COLORS.textPrimary">{{ value() }}</p>
+    </div>
+  </div>
+</div>

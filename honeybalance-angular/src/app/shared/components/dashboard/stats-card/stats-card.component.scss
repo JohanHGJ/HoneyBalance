@@ -116,3 +116,4 @@
     @apply text-red-400;
   }
 }
+.stats-card.clickable { @apply cursor-pointer; } .stats-card.clickable:active { transform: translateY(-4px) scale(0.98); }

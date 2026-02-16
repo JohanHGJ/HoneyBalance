@@ -7,114 +7,397 @@
   ></app-dashboard-sidebar>
 
   <div class="dashboard-main" [class.sidebar-collapsed]="sidebarCollapsed()">
-    <header class="dashboard-header">
-      <div class="flex items-center justify-between">
-        <div>
-          <h1 class="text-[20px] font-normal text-[#FFD8A9]" style="font-family: 'Titulo'">
-            Bienvenido, {{ user()?.nombreCompleto || 'Usuario' }}
-          </h1>
-          <p class="text-[#FDFDFD]/70 text-xs mt-1 text-[14px]">
-            Aquí está el resumen de tu actividad financiera
-          </p>
-        </div>
-        @if (user()) {
-          <app-user-menu
-            [userName]="user()!.nombreCompleto || user()!.name || 'Usuario'"
-            [userEmail]="user()!.email || ''"
-            [userAvatar]="userAvatar()"
-            [initials]="getInitials(user()!.nombreCompleto || user()!.name || user()!.email)"
-            (logout)="onLogout()"
-            (photoChanged)="onPhotoChanged($event)"
-          ></app-user-menu>
-        }
-      </div>
-    </header>
+    <!-- Header Estático Global -->
+    <app-dashboard-header
+      [userName]="user()?.nombreCompleto || user()?.name || 'Usuario HoneyBalance'"
+      [userRole]="'Administrador'"
+      [userAvatar]="userAvatar()"
+      [userInitials]="getInitials(user()?.nombreCompleto || user()?.name || user()?.email || 'U')"
+      (onThemeClick)="onThemeClick()"
+      (onLanguageClick)="onLanguageClick()"
+      (onNotificationsClick)="onNotificationsClick()"
+      (onUserClick)="onUserClick()"
+    ></app-dashboard-header>
 
-    <div class="dashboard-content">
-      <!-- Stats Cards -->
-      <section class="mb-8" @fadeInUp>
-        <!-- Period Filter -->
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-base font-semibold text-[#FFD8A9]">Resumen financiero</h2>
-          <div class="flex items-center gap-3">
-            <mat-select
-              [value]="selectedMonth()"
-              (selectionChange)="selectedMonth.set($event.value)"
-              class="hb-select-trigger hb-select-sm"
-              panelClass="hb-select-panel"
+    <div class="dashboard-content" [class.fab-open]="fabMenuOpen()">
+      <!-- Header de sección con título y selector de fecha --><div class="dashboard-page-header" @fadeInUp>
+        <div>
+          <h1 class="dashboard-page-title">Dashboard</h1>
+          <p class="dashboard-page-subtitle">{{ microInsight() }}</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <!-- Botón de comparación - solo visible en meses históricos -->
+          @if (!isCurrentMonth()) {
+            <button
+              class="comparison-toggle-btn"
+              [class.active]="showComparison()"
+              (click)="toggleCompareMonths()"
             >
-              @for (month of months; track month.value) {
-                <mat-option [value]="month.value">{{ month.label }}</mat-option>
-              }
-            </mat-select>
-            <mat-select
-              [value]="selectedYear()"
-              (selectionChange)="selectedYear.set($event.value)"
-              class="hb-select-trigger hb-select-sm"
-              panelClass="hb-select-panel"
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                ></path>
+              </svg>
+              <span>{{ showComparison() ? 'Comparando' : 'Comparar' }}</span>
+            </button>
+          }
+          <!-- Selector de fecha con dropdown -->
+          <div class="date-selector-wrapper" [class.loading]="loadingDateChange()">
+            <button
+              class="date-selector-btn"
+              (click)="toggleDateDropdown()"
+              [class.active]="dateDropdownOpen()"
             >
-              @for (year of availableYears(); track year) {
-                <mat-option [value]="year">{{ year }}</mat-option>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                ></path>
+              </svg>
+              <span>{{ selectedDateLabel() }}</span>
+              @if (!isCurrentMonth()) {
+                <span class="historical-badge">Histórico</span>
               }
-            </mat-select>
+              <svg
+                class="w-4 h-4 transition-transform duration-200"
+                [class.rotate-180]="dateDropdownOpen()"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </button>
+
+            <!-- Dropdown -->
+            @if (dateDropdownOpen()) {
+              <div class="date-dropdown" @fadeInUp>
+                <div class="date-dropdown-header">
+                  <h4>Seleccionar Período</h4>
+                  <button class="close-dropdown-btn" (click)="closeDateDropdown()">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Grid de meses -->
+                <div class="months-grid">
+                  @for (month of months; track month.value) {
+                    @let activity = getMonthActivity(month.value, selectedYear());
+                    @let activityLevel = getActivityLevel(activity);
+                    @let isFuture = isFutureMonth(month.value, selectedYear());
+                    @let isCurrent = isCurrentMonthInDropdown(month.value);
+                    @let isSelected = selectedMonth() === month.value;
+
+                    <button
+                      class="month-card"
+                      [class.selected]="isSelected"
+                      [class.disabled]="isFuture"
+                      [class.current]="isCurrent"
+                      [disabled]="isFuture"
+                      (click)="selectMonth(month.value)"
+                    >
+                      <div class="month-card-content">
+                        <span class="month-label">{{ month.label }}</span>
+                        @if (activity > 0 && !isFuture) {
+                          <div
+                            class="activity-dot"
+                            [style.background]="getActivityColor(activityLevel)"
+                            [title]="activity + ' transacciones'"
+                          ></div>
+                        }
+                        @if (isCurrent) {
+                          <div class="current-indicator" title="Mes actual"></div>
+                        }
+                      </div>
+                      @if (activity > 0 && !isFuture) {
+                        <div class="activity-count">{{ activity }} trans.</div>
+                      }
+                    </button>
+                  }
+                </div>
+
+                <!-- Leyenda de actividad -->
+                <div class="activity-legend">
+                  <div class="legend-item">
+                    <div class="legend-dot" style="background: #10B981;"></div>
+                    <span>Alta (10+)</span>
+                  </div>
+                  <div class="legend-item">
+                    <div class="legend-dot" style="background: #F59E0B;"></div>
+                    <span>Media (5-9)</span>
+                  </div>
+                  <div class="legend-item">
+                    <div class="legend-dot" style="background: #6B7280;"></div>
+                    <span>Baja (1-4)</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Backdrop -->
+              <div class="dropdown-backdrop" (click)="closeDateDropdown()"></div>
+            }
           </div>
         </div>
-        <div class="stats-grid" [@staggerFadeIn]="statsCards().length">
+      </div>
+
+      <!-- Stats Cards (4 tarjetas) -->
+      <section class="mb-8" @fadeInUp>
+        <div class="stats-grid-4" [@staggerFadeIn]="statsCards().length">
           @for (card of statsCards(); track card.title) {
-            <app-stats-card [data]="card"></app-stats-card>
+            <app-stats-card [data]="card" (cardClicked)="handleStatsCardClick(card.title)"></app-stats-card>
           }
         </div>
       </section>
 
-      <!-- Charts Section -->
+      <!-- Gráfica con controles y panel lateral -->
       <section class="mb-8" @fadeInUp>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- Ingresos vs Gastos Chart -->
-          <div class="chart-container">
-            <div class="flex items-center justify-between mb-4">
-              <h3 class="text-base font-semibold text-[#FFD8A9]">Ingresos vs Gastos</h3>
-              <span class="text-xs text-[#F9F9F9]/40 bg-[#FFD8A9]/10 px-2 py-1 rounded-full">{{
-                currencyName()
-              }}</span>
+        <div class="chart-section">
+          <!-- Gráfica principal -->
+          <div class="chart-main">
+            <div class="chart-header-new">
+              <div>
+                <h3 class="text-base font-semibold text-[#E7E7F0]">Evolución del Balance</h3>
+                <p class="text-xs text-[#9CA3AF] mt-1">Últimos 30 días</p>
+              </div>
+              <div class="chart-controls-wrapper">
+                <!-- Controles de tipo de gráfica (izquierda) -->
+                <div class="chart-type-selector">
+                  <button
+                    class="chart-type-btn"
+                    [class.active]="chartType() === 'line'"
+                    (click)="setChartType('line')"
+                  >
+                    Línea
+                  </button>
+                  <button
+                    class="chart-type-btn"
+                    [class.active]="chartType() === 'area'"
+                    (click)="setChartType('area')"
+                  >
+                    Área
+                  </button>
+                  <button
+                    class="chart-type-btn"
+                    [class.active]="chartType() === 'bar'"
+                    (click)="setChartType('bar')"
+                  >
+                    Barras
+                  </button>
+                </div>
+
+                <!-- Controles contextuales (derecha) según tipo de gráfica -->
+                <!-- Línea: Promedio Móvil -->
+                @if (chartType() === 'line') {
+                  <button
+                    class="contextual-btn"
+                    [class.active]="showAverage()"
+                    (click)="toggleAverage()"
+                    style="
+                      background: {{showAverage() ? 'rgba(168, 85, 247, 0.15)' : 'rgba(255, 216, 169, 0.05)'}};
+                      border: 1px solid {{showAverage() ? 'rgba(168, 85, 247, 0.3)' : 'rgba(255, 216, 169, 0.15)'}};
+                      color: {{showAverage() ? '#c084fc' : '#9CA3AF'}};
+                    "
+                  >
+                    <span>{{showAverage() ? '✓' : '○'}}</span>
+                    <span>Promedio Móvil</span>
+                  </button>
+                }
+
+                <!-- Área: Comparar Meses -->
+                @if (chartType() === 'area') {
+                  <button
+                    class="contextual-btn"
+                    [class.active]="showComparison()"
+                    (click)="toggleCompareMonths()"
+                    style="
+                      background: {{showComparison() ? 'rgba(59, 130, 246, 0.15)' : 'rgba(255, 216, 169, 0.05)'}};
+                      border: 1px solid {{showComparison() ? 'rgba(59, 130, 246, 0.3)' : 'rgba(255, 216, 169, 0.15)'}};
+                      color: {{showComparison() ? '#93c5fd' : '#9CA3AF'}};
+                    "
+                  >
+                    <span>{{showComparison() ? '✓' : '○'}}</span>
+                    <span>Comparar Meses</span>
+                  </button>
+                }
+
+                <!-- Barras: 3 botones -->
+                @if (chartType() === 'bar') {
+                  <div class="bar-controls-group">
+                    <button
+                      class="contextual-btn small"
+                      [class.active]="showComparison()"
+                      (click)="toggleCompareMonths()"
+                      style="
+                        background: {{showComparison() ? 'rgba(59, 130, 246, 0.15)' : 'rgba(255, 216, 169, 0.05)'}};
+                        border: 1px solid {{showComparison() ? 'rgba(59, 130, 246, 0.3)' : 'rgba(255, 216, 169, 0.15)'}};
+                        color: {{showComparison() ? '#93c5fd' : '#9CA3AF'}};
+                      "
+                    >
+                      <span>{{showComparison() ? '✓' : '○'}}</span>
+                      <span>Comparación</span>
+                    </button>
+
+                    <button
+                      class="contextual-btn small"
+                      [class.active]="showAverage()"
+                      (click)="toggleAverage()"
+                      style="
+                        background: {{showAverage() ? 'rgba(168, 85, 247, 0.15)' : 'rgba(255, 216, 169, 0.05)'}};
+                        border: 1px solid {{showAverage() ? 'rgba(168, 85, 247, 0.3)' : 'rgba(255, 216, 169, 0.15)'}};
+                        color: {{showAverage() ? '#c084fc' : '#9CA3AF'}};
+                      "
+                    >
+                      <span>{{showAverage() ? '✓' : '○'}}</span>
+                      <span>Promedio</span>
+                    </button>
+
+                    <button
+                      class="contextual-btn small"
+                      [class.active]="showValues()"
+                      (click)="toggleValues()"
+                      style="
+                        background: {{showValues() ? 'rgba(34, 197, 94, 0.15)' : 'rgba(255, 216, 169, 0.05)'}};
+                        border: 1px solid {{showValues() ? 'rgba(34, 197, 94, 0.3)' : 'rgba(255, 216, 169, 0.15)'}};
+                        color: {{showValues() ? '#86efac' : '#9CA3AF'}};
+                      "
+                    >
+                      <span>{{showValues() ? '✓' : '○'}}</span>
+                      <span>Valores</span>
+                    </button>
+                  </div>
+                }
+              </div>
             </div>
-            <apx-chart
-              [series]="lineSeries"
-              [chart]="lineChartOptions.chart"
-              [xaxis]="lineChartOptions.xaxis"
-              [stroke]="lineChartOptions.stroke"
-              [dataLabels]="lineChartOptions.dataLabels"
-              [legend]="lineChartOptions.legend"
-              [grid]="lineChartOptions.grid"
-              [markers]="lineChartOptions.markers"
-              [tooltip]="lineChartOptions.tooltip"
-              [colors]="lineChartOptions.colors"
-              [fill]="lineChartOptions.fill"
-            ></apx-chart>
+
+            <!-- Contenedor de la gráfica -->
+            <div class="chart-wrapper-new">
+              <canvas
+                baseChart
+                [data]="lineChartData"
+                [options]="lineChartOptions"
+                [type]="lineChartType"
+              ></canvas>
+            </div>
+
+            <!-- Leyenda personalizada -->
+            <div class="chart-legend-custom">
+              <div class="legend-left">
+                <div class="legend-line"
+                  [style.background]="chartType() === 'bar' ? '#D4A574' : '#FFD8A9'">
+                </div>
+                <span class="legend-label">Febrero 2026</span>
+              </div>
+              <div class="legend-right">
+                @if (showAverage()) {
+                  <div class="legend-badge promedio">
+                    <span>📊</span>
+                    <span>Promedio</span>
+                  </div>
+                }
+                @if (showComparison()) {
+                  <div class="legend-badge comparacion">
+                    <span>📊</span>
+                    <span>+15% vs Enero</span>
+                  </div>
+                }
+              </div>
+            </div>
           </div>
-          <!-- Segundo panel reservado -->
-          <div class="chart-container">
-            <h3 class="text-base font-semibold text-[#FFD8A9] mb-4">Panel disponible</h3>
-            <div class="text-[#F9F9F9]/60 text-xs">
-              Este espacio queda libre para futuras métricas.
+
+          <!-- Panel lateral de métricas -->
+          <div class="stats-sidebar-panel">
+            <div class="stat-item-new">
+              <div class="stat-icon-new">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"
+                  ></path>
+                </svg>
+              </div>
+              <div class="stat-content-new">
+                <span class="stat-label-new">Transacciones</span>
+                <span class="stat-value-new">{{ totalTransactions() }}</span>
+              </div>
+            </div>
+
+            <div class="stat-item-new">
+              <div class="stat-icon-new">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  ></path>
+                </svg>
+              </div>
+              <div class="stat-content-new">
+                <span class="stat-label-new">Promedio/día</span>
+                <span class="stat-value-new">{{ prefs.formatCurrency(averagePerDay()) }}</span>
+              </div>
+            </div>
+
+            <div class="stat-item-new">
+              <div class="stat-icon-new">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                  ></path>
+                </svg>
+              </div>
+              <div class="stat-content-new">
+                <span class="stat-label-new">Metas Completadas</span>
+                <span class="stat-value-new">{{ completedGoals().completed }}/{{ completedGoals().total }}</span>
+              </div>
+            </div>
+
+            <div class="stat-item-new stat-highlight">
+              <div class="stat-icon-new">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
+                  ></path>
+                </svg>
+              </div>
+              <div class="stat-content-new">
+                <span class="stat-label-new">vs Mes Anterior</span>
+                <span class="stat-value-new">+{{ vsLastMonth() }}%</span>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Recent Transactions & Goals Section -->
+      <!-- Transacciones Recientes & Distribución de Gastos -->
       <section class="mb-8" @fadeInUp>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Transacciones Recientes -->
           <div class="card-container">
             <div class="card-header">
               <h3 class="text-base font-semibold text-[#FFD8A9]">Transacciones Recientes</h3>
-              <span class="text-xs text-[#F9F9F9]/50"
-                >Últimos 5 movimientos · {{ currencyName() }}</span
-              >
             </div>
             <div class="transactions-list">
               @for (transaction of recentTransactions(); track transaction.id) {
-                <app-transaction-item [transaction]="transaction"></app-transaction-item>
+                <app-transaction-item
+                  [transaction]="transaction"
+                  (transactionClicked)="onTransactionClick(transaction)"
+                ></app-transaction-item>
               } @empty {
                 <div class="empty-state">
                   <p class="text-[#F9F9F9]/50 text-xs">No hay transacciones recientes</p>
@@ -123,28 +406,150 @@
             </div>
           </div>
 
-          <!-- Metas de Ahorro -->
+          <!-- Distribución de Gastos -->
           <div class="card-container">
             <div class="card-header">
-              <h3 class="text-base font-semibold text-[#FFD8A9]">Metas de Ahorro</h3>
-              <a
-                routerLink="/dashboard/metas"
-                class="text-xs text-[#F9F9F9] hover:text-[#FFD8A9] transition-colors"
-                >Ver todas →</a
-              >
+              <h3 class="text-base font-semibold text-[#FFD8A9]">Distribución de Gastos</h3>
             </div>
-            <div class="goals-list">
-              @for (goal of savingsGoals(); track goal.id) {
-                <app-goal-item [goal]="goal"></app-goal-item>
+            <div class="expense-distribution" [@progressBarExpense]="expenseDistribution().length">
+              @for (item of expenseDistribution(); track item.categoria) {
+                <div class="expense-item" (click)="onExpenseCategoryClick(item.categoria)">
+                  <div class="expense-item-header">
+                    <div class="flex items-center gap-2">
+                      <div class="expense-dot" [style.background]="item.color"></div>
+                      <span class="expense-category">{{ item.categoria }}</span>
+                    </div>
+                    <div class="expense-amount-info">
+                      <span class="expense-percentage">{{ item.porcentaje.toFixed(1) }}%</span>
+                      <span class="expense-amount">{{ prefs.formatCurrency(item.monto) }}</span>
+                    </div>
+                  </div>
+                  <div class="expense-bar-container">
+                    <div
+                      class="expense-bar"
+                      [style.width.%]="item.porcentaje"
+                      [style.background]="item.color"
+                    ></div>
+                  </div>
+                </div>
               } @empty {
                 <div class="empty-state">
-                  <p class="text-[#F9F9F9]/50 text-xs">No hay metas configuradas</p>
+                  <p class="text-[#F9F9F9]/50 text-xs">No hay gastos registrados</p>
                 </div>
               }
             </div>
           </div>
         </div>
       </section>
+
+      <!-- Metas de Ahorro -->
+      <section class="mb-8" @fadeInUp>
+        <div class="card-container">
+          <div class="card-header">
+            <h3 class="text-base font-semibold text-[#FFD8A9]">Metas de Ahorro</h3>
+          </div>
+          <div class="goals-grid" [@progressBarGoal]="savingsGoals().length">
+            @for (goal of savingsGoals(); track goal.id) {
+              <div class="goal-card">
+                <div class="goal-header">
+                  <div class="goal-icon" [style.background]="goal.color + '20'">
+                    <svg class="w-5 h-5" [style.color]="goal.color" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                    </svg>
+                  </div>
+                  <h4 class="goal-name">{{ goal.nombre }}</h4>
+                </div>
+                <div class="goal-amounts">
+                  <span class="goal-current">{{ prefs.formatCurrency(goal.montoActual) }}</span>
+                  <span class="goal-target">de {{ prefs.formatCurrency(goal.montoObjetivo) }}</span>
+                </div>
+                <div class="goal-progress-container">
+                  <div
+                    class="goal-progress-bar"
+                    [style.width.%]="(goal.montoActual / goal.montoObjetivo) * 100"
+                    [style.background]="goal.color"
+                  ></div>
+                </div>
+                <div class="goal-percentage" [style.color]="goal.color">
+                  {{ ((goal.montoActual / goal.montoObjetivo) * 100).toFixed(1) }}% completado
+                </div>
+              </div>
+            } @empty {
+              <div class="empty-state">
+                <p class="text-[#F9F9F9]/50 text-xs">No hay metas configuradas</p>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Botón flotante + con menú desplegable -->
+    <div class="fab-container" [class.active]="fabMenuOpen()">
+      <!-- Backdrop oscuro con blur -->
+      @if (fabMenuOpen()) {
+        <div class="fab-backdrop" (click)="toggleFabMenu()" @fadeInUp></div>
+      }
+
+      <!-- Opciones del menú -->
+      @if (fabMenuOpen()) {
+        <div class="fab-menu" @fadeInUp>
+          <button class="fab-menu-item" (click)="createTransaction()">
+            <span class="fab-menu-label">Nueva Transacción</span>
+            <div class="fab-menu-icon" style="background: #10B981;">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+              </svg>
+            </div>
+          </button>
+
+          <button class="fab-menu-item" (click)="createTemplate()">
+            <span class="fab-menu-label">Nueva Plantilla</span>
+            <div class="fab-menu-icon" style="background: #3B82F6;">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+              </svg>
+            </div>
+          </button>
+
+          <button class="fab-menu-item" (click)="createGoal()">
+            <span class="fab-menu-label">Nueva Meta</span>
+            <div class="fab-menu-icon" style="background: #A855F7;">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+              </svg>
+            </div>
+          </button>
+
+          <button class="fab-menu-item" (click)="generateReport()">
+            <span class="fab-menu-label">Generar Reporte</span>
+            <div class="fab-menu-icon" style="background: #F59E0B;">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+              </svg>
+            </div>
+          </button>
+        </div>
+      }
+
+      <!-- Botón principal -->
+      <button
+        class="fab-button"
+        (click)="toggleFabMenu()"
+        [class.active]="fabMenuOpen()"
+        aria-label="Menú de acciones rápidas"
+      >
+        @if (fabMenuOpen()) {
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        } @else {
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+          </svg>
+        }
+      </button>
     </div>
   </div>
 </div>
+

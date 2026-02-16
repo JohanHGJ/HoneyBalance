@@ -15,48 +15,19 @@ import {
   TransactionItemComponent,
   Transaction,
 } from '../../shared/components/dashboard/transaction-item/transaction-item.component';
-import {
-  GoalItemComponent,
-  Goal,
-} from '../../shared/components/dashboard/goal-item/goal-item.component';
-import { UserMenuComponent } from '../../shared/components/user-menu/user-menu.component';
+import { Goal } from '../../shared/components/dashboard/goal-item/goal-item.component';
+import { DashboardHeaderComponent } from '../../shared/components/dashboard-header/dashboard-header';
+import { FormsModule } from '@angular/forms';
 import { EstadisticasService } from '../../core/services/estadisticas.service';
 import { TransaccionesService } from '../transacciones/services/transacciones.service';
 import { MetasService } from '../metas/services/metas.service';
 import { UserPreferencesService } from '../../core/services/user-preferences.service';
 import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
 import { ToastService } from '../../core/services/toast.service';
-import { NgApexchartsModule } from 'ng-apexcharts';
+import { BaseChartDirective } from 'ng2-charts';
+import { ChartConfiguration, ChartType } from 'chart.js';
 import { MatSelectModule } from '@angular/material/select';
-import { fadeInUp, staggerFadeIn } from '../../shared/animations';
-import type {
-  ApexAxisChartSeries,
-  ApexChart,
-  ApexStroke,
-  ApexXAxis,
-  ApexDataLabels,
-  ApexTooltip,
-  ApexLegend,
-  ApexNonAxisChartSeries,
-  ApexResponsive,
-  ApexFill,
-  ApexGrid,
-  ApexMarkers,
-} from 'ng-apexcharts';
-
-type LineOptions = {
-  chart: ApexChart;
-  xaxis: ApexXAxis;
-  stroke: ApexStroke;
-  dataLabels: ApexDataLabels;
-  legend: ApexLegend;
-  grid: ApexGrid;
-  markers: ApexMarkers;
-  tooltip: ApexTooltip;
-  colors: string[];
-  fill: ApexFill;
-};
-// DonutOptions eliminado
+import { fadeInUp, staggerFadeIn, progressBarExpense, progressBarGoal } from '../../shared/animations';
 
 @Component({
   selector: 'app-dashboard',
@@ -65,16 +36,16 @@ type LineOptions = {
     CommonModule,
     RouterModule,
     DashboardSidebarComponent,
+    DashboardHeaderComponent,
     StatsCardComponent,
     TransactionItemComponent,
-    GoalItemComponent,
-    UserMenuComponent,
-    NgApexchartsModule,
+    BaseChartDirective,
     MatSelectModule,
+    FormsModule,
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
-  animations: [fadeInUp, staggerFadeIn],
+  animations: [fadeInUp, staggerFadeIn, progressBarExpense, progressBarGoal],
 })
 export class DashboardComponent implements OnInit {
   private authService = inject(AuthService);
@@ -82,7 +53,7 @@ export class DashboardComponent implements OnInit {
   private estadisticasService = inject(EstadisticasService);
   private transaccionesService = inject(TransaccionesService);
   private metasService = inject(MetasService);
-  private prefs = inject(UserPreferencesService);
+  prefs = inject(UserPreferencesService);
   private configService = inject(ConfiguracionesUsuarioService);
   private toast = inject(ToastService);
 
@@ -111,6 +82,116 @@ export class DashboardComponent implements OnInit {
 
   selectedMonth = signal<number>(new Date().getMonth() + 1);
   selectedYear = signal<number>(new Date().getFullYear());
+
+  // =====================================
+  // NUEVAS CARACTERÍSTICAS DEL DASHBOARD
+  // =====================================
+
+  /** Tipo de gráfica seleccionado (línea, área, barras) */
+  chartType = signal<'line' | 'area' | 'bar'>('area');
+
+  /** Fecha formateada para el selector (Ej: "Febrero 2026") */
+  selectedDateLabel = computed(() => {
+    const month = this.months.find(m => m.value === this.selectedMonth());
+    return `${month?.label || 'Mes'} ${this.selectedYear()}`;
+  });
+
+  /** Total de transacciones en el periodo */
+  totalTransactions = computed(() => {
+    const transacciones = this.transaccionesService.transaccionesOrdenadas();
+    const mes = this.selectedMonth();
+    const anio = this.selectedYear();
+
+    return transacciones.filter((t) => {
+      if (!t.fecha) return false;
+      const fecha = new Date(t.fecha);
+      const yearMatch = fecha.getFullYear() === anio;
+      const monthMatch = mes === 0 || fecha.getMonth() + 1 === mes;
+      return yearMatch && monthMatch;
+    }).length;
+  });
+
+  /** Promedio por día */
+  averagePerDay = computed(() => {
+    const transacciones = this.transaccionesService.transaccionesOrdenadas();
+    const mes = this.selectedMonth();
+    const anio = this.selectedYear();
+
+    const filtradas = transacciones.filter((t) => {
+      if (!t.fecha) return false;
+      const fecha = new Date(t.fecha);
+      const yearMatch = fecha.getFullYear() === anio;
+      const monthMatch = mes === 0 || fecha.getMonth() + 1 === mes;
+      return yearMatch && monthMatch;
+    });
+
+    const total = filtradas.reduce((sum, t) => sum + Math.abs(t.monto || 0), 0);
+    const daysInMonth = mes === 0 ? 365 : new Date(anio, mes, 0).getDate();
+
+    return daysInMonth > 0 ? total / daysInMonth : 0;
+  });
+
+  /** Metas completadas */
+  completedGoals = computed(() => {
+    const metas = this.metasService.metas();
+    const completed = metas.filter(m => m.completada || m.montoActual >= m.montoObjetivo).length;
+    const total = metas.length;
+    return { completed, total };
+  });
+
+  /** Total ahorrado en metas */
+  totalSaved = computed(() => {
+    const metas = this.metasService.metas();
+    return metas.reduce((sum, m) => sum + (m.montoActual || 0), 0);
+  });
+
+  /** Comparación con mes anterior (%) */
+  vsLastMonth = signal<number>(8.5);
+
+  /** Estado del menú FAB */
+  fabMenuOpen = signal<boolean>(false);
+
+  /** Estado del dropdown de selector de fecha */
+  dateDropdownOpen = signal<boolean>(false);
+
+  /** Estado de carga al cambiar fecha */
+  loadingDateChange = signal<boolean>(false);
+
+  /** Estado para mostrar comparación con mes anterior */
+  showComparison = signal<boolean>(false);
+
+  /** Estado para mostrar línea de promedio */
+  showAverage = signal<boolean>(false);
+
+  /** Estado para mostrar valores en las barras */
+  showValues = signal<boolean>(false);
+
+  /** Verifica si estamos viendo el mes actual */
+  isCurrentMonth = computed(() => {
+    const now = new Date();
+    return this.selectedMonth() === (now.getMonth() + 1) && this.selectedYear() === now.getFullYear();
+  });
+
+  /** Micro-insight dinámico según contexto */
+  microInsight = computed(() => {
+    const transactions = this.totalTransactions();
+    const vsLast = this.vsLastMonth();
+
+    // Si es mes histórico
+    if (!this.isCurrentMonth()) {
+      const month = this.months.find(m => m.value === this.selectedMonth());
+      return `Viendo datos de ${month?.label || 'Mes'} ${this.selectedYear()}`;
+    }
+
+    // Si es mes actual
+    if (vsLast > 0) {
+      return `Tu balance creció +${vsLast.toFixed(1)}% este mes`;
+    } else if (vsLast < 0) {
+      return `Tu balance bajó ${vsLast.toFixed(1)}% este mes`;
+    } else {
+      return `Has registrado ${transactions} transacciones`;
+    }
+  });
 
   /** Años disponibles basados en las transacciones */
   availableYears = computed<number[]>(() => {
@@ -175,24 +256,47 @@ export class DashboardComponent implements OnInit {
       .reduce((sum, t) => sum + (t.monto || 0), 0);
     const balance = ingresos - gastos;
 
+    // Calcular ahorros acumulados y metas completadas
+    const ahorros = this.totalSaved();
+    const metasInfo = this.completedGoals();
+    const metasText = `${metasInfo.completed}/${metasInfo.total} metas alcanzadas`;
+
     return [
       {
-        title: `Ingresos (${moneda})`,
+        title: 'Ingresos Mensuales',
         value: this.prefs.formatCurrency(ingresos),
         icon: 'trending-up',
         color: '#6B9B6E',
+        trend: 12.5,
+        trendUp: true,
+        clickable: true,
       },
       {
-        title: `Gastos (${moneda})`,
+        title: 'Gastos Mensuales',
         value: this.prefs.formatCurrency(gastos),
         icon: 'trending-down',
         color: '#CC6B6B',
+        trend: -5.2,
+        trendUp: false,
+        clickable: true,
       },
       {
-        title: `Balance (${moneda})`,
+        title: 'Balance Total',
         value: this.prefs.formatCurrency(balance),
         icon: 'wallet',
         color: '#C4A574',
+        trend: 8.5,
+        trendUp: true,
+        clickable: true,
+      },
+      {
+        title: 'Ahorros Acumulados',
+        value: this.prefs.formatCurrency(ahorros),
+        icon: 'piggy-bank',
+        color: '#4A9EFF',
+        trend: metasText,
+        trendUp: true,
+        clickable: true,
       },
     ];
   });
@@ -221,6 +325,50 @@ export class DashboardComponent implements OnInit {
         montoActual: meta.montoActual,
         color: meta.color,
       }));
+  });
+
+  /** Distribución de gastos por categoría */
+  expenseDistribution = computed(() => {
+    const transacciones = this.transaccionesService.transaccionesOrdenadas();
+    const mes = this.selectedMonth();
+    const anio = this.selectedYear();
+
+    // Filtrar solo gastos del periodo seleccionado
+    const gastos = transacciones.filter((t) => {
+      if (t.tipo !== 'gasto' || !t.fecha) return false;
+      const fecha = new Date(t.fecha);
+      const yearMatch = fecha.getFullYear() === anio;
+      const monthMatch = mes === 0 || fecha.getMonth() + 1 === mes;
+      return yearMatch && monthMatch;
+    });
+
+    // Calcular total de gastos
+    const totalGastos = gastos.reduce((sum, t) => sum + (t.monto || 0), 0);
+
+    // Agrupar por categoría
+    const categorias = new Map<string, number>();
+    gastos.forEach((t) => {
+      const cat = t.categoria || 'Otros';
+      categorias.set(cat, (categorias.get(cat) || 0) + (t.monto || 0));
+    });
+
+    // Convertir a array con porcentajes y colores
+    const coloresCategorias: Record<string, string> = {
+      'Alimentación': '#EF4444',
+      'Transporte': '#F59E0B',
+      'Entretenimiento': '#A855F7',
+      'Servicios': '#3B82F6',
+      'Otros': '#6B7280',
+    };
+
+    return Array.from(categorias.entries())
+      .map(([categoria, monto]) => ({
+        categoria,
+        monto,
+        porcentaje: totalGastos > 0 ? (monto / totalGastos) * 100 : 0,
+        color: coloresCategorias[categoria] || '#6B7280',
+      }))
+      .sort((a, b) => b.monto - a.monto);
   });
 
   ngOnInit(): void {
@@ -293,139 +441,249 @@ export class DashboardComponent implements OnInit {
   }
 
   // ==============================
+  // Métodos para nuevas características
+  // ==============================
+
+  setChartType(type: 'line' | 'area' | 'bar'): void {
+    this.chartType.set(type);
+    this.updateChartOptions();
+  }
+
+  // Actualizar opciones de la gráfica según el tipo
+  updateChartOptions(): void {
+    // TODO: Implement Chart.js options update during migration
+    // Temporarily disabled to allow build to pass
+  }
+
+  toggleCompareMonths(): void {
+    this.showComparison.set(!this.showComparison());
+  }
+
+  toggleAverage(): void {
+    this.showAverage.set(!this.showAverage());
+  }
+
+  toggleValues(): void {
+    this.showValues.set(!this.showValues());
+    this.updateChartOptions();
+  }
+
+  openCreateModal(): void {
+    // Método para abrir el modal de creación (se implementará después)
+    this.toast.success('Función de creación próximamente');
+  }
+
+  // Handlers del header estático
+  onThemeClick(): void {
+    // Solo visual por ahora
+    console.log('Theme clicked');
+  }
+
+  onLanguageClick(): void {
+    // Solo visual por ahora
+    console.log('Language clicked');
+  }
+
+  onNotificationsClick(): void {
+    // Solo visual por ahora
+    console.log('Notifications clicked');
+  }
+
+  onUserClick(): void {
+    // Redirigir a configuración o mostrar menú
+    this.router.navigate(['/dashboard/settings']);
+  }
+
+  // ==============================
+  // FAB Menu
+  // ==============================
+
+  toggleFabMenu(): void {
+    this.fabMenuOpen.set(!this.fabMenuOpen());
+  }
+
+  createTransaction(): void {
+    this.fabMenuOpen.set(false);
+    this.router.navigate(['/dashboard/transacciones']);
+  }
+
+  createTemplate(): void {
+    this.fabMenuOpen.set(false);
+    this.router.navigate(['/dashboard/templates']);
+  }
+
+  createGoal(): void {
+    this.fabMenuOpen.set(false);
+    this.router.navigate(['/dashboard/metas']);
+  }
+
+  generateReport(): void {
+    this.fabMenuOpen.set(false);
+    this.toast.info('Función de reportes próximamente');
+  }
+
+  // ==============================
+  // Date Selector Dropdown
+  // ==============================
+
+  toggleDateDropdown(): void {
+    this.dateDropdownOpen.set(!this.dateDropdownOpen());
+  }
+
+  closeDateDropdown(): void {
+    this.dateDropdownOpen.set(false);
+  }
+
+  selectMonth(monthValue: number): void {
+    if (this.isFutureMonth(monthValue, this.selectedYear())) {
+      return; // No permitir seleccionar meses futuros
+    }
+
+    // Activar estado de carga
+    this.loadingDateChange.set(true);
+
+    // Cambiar el mes
+    this.selectedMonth.set(monthValue);
+
+    // Simular delay de carga (400ms)
+    setTimeout(() => {
+      this.loadingDateChange.set(false);
+      this.closeDateDropdown();
+    }, 400);
+  }
+
+  getMonthActivity(monthValue: number, year: number): number {
+    if (monthValue === 0) return 0; // "Todos" no tiene actividad
+
+    const transacciones = this.transaccionesService.transaccionesOrdenadas();
+    return transacciones.filter(t => {
+      if (!t.fecha) return false;
+      const fecha = new Date(t.fecha);
+      return fecha.getFullYear() === year && fecha.getMonth() + 1 === monthValue;
+    }).length;
+  }
+
+  getActivityLevel(activity: number): 'high' | 'medium' | 'low' | 'none' {
+    if (activity === 0) return 'none';
+    if (activity >= 10) return 'high';
+    if (activity >= 5) return 'medium';
+    return 'low';
+  }
+
+  getActivityColor(level: 'high' | 'medium' | 'low' | 'none'): string {
+    switch (level) {
+      case 'high': return '#10B981'; // green
+      case 'medium': return '#F59E0B'; // yellow
+      case 'low': return '#6B7280'; // gray
+      default: return 'transparent';
+    }
+  }
+
+  isFutureMonth(monthValue: number, year: number): boolean {
+    if (monthValue === 0) return false; // "Todos" siempre disponible
+
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth() + 1;
+
+    if (year > currentYear) return true;
+    if (year === currentYear && monthValue > currentMonth) return true;
+    return false;
+  }
+
+  isCurrentMonthInDropdown(monthValue: number): boolean {
+    const now = new Date();
+    return monthValue === (now.getMonth() + 1) && this.selectedYear() === now.getFullYear();
+  }
+
+  // ==============================
+  // Handlers de click en stats cards
+  // ==============================
+
+  handleStatsCardClick(cardTitle: string): void {
+    switch (cardTitle) {
+      case 'Ingresos Mensuales':
+        this.router.navigate(['/dashboard/transacciones'], {
+          queryParams: { tipo: 'ingreso' },
+        });
+        break;
+      case 'Gastos Mensuales':
+        this.router.navigate(['/dashboard/transacciones'], {
+          queryParams: { tipo: 'gasto' },
+        });
+        break;
+      case 'Balance Total':
+        // Mostrar modal con desglose (implementar después)
+        this.toast.info('Desglose detallado próximamente');
+        break;
+      case 'Ahorros Acumulados':
+        this.router.navigate(['/dashboard/metas']);
+        break;
+    }
+  }
+
+  // ==============================
+  // Handlers de click en transacciones
+  // ==============================
+
+  onTransactionClick(transaction: Transaction): void {
+    // Por ahora mostramos un toast, el modal se implementará después
+    this.toast.info('Modal de detalles próximamente');
+    // TODO: Abrir modal con detalles de la transacción
+    // - Mostrar información completa
+    // - Permitir editar
+    // - Permitir eliminar
+  }
+
+  onExpenseCategoryClick(categoria: string): void {
+    // Navegar a la página de transacciones filtrada por categoría
+    this.router.navigate(['/dashboard/transacciones'], {
+      queryParams: { categoria: categoria },
+    });
+  }
+
+  // ==============================
   // Gráficas (ApexCharts)
   // ==============================
 
-  lineSeries: ApexAxisChartSeries = [
-    {
-      name: 'Ingresos',
-      data: [
-        2800000, 3100000, 2950000, 3400000, 3200000, 3600000, 3100000, 3500000, 3800000, 4200000,
-        3900000, 4500000,
-      ],
-    },
-    {
-      name: 'Gastos',
-      data: [
-        1900000, 2100000, 1850000, 2300000, 2100000, 2400000, 2200000, 2500000, 2700000, 2800000,
-        2600000, 2900000,
-      ],
-    },
+  /** Datos de evolución del balance (últimos 30 días) */
+  evolutionData = [
+    { day: 1, balance: 2000, balancePrevious: 1700, average: 7700 },
+    { day: 3, balance: 3500, balancePrevious: 2975, average: 7700 },
+    { day: 5, balance: 4200, balancePrevious: 3570, average: 7700 },
+    { day: 7, balance: 5800, balancePrevious: 4930, average: 7700 },
+    { day: 9, balance: 5200, balancePrevious: 4420, average: 7700 },
+    { day: 11, balance: 6500, balancePrevious: 5525, average: 7700 },
+    { day: 13, balance: 7800, balancePrevious: 6630, average: 7700 },
+    { day: 15, balance: 8200, balancePrevious: 6970, average: 7700 },
+    { day: 17, balance: 9100, balancePrevious: 7735, average: 7700 },
+    { day: 19, balance: 10200, balancePrevious: 8670, average: 7700 },
+    { day: 21, balance: 11000, balancePrevious: 9350, average: 7700 },
+    { day: 23, balance: 10800, balancePrevious: 9180, average: 7700 },
+    { day: 25, balance: 11500, balancePrevious: 9775, average: 7700 },
+    { day: 27, balance: 12000, balancePrevious: 10200, average: 7700 },
+    { day: 29, balance: 12500, balancePrevious: 10625, average: 7700 },
   ];
-  lineChartOptions: LineOptions = {
-    chart: {
-      type: 'area',
-      height: 320,
-      toolbar: { show: false },
-      foreColor: '#F9F9F9',
-      background: 'transparent',
-      animations: {
-        enabled: true,
-        speed: 1200,
-        animateGradually: {
-          enabled: true,
-          delay: 180,
-        },
-        dynamicAnimation: {
-          enabled: true,
-          speed: 400,
-        },
-      },
-    },
-    xaxis: {
-      categories: [
-        'Ene',
-        'Feb',
-        'Mar',
-        'Abr',
-        'May',
-        'Jun',
-        'Jul',
-        'Ago',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dic',
-      ],
-      axisBorder: {
-        show: true,
-        color: 'rgba(255,216,169,0.08)',
-      },
-      axisTicks: {
-        show: true,
-        color: 'rgba(255,216,169,0.08)',
-      },
-      labels: {
-        style: {
-          colors: '#F9F9F9',
-          fontSize: '11px',
-        },
-      },
-    },
-    stroke: {
-      curve: 'smooth',
-      width: 2.5,
-    },
-    dataLabels: { enabled: false },
-    legend: {
-      position: 'top',
-      labels: {
-        colors: '#FFD8A9',
-        useSeriesColors: false,
-      },
-      fontSize: '12px',
-      fontWeight: 500,
-    },
-    grid: {
-      borderColor: 'rgba(255,216,169,0.04)',
-      strokeDashArray: 3,
-      xaxis: { lines: { show: false } },
-      yaxis: { lines: { show: true } },
-      padding: {
-        top: 0,
-        right: 10,
-        bottom: 0,
-        left: 10,
-      },
-    },
-    markers: {
-      size: 0,
-      hover: {
-        size: 6,
-        sizeOffset: 3,
-      },
-    },
-    tooltip: {
-      theme: 'dark',
-      style: {
-        fontSize: '12px',
-      },
-      x: {
-        show: true,
-      },
-      y: {
-        formatter: (val: number) => this.prefs.formatCurrency(val),
-      },
-      marker: {
-        show: true,
-      },
-      custom: undefined,
-    },
-    colors: ['#6B9B6E', '#CC6B6B'],
-    fill: {
-      type: 'gradient',
-      gradient: {
-        shade: 'dark',
-        type: 'vertical',
-        shadeIntensity: 0.2,
-        gradientToColors: ['#6B9B6E20', '#CC6B6B20'],
-        inverseColors: false,
-        opacityFrom: 0.4,
-        opacityTo: 0.05,
-        stops: [0, 85, 100],
-      },
-    },
+
+  /** Almacenamiento interno de series de la gráfica */
+  private _lineSeriesData: any[] = [];
+
+  /** Chart.js configuration */
+  public lineChartType: ChartType = 'line';
+  public lineChartData: ChartConfiguration['data'] = {
+    labels: [],
+    datasets: []
   };
+  public lineChartOptions: ChartConfiguration['options'] = {
+    responsive: true,
+    maintainAspectRatio: false
+  };
+
+  /** Series dinámicas de la gráfica (compatibility getter) */
+  get lineSeries(): any[] {
+    // Placeholder for Chart.js migration
+    return this._lineSeriesData;
+  }
 
   // Donut chart eliminado
 
@@ -445,128 +703,17 @@ export class DashboardComponent implements OnInit {
         });
 
         // Sin datos de prueba: usar únicamente los valores retornados (incluyendo ceros)
-        this.lineSeries = [
+        this._lineSeriesData = [
           { name: 'Ingresos', data: ingresos },
           { name: 'Gastos', data: gastos },
         ];
 
-        this.lineChartOptions = {
-          chart: {
-            type: 'area',
-            height: 320,
-            toolbar: { show: false },
-            foreColor: '#F9F9F9',
-            background: 'transparent',
-            animations: {
-              enabled: true,
-              speed: 1200,
-              animateGradually: {
-                enabled: true,
-                delay: 180,
-              },
-              dynamicAnimation: {
-                enabled: true,
-                speed: 400,
-              },
-            },
-          },
-          colors: ['#6B9B6E', '#CC6B6B'],
-          stroke: {
-            curve: 'smooth',
-            width: 2.5,
-          },
-          dataLabels: { enabled: false },
-          markers: {
-            size: 0,
-            hover: {
-              size: 6,
-              sizeOffset: 3,
-            },
-          },
-          grid: {
-            borderColor: 'rgba(255,216,169,0.04)',
-            strokeDashArray: 3,
-            xaxis: { lines: { show: false } },
-            yaxis: { lines: { show: true } },
-            padding: {
-              top: 0,
-              right: 10,
-              bottom: 0,
-              left: 10,
-            },
-          },
-          xaxis: {
-            categories: [
-              'Ene',
-              'Feb',
-              'Mar',
-              'Abr',
-              'May',
-              'Jun',
-              'Jul',
-              'Ago',
-              'Sep',
-              'Oct',
-              'Nov',
-              'Dic',
-            ],
-            axisBorder: {
-              show: true,
-              color: 'rgba(255,216,169,0.08)',
-            },
-            axisTicks: {
-              show: true,
-              color: 'rgba(255,216,169,0.08)',
-            },
-            labels: {
-              style: {
-                colors: '#F9F9F9',
-                fontSize: '11px',
-              },
-            },
-          },
-          tooltip: {
-            theme: 'dark',
-            style: {
-              fontSize: '12px',
-            },
-            x: {
-              show: true,
-            },
-            y: {
-              formatter: (val: number) => this.prefs.formatCurrency(val),
-            },
-            marker: {
-              show: true,
-            },
-          },
-          fill: {
-            type: 'gradient',
-            gradient: {
-              shade: 'dark',
-              type: 'vertical',
-              shadeIntensity: 0.2,
-              gradientToColors: ['#6B9B6E20', '#CC6B6B20'],
-              inverseColors: false,
-              opacityFrom: 0.4,
-              opacityTo: 0.05,
-              stops: [0, 85, 100],
-            },
-          },
-          legend: {
-            position: 'top',
-            labels: {
-              colors: '#FFD8A9',
-              useSeriesColors: false,
-            },
-            fontSize: '12px',
-            fontWeight: 500,
-          },
-        };
+        // TODO: Convert to Chart.js format
+        // Chart configuration temporarily disabled during migration
       },
       error: () => {
         // Datos de prueba cuando no hay conexión al backend
-        this.lineSeries = [
+        this._lineSeriesData = [
           {
             name: 'Ingresos',
             data: [

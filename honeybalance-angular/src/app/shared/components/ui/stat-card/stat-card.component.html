@@ -1,0 +1,54 @@
+<div
+  class="stat-card"
+  [style.box-shadow]="boxShadow()"
+  (mouseenter)="onHover(true)"
+  (mouseleave)="onHover(false)"
+  (click)="clicked.emit()"
+>
+  <!-- Icono -->
+  <div class="stat-card-icon">
+    <svg
+      class="w-8 h-8"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+      [style.color]="iconColor()"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        [attr.d]="getIconPath(icon())"
+      ></path>
+    </svg>
+  </div>
+
+  <!-- Titulo -->
+  <p class="stat-card-title" [style.color]="COLORS.textSecondary">
+    {{ title() }}
+  </p>
+
+  <!-- Valor -->
+  <p class="stat-card-value" [style.color]="COLORS.textPrimary">
+    {{ value() }}
+  </p>
+
+  <!-- Cambio -->
+  <div class="stat-card-change">
+    <svg
+      class="w-3 h-3"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+      [style.color]="changeColor()"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        [attr.d]="getChangeIconPath()"
+      ></path>
+    </svg>
+    <span [style.color]="changeColor()">{{ changeText() }}</span>
+  </div>
+</div>

@@ -1,0 +1,326 @@
+<!-- Loading overlay -->
+<div *ngIf="isLoading" class="loading-overlay">
+  <div class="loading-spinner"></div>
+</div>
+
+<div class="dashboard-overview" [class.is-loading]="isLoading">
+  <!-- Section 1: Header -->
+  <div class="overview-header">
+    <div class="header-left">
+      <h2 class="overview-title">Resumen Financiero</h2>
+      <p class="overview-subtitle" [style.color]="COLORS.textSecondary">{{ microInsight }}</p>
+    </div>
+
+    <div class="header-right">
+      <!-- Compare button (only on historical months) -->
+      <button
+        *ngIf="!isCurrentMonth"
+        class="compare-btn"
+        (click)="compareMode = !compareMode"
+        [style.background-color]="compareMode ? BG_RGBA.goldenMedium : 'transparent'"
+        [style.border]="'1px solid ' + (compareMode ? BORDER_RGBA.goldenStronger : BORDER_RGBA.goldenSubtle)"
+        [style.color]="compareMode ? COLORS.primary : COLORS.textSecondary"
+      >
+        <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="getIconPath('trending-up')"></path>
+        </svg>
+        Comparar con {{ previousMonth }}
+      </button>
+
+      <!-- Date picker -->
+      <div class="date-picker-wrapper">
+        <button
+          class="date-picker-btn"
+          (click)="datePickerOpen = !datePickerOpen"
+          [style.border]="'1px solid ' + BORDER_RGBA.goldenSubtle"
+          [style.color]="COLORS.textSecondary"
+        >
+          <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="getIconPath('calendar')"></path>
+          </svg>
+          {{ selectedMonth }} {{ selectedYear }}
+          <svg class="icon-sm chevron" [class.open]="datePickerOpen" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="getIconPath('chevron-down')"></path>
+          </svg>
+        </button>
+
+        <!-- Date dropdown -->
+        <div *ngIf="datePickerOpen" class="date-dropdown" [style.box-shadow]="SHADOWS.dropdown">
+          <div *ngFor="let yr of years" class="year-section">
+            <p class="year-label">{{ yr }}</p>
+            <div class="months-grid">
+              <button
+                *ngFor="let mo of months"
+                class="month-btn"
+                [disabled]="isMonthDisabled(mo, yr)"
+                [style.background-color]="getMonthBg(mo, yr)"
+                [style.border]="getMonthBorder(mo, yr)"
+                [style.color]="getMonthColor(mo, yr)"
+                (click)="selectMonth(mo, yr)"
+              >
+                {{ mo.substring(0, 3) }}
+                <span
+                  *ngIf="getActivityColor(mo, yr)"
+                  class="activity-dot"
+                  [style.background-color]="getActivityColor(mo, yr)!"
+                ></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: Stats Cards -->
+  <div class="stats-grid">
+    <ui-stat-card
+      icon="trending-up"
+      [iconColor]="COLORS.success"
+      title="Ingresos"
+      [value]="formatCurrency(stats.ingresos)"
+      changeText="+12.5% vs mes anterior"
+      [changeColor]="COLORS.success"
+      changeIcon="arrow-up-right"
+    />
+    <ui-stat-card
+      icon="trending-down"
+      [iconColor]="COLORS.error"
+      title="Gastos"
+      [value]="formatCurrency(stats.gastos)"
+      changeText="-3.2% vs mes anterior"
+      [changeColor]="COLORS.success"
+      changeIcon="arrow-down-right"
+    />
+    <ui-stat-card
+      icon="arrow-up-right"
+      [iconColor]="COLORS.primary"
+      title="Balance"
+      [value]="formatCurrency(stats.balance)"
+      [changeText]="'+' + stats.cambioMesAnterior + '% vs mes anterior'"
+      [changeColor]="COLORS.success"
+      changeIcon="arrow-up-right"
+    />
+    <ui-stat-card
+      icon="file-text"
+      [iconColor]="COLORS.blue"
+      title="Transacciones"
+      [value]="stats.transacciones.toString()"
+      changeText="47 este mes"
+      [changeColor]="COLORS.textSecondary"
+      changeIcon="arrow-up-right"
+    />
+  </div>
+
+  <!-- Section 3: Chart + KPIs -->
+  <div class="chart-kpi-section">
+    <!-- Chart -->
+    <div class="chart-container">
+      <!-- Chart Header + Controls -->
+      <div class="chart-header">
+        <div>
+          <h3 class="section-title">Evolucion del Balance</h3>
+          <p class="section-subtitle" [style.color]="COLORS.textSecondary">Ultimos 30 dias</p>
+        </div>
+        <div class="chart-controls">
+          <!-- Type selector -->
+          <div class="chart-type-btns">
+            <button class="chart-type-btn" [class.active]="chartType === 'line'" (click)="setChartType('line')">Linea</button>
+            <button class="chart-type-btn" [class.active]="chartType === 'area'" (click)="setChartType('area')">Area</button>
+            <button class="chart-type-btn" [class.active]="chartType === 'bar'" (click)="setChartType('bar')">Barras</button>
+          </div>
+          <!-- Contextual toggles -->
+          <div class="chart-toggles">
+            <button *ngIf="chartType === 'line'" class="chart-toggle" [class.active]="showAverage" (click)="toggleAverage()">Promedio Movil</button>
+            <button *ngIf="chartType === 'area'" class="chart-toggle" [class.active]="showComparison" (click)="toggleComparison()">Comparar Meses</button>
+            <ng-container *ngIf="chartType === 'bar'">
+              <button class="chart-toggle" [class.active]="showComparison" (click)="toggleComparison()">Comparacion</button>
+              <button class="chart-toggle" [class.active]="showAverage" (click)="toggleAverage()">Promedio</button>
+              <button class="chart-toggle" [class.active]="showValues" (click)="toggleValues()">Valores</button>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart.js Canvas -->
+      <div class="chart-area">
+        <canvas
+          baseChart
+          [data]="chartData"
+          [options]="chartOptions"
+          [type]="lineChartType"
+        ></canvas>
+      </div>
+
+      <!-- Legend -->
+      <div class="chart-legend">
+        <div class="legend-left">
+          <div class="legend-line" [style.background-color]="COLORS.primary"></div>
+          <span class="legend-label">{{ selectedMonth }} {{ selectedYear }}</span>
+        </div>
+        <div class="legend-right">
+          <span *ngIf="showAverage" class="legend-badge"
+            [style.border-color]="BORDER_RGBA.purpleLight"
+            [style.color]="COLORS.purpleLight">
+            Promedio: {{ formatCurrency(8500) }}
+          </span>
+          <span *ngIf="showComparison && chartType !== 'line'" class="legend-badge"
+            [style.border-color]="BORDER_RGBA.greenLight"
+            [style.color]="COLORS.success">
+            +15% vs Enero
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-column">
+      <ui-kpi-card
+        icon="trending-up"
+        [iconColor]="COLORS.primary"
+        [iconBg]="BG_RGBA.goldenSubtle"
+        [iconBorder]="BORDER_RGBA.goldenSubtle"
+        label="Promedio Diario"
+        [value]="formatCurrency(stats.promedioDiario)"
+      />
+      <ui-kpi-card
+        icon="arrow-up-right"
+        [iconColor]="COLORS.success"
+        [iconBg]="BG_RGBA.greenSubtle"
+        [iconBorder]="BORDER_RGBA.greenLight"
+        label="vs Mes Anterior"
+        [value]="'+' + stats.cambioMesAnterior + '%'"
+      />
+      <ui-kpi-card
+        icon="target"
+        [iconColor]="COLORS.purple"
+        [iconBg]="BG_RGBA.purpleSubtle"
+        [iconBorder]="BORDER_RGBA.purpleLight"
+        label="Metas Completadas"
+        [value]="stats.metasCompletadas + '/' + stats.totalMetas"
+      />
+    </div>
+  </div>
+
+  <!-- Section 4: Transactions + Categories -->
+  <div class="transactions-categories-section">
+    <!-- Recent Transactions -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3 class="section-title">Transacciones Recientes</h3>
+        <button class="view-all-btn" [style.color]="COLORS.primary">Ver todas</button>
+      </div>
+      <div class="transactions-list">
+        <ui-transaction-item
+          *ngFor="let tx of recentTransactions"
+          [name]="tx.name"
+          [category]="tx.category"
+          [date]="tx.date"
+          [amount]="tx.amount"
+          [type]="tx.type"
+          (clicked)="onTransactionClick(tx)"
+        />
+      </div>
+    </div>
+
+    <!-- Category Distribution -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3 class="section-title">Distribucion por Categoria</h3>
+        <p class="panel-total" [style.color]="COLORS.textSecondary">
+          Total: {{ formatCurrency(stats.gastos) }}
+        </p>
+      </div>
+      <div class="categories-list">
+        <ui-category-bar
+          *ngFor="let cat of categoryDataWithPercentages; let i = index"
+          [name]="cat.name"
+          [value]="cat.value"
+          [percentage]="cat.percentage"
+          [color]="cat.color"
+          [animationDelay]="i * 100"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 5: Goals -->
+  <div class="panel goals-section">
+    <div class="panel-header">
+      <h3 class="section-title">Metas de Ahorro</h3>
+      <p class="panel-total" [style.color]="COLORS.textSecondary">
+        Total ahorrado: {{ formatCurrency(totalAhorros) }}
+      </p>
+    </div>
+    <div class="goals-grid">
+      <ui-goal-card
+        *ngFor="let goal of goals; let i = index"
+        [name]="goal.name"
+        [current]="goal.current"
+        [target]="goal.target"
+        [progress]="goal.progress"
+        [colorScheme]="goal.color"
+        [animationDelay]="i * 150"
+        (clicked)="onGoalClick(goal)"
+      />
+    </div>
+  </div>
+
+  <!-- Section 6: FAB -->
+  <div class="fab-wrapper">
+    <!-- Backdrop -->
+    <div
+      *ngIf="fabOpen"
+      class="fab-backdrop"
+      (click)="fabOpen = false"
+    ></div>
+
+    <!-- FAB Actions -->
+    <div *ngIf="fabOpen" class="fab-actions">
+      <button class="fab-action" (click)="onNewTransaction()"
+        [style.background-color]="COLORS.bgTertiary"
+        [style.border]="'1px solid ' + BORDER_RGBA.goldenSubtle">
+        <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" [style.color]="COLORS.success">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="getIconPath('send')"></path>
+        </svg>
+        <span [style.color]="COLORS.textPrimary">Nueva Transaccion</span>
+      </button>
+      <button class="fab-action" (click)="onNewTemplate()"
+        [style.background-color]="COLORS.bgTertiary"
+        [style.border]="'1px solid ' + BORDER_RGBA.goldenSubtle">
+        <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" [style.color]="COLORS.blue">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="getIconPath('file-text')"></path>
+        </svg>
+        <span [style.color]="COLORS.textPrimary">Nueva Plantilla</span>
+      </button>
+      <button class="fab-action" (click)="onNewGoal()"
+        [style.background-color]="COLORS.bgTertiary"
+        [style.border]="'1px solid ' + BORDER_RGBA.goldenSubtle">
+        <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" [style.color]="COLORS.purple">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="getIconPath('target')"></path>
+        </svg>
+        <span [style.color]="COLORS.textPrimary">Nueva Meta</span>
+      </button>
+      <button class="fab-action" (click)="onGenerateReport()"
+        [style.background-color]="COLORS.bgTertiary"
+        [style.border]="'1px solid ' + BORDER_RGBA.goldenSubtle">
+        <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" [style.color]="COLORS.primary">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="getIconPath('file-text')"></path>
+        </svg>
+        <span [style.color]="COLORS.textPrimary">Generar Reporte</span>
+      </button>
+    </div>
+
+    <!-- FAB Main Button -->
+    <button
+      class="fab-main"
+      (click)="fabOpen = !fabOpen"
+      [style.background-color]="COLORS.primary"
+      [style.box-shadow]="SHADOWS.fabGlow"
+    >
+      <svg class="icon-md" [class.fab-icon-open]="fabOpen" fill="none" stroke="currentColor" viewBox="0 0 24 24" [style.color]="COLORS.bgPrimary">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="getIconPath('plus')"></path>
+      </svg>
+    </button>
+  </div>
+</div>

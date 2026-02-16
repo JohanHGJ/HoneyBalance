@@ -1,6 +1,5 @@
 import { Component, input, output, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LogoComponent } from '../../logo/logo.component';
 import { Router, RouterModule } from '@angular/router';
 
 export interface SidebarItem {
@@ -14,57 +13,31 @@ export interface SidebarItem {
 @Component({
   selector: 'app-dashboard-sidebar',
   standalone: true,
-  imports: [CommonModule, RouterModule, LogoComponent],
+  imports: [CommonModule, RouterModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <aside [class.collapsed]="collapsed()" class="sidebar">
-      <!-- Logo Header -->
-      <div class="sidebar-header">
-        <div class="sidebar-logo">
-          <div class="logo-icon">
-            <app-logo className="w-11 h-11"></app-logo>
-          </div>
-          @if (!collapsed()) {
-          <span class="logo-text">HoneyBalance</span>
-          }
-        </div>
-
-        <!-- Toggle Button -->
-        <button
-          (click)="toggleCollapse()"
-          class="sidebar-toggle"
-          [attr.aria-label]="collapsed() ? 'Expandir sidebar' : 'Colapsar sidebar'"
+      <!-- Toggle Button - Repositioned -->
+      <button
+        (click)="toggleCollapse()"
+        class="sidebar-toggle-btn"
+        [attr.aria-label]="collapsed() ? 'Expandir sidebar' : 'Colapsar sidebar'"
+      >
+        <svg
+          class="w-4 h-4"
+          [class.rotate-180]="collapsed()"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
         >
-          <svg
-            class="w-5 h-5"
-            [class.rotate-180]="collapsed()"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M15 19l-7-7 7-7"
-            ></path>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Floating Toggle when collapsed -->
-      @if (collapsed()) {
-      <button (click)="toggleCollapse()" class="sidebar-toggle-fab" aria-label="Expandir sidebar">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
             stroke-linecap="round"
             stroke-linejoin="round"
             stroke-width="2"
-            d="M9 5l7 7-7 7"
+            d="M15 19l-7-7 7-7"
           ></path>
         </svg>
       </button>
-      }
 
       <!-- Navigation Items -->
       <nav class="sidebar-nav">

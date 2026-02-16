@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AppCurrencyPipe, AppDatePipe } from '../../../pipes';
 
@@ -16,7 +16,7 @@ export interface Transaction {
   standalone: true,
   imports: [CommonModule, AppCurrencyPipe, AppDatePipe],
   template: `
-    <div class="transaction-item">
+    <div class="transaction-item" (click)="transactionClicked.emit()">
       <div
         class="transaction-icon"
         [class.ingreso]="transaction().tipo === 'ingreso'"
@@ -62,4 +62,5 @@ export interface Transaction {
 })
 export class TransactionItemComponent {
   transaction = input.required<Transaction>();
+  transactionClicked = output<void>();
 }
