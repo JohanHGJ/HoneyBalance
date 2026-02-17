@@ -1,49 +1,18 @@
 .stats-card {
   @apply relative overflow-hidden;
   @apply p-5 rounded-2xl;
-  background: rgba(13, 13, 13, 0.6);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 216, 169, 0.12);
-  box-shadow:
-    0 4px 24px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(255, 216, 169, 0.08);
-  @apply transition-all duration-500 ease-out;
-
-  // Glass effect interno
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 40%;
-    background: linear-gradient(180deg, rgba(255, 216, 169, 0.04) 0%, transparent 100%);
-    pointer-events: none;
-  }
+  @apply transition-all duration-200;
+  @apply cursor-default;
+  background: transparent;
+  box-shadow: 1px 1px 1px 0px rgba(255, 216, 169, 0.25), 0 0 15px rgba(255, 216, 169, 0.10);
 
   &:hover {
-    border-color: rgba(255, 216, 169, 0.35);
-    background: rgba(20, 20, 20, 0.8);
-    box-shadow:
-      0 12px 40px rgba(0, 0, 0, 0.8),
-      0 0 0 1px rgba(255, 216, 169, 0.2),
-      0 0 30px rgba(255, 216, 169, 0.1),
-      inset 0 1px 0 rgba(255, 216, 169, 0.15);
-    transform: translateY(-6px) scale(1.02);
+    transform: scale(1.02);
+    box-shadow: 1px 1px 1px 0px rgba(255, 216, 169, 0.3), 0 0 18px rgba(255, 216, 169, 0.12);
   }
 }
 
-.stats-card-glow {
-  @apply absolute inset-0;
-  opacity: 0.3;
-  @apply transition-opacity duration-500;
-  @apply pointer-events-none;
-  filter: blur(40px);
-
-  .stats-card:hover & {
-    opacity: 0.5;
-  }
-}
+// Removed decorative glow for cleaner transparent design
 
 .stats-card-content {
   @apply relative flex items-start gap-4;
@@ -53,32 +22,10 @@
   @apply flex-shrink-0;
   @apply w-10 h-10 rounded-lg;
   @apply flex items-center justify-center;
-  @apply transition-all duration-500;
-  position: relative;
-
-  // Glow suave en el icono
-  &::after {
-    content: '';
-    position: absolute;
-    inset: -2px;
-    border-radius: inherit;
-    padding: 2px;
-    background: linear-gradient(135deg, currentColor, transparent);
-    -webkit-mask:
-      linear-gradient(#fff 0 0) content-box,
-      linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    opacity: 0;
-    transition: opacity 0.5s;
-  }
+  @apply transition-transform duration-200;
 
   .stats-card:hover & {
     transform: scale(1.05);
-
-    &::after {
-      opacity: 0.3;
-    }
   }
 }
 
@@ -90,15 +37,14 @@
   @apply text-xs uppercase tracking-wider;
   font-family: 'Titulo'; /* Sublime-Regular */
   font-weight: normal;
-  color: #ffd8a9;
-  opacity: 0.7;
+  color: #A1A1B5;
   @apply mb-2;
   letter-spacing: 0.1em;
 }
 
 .stats-value {
   @apply text-xl md:text-2xl font-bold;
-  color: #e5e5e5;
+  color: #E7E7F0;
   @apply mb-2;
   line-height: 1.2;
   letter-spacing: -0.02em;
@@ -109,11 +55,18 @@
   @apply text-sm font-semibold;
 
   &.positive {
-    @apply text-green-400;
+    color: #22C55E;
   }
 
   &.negative {
     @apply text-red-400;
   }
 }
-.stats-card.clickable { @apply cursor-pointer; } .stats-card.clickable:active { transform: translateY(-4px) scale(0.98); }
+
+.stats-card.clickable {
+  @apply cursor-pointer;
+}
+
+.stats-card.clickable:active {
+  transform: scale(0.98);
+}

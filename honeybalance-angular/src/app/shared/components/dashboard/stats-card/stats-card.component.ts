@@ -19,26 +19,15 @@ export interface StatsCardData {
   template: `
     <div
       class="stats-card"
-      [class.has-glow]="data().color"
       [class.clickable]="data().clickable"
       (click)="data().clickable && cardClicked.emit()"
     >
-      <!-- Decorative glow -->
-      @if (data().color) {
-        <div
-          class="stats-card-glow"
-          [style.background]="
-            'radial-gradient(circle at top right, ' + data().color + '15, transparent)'
-          "
-        ></div>
-      }
-
       <div class="stats-card-content">
         <!-- Icon -->
-        <div class="stats-icon" [style.background-color]="data().color + '20'">
+        <div class="stats-icon" style="background-color: rgba(34, 197, 94, 0.08)">
           <svg
             class="w-6 h-6"
-            [style.color]="data().color || '#FFD8A9'"
+            style="color: #22C55E"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"

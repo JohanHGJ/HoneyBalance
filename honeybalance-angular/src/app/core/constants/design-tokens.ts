@@ -40,6 +40,7 @@ export const COLORS = {
   blueLighter: '#93c5fd',
   purple: '#A855F7',
   purpleLight: '#c084fc',
+  purpleIcon: 'rgba(147, 51, 234, 0.7)', // For KPI card icons
   green: '#22C55E',
   greenLight: '#4ADE80',
   greenLighter: '#86efac',
@@ -81,10 +82,12 @@ export const BG_RGBA = {
   blueSubtle: 'rgba(59, 130, 246, 0.05)',
   blueLight: 'rgba(59, 130, 246, 0.1)',
   blueMedium: 'rgba(59, 130, 246, 0.15)',
+  blueGoal: 'rgba(59, 130, 246, 0.08)', // For goal cards
 
   purpleSubtle: 'rgba(168, 85, 247, 0.05)',
   purpleLight: 'rgba(168, 85, 247, 0.1)',
   purpleMedium: 'rgba(168, 85, 247, 0.15)',
+  purpleGoal: 'rgba(168, 85, 247, 0.08)', // For goal cards
 
   greenSubtle: 'rgba(34, 197, 94, 0.05)',
   greenLight: 'rgba(34, 197, 94, 0.08)',
@@ -112,6 +115,7 @@ export const BORDER_RGBA = {
 
   purpleLight: 'rgba(168, 85, 247, 0.2)',
   purpleMedium: 'rgba(168, 85, 247, 0.3)',
+  purpleBorder: 'rgba(168, 85, 247, 0.15)', // For KPI cards
 
   greenLight: 'rgba(34, 197, 94, 0.2)',
   greenMedium: 'rgba(34, 197, 94, 0.3)',

@@ -27,6 +27,12 @@
   flex-shrink: 0;
 }
 
+.icon-xs {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
 .icon-md {
   width: 24px;
   height: 24px;
@@ -132,6 +138,48 @@
 // Chart + KPI section
 .chart-kpi-section {
   @apply grid grid-cols-1 lg:grid-cols-3 gap-4;
+}
+
+// Chart panel (nueva gráfica con D3)
+.chart-panel {
+  @apply lg:col-span-2 rounded-2xl p-5;
+}
+
+.chart-subtitle {
+  @apply text-xs mt-0.5;
+}
+
+.chart-type-toggle {
+  @apply flex items-center gap-0 p-1 rounded-lg;
+}
+
+.toggle-btn {
+  @apply flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-150;
+
+  &:hover {
+    opacity: 0.9;
+  }
+}
+
+.contextual-controls {
+  @apply flex items-center gap-2;
+}
+
+.contextual-btn {
+  @apply px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150;
+
+  &:hover {
+    opacity: 0.9;
+  }
+}
+
+.chart-container-wrapper {
+  @apply my-4;
+  min-height: 280px;
+}
+
+.legend-item {
+  @apply flex items-center gap-2;
 }
 
 .chart-container {

@@ -20,7 +20,8 @@
     ></app-dashboard-header>
 
     <div class="dashboard-content" [class.fab-open]="fabMenuOpen()">
-      <!-- Header de sección con título y selector de fecha --><div class="dashboard-page-header" @fadeInUp>
+      <!-- Header de sección con título y selector de fecha -->
+      <div class="dashboard-page-header" @fadeInUp>
         <div>
           <h1 class="dashboard-page-title">Dashboard</h1>
           <p class="dashboard-page-subtitle">{{ microInsight() }}</p>
@@ -156,43 +157,46 @@
         </div>
       </section>
 
-      <!-- Gráfica con controles y panel lateral -->
+      <!-- Sección de gráfica - Evolución del Balance con D3.js -->
       <section class="mb-8" @fadeInUp>
         <div class="chart-section">
           <!-- Gráfica principal -->
           <div class="chart-main">
-            <div class="chart-header-new">
-              <div>
-                <h3 class="text-base font-semibold text-[#E7E7F0]">Evolución del Balance</h3>
-                <p class="text-xs text-[#9CA3AF] mt-1">Últimos 30 días</p>
-              </div>
-              <div class="chart-controls-wrapper">
-                <!-- Controles de tipo de gráfica (izquierda) -->
-                <div class="chart-type-selector">
-                  <button
-                    class="chart-type-btn"
-                    [class.active]="chartType() === 'line'"
-                    (click)="setChartType('line')"
-                  >
-                    Línea
-                  </button>
-                  <button
-                    class="chart-type-btn"
-                    [class.active]="chartType() === 'area'"
-                    (click)="setChartType('area')"
-                  >
-                    Área
-                  </button>
-                  <button
-                    class="chart-type-btn"
-                    [class.active]="chartType() === 'bar'"
-                    (click)="setChartType('bar')"
-                  >
-                    Barras
-                  </button>
-                </div>
+            <!-- Título y subtítulo -->
+            <div class="chart-title-section">
+              <h3 class="text-base font-semibold text-[#E7E7F0]">Evolución del Balance</h3>
+              <p class="text-xs text-[#9CA3AF] mt-1">Últimos 30 días</p>
+            </div>
 
-                <!-- Controles contextuales (derecha) según tipo de gráfica -->
+            <!-- Controles en línea horizontal -->
+            <div class="chart-controls-horizontal">
+              <!-- Selector de tipo de gráfica (izquierda) -->
+              <div class="chart-type-selector">
+                <button
+                  class="chart-type-btn"
+                  [class.active]="chartType() === 'line'"
+                  (click)="setChartType('line')"
+                >
+                  Línea
+                </button>
+                <button
+                  class="chart-type-btn"
+                  [class.active]="chartType() === 'area'"
+                  (click)="setChartType('area')"
+                >
+                  Área
+                </button>
+                <button
+                  class="chart-type-btn"
+                  [class.active]="chartType() === 'bar'"
+                  (click)="setChartType('bar')"
+                >
+                  Barras
+                </button>
+              </div>
+
+              <!-- Controles contextuales (derecha) según tipo de gráfica -->
+              <div class="contextual-controls-wrapper">
                 <!-- Línea: Promedio Móvil -->
                 @if (chartType() === 'line') {
                   <button
@@ -276,14 +280,17 @@
               </div>
             </div>
 
-            <!-- Contenedor de la gráfica -->
+            <!-- Contenedor de la gráfica D3.js -->
             <div class="chart-wrapper-new">
-              <canvas
-                baseChart
-                [data]="lineChartData"
-                [options]="lineChartOptions"
-                [type]="lineChartType"
-              ></canvas>
+              <app-evolution-chart
+                [data]="evolutionData"
+                [chartType]="chartType()"
+                [showComparison]="showComparison()"
+                [showAverage]="showAverage()"
+                [showValues]="showValues()"
+                [width]="800"
+                [height]="280"
+              />
             </div>
 
             <!-- Leyenda personalizada -->
@@ -295,13 +302,13 @@
                 <span class="legend-label">Febrero 2026</span>
               </div>
               <div class="legend-right">
-                @if (showAverage()) {
+                @if ((chartType() === 'line' || chartType() === 'bar') && showAverage()) {
                   <div class="legend-badge promedio">
                     <span>📊</span>
-                    <span>Promedio</span>
+                    <span>Promedio: {{ prefs.formatCurrency(averageBalance()) }}</span>
                   </div>
                 }
-                @if (showComparison()) {
+                @if ((chartType() === 'area' || chartType() === 'bar') && showComparison()) {
                   <div class="legend-badge comparacion">
                     <span>📊</span>
                     <span>+15% vs Enero</span>
@@ -390,7 +397,7 @@
           <!-- Transacciones Recientes -->
           <div class="card-container">
             <div class="card-header">
-              <h3 class="text-base font-semibold text-[#FFD8A9]">Transacciones Recientes</h3>
+              <h3 class="text-base font-semibold text-[#E7E7F0]">Transacciones Recientes</h3>
             </div>
             <div class="transactions-list">
               @for (transaction of recentTransactions(); track transaction.id) {
@@ -409,7 +416,7 @@
           <!-- Distribución de Gastos -->
           <div class="card-container">
             <div class="card-header">
-              <h3 class="text-base font-semibold text-[#FFD8A9]">Distribución de Gastos</h3>
+              <h3 class="text-base font-semibold text-[#E7E7F0]">Distribución de Gastos</h3>
             </div>
             <div class="expense-distribution" [@progressBarExpense]="expenseDistribution().length">
               @for (item of expenseDistribution(); track item.categoria) {
@@ -446,7 +453,7 @@
       <section class="mb-8" @fadeInUp>
         <div class="card-container">
           <div class="card-header">
-            <h3 class="text-base font-semibold text-[#FFD8A9]">Metas de Ahorro</h3>
+            <h3 class="text-base font-semibold text-[#E7E7F0]">Metas de Ahorro</h3>
           </div>
           <div class="goals-grid" [@progressBarGoal]="savingsGoals().length">
             @for (goal of savingsGoals(); track goal.id) {

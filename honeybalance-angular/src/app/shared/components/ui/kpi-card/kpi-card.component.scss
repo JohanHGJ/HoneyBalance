@@ -14,7 +14,8 @@
 }
 
 .kpi-card-label {
-  @apply text-xs text-gray-400;
+  @apply text-xs;
+  color: #9CA3AF;
 }
 
 .kpi-card-value {

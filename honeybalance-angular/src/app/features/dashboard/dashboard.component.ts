@@ -24,10 +24,9 @@ import { MetasService } from '../metas/services/metas.service';
 import { UserPreferencesService } from '../../core/services/user-preferences.service';
 import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
 import { ToastService } from '../../core/services/toast.service';
-import { BaseChartDirective } from 'ng2-charts';
-import { ChartConfiguration, ChartType } from 'chart.js';
 import { MatSelectModule } from '@angular/material/select';
 import { fadeInUp, staggerFadeIn, progressBarExpense, progressBarGoal } from '../../shared/animations';
+import { EvolutionChartComponent } from '../../shared/components/ui/evolution-chart/evolution-chart.component';
 
 @Component({
   selector: 'app-dashboard',
@@ -39,9 +38,9 @@ import { fadeInUp, staggerFadeIn, progressBarExpense, progressBarGoal } from '..
     DashboardHeaderComponent,
     StatsCardComponent,
     TransactionItemComponent,
-    BaseChartDirective,
     MatSelectModule,
     FormsModule,
+    EvolutionChartComponent,
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
@@ -143,6 +142,12 @@ export class DashboardComponent implements OnInit {
   totalSaved = computed(() => {
     const metas = this.metasService.metas();
     return metas.reduce((sum, m) => sum + (m.montoActual || 0), 0);
+  });
+
+  /** Promedio del balance en evolutionData */
+  averageBalance = computed(() => {
+    const sum = this.evolutionData.reduce((acc, d) => acc + d.balance, 0);
+    return sum / this.evolutionData.length;
   });
 
   /** Comparación con mes anterior (%) */
@@ -648,44 +653,25 @@ export class DashboardComponent implements OnInit {
 
   /** Datos de evolución del balance (últimos 30 días) */
   evolutionData = [
-    { day: 1, balance: 2000, balancePrevious: 1700, average: 7700 },
-    { day: 3, balance: 3500, balancePrevious: 2975, average: 7700 },
-    { day: 5, balance: 4200, balancePrevious: 3570, average: 7700 },
-    { day: 7, balance: 5800, balancePrevious: 4930, average: 7700 },
-    { day: 9, balance: 5200, balancePrevious: 4420, average: 7700 },
-    { day: 11, balance: 6500, balancePrevious: 5525, average: 7700 },
-    { day: 13, balance: 7800, balancePrevious: 6630, average: 7700 },
-    { day: 15, balance: 8200, balancePrevious: 6970, average: 7700 },
-    { day: 17, balance: 9100, balancePrevious: 7735, average: 7700 },
-    { day: 19, balance: 10200, balancePrevious: 8670, average: 7700 },
-    { day: 21, balance: 11000, balancePrevious: 9350, average: 7700 },
-    { day: 23, balance: 10800, balancePrevious: 9180, average: 7700 },
-    { day: 25, balance: 11500, balancePrevious: 9775, average: 7700 },
-    { day: 27, balance: 12000, balancePrevious: 10200, average: 7700 },
-    { day: 29, balance: 12500, balancePrevious: 10625, average: 7700 },
+    { day: '1', balance: 2000, balancePrevious: 1700, average: 7700 },
+    { day: '3', balance: 3500, balancePrevious: 2975, average: 7700 },
+    { day: '5', balance: 4200, balancePrevious: 3570, average: 7700 },
+    { day: '7', balance: 5800, balancePrevious: 4930, average: 7700 },
+    { day: '9', balance: 5200, balancePrevious: 4420, average: 7700 },
+    { day: '11', balance: 6500, balancePrevious: 5525, average: 7700 },
+    { day: '13', balance: 7800, balancePrevious: 6630, average: 7700 },
+    { day: '15', balance: 8200, balancePrevious: 6970, average: 7700 },
+    { day: '17', balance: 9100, balancePrevious: 7735, average: 7700 },
+    { day: '19', balance: 10200, balancePrevious: 8670, average: 7700 },
+    { day: '21', balance: 11000, balancePrevious: 9350, average: 7700 },
+    { day: '23', balance: 10800, balancePrevious: 9180, average: 7700 },
+    { day: '25', balance: 11500, balancePrevious: 9775, average: 7700 },
+    { day: '27', balance: 12000, balancePrevious: 10200, average: 7700 },
+    { day: '29', balance: 12500, balancePrevious: 10625, average: 7700 },
   ];
 
   /** Almacenamiento interno de series de la gráfica */
   private _lineSeriesData: any[] = [];
-
-  /** Chart.js configuration */
-  public lineChartType: ChartType = 'line';
-  public lineChartData: ChartConfiguration['data'] = {
-    labels: [],
-    datasets: []
-  };
-  public lineChartOptions: ChartConfiguration['options'] = {
-    responsive: true,
-    maintainAspectRatio: false
-  };
-
-  /** Series dinámicas de la gráfica (compatibility getter) */
-  get lineSeries(): any[] {
-    // Placeholder for Chart.js migration
-    return this._lineSeriesData;
-  }
-
-  // Donut chart eliminado
 
   private loadIngresosVsGastos(usuarioId: number, anio: number): void {
     this.estadisticasService.getByAnio(usuarioId, anio).subscribe({
@@ -707,9 +693,6 @@ export class DashboardComponent implements OnInit {
           { name: 'Ingresos', data: ingresos },
           { name: 'Gastos', data: gastos },
         ];
-
-        // TODO: Convert to Chart.js format
-        // Chart configuration temporarily disabled during migration
       },
       error: () => {
         // Datos de prueba cuando no hay conexión al backend

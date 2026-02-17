@@ -13,19 +13,19 @@ interface SchemeColors {
 
 const COLOR_SCHEMES: Record<ColorScheme, SchemeColors> = {
   blue: {
-    bg: BG_RGBA.blueSubtle,
+    bg: BG_RGBA.blueGoal,
     border: BORDER_RGBA.blueLight,
     progress: COLORS.blue,
     text: COLORS.blueLight,
   },
   green: {
-    bg: BG_RGBA.greenSubtle,
+    bg: BG_RGBA.greenLight,
     border: BORDER_RGBA.greenLight,
     progress: COLORS.green,
     text: COLORS.greenLight,
   },
   purple: {
-    bg: BG_RGBA.purpleSubtle,
+    bg: BG_RGBA.purpleGoal,
     border: BORDER_RGBA.purpleLight,
     progress: COLORS.purple,
     text: COLORS.purpleLight,
