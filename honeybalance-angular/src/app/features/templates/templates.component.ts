@@ -4,8 +4,9 @@ import {
   DashboardSidebarComponent,
   SidebarItem,
 } from '../../shared/components/dashboard/dashboard-sidebar/dashboard-sidebar.component';
-import { UserMenuComponent } from '../../shared/components/user-menu/user-menu.component';
 import { TemplatesStoreService } from '../../core/services/templates-store.service';
+import { DashboardHeaderComponent } from '../../shared/components/dashboard-header/dashboard-header';
+import { LayoutStateService } from '../../core/services/layout-state.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -34,7 +35,7 @@ import { fadeInUp } from '../../shared/animations';
   imports: [
     CommonModule,
     DashboardSidebarComponent,
-    UserMenuComponent,
+    DashboardHeaderComponent,
     CreateCustomTemplateModalComponent,
     UseCustomTemplateModalComponent,
     ViewAllUsesModalComponent,
@@ -56,10 +57,11 @@ export class TemplatesComponent implements OnInit {
   private authService = inject(AuthService);
   private configService = inject(ConfiguracionesUsuarioService);
   private toast = inject(ToastService);
+  private layoutState = inject(LayoutStateService);
 
   user = signal<any>(null);
   userAvatar = signal<string | null>(null);
-  sidebarCollapsed = signal<boolean>(false);
+  sidebarCollapsed = this.layoutState.sidebarCollapsed;
 
   onPhotoChanged(photoData: string): void {
     this.userAvatar.set(photoData);
@@ -333,8 +335,14 @@ export class TemplatesComponent implements OnInit {
   }
 
   onSidebarToggle(v: boolean) {
-    this.sidebarCollapsed.set(v);
+    this.layoutState.toggle(v);
   }
+
+  onThemeClick(): void {}
+  onLanguageClick(): void {}
+  onNotificationsClick(): void {}
+  onUserClick(): void {}
+
   openCreate() {
     this.showCreate.set(true);
   }

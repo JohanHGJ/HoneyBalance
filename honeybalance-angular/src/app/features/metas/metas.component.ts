@@ -1,30 +1,33 @@
 import { Component, OnInit, inject, signal, HostListener, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import {
   DashboardSidebarComponent,
   SidebarItem,
 } from '../../shared/components/dashboard/dashboard-sidebar/dashboard-sidebar.component';
-import { UserMenuComponent } from '../../shared/components/user-menu/user-menu.component';
+import { UserPreferencesService } from '../../core/services/user-preferences.service';
 import { MetasService } from './services/metas.service';
 import { Meta } from './models/meta.model';
 import { CreateMetaModalComponent } from './components/create-meta-modal/create-meta-modal.component';
 import { ManageMoneyModalComponent } from './components/manage-money-modal/manage-money-modal.component';
 import { EditMetaModalComponent } from './components/edit-meta-modal/edit-meta-modal.component';
 import { DeleteMetaModalComponent } from './components/delete-meta-modal/delete-meta-modal.component';
-import { UserPreferencesService } from '../../core/services/user-preferences.service';
 import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
 import { ToastService } from '../../core/services/toast.service';
 import { fadeInUp } from '../../shared/animations';
+import { DashboardHeaderComponent } from '../../shared/components/dashboard-header/dashboard-header';
+import { LayoutStateService } from '../../core/services/layout-state.service';
 
 @Component({
   selector: 'app-metas',
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     DashboardSidebarComponent,
-    UserMenuComponent,
+    DashboardHeaderComponent,
     CreateMetaModalComponent,
     ManageMoneyModalComponent,
     EditMetaModalComponent,
@@ -41,16 +44,22 @@ export class MetasComponent implements OnInit {
   private prefs = inject(UserPreferencesService);
   private configService = inject(ConfiguracionesUsuarioService);
   private toast = inject(ToastService);
+  private layoutState = inject(LayoutStateService);
 
   user = signal<any>(null);
   userAvatar = signal<string | null>(null);
-  sidebarCollapsed = signal<boolean>(false);
+  sidebarCollapsed = this.layoutState.sidebarCollapsed;
   showCreateModal = false;
   showManageMoneyModal = false;
   showEditModal = false;
   showDeleteModal = false;
   selectedMeta: Meta | null = null;
   openMenuId: string | null = null;
+
+  // ── Filtros y búsqueda ─────────────────────────────────────
+  searchTerm = signal<string>('');
+  filterStatus = signal<'all' | 'en_progreso' | 'completadas'>('all');
+  sortOrder = signal<string>('recientes');
 
   // Sidebar items - Menú de navegación lateral
   sidebarItems: SidebarItem[] = [
@@ -74,6 +83,28 @@ export class MetasComponent implements OnInit {
 
   // Nombre de la moneda para mostrar en UI
   currencyName = computed(() => this.prefs.currencyName());
+
+  // Metas filtradas según búsqueda y estado
+  filteredMetas = computed(() => {
+    let list = [...this.metas()];
+    const term = this.searchTerm().toLowerCase().trim();
+    const status = this.filterStatus();
+
+    if (status === 'en_progreso') {
+      list = list.filter((m) => this.getProgreso(m) < 100);
+    } else if (status === 'completadas') {
+      list = list.filter((m) => this.getProgreso(m) >= 100);
+    }
+
+    if (term) {
+      list = list.filter((m) => m.nombre.toLowerCase().includes(term));
+    }
+
+    return list;
+  });
+
+  // Hitos para la barra de progreso por etapas
+  readonly milestones = [25, 50, 75, 100];
 
   ngOnInit(): void {
     // Verificar autenticación
@@ -113,13 +144,18 @@ export class MetasComponent implements OnInit {
   }
 
   onSidebarToggle(collapsed: boolean): void {
-    this.sidebarCollapsed.set(collapsed);
+    this.layoutState.toggle(collapsed);
   }
 
   onLogout(): void {
     this.authService.logout();
     this.router.navigate(['/']);
   }
+
+  onThemeClick(): void {}
+  onLanguageClick(): void {}
+  onNotificationsClick(): void {}
+  onUserClick(): void {}
 
   getInitials(name: string): string {
     if (!name) return 'U';
@@ -129,6 +165,22 @@ export class MetasComponent implements OnInit {
     }
     return name.substring(0, 2).toUpperCase();
   }
+
+  // ── Filtros ────────────────────────────────────────────────
+
+  onSearchChange(term: string): void {
+    this.searchTerm.set(term);
+  }
+
+  onFilterStatusChange(status: 'all' | 'en_progreso' | 'completadas'): void {
+    this.filterStatus.set(status);
+  }
+
+  onSortChange(sort: string): void {
+    this.sortOrder.set(sort);
+  }
+
+  // ── Modales ────────────────────────────────────────────────
 
   openCreateModal(): void {
     this.showCreateModal = true;
@@ -212,6 +264,8 @@ export class MetasComponent implements OnInit {
     }
   }
 
+  // ── Helpers ────────────────────────────────────────────────
+
   getProgreso(meta: Meta): number {
     return this.metasService.getProgreso(meta);
   }
@@ -222,6 +276,12 @@ export class MetasComponent implements OnInit {
 
   isMetaCompletada(meta: Meta): boolean {
     return meta.montoActual >= meta.montoObjetivo;
+  }
+
+  /** Cuántos hitos de [25, 50, 75, 100] han sido alcanzados */
+  getMilestoneCount(meta: Meta): number {
+    const progress = this.getProgreso(meta);
+    return this.milestones.filter((m) => progress >= m).length;
   }
 
   formatCurrency(amount: number): string {

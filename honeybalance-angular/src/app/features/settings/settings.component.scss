@@ -10,11 +10,13 @@
 }
 
 .dashboard-main {
-  @apply transition-all duration-300 ease-in-out;
-  margin-left: 280px;
+  transition: margin-left 200ms ease;
+  will-change: margin-left;
+  margin-left: 14rem;
+  padding-top: 64px; /* fixed header height */
 
   &.sidebar-collapsed {
-    margin-left: 80px;
+    margin-left: 4rem;
   }
 }
 

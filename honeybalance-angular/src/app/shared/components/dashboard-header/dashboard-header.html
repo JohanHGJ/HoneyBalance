@@ -1,6 +1,6 @@
 <header class="dashboard-static-header">
   <div class="header-container">
-    <!-- Logo y texto -->
+    <!-- Bloque izquierdo: Logo + Título -->
     <div class="header-left">
       <div class="logo-wrapper">
         <app-logo className="w-10 h-10"></app-logo>
@@ -10,79 +10,40 @@
       </div>
     </div>
 
-    <!-- Iconos y usuario -->
+    <!-- Bloque derecho: Controles + Usuario -->
     <div class="header-right">
-      <!-- Iconos de acción -->
+      <!-- Botones de acción -->
       <div class="header-icons">
-        <!-- Tema (sol/luna) -->
-        <button
-          class="icon-button"
-          (click)="onThemeClick.emit()"
-          aria-label="Cambiar tema"
-        >
-          <svg
-            class="icon"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
-            ></path>
+        <!-- Tema -->
+        <button class="icon-button" (click)="onThemeClick.emit()" aria-label="Cambiar tema">
+          <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z">
+            </path>
           </svg>
         </button>
 
-        <!-- Idioma (globo) -->
-        <button
-          class="icon-button"
-          (click)="onLanguageClick.emit()"
-          aria-label="Cambiar idioma"
-        >
-          <svg
-            class="icon"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"
-            ></path>
+        <!-- Idioma -->
+        <button class="icon-button" (click)="onLanguageClick.emit()" aria-label="Cambiar idioma">
+          <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9">
+            </path>
           </svg>
         </button>
 
-        <!-- Notificaciones (campana con badge) -->
-        <button
-          class="icon-button notification-button"
-          (click)="onNotificationsClick.emit()"
-          aria-label="Ver notificaciones"
-        >
-          <svg
-            class="icon"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-            ></path>
+        <!-- Notificaciones -->
+        <button class="icon-button notification-button" (click)="onNotificationsClick.emit()" aria-label="Notificaciones">
+          <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9">
+            </path>
           </svg>
           <span class="notification-badge"></span>
         </button>
       </div>
 
-      <!-- Usuario -->
+      <!-- Sub-bloque usuario -->
       <div class="user-section" (click)="onUserClick.emit()">
         <div class="user-info">
           <span class="user-name">{{ userName() }}</span>
@@ -92,7 +53,7 @@
           @if (userAvatar()) {
             <img [src]="userAvatar()" [alt]="userName()" class="avatar-image" />
           } @else {
-            <div class="avatar-initials">{{ userInitials() }}</div>
+            <span class="avatar-initials">{{ userInitials() }}</span>
           }
         </div>
       </div>

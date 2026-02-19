@@ -1,7 +1,7 @@
 /**
  * @fileoverview Componente principal del módulo Transacciones
- * @description Vista principal para gestionar todas las transacciones del usuario
- * Incluye: estado vacío, lista de transacciones, modal de creación/edición y acciones
+ * @description Vista principal para gestionar todas las transacciones del usuario.
+ * Incluye: estado vacío, lista paginada con animación stagger, filtros y modales.
  */
 
 import { Component, OnInit, inject, signal, HostListener, computed } from '@angular/core';
@@ -9,24 +9,39 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
+import { trigger, transition, style, animate } from '@angular/animations';
 import { AuthService } from '../../core/services/auth.service';
 import {
   DashboardSidebarComponent,
   SidebarItem,
 } from '../../shared/components/dashboard/dashboard-sidebar/dashboard-sidebar.component';
-import { UserMenuComponent } from '../../shared/components/user-menu/user-menu.component';
 import { TransaccionesService } from './services/transacciones.service';
 import { Transaccion } from './models/transaccion.model';
 import { CreateTransaccionModalComponent } from './components/create-transaccion-modal/create-transaccion-modal.component';
 import { DeleteTransaccionModalComponent } from './components/delete-transaccion-modal/delete-transaccion-modal.component';
-import { ViewAllTransaccionesModalComponent } from './components/view-all-transacciones-modal/view-all-transacciones-modal.component';
 import { UserPreferencesService } from '../../core/services/user-preferences.service';
 import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
 import { ToastService } from '../../core/services/toast.service';
 import { fadeInUp } from '../../shared/animations';
+import { DashboardHeaderComponent } from '../../shared/components/dashboard-header/dashboard-header';
+import { LayoutStateService } from '../../core/services/layout-state.service';
 
-/** Número máximo de transacciones visibles antes de mostrar "Ver todas" */
-const MAX_VISIBLE_TRANSACCIONES = 7;
+/** Número de transacciones por página */
+const TRANSACTIONS_PER_PAGE = 8;
+
+/**
+ * Animación de entrada escalonada (stagger) para cada fila.
+ * El delay es parametrizado: índice × 30 ms.
+ */
+const transactionEnter = trigger('transactionEnter', [
+  transition(':enter', [
+    style({ opacity: 0, transform: 'translateY(10px)' }),
+    animate(
+      '400ms {{ delay }}ms ease-out',
+      style({ opacity: 1, transform: 'translateY(0)' })
+    ),
+  ], { params: { delay: 0 } }),
+]);
 
 @Component({
   selector: 'app-transacciones',
@@ -36,14 +51,13 @@ const MAX_VISIBLE_TRANSACCIONES = 7;
     FormsModule,
     MatSelectModule,
     DashboardSidebarComponent,
-    UserMenuComponent,
+    DashboardHeaderComponent,
     CreateTransaccionModalComponent,
     DeleteTransaccionModalComponent,
-    ViewAllTransaccionesModalComponent,
   ],
   templateUrl: './transacciones.component.html',
   styleUrl: './transacciones.component.scss',
-  animations: [fadeInUp],
+  animations: [fadeInUp, transactionEnter],
 })
 export class TransaccionesComponent implements OnInit {
   private authService = inject(AuthService);
@@ -52,110 +66,99 @@ export class TransaccionesComponent implements OnInit {
   private prefs = inject(UserPreferencesService);
   private configService = inject(ConfiguracionesUsuarioService);
   private toast = inject(ToastService);
+  private layoutState = inject(LayoutStateService);
 
   user = signal<any>(null);
   userAvatar = signal<string | null>(null);
-  // Estado del sidebar
-  sidebarCollapsed = signal<boolean>(false);
+  sidebarCollapsed = this.layoutState.sidebarCollapsed;
 
-  // Control del modal de creación/edición
+  // ── Modales ────────────────────────────────────────────────
   showCreateModal = signal<boolean>(false);
-
-  // Control del modal de eliminación
   showDeleteModal = signal<boolean>(false);
-
-  // Control del modal de ver todas
-  showViewAllModal = signal<boolean>(false);
-
-  // Transacción seleccionada para editar (null = crear nueva)
   selectedTransaccion = signal<Transaccion | null>(null);
-
-  // Transacción seleccionada para eliminar
   transaccionToDelete = signal<Transaccion | null>(null);
 
-  // Búsqueda local
+  // ── Filtros ────────────────────────────────────────────────
   searchTerm = signal<string>('');
-
-  // Filtros de fecha
   selectedMonth = signal<number | null>(null);
   selectedYear = signal<number | null>(null);
+  filterType = signal<'all' | 'ingreso' | 'gasto'>('all');
 
-  // Lista de meses para el selector
+  // ── Paginación y animación ─────────────────────────────────
+  currentPage = signal<number>(1);
+  /** Cambia para re-disparar la animación stagger en la lista */
+  animationKey = signal<string>('initial');
+  readonly TRANSACTIONS_PER_PAGE = TRANSACTIONS_PER_PAGE;
+
+  // ── Dropdown de acciones ───────────────────────────────────
+  openMenuId: string | null = null;
+
+  // ── Meses para el selector ─────────────────────────────────
   readonly months = [
-    { value: 0, label: 'Enero' },
-    { value: 1, label: 'Febrero' },
-    { value: 2, label: 'Marzo' },
-    { value: 3, label: 'Abril' },
-    { value: 4, label: 'Mayo' },
-    { value: 5, label: 'Junio' },
-    { value: 6, label: 'Julio' },
-    { value: 7, label: 'Agosto' },
-    { value: 8, label: 'Septiembre' },
-    { value: 9, label: 'Octubre' },
+    { value: 0,  label: 'Enero' },
+    { value: 1,  label: 'Febrero' },
+    { value: 2,  label: 'Marzo' },
+    { value: 3,  label: 'Abril' },
+    { value: 4,  label: 'Mayo' },
+    { value: 5,  label: 'Junio' },
+    { value: 6,  label: 'Julio' },
+    { value: 7,  label: 'Agosto' },
+    { value: 8,  label: 'Septiembre' },
+    { value: 9,  label: 'Octubre' },
     { value: 10, label: 'Noviembre' },
     { value: 11, label: 'Diciembre' },
   ];
 
-  // Años disponibles (calculados dinámicamente)
+  // ── Items del sidebar ──────────────────────────────────────
+  sidebarItems: SidebarItem[] = [
+    { id: 'overview',      label: 'Dashboard',      icon: 'layout-dashboard', route: '/dashboard' },
+    { id: 'transactions',  label: 'Transacciones',  icon: 'receipt',          route: '/dashboard/transacciones' },
+    { id: 'templates',     label: 'Plantillas',     icon: 'file-text',        route: '/dashboard/templates' },
+    { id: 'goals',         label: 'Metas',          icon: 'target',           route: '/dashboard/metas' },
+    { id: 'settings',      label: 'Configuración',  icon: 'settings',         route: '/dashboard/settings' },
+  ];
+
+  // ── Signals del servicio ───────────────────────────────────
+  transacciones    = this.transaccionesService.transaccionesOrdenadas;
+  hasTransacciones = this.transaccionesService.hasTransacciones;
+  totalIngresos    = this.transaccionesService.totalIngresos;
+  totalGastos      = this.transaccionesService.totalGastos;
+  balance          = this.transaccionesService.balance;
+
+  currencyName = computed(() => this.prefs.currencyName());
+
+  // Años disponibles dinámicamente
   availableYears = computed(() => {
     const all = this.transacciones();
     const years = new Set<number>();
-    const currentYear = new Date().getFullYear();
-    years.add(currentYear); // Siempre incluir el año actual
-
-    all.forEach((t) => {
-      const year = new Date(t.fecha).getFullYear();
-      years.add(year);
-    });
-
-    return Array.from(years).sort((a, b) => b - a); // Más reciente primero
+    years.add(new Date().getFullYear());
+    all.forEach((t) => years.add(new Date(t.fecha).getFullYear()));
+    return Array.from(years).sort((a, b) => b - a);
   });
 
-  // Control del menú dropdown de acciones (como en Metas)
-  openMenuId: string | null = null;
+  // ── Filtrado ───────────────────────────────────────────────
 
-  // Sidebar items - Menú de navegación lateral (consistente con otros módulos)
-  sidebarItems: SidebarItem[] = [
-    { id: 'overview', label: 'Dashboard', icon: 'layout-dashboard', route: '/dashboard' },
-    {
-      id: 'transactions',
-      label: 'Transacciones',
-      icon: 'receipt',
-      route: '/dashboard/transacciones',
-    },
-    { id: 'templates', label: 'Plantillas', icon: 'file-text', route: '/dashboard/templates' },
-    { id: 'goals', label: 'Metas', icon: 'target', route: '/dashboard/metas' },
-    { id: 'settings', label: 'Configuración', icon: 'settings', route: '/dashboard/settings' },
-  ];
-
-  // Signals del servicio (reactividad automática - fuente única de verdad)
-  transacciones = this.transaccionesService.transaccionesOrdenadas;
-  hasTransacciones = this.transaccionesService.hasTransacciones;
-  totalIngresos = this.transaccionesService.totalIngresos;
-  totalGastos = this.transaccionesService.totalGastos;
-  balance = this.transaccionesService.balance;
-
-  // Nombre de la moneda para mostrar en UI
-  currencyName = computed(() => this.prefs.currencyName());
-
-  // Transacciones filtradas por búsqueda y fecha (solo las primeras MAX_VISIBLE)
+  /** Todas las transacciones con los filtros aplicados (sin paginar). */
   filteredTransacciones = computed(() => {
     let filtered = this.transacciones();
-    const term = this.searchTerm().toLowerCase().trim();
+    const term  = this.searchTerm().toLowerCase().trim();
     const month = this.selectedMonth();
-    const year = this.selectedYear();
+    const year  = this.selectedYear();
+    const type  = this.filterType();
 
-    // Filtrar por mes/año
+    if (type !== 'all') {
+      filtered = filtered.filter((t) => t.tipo === type);
+    }
+
     if (month !== null || year !== null) {
       filtered = filtered.filter((t) => {
-        const date = new Date(t.fecha);
-        const matchMonth = month === null || date.getMonth() === month;
-        const matchYear = year === null || date.getFullYear() === year;
+        const date       = new Date(t.fecha);
+        const matchMonth = month === null || date.getMonth()    === month;
+        const matchYear  = year  === null || date.getFullYear() === year;
         return matchMonth && matchYear;
       });
     }
 
-    // Filtrar por término de búsqueda
     if (term) {
       filtered = filtered.filter(
         (t) =>
@@ -166,82 +169,60 @@ export class TransaccionesComponent implements OnInit {
       );
     }
 
-    return filtered.slice(0, MAX_VISIBLE_TRANSACCIONES);
+    return filtered;
   });
 
-  // Indica si hay más transacciones que las visibles
-  hasMoreTransacciones = computed(() => {
-    let filtered = this.transacciones();
-    const term = this.searchTerm().toLowerCase().trim();
-    const month = this.selectedMonth();
-    const year = this.selectedYear();
+  // ── Paginación ─────────────────────────────────────────────
 
-    // Filtrar por mes/año
-    if (month !== null || year !== null) {
-      filtered = filtered.filter((t) => {
-        const date = new Date(t.fecha);
-        const matchMonth = month === null || date.getMonth() === month;
-        const matchYear = year === null || date.getFullYear() === year;
-        return matchMonth && matchYear;
-      });
+  totalTransacciones = computed(() => this.filteredTransacciones().length);
+
+  totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.totalTransacciones() / TRANSACTIONS_PER_PAGE))
+  );
+
+  startIndex = computed(() => (this.currentPage() - 1) * TRANSACTIONS_PER_PAGE);
+  endIndex   = computed(() => this.startIndex() + TRANSACTIONS_PER_PAGE);
+
+  /** Página actual de transacciones para mostrar en la lista. */
+  paginatedTransacciones = computed(() =>
+    this.filteredTransacciones().slice(this.startIndex(), this.endIndex())
+  );
+
+  /**
+   * Números de página visibles (máximo 5 visibles).
+   * Inserta '...' cuando hay saltos.
+   */
+  visiblePages = computed((): (number | '...')[] => {
+    const total   = this.totalPages();
+    const current = this.currentPage();
+
+    if (total <= 5) {
+      return Array.from({ length: total }, (_, i) => i + 1);
     }
 
-    // Filtrar por término de búsqueda
-    if (term) {
-      filtered = filtered.filter(
-        (t) =>
-          t.nombre.toLowerCase().includes(term) ||
-          t.categoria?.toLowerCase().includes(term) ||
-          t.tipo.toLowerCase().includes(term) ||
-          this.formatCurrency(t.monto).toLowerCase().includes(term),
-      );
+    const pages: (number | '...')[] = [];
+
+    if (current <= 3) {
+      pages.push(1, 2, 3, 4, '...', total);
+    } else if (current >= total - 2) {
+      pages.push(1, '...', total - 3, total - 2, total - 1, total);
+    } else {
+      pages.push(1, '...', current - 1, current, current + 1, '...', total);
     }
 
-    return filtered.length > MAX_VISIBLE_TRANSACCIONES;
+    return pages;
   });
 
-  // Total de transacciones (filtradas o todas)
-  totalTransacciones = computed(() => {
-    let filtered = this.transacciones();
-    const term = this.searchTerm().toLowerCase().trim();
-    const month = this.selectedMonth();
-    const year = this.selectedYear();
+  hasActiveFilters = computed(() =>
+    this.selectedMonth() !== null ||
+    this.selectedYear()  !== null ||
+    this.searchTerm().trim() !== '' ||
+    this.filterType() !== 'all'
+  );
 
-    // Filtrar por mes/año
-    if (month !== null || year !== null) {
-      filtered = filtered.filter((t) => {
-        const date = new Date(t.fecha);
-        const matchMonth = month === null || date.getMonth() === month;
-        const matchYear = year === null || date.getFullYear() === year;
-        return matchMonth && matchYear;
-      });
-    }
-
-    // Filtrar por término de búsqueda
-    if (term) {
-      filtered = filtered.filter(
-        (t) =>
-          t.nombre.toLowerCase().includes(term) ||
-          t.categoria?.toLowerCase().includes(term) ||
-          t.tipo.toLowerCase().includes(term) ||
-          this.formatCurrency(t.monto).toLowerCase().includes(term),
-      );
-    }
-
-    return filtered.length;
-  });
-
-  // Indica si hay algún filtro activo
-  hasActiveFilters = computed(() => {
-    return (
-      this.selectedMonth() !== null ||
-      this.selectedYear() !== null ||
-      this.searchTerm().trim() !== ''
-    );
-  });
+  // ── Lifecycle ──────────────────────────────────────────────
 
   ngOnInit(): void {
-    // Verificar autenticación al cargar el componente
     this.authService.getUser().subscribe({
       next: (user: any) => {
         if (!user) {
@@ -255,7 +236,6 @@ export class TransaccionesComponent implements OnInit {
       },
     });
 
-    // Cargar avatar del usuario
     const savedAvatar = this.configService.obtenerAvatar();
     if (savedAvatar) {
       this.userAvatar.set(savedAvatar);
@@ -268,10 +248,7 @@ export class TransaccionesComponent implements OnInit {
     this.toast.success('Foto de perfil actualizada');
   }
 
-  /**
-   * Cierra el menú dropdown al hacer click fuera de él
-   * Patrón copiado de MetasComponent
-   */
+  /** Cierra el menú dropdown al hacer click fuera de él */
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     const target = event.target as HTMLElement;
@@ -280,16 +257,21 @@ export class TransaccionesComponent implements OnInit {
     }
   }
 
-  /** Maneja el colapso/expansión del sidebar */
+  // ── Sidebar / sesión ───────────────────────────────────────
+
   onSidebarToggle(collapsed: boolean): void {
-    this.sidebarCollapsed.set(collapsed);
+    this.layoutState.toggle(collapsed);
   }
 
-  /** Cierra sesión del usuario */
   onLogout(): void {
     this.authService.logout();
     this.router.navigate(['/']);
   }
+
+  onThemeClick(): void {}
+  onLanguageClick(): void {}
+  onNotificationsClick(): void {}
+  onUserClick(): void {}
 
   getInitials(name: string): string {
     if (!name) return 'U';
@@ -300,56 +282,47 @@ export class TransaccionesComponent implements OnInit {
     return name.substring(0, 2).toUpperCase();
   }
 
-  /** Abre el modal para crear nueva transacción */
+  // ── Modales ────────────────────────────────────────────────
+
   openCreateModal(): void {
     this.selectedTransaccion.set(null);
     this.showCreateModal.set(true);
   }
 
-  /** Abre el modal para editar transacción existente */
   openEditModal(transaccion: Transaccion): void {
     this.selectedTransaccion.set(transaccion);
     this.showCreateModal.set(true);
     this.openMenuId = null;
   }
 
-  /** Cierra el modal de creación/edición */
   closeCreateModal(): void {
     this.showCreateModal.set(false);
     this.selectedTransaccion.set(null);
   }
 
-  /** Callback cuando se crea una transacción exitosamente */
   onTransaccionCreated(transaccion: Transaccion): void {
     console.log('✅ Transacción creada:', transaccion);
-    // La lista se actualiza automáticamente gracias a los signals
   }
 
-  /** Callback cuando se actualiza una transacción */
   onTransaccionUpdated(transaccion: Transaccion): void {
     console.log('✏️ Transacción actualizada:', transaccion);
-    // La lista se actualiza automáticamente gracias a los signals
   }
 
-  /** Toggle del menú de acciones (como en Metas) */
   toggleMenu(transaccionId: string): void {
     this.openMenuId = this.openMenuId === transaccionId ? null : transaccionId;
   }
 
-  /** Elimina una transacción con confirmación */
   deleteTransaccion(transaccion: Transaccion): void {
     this.transaccionToDelete.set(transaccion);
     this.showDeleteModal.set(true);
     this.openMenuId = null;
   }
 
-  /** Cierra el modal de eliminación */
   closeDeleteModal(): void {
     this.showDeleteModal.set(false);
     this.transaccionToDelete.set(null);
   }
 
-  /** Confirma la eliminación de la transacción */
   confirmDelete(): void {
     const transaccion = this.transaccionToDelete();
     if (transaccion) {
@@ -359,105 +332,100 @@ export class TransaccionesComponent implements OnInit {
     }
   }
 
+  // ── Filtros ────────────────────────────────────────────────
+
   /**
-   * Formatea un monto usando el servicio de preferencias de usuario
-   * @param amount - Monto a formatear
-   * @returns String formateado ej: $1.500,00
+   * Cambia el filtro de tipo, vuelve a la página 1 y
+   * re-dispara la animación stagger de todas las filas.
    */
+  setTypeFilter(type: 'all' | 'ingreso' | 'gasto'): void {
+    this.filterType.set(type);
+    this.currentPage.set(1);
+    this.animationKey.set(`filter-${type}-${Date.now()}`);
+  }
+
+  onFilterTypeChange(type: 'all' | 'ingreso' | 'gasto'): void {
+    this.setTypeFilter(type);
+  }
+
+  onSearchChange(term: string): void {
+    this.searchTerm.set(term);
+    this.currentPage.set(1);
+    this.animationKey.set(`search-${Date.now()}`);
+  }
+
+  onMonthChange(month: number | null): void {
+    this.selectedMonth.set(month);
+    this.currentPage.set(1);
+    this.animationKey.set(`month-${month}-${Date.now()}`);
+  }
+
+  onYearChange(year: number | null): void {
+    this.selectedYear.set(year);
+    this.currentPage.set(1);
+    this.animationKey.set(`year-${year}-${Date.now()}`);
+  }
+
+  clearFilters(): void {
+    this.searchTerm.set('');
+    this.selectedMonth.set(null);
+    this.selectedYear.set(null);
+    this.filterType.set('all');
+    this.currentPage.set(1);
+    this.animationKey.set(`clear-${Date.now()}`);
+  }
+
+  // ── Paginación ─────────────────────────────────────────────
+
+  /**
+   * Navega a la página indicada y re-dispara la animación stagger.
+   */
+  goToPage(page: number): void {
+    if (page < 1 || page > this.totalPages()) return;
+    this.currentPage.set(page);
+    this.animationKey.set(`page-${page}-${Date.now()}`);
+    document
+      .querySelector('.transaction-list')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ── Helpers de template ────────────────────────────────────
+
+  min(a: number, b: number): number {
+    return Math.min(a, b);
+  }
+
   formatCurrency(amount: number): string {
     return this.prefs.formatCurrency(amount);
   }
 
-  /**
-   * Formatea un monto con signo según tipo
-   * @param amount - Monto a formatear
-   * @param tipo - Tipo de transacción
-   * @returns String formateado ej: +$500,00 o $500,00
-   */
   formatCurrencyWithSign(amount: number, tipo: 'ingreso' | 'gasto'): string {
     return this.prefs.formatCurrencyWithSign(amount, tipo);
   }
 
-  /**
-   * Formatea una fecha para mostrar
-   * @param dateStr - Fecha en formato ISO
-   * @returns Fecha formateada legible
-   */
   formatDate(dateStr: string): string {
     return this.prefs.formatDate(dateStr);
   }
 
-  /**
-   * Obtiene el icono SVG según la categoría
-   * @param categoria - ID de la categoría
-   * @param tipo - Tipo de transacción
-   * @returns Nombre del icono a usar
-   */
   getCategoryIcon(categoria: string | undefined, tipo: 'ingreso' | 'gasto'): string {
-    // Mapeo de categorías a iconos
     const iconMap: Record<string, string> = {
-      salario: 'briefcase',
-      freelance: 'laptop',
-      inversiones: 'trending-up',
-      regalo: 'gift',
-      alimentacion: 'shopping-cart',
-      transporte: 'car',
-      servicios: 'zap',
-      entretenimiento: 'coffee',
-      vivienda: 'home',
-      salud: 'heart',
-      educacion: 'book',
+      salario:        'briefcase',
+      freelance:      'laptop',
+      inversiones:    'trending-up',
+      regalo:         'gift',
+      alimentacion:   'shopping-cart',
+      transporte:     'car',
+      servicios:      'zap',
+      entretenimiento:'coffee',
+      vivienda:       'home',
+      salud:          'heart',
+      educacion:      'book',
     };
 
     if (categoria && iconMap[categoria]) {
       return iconMap[categoria];
     }
 
-    // Iconos por defecto según tipo
     return tipo === 'ingreso' ? 'arrow-up-right' : 'arrow-down-right';
-  }
-
-  /** Abre el modal de ver todas las transacciones */
-  openViewAllModal(): void {
-    this.showViewAllModal.set(true);
-  }
-
-  /** Cierra el modal de ver todas las transacciones */
-  closeViewAllModal(): void {
-    this.showViewAllModal.set(false);
-  }
-
-  /** Edita una transacción desde el modal de ver todas */
-  onEditFromViewAll(transaccion: Transaccion): void {
-    this.closeViewAllModal();
-    setTimeout(() => this.openEditModal(transaccion), 100);
-  }
-
-  /** Elimina una transacción desde el modal de ver todas */
-  onDeleteFromViewAll(transaccion: Transaccion): void {
-    this.closeViewAllModal();
-    setTimeout(() => this.deleteTransaccion(transaccion), 100);
-  }
-
-  /** Actualiza el término de búsqueda */
-  onSearchChange(term: string): void {
-    this.searchTerm.set(term);
-  }
-
-  /** Actualiza el mes seleccionado */
-  onMonthChange(month: number | null): void {
-    this.selectedMonth.set(month);
-  }
-
-  /** Actualiza el año seleccionado */
-  onYearChange(year: number | null): void {
-    this.selectedYear.set(year);
-  }
-
-  /** Limpia todos los filtros */
-  clearFilters(): void {
-    this.searchTerm.set('');
-    this.selectedMonth.set(null);
-    this.selectedYear.set(null);
   }
 }

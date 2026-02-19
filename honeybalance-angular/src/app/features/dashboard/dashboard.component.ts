@@ -27,6 +27,26 @@ import { ToastService } from '../../core/services/toast.service';
 import { MatSelectModule } from '@angular/material/select';
 import { fadeInUp, staggerFadeIn, progressBarExpense, progressBarGoal } from '../../shared/animations';
 import { EvolutionChartComponent } from '../../shared/components/ui/evolution-chart/evolution-chart.component';
+import { LayoutStateService } from '../../core/services/layout-state.service';
+import { FabComponent } from '../../shared/components/ui/fab/fab.component';
+import { trigger, transition, style, animate } from '@angular/animations';
+
+const contentFade = trigger('contentFade', [
+  // Fires when the dashboard section is first loaded
+  transition(':enter', [
+    style({ opacity: 0, transform: 'translateY(10px)' }),
+    animate('350ms ease-out', style({ opacity: 1, transform: 'translateY(0)' })),
+  ]),
+  // Prevent Angular from playing any animation when the component is destroyed
+  transition(':leave', [
+    animate('1ms', style({ opacity: 1 })),
+  ]),
+  // Fires when the user selects a different date
+  transition('* => *', [
+    style({ opacity: 0, transform: 'translateY(8px)' }),
+    animate('300ms ease-out', style({ opacity: 1, transform: 'translateY(0)' })),
+  ]),
+]);
 
 @Component({
   selector: 'app-dashboard',
@@ -41,10 +61,11 @@ import { EvolutionChartComponent } from '../../shared/components/ui/evolution-ch
     MatSelectModule,
     FormsModule,
     EvolutionChartComponent,
+    FabComponent,
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
-  animations: [fadeInUp, staggerFadeIn, progressBarExpense, progressBarGoal],
+  animations: [fadeInUp, staggerFadeIn, progressBarExpense, progressBarGoal, contentFade],
 })
 export class DashboardComponent implements OnInit {
   private authService = inject(AuthService);
@@ -55,9 +76,10 @@ export class DashboardComponent implements OnInit {
   prefs = inject(UserPreferencesService);
   private configService = inject(ConfiguracionesUsuarioService);
   private toast = inject(ToastService);
+  private layoutState = inject(LayoutStateService);
 
   user = signal<User | null>(null);
-  sidebarCollapsed = signal<boolean>(false);
+  sidebarCollapsed = this.layoutState.sidebarCollapsed;
   userAvatar = signal<string | null>(null);
 
   // =====================================
@@ -155,6 +177,9 @@ export class DashboardComponent implements OnInit {
 
   /** Estado del menú FAB */
   fabMenuOpen = signal<boolean>(false);
+
+  /** Clave de animación — se incrementa sólo cuando el usuario cambia la fecha */
+  animationKey = signal<number>(0);
 
   /** Estado del dropdown de selector de fecha */
   dateDropdownOpen = signal<boolean>(false);
@@ -418,7 +443,7 @@ export class DashboardComponent implements OnInit {
   }
 
   onSidebarToggle(collapsed: boolean): void {
-    this.sidebarCollapsed.set(collapsed);
+    this.layoutState.toggle(collapsed);
   }
 
   onLogout(): void {
@@ -507,6 +532,15 @@ export class DashboardComponent implements OnInit {
     this.fabMenuOpen.set(!this.fabMenuOpen());
   }
 
+  onFabNavigate(id: string): void {
+    switch (id) {
+      case 'transaction': this.router.navigate(['/dashboard/transacciones']); break;
+      case 'template':    this.router.navigate(['/dashboard/templates']);     break;
+      case 'goal':        this.router.navigate(['/dashboard/metas']);         break;
+      case 'report':      this.toast.info('Función de reportes próximamente'); break;
+    }
+  }
+
   createTransaction(): void {
     this.fabMenuOpen.set(false);
     this.router.navigate(['/dashboard/transacciones']);
@@ -549,6 +583,9 @@ export class DashboardComponent implements OnInit {
 
     // Cambiar el mes
     this.selectedMonth.set(monthValue);
+
+    // Incrementar clave de animación para re-disparar contentFade
+    this.animationKey.update(k => k + 1);
 
     // Simular delay de carga (400ms)
     setTimeout(() => {

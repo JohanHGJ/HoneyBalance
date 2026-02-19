@@ -1,51 +1,229 @@
-// Estilos del componente Metas - Consistente con Dashboard
+/**
+ * Estilos del componente Metas de Ahorro
+ * Rediseño: página plana sin contenedor glassmorphism,
+ * con barra de hitos por etapas (milestones).
+ */
+
+// ── Design tokens ──────────────────────────────────────────
+$honey:    #FFD8A9;
+$honey-10: rgba(255, 216, 169, 0.10);
+$honey-15: rgba(255, 216, 169, 0.15);
+$honey-20: rgba(255, 216, 169, 0.20);
+$honey-30: rgba(255, 216, 169, 0.30);
+$honey-50: rgba(255, 216, 169, 0.50);
+
+$text-primary:  #E8E8F0;
+$text-muted:    #A1A1B5;
+$text-disabled: #6B6B7B;
+
+$card-bg:     rgba(15, 15, 15, 0.60);
+$card-border: rgba(255, 216, 169, 0.14);
+
+$transition-fast:   150ms ease;
+$transition-medium: 200ms ease;
+
+// ── Layout base ────────────────────────────────────────────
 
 .dashboard-layout {
   min-height: 100vh;
   background:
     radial-gradient(circle at 20% 30%, rgba(255, 216, 169, 0.03) 0%, transparent 50%),
     radial-gradient(circle at 80% 70%, rgba(235, 169, 78, 0.02) 0%, transparent 50%),
-    linear-gradient(135deg, #000000 0%, #000000 50%, #000000 100%);
+    #000000;
 }
 
 .dashboard-main {
-  transition: all 0.3s ease-in-out;
-  margin-left: 280px;
+  transition: margin-left 200ms ease;
+  will-change: margin-left;
+  margin-left: 14rem;
+  padding-top: 64px;
 
   &.sidebar-collapsed {
-    margin-left: 80px;
+    margin-left: 4rem;
   }
-}
-
-.dashboard-header {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  background: #000000;
-  backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(255, 216, 169, 0.1);
-  padding: 20px 32px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
 }
 
 .dashboard-content {
   padding: 24px 32px;
 }
 
-// Contenedor principal
-.metas-container {
-  background: rgba(8, 8, 8, 0.8);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 216, 169, 0.12);
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow:
-    0 4px 24px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(255, 216, 169, 0.05);
-  position: relative;
-  overflow: hidden;
+// ── Cabecera de página ─────────────────────────────────────
 
-  // Línea decorativa superior
+.metas-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 16px;
+}
+
+.metas-page-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.metas-page-title {
+  font-family: 'Titulo', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.metas-page-subtitle {
+  font-size: 13px;
+  color: $text-muted;
+  margin: 0;
+}
+
+.btn-nueva-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: transparent;
+  border: 1px solid $honey-30;
+  color: $honey;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all $transition-medium;
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  &:hover {
+    background: $honey-15;
+    border-color: $honey-50;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+// ── Fila de búsqueda + ordenamiento ───────────────────────
+
+.metas-search-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.metas-search-wrap {
+  position: relative;
+  flex: 1;
+}
+
+.metas-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: rgba(255, 216, 169, 0.40);
+  pointer-events: none;
+}
+
+.metas-search-input {
+  width: 100%;
+  padding: 11px 16px 11px 44px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: $text-primary;
+  font-size: 14px;
+  outline: none;
+  transition: border-color $transition-medium, background $transition-medium;
+
+  &::placeholder {
+    color: $text-disabled;
+  }
+
+  &:focus {
+    border-color: $honey-30;
+    background: rgba(255, 255, 255, 0.04);
+  }
+}
+
+.metas-sort-select {
+  padding: 11px 40px 11px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: $text-primary;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+  outline: none;
+  transition: border-color $transition-medium;
+  white-space: nowrap;
+  flex-shrink: 0;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 14px 14px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23FFD8A9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+
+  &:focus {
+    border-color: $honey-30;
+  }
+
+  option {
+    background: #0f0f0f;
+    color: $text-primary;
+  }
+}
+
+// ── Tabs de estado ────────────────────────────────────────
+
+.metas-status-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.metas-tab-btn {
+  padding: 0.5rem 1.125rem;
+  border-radius: 0.5rem;
+  border: 1px solid $honey-30;
+  background: #000000;
+  color: $text-muted;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all $transition-fast;
+  white-space: nowrap;
+
+  &:hover {
+    background: $honey-15;
+    border-color: $honey-50;
+  }
+
+  &.active {
+    background: $honey-15;
+    border-color: $honey-50;
+    color: $text-primary;
+  }
+}
+
+// ── Progreso General ──────────────────────────────────────
+
+.progreso-general-card {
+  background: $card-bg;
+  border: 1px solid $card-border;
+  border-radius: 14px;
+  padding: 20px 24px;
+  margin-bottom: 16px;
+  position: relative;
+
   &::before {
     content: '';
     position: absolute;
@@ -53,197 +231,90 @@
     left: 20%;
     right: 20%;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255, 216, 169, 0.2), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255, 216, 169, 0.20), transparent);
+    border-radius: 14px 14px 0 0;
   }
 }
 
-// Header de la sección
-.metas-header {
+.progreso-general-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 24px;
+  margin-bottom: 14px;
 }
 
-.btn-nueva-meta {
+.progreso-general-label {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border-radius: 12px;
-  background: rgba(255, 216, 169, 0.1);
-  border: 1px solid rgba(255, 216, 169, 0.2);
-  color: #ffd8a9;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
+  gap: 10px;
+  color: $text-primary;
+  font-weight: 600;
+  font-size: 15px;
 
-  &:hover {
-    background: rgba(255, 216, 169, 0.2);
-    border-color: rgba(255, 216, 169, 0.3);
-    transform: translateY(-1px);
-  }
-
-  &:active {
-    transform: translateY(0);
+  svg {
+    color: $honey;
+    flex-shrink: 0;
   }
 }
 
-// Progreso General
-.progreso-general {
-  background: rgba(15, 15, 15, 0.5);
-  border: 1px solid rgba(255, 216, 169, 0.12);
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 24px;
-  position: relative;
-
-  // Efecto de luz interna sutil
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255, 216, 169, 0.15), transparent);
-    border-radius: 12px 12px 0 0;
-  }
-}
-
-.progreso-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.progreso-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: rgba(255, 216, 169, 0.1);
-  color: #ffd8a9;
-}
-
-.progreso-label {
-  flex: 1;
-  color: #f9f9f9;
-  font-weight: 500;
-}
-
-.progreso-porcentaje {
-  color: #ffd8a9;
+.progreso-general-pct {
+  color: $honey;
   font-weight: 700;
-  font-size: 18px;
+  font-size: 20px;
 }
 
-.progreso-bar-container {
+.progreso-general-bar-wrap {
   width: 100%;
-  height: 8px;
-  border-radius: 4px;
-  background: #1c1c1c;
+  height: 9px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
   overflow: hidden;
   margin-bottom: 12px;
 }
 
-.progreso-bar {
+.progreso-general-bar {
   height: 100%;
-  border-radius: 4px;
+  border-radius: 5px;
   background: linear-gradient(to right, #ffd8a9, #eba94e);
-  transition: width 0.5s ease-out;
+  transition: width 0.6s ease-out;
 }
 
-.progreso-amounts {
+.progreso-general-amounts {
   display: flex;
   justify-content: space-between;
   font-size: 13px;
 }
 
-.amount-ahorrado {
-  color: #ffd8a9;
+.pg-ahorrado {
+  color: $honey;
 }
 
-.amount-objetivo {
-  color: rgba(249, 249, 249, 0.5);
+.pg-objetivo {
+  color: $text-muted;
 }
 
-// Estado vacío
-.empty-state {
-  text-align: center;
-  padding: var(--space-2xl) var(--space-lg); /* espaciado consistente con variables globales */
-  max-width: 400px;
-  margin: 0 auto;
-}
+// ── Lista de metas ────────────────────────────────────────
 
-.empty-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 72px; /* tamaño reducido para mejor proporción */
-  height: 72px;
-  margin: 0 auto var(--space-md); /* espaciado con variable global */
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  color: rgba(249, 249, 249, 0.3);
-}
-
-/* Título del estado vacío - tipografía controlada */
-.empty-state-title {
-  color: #f9f9f9;
-  font-size: var(--text-base); /* 16px - tamaño controlado */
-  font-weight: normal;
-  font-family: 'Titulo'; /* Sublime-Regular */
-  margin-bottom: var(--space-sm);
-  line-height: 1.4;
-}
-
-/* Descripción del estado vacío */
-.empty-state-desc {
-  color: rgba(249, 249, 249, 0.5);
-  font-size: var(--text-sm); /* 14px */
-  line-height: 1.5;
-  margin-bottom: var(--space-lg);
-}
-
-.btn-crear-primera {
-  padding: 10px 20px;
-  border-radius: 12px;
-  background: rgba(255, 216, 169, 0.1);
-  border: 1px solid rgba(255, 216, 169, 0.2);
-  color: #ffd8a9;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-
-  &:hover {
-    background: rgba(255, 216, 169, 0.2);
-    border-color: rgba(255, 216, 169, 0.3);
-  }
-}
-
-// Lista de metas
 .metas-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
-// Tarjeta de meta individual
+// ── Tarjeta de meta individual ─────────────────────────────
+
 .meta-card {
-  background: rgba(15, 15, 15, 0.5);
-  border: 1px solid rgba(255, 216, 169, 0.12);
-  border-radius: 12px;
-  padding: 20px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: $card-bg;
+  border: 1px solid $card-border;
+  border-radius: 14px;
+  padding: 20px 24px;
+  transition:
+    background $transition-medium,
+    border-color $transition-medium,
+    box-shadow $transition-medium,
+    transform $transition-medium;
   position: relative;
 
-  // Efecto de luz interna sutil
   &::before {
     content: '';
     position: absolute;
@@ -252,38 +323,35 @@
     right: 0;
     height: 1px;
     background: linear-gradient(90deg, transparent, rgba(255, 216, 169, 0.15), transparent);
-    border-radius: 12px 12px 0 0;
+    border-radius: 14px 14px 0 0;
   }
 
   &:hover {
-    background: rgba(20, 20, 20, 0.7);
+    background: rgba(20, 20, 20, 0.75);
     border-color: rgba(255, 216, 169, 0.25);
     box-shadow:
       0 0 20px rgba(255, 216, 169, 0.05),
-      inset 0 1px 0 rgba(255, 216, 169, 0.1);
+      inset 0 1px 0 rgba(255, 216, 169, 0.10);
     transform: translateX(4px);
-
-    &::before {
-      background: linear-gradient(90deg, transparent, rgba(255, 216, 169, 0.3), transparent);
-    }
   }
 }
 
-.meta-content {
+// ── Cabecera de tarjeta ────────────────────────────────────
+
+.meta-card-header {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 16px;
-  position: relative;
+  gap: 14px;
 }
 
+// Ícono circular de categoría
 .meta-icon {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 48px;
   height: 48px;
-  border-radius: 12px;
+  border-radius: 9999px;
   border: 1px solid;
   flex-shrink: 0;
 }
@@ -294,29 +362,60 @@
 }
 
 .meta-nombre {
-  color: #f9f9f9;
+  color: $text-primary;
   font-weight: 600;
   font-size: 15px;
-  margin-bottom: 4px;
+  margin: 0 0 3px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.meta-amounts {
-  color: #ffd8a9;
+.meta-hitos {
   font-size: 13px;
-  margin-bottom: 4px;
+  color: $text-muted;
+  margin: 0;
 }
 
 .meta-vencida {
   display: inline-flex;
   align-items: center;
+  gap: 4px;
+  margin-top: 4px;
   padding: 2px 8px;
   border-radius: 4px;
-  background: rgba(239, 68, 68, 0.1);
+  background: rgba(239, 68, 68, 0.10);
   color: #ef4444;
   font-size: 11px;
+}
+
+// Lado derecho de la cabecera
+.meta-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.meta-porcentaje {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: $honey;
+  font-weight: 700;
+  font-size: 16px;
+  white-space: nowrap;
+
+  svg {
+    color: $honey;
+    opacity: 0.80;
+    flex-shrink: 0;
+  }
+}
+
+// Menú de 3 puntos
+.meta-menu-wrap {
+  position: relative;
 }
 
 .meta-menu {
@@ -328,11 +427,12 @@
   border-radius: 8px;
   background: transparent;
   border: none;
-  color: rgba(249, 249, 249, 0.5);
+  color: rgba(249, 249, 249, 0.40);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color $transition-fast, background $transition-fast;
 
-  &:hover {
+  &:hover,
+  &.active {
     background: rgba(255, 255, 255, 0.05);
     color: #f9f9f9;
   }
@@ -340,15 +440,16 @@
 
 .meta-dropdown {
   position: absolute;
-  right: 40px;
-  top: 0;
+  right: 0;
+  top: calc(100% + 6px);
   background: #1c1c1c;
   border: 1px solid rgba(255, 216, 169, 0.15);
   border-radius: 8px;
   padding: 4px;
-  z-index: 10;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  min-width: 160px;
+  z-index: 20;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.50);
+  min-width: 165px;
+  animation: dropdownFadeIn 0.15s ease-out;
 
   button {
     display: flex;
@@ -358,68 +459,128 @@
     padding: 8px 12px;
     border: none;
     background: transparent;
-    color: rgba(249, 249, 249, 0.8);
+    color: rgba(249, 249, 249, 0.80);
     font-size: 13px;
     border-radius: 6px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background $transition-fast;
     white-space: nowrap;
 
     svg {
-      color: rgba(255, 216, 169, 0.6);
+      color: rgba(255, 216, 169, 0.60);
+      flex-shrink: 0;
     }
 
     &:hover {
-      background: rgba(255, 216, 169, 0.1);
+      background: rgba(255, 216, 169, 0.10);
 
-      svg {
-        color: #ffd8a9;
-      }
+      svg { color: $honey; }
     }
 
     &.delete-btn {
       color: #ef4444;
-
-      svg {
-        color: #ef4444;
-      }
-
-      &:hover {
-        background: rgba(239, 68, 68, 0.1);
-      }
+      svg { color: #ef4444; }
+      &:hover { background: rgba(239, 68, 68, 0.10); }
     }
   }
 }
 
-.meta-porcentaje {
-  color: #ffd8a9;
-  font-weight: 700;
-  font-size: 16px;
-  flex-shrink: 0;
+@keyframes dropdownFadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-// Barra de progreso de la meta
-.meta-progress-container {
-  width: 100%;
-  height: 6px;
-  border-radius: 3px;
-  background: #1c1c1c;
-  overflow: hidden;
+// ── Barra de hitos (milestone bar) ────────────────────────
+
+.milestone-region {
+  padding: 16px 0 26px; // espacio para nodos arriba y etiquetas abajo
+  margin-top: 6px;
 }
 
-.meta-progress-bar {
+.milestone-track {
+  position: relative;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 2px;
+  overflow: visible; // nodos y etiquetas sobresalen
+}
+
+.milestone-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
   height: 100%;
-  border-radius: 3px;
+  border-radius: 2px;
   transition: width 0.5s ease-out;
 }
 
-// Mensaje de meta completada
+// Nodo circular en cada hito
+.milestone-dot {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(30, 30, 40, 0.95);
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background $transition-medium,
+    border-color $transition-medium;
+
+  svg {
+    width: 11px;
+    height: 11px;
+    stroke-width: 3;
+    color: #ffffff;
+  }
+
+  &.reached {
+    border-color: transparent;
+  }
+}
+
+// Etiqueta de porcentaje debajo del nodo
+.milestone-pct {
+  position: absolute;
+  top: calc(50% + 14px); // debajo del track + mitad del nodo
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: $text-disabled;
+  white-space: nowrap;
+  user-select: none;
+}
+
+// ── Fila de montos ────────────────────────────────────────
+
+.meta-amounts-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+  gap: 8px;
+}
+
+.meta-amount-actual {
+  font-size: 13px;
+  color: $text-primary;
+  font-weight: 500;
+}
+
+.meta-amount-objetivo {
+  font-size: 13px;
+  color: $text-muted;
+}
+
+// Meta completada badge
 .meta-completada {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 8px;
-  color: #ffd8a9;
+  color: $honey;
   font-size: 13px;
   font-weight: 500;
 
@@ -430,50 +591,103 @@
   }
 }
 
-// Responsive
-@media (max-width: 1024px) {
-  .dashboard-main {
-    margin-left: 220px;
+// ── Estado vacío ──────────────────────────────────────────
 
-    &.sidebar-collapsed {
-      margin-left: 80px;
-    }
+.empty-state {
+  text-align: center;
+  padding: 64px 24px;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  color: $text-disabled;
+}
+
+.empty-state-title {
+  color: $text-primary;
+  font-size: 16px;
+  font-weight: normal;
+  font-family: 'Titulo';
+  margin: 0 0 8px;
+  line-height: 1.4;
+}
+
+.empty-state-desc {
+  color: $text-muted;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0 0 24px;
+}
+
+.btn-crear-primera {
+  padding: 10px 20px;
+  border-radius: 10px;
+  background: $honey-15;
+  border: 1px solid $honey-20;
+  color: $honey;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all $transition-medium;
+
+  &:hover {
+    background: rgba(255, 216, 169, 0.22);
+    border-color: $honey-30;
   }
 }
+
+// ── Responsive ────────────────────────────────────────────
 
 @media (max-width: 768px) {
   .dashboard-main,
   .dashboard-main.sidebar-collapsed {
     margin-left: 0;
-  }
-
-  .dashboard-header {
-    position: static;
-    padding: 16px;
+    padding-top: 64px;
   }
 
   .dashboard-content {
-    padding: 16px;
+    padding: 20px 16px;
   }
 
-  .metas-header {
-    flex-direction: column;
-    gap: 16px;
-    align-items: stretch;
-  }
-
-  .btn-nueva-meta {
-    justify-content: center;
-  }
-
-  .meta-content {
+  .metas-page-header {
     flex-wrap: wrap;
   }
 
-  .meta-porcentaje {
-    position: absolute;
-    right: 40px;
-    top: 50%;
-    transform: translateY(-50%);
+  .metas-search-row {
+    flex-wrap: wrap;
   }
+
+  .metas-sort-select {
+    width: 100%;
+  }
+
+  .metas-status-tabs {
+    flex-wrap: wrap;
+  }
+
+  .meta-card {
+    padding: 16px;
+  }
+
+  .meta-icon {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+// Prevenir scroll horizontal
+.dashboard-layout,
+.dashboard-main,
+.dashboard-content {
+  overflow-x: hidden;
+  max-width: 100%;
 }

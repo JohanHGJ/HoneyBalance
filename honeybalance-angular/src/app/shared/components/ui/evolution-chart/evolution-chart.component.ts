@@ -36,8 +36,7 @@ export class EvolutionChartComponent implements OnInit, OnChanges, AfterViewInit
   COLORS = COLORS;
 
   ngOnInit(): void {
-    this.chartWidth = this.width - this.margin.left - this.margin.right;
-    this.chartHeight = this.height - this.margin.top - this.margin.bottom;
+    // chartWidth y chartHeight se calculan dinámicamente en createSvg()
   }
 
   ngAfterViewInit(): void {
@@ -54,6 +53,15 @@ export class EvolutionChartComponent implements OnInit, OnChanges, AfterViewInit
   private createSvg(): void {
     // Limpiar SVG existente si hay
     d3.select(this.chartContainer.nativeElement).select('svg').remove();
+
+    // En modo barras siempre se reserva espacio para la leyenda de comparación,
+    // así el área de la gráfica no cambia al activar/desactivar comparación.
+    const bottomMargin = this.chartType === 'bar'
+      ? this.margin.bottom + 20
+      : this.margin.bottom;
+
+    this.chartWidth = this.width - this.margin.left - this.margin.right;
+    this.chartHeight = this.height - this.margin.top - bottomMargin;
 
     // Crear SVG
     this.svg = d3.select(this.chartContainer.nativeElement)
@@ -228,8 +236,16 @@ export class EvolutionChartComponent implements OnInit, OnChanges, AfterViewInit
   private drawBars(x: any, y: any): void {
     const barGroup = this.svg.append('g').attr('class', 'bars');
 
-    // Barras de comparación (mes anterior)
     if (this.showComparison) {
+      // Barras agrupadas: dos barras lado a lado por cada día
+      const totalWidth = x.bandwidth();
+      const gap = totalWidth * 0.08;
+      const barWidth = (totalWidth - gap) / 2;
+
+      // Barra del período anterior (izquierda, azul)
+      const colorPrev = '#6366F1';
+      const colorPrevHover = '#818CF8';
+
       barGroup.selectAll('.bar-previous')
         .data(this.data)
         .enter()
@@ -237,39 +253,80 @@ export class EvolutionChartComponent implements OnInit, OnChanges, AfterViewInit
         .attr('class', 'bar-previous')
         .attr('x', (d: ChartDataPoint) => (x(d.day) || 0))
         .attr('y', (d: ChartDataPoint) => y(d.balancePrevious))
-        .attr('width', x.bandwidth())
+        .attr('width', barWidth)
         .attr('height', (d: ChartDataPoint) => this.chartHeight - y(d.balancePrevious))
-        .attr('fill', 'rgba(113, 113, 122, 0.4)')
-        .attr('rx', 8)
-        .attr('ry', 8);
-    }
+        .attr('fill', colorPrev)
+        .attr('rx', 6)
+        .attr('ry', 6)
+        .on('mouseenter', (event: any) => {
+          d3.select(event.currentTarget)
+            .attr('fill', colorPrevHover)
+            .style('filter', 'brightness(1.15)');
+        })
+        .on('mouseleave', (event: any) => {
+          d3.select(event.currentTarget)
+            .attr('fill', colorPrev)
+            .style('filter', 'none');
+        });
 
-    // Barras principales (mes actual)
-    barGroup.selectAll('.bar-current')
-      .data(this.data)
-      .enter()
-      .append('rect')
-      .attr('class', 'bar-current')
-      .attr('x', (d: ChartDataPoint) => (x(d.day) || 0) + (this.showComparison ? x.bandwidth() * 0.05 : 0))
-      .attr('y', (d: ChartDataPoint) => y(d.balance))
-      .attr('width', this.showComparison ? x.bandwidth() * 0.9 : x.bandwidth())
-      .attr('height', (d: ChartDataPoint) => this.chartHeight - y(d.balance))
-      .attr('fill', COLORS.secondary) // #D4A574
-      .attr('rx', 8)
-      .attr('ry', 8)
-      .on('mouseenter', (event: any, d: any) => {
-        d3.select(event.currentTarget)
-          .attr('fill', COLORS.primaryHover) // #E8BD8B
-          .attr('stroke', COLORS.primary) // #FFD8A9
-          .attr('stroke-width', 2)
-          .style('filter', 'brightness(1.1)');
-      })
-      .on('mouseleave', (event: any, d: any) => {
-        d3.select(event.currentTarget)
-          .attr('fill', COLORS.secondary)
-          .attr('stroke', 'none')
-          .style('filter', 'none');
-      });
+      // Barra del período actual (derecha, dorado)
+      barGroup.selectAll('.bar-current')
+        .data(this.data)
+        .enter()
+        .append('rect')
+        .attr('class', 'bar-current')
+        .attr('x', (d: ChartDataPoint) => (x(d.day) || 0) + barWidth + gap)
+        .attr('y', (d: ChartDataPoint) => y(d.balance))
+        .attr('width', barWidth)
+        .attr('height', (d: ChartDataPoint) => this.chartHeight - y(d.balance))
+        .attr('fill', COLORS.secondary)
+        .attr('rx', 6)
+        .attr('ry', 6)
+        .on('mouseenter', (event: any) => {
+          d3.select(event.currentTarget)
+            .attr('fill', COLORS.primaryHover)
+            .attr('stroke', COLORS.primary)
+            .attr('stroke-width', 1.5)
+            .style('filter', 'brightness(1.1)');
+        })
+        .on('mouseleave', (event: any) => {
+          d3.select(event.currentTarget)
+            .attr('fill', COLORS.secondary)
+            .attr('stroke', 'none')
+            .style('filter', 'none');
+        });
+
+      // Leyenda de comparación
+      this.drawBarLegend(colorPrev);
+
+    } else {
+      // Sin comparación: una sola barra por punto de datos
+      barGroup.selectAll('.bar-current')
+        .data(this.data)
+        .enter()
+        .append('rect')
+        .attr('class', 'bar-current')
+        .attr('x', (d: ChartDataPoint) => (x(d.day) || 0))
+        .attr('y', (d: ChartDataPoint) => y(d.balance))
+        .attr('width', x.bandwidth())
+        .attr('height', (d: ChartDataPoint) => this.chartHeight - y(d.balance))
+        .attr('fill', COLORS.secondary)
+        .attr('rx', 8)
+        .attr('ry', 8)
+        .on('mouseenter', (event: any) => {
+          d3.select(event.currentTarget)
+            .attr('fill', COLORS.primaryHover)
+            .attr('stroke', COLORS.primary)
+            .attr('stroke-width', 2)
+            .style('filter', 'brightness(1.1)');
+        })
+        .on('mouseleave', (event: any) => {
+          d3.select(event.currentTarget)
+            .attr('fill', COLORS.secondary)
+            .attr('stroke', 'none')
+            .style('filter', 'none');
+        });
+    }
 
     // Labels de valores (si está activado)
     if (this.showValues) {
@@ -286,6 +343,38 @@ export class EvolutionChartComponent implements OnInit, OnChanges, AfterViewInit
         .attr('font-weight', 'bold')
         .text((d: ChartDataPoint) => `$${(d.balance / 1000).toFixed(0)}k`);
     }
+  }
+
+  private drawBarLegend(colorPrev: string): void {
+    const legend = this.svg.append('g')
+      .attr('class', 'bar-legend')
+      .attr('transform', `translate(0, ${this.chartHeight + 22})`);
+
+    // Punto y texto - Mes anterior
+    legend.append('rect')
+      .attr('x', 0).attr('y', -4)
+      .attr('width', 10).attr('height', 10)
+      .attr('rx', 2).attr('ry', 2)
+      .attr('fill', colorPrev);
+
+    legend.append('text')
+      .attr('x', 14).attr('y', 5)
+      .attr('fill', '#9CA3AF')
+      .attr('font-size', '11px')
+      .text('Mes anterior');
+
+    // Punto y texto - Mes actual
+    legend.append('rect')
+      .attr('x', 100).attr('y', -4)
+      .attr('width', 10).attr('height', 10)
+      .attr('rx', 2).attr('ry', 2)
+      .attr('fill', COLORS.secondary);
+
+    legend.append('text')
+      .attr('x', 114).attr('y', 5)
+      .attr('fill', '#9CA3AF')
+      .attr('font-size', '11px')
+      .text('Mes actual');
   }
 
   private drawArea(x: any, y: any, dataKey: keyof ChartDataPoint, fillColor: string, strokeColor: string, strokeWidth: number): void {

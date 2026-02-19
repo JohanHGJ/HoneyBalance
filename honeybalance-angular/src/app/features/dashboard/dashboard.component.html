@@ -19,7 +19,7 @@
       (onUserClick)="onUserClick()"
     ></app-dashboard-header>
 
-    <div class="dashboard-content" [class.fab-open]="fabMenuOpen()">
+    <div class="dashboard-content" [class.fab-open]="fabMenuOpen()" [@contentFade]="animationKey()">
       <!-- Header de sección con título y selector de fecha -->
       <div class="dashboard-page-header" @fadeInUp>
         <div>
@@ -491,72 +491,11 @@
       </section>
     </div>
 
-    <!-- Botón flotante + con menú desplegable -->
-    <div class="fab-container" [class.active]="fabMenuOpen()">
-      <!-- Backdrop oscuro con blur -->
-      @if (fabMenuOpen()) {
-        <div class="fab-backdrop" (click)="toggleFabMenu()" @fadeInUp></div>
-      }
-
-      <!-- Opciones del menú -->
-      @if (fabMenuOpen()) {
-        <div class="fab-menu" @fadeInUp>
-          <button class="fab-menu-item" (click)="createTransaction()">
-            <span class="fab-menu-label">Nueva Transacción</span>
-            <div class="fab-menu-icon" style="background: #10B981;">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-              </svg>
-            </div>
-          </button>
-
-          <button class="fab-menu-item" (click)="createTemplate()">
-            <span class="fab-menu-label">Nueva Plantilla</span>
-            <div class="fab-menu-icon" style="background: #3B82F6;">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-              </svg>
-            </div>
-          </button>
-
-          <button class="fab-menu-item" (click)="createGoal()">
-            <span class="fab-menu-label">Nueva Meta</span>
-            <div class="fab-menu-icon" style="background: #A855F7;">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
-              </svg>
-            </div>
-          </button>
-
-          <button class="fab-menu-item" (click)="generateReport()">
-            <span class="fab-menu-label">Generar Reporte</span>
-            <div class="fab-menu-icon" style="background: #F59E0B;">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
-              </svg>
-            </div>
-          </button>
-        </div>
-      }
-
-      <!-- Botón principal -->
-      <button
-        class="fab-button"
-        (click)="toggleFabMenu()"
-        [class.active]="fabMenuOpen()"
-        aria-label="Menú de acciones rápidas"
-      >
-        @if (fabMenuOpen()) {
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-          </svg>
-        } @else {
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-          </svg>
-        }
-      </button>
-    </div>
+    <!-- FAB Speed Dial -->
+    <app-fab
+      (navigate)="onFabNavigate($event)"
+      (fabStateChange)="fabMenuOpen.set($event)"
+    ></app-fab>
   </div>
 </div>
 

@@ -82,30 +82,16 @@
 }
 
 .dashboard-main {
-  transition: margin-left 0.3s ease-in-out;
-  margin-left: 280px;
-  /* FIX: Usar min-width: 0 en lugar de width fijo para evitar overflow */
+  transition: margin-left 200ms ease;
+  will-change: margin-left;
+  margin-left: 14rem;
+  padding-top: 64px; /* fixed header height */
   min-width: 0;
   overflow-x: hidden;
 
   &.sidebar-collapsed {
-    margin-left: 80px;
+    margin-left: 4rem;
   }
-}
-
-/* ========================================
-   HEADER STICKY
-   ======================================== */
-.dashboard-header {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  background: #000000;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(255, 216, 169, 0.1);
-  padding: 20px 32px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
 }
 
 /* ========================================
@@ -203,10 +189,10 @@
    ======================================== */
 @media (max-width: 1024px) {
   .dashboard-main {
-    margin-left: 220px;
+    margin-left: 14rem;
   }
   .dashboard-main.sidebar-collapsed {
-    margin-left: 80px;
+    margin-left: 4rem;
   }
 }
 

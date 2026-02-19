@@ -443,7 +443,7 @@ input[type='number']::-webkit-inner-spin-button {
 
 /* Placeholder y valor */
 .hb-select-trigger.mat-mdc-select.mat-mdc-select-empty .mat-mdc-select-placeholder {
-  color: rgba(249, 249, 249, 0.3);
+  color: rgba(249, 249, 249, 0.80);
 }
 .hb-select-trigger .mat-mdc-select-value {
   color: #f9f9f9;
@@ -451,7 +451,7 @@ input[type='number']::-webkit-inner-spin-button {
 
 /* Flecha del select: mismo color que el placeholder cuando está vacío */
 .hb-select-trigger .mat-mdc-select-arrow {
-  color: rgba(249, 249, 249, 0.3);
+  color: rgba(249, 249, 249, 0.55);
   transition: color 0.2s ease;
 }
 .hb-select-trigger.mat-mdc-select:not(.mat-mdc-select-empty) .mat-mdc-select-arrow {

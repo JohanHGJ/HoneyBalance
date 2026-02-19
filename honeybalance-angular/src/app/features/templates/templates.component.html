@@ -6,30 +6,26 @@
     (onLogout)="onLogout()"
   ></app-dashboard-sidebar>
 
-  <div class="dashboard-main" [class.sidebar-collapsed]="sidebarCollapsed()" @fadeInUp>
-    <header class="dashboard-header">
-      <div class="flex items-center justify-between">
-        <div>
-          <h1 class="text-[20px] font-normal text-[#FFD8A9]" style="font-family: 'Titulo'">
-            Plantillas
-          </h1>
-          <p class="text-[#FDFDFD]/70 text-xs mt-1 text-[14px]">
-            Crea plantillas personalizadas y usa las plantillas iniciales
-          </p>
-        </div>
-        @if (user()) {
-          <app-user-menu
-            [userName]="user()!.nombreCompleto || 'Usuario'"
-            [userEmail]="user()!.correo || user()!.email || ''"
-            [userAvatar]="userAvatar()"
-            [initials]="getInitials(user()!.nombreCompleto || user()!.email)"
-            (logout)="onLogout()"
-            (photoChanged)="onPhotoChanged($event)"
-          ></app-user-menu>
-        }
+  <div class="dashboard-main" [class.sidebar-collapsed]="sidebarCollapsed()">
+    <!-- Header estático global -->
+    <app-dashboard-header
+      [userName]="user()?.nombreCompleto || user()?.name || 'Usuario HoneyBalance'"
+      [userRole]="'Administrador'"
+      [userAvatar]="userAvatar()"
+      [userInitials]="getInitials(user()?.nombreCompleto || user()?.name || user()?.email || 'U')"
+      (onThemeClick)="onThemeClick()"
+      (onLanguageClick)="onLanguageClick()"
+      (onNotificationsClick)="onNotificationsClick()"
+      (onUserClick)="onUserClick()"
+    ></app-dashboard-header>
+
+    <div class="dashboard-content" @fadeInUp>
+      <!-- Título de página -->
+      <div class="mb-6">
+        <h1 class="text-[20px] font-normal text-[#FFD8A9]" style="font-family: 'Titulo'">Plantillas</h1>
+        <p class="text-[#FDFDFD]/70 text-xs mt-1 text-[14px]">Crea plantillas personalizadas y usa las plantillas iniciales</p>
       </div>
-    </header>
-    <div class="dashboard-content">
+
       <!-- Header fuera del contenedor -->
       <div class="flex items-center justify-between mb-6">
         <div>

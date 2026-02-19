@@ -26,8 +26,9 @@ import {
   DashboardSidebarComponent,
   SidebarItem,
 } from '../../shared/components/dashboard/dashboard-sidebar/dashboard-sidebar.component';
-import { UserMenuComponent } from '../../shared/components/user-menu/user-menu.component';
 import { fadeInUp } from '../../shared/animations';
+import { DashboardHeaderComponent } from '../../shared/components/dashboard-header/dashboard-header';
+import { LayoutStateService } from '../../core/services/layout-state.service';
 
 // Interfaces para las secciones de configuración
 interface SettingsSection {
@@ -54,7 +55,7 @@ interface Theme {
     CommonModule,
     ReactiveFormsModule,
     DashboardSidebarComponent,
-    UserMenuComponent,
+    DashboardHeaderComponent,
     MatSelectModule,
   ],
   templateUrl: './settings.component.html',
@@ -70,10 +71,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private configService = inject(ConfiguracionesUsuarioService);
   private toast = inject(ToastService);
   private destroy$ = new Subject<void>();
+  private layoutState = inject(LayoutStateService);
 
   user = signal<any>(null);
-  // Estado del sidebar principal
-  sidebarCollapsed = signal<boolean>(false);
+  // Estado del sidebar compartido con el servicio
+  sidebarCollapsed = this.layoutState.sidebarCollapsed;
 
   // Sección activa del menú de configuración
   activeSection = signal<string>('profile');
@@ -590,7 +592,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   // ========================
 
   onSidebarToggle(collapsed: boolean): void {
-    this.sidebarCollapsed.set(collapsed);
+    this.layoutState.toggle(collapsed);
   }
 
   onPhotoChanged(photoData: string): void {
@@ -598,6 +600,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.configService.guardarAvatar(photoData);
     this.showNotification('Foto de perfil actualizada');
   }
+
+  onThemeClick(): void {}
+  onLanguageClick(): void {}
+  onNotificationsClick(): void {}
+  onUserClick(): void {}
 
   onLogout(): void {
     this.auth.logout();

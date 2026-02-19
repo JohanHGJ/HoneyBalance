@@ -8,33 +8,27 @@
   ></app-dashboard-sidebar>
 
   <!-- Contenido principal -->
-  <div class="dashboard-main" [class.sidebar-collapsed]="sidebarCollapsed()" @fadeInUp>
-    <!-- Header -->
-    <header class="dashboard-header">
-      <div class="flex items-center justify-between">
-        <div>
-          <h1 class="text-[20px] font-normal text-[#FFD8A9]" style="font-family: 'Titulo'">
-            Configuración
-          </h1>
-          <p class="text-[#FDFDFD]/70 text-xs mt-1 text-[14px]">
-            Personaliza tu experiencia en HoneyBalance
-          </p>
-        </div>
-        @if (user()) {
-          <app-user-menu
-            [userName]="user()!.nombreCompleto || 'Usuario'"
-            [userEmail]="user()!.correo || user()!.email || ''"
-            [userAvatar]="userAvatar()"
-            [initials]="getInitials(user()!.nombreCompleto || user()!.email)"
-            (logout)="onLogout()"
-            (photoChanged)="onPhotoChanged($event)"
-          ></app-user-menu>
-        }
-      </div>
-    </header>
+  <div class="dashboard-main" [class.sidebar-collapsed]="sidebarCollapsed()">
+    <!-- Header estático global -->
+    <app-dashboard-header
+      [userName]="user()?.nombreCompleto || user()?.name || 'Usuario HoneyBalance'"
+      [userRole]="'Administrador'"
+      [userAvatar]="userAvatar()"
+      [userInitials]="getInitials(user()?.nombreCompleto || user()?.name || user()?.email)"
+      (onThemeClick)="onThemeClick()"
+      (onLanguageClick)="onLanguageClick()"
+      (onNotificationsClick)="onNotificationsClick()"
+      (onUserClick)="onUserClick()"
+    ></app-dashboard-header>
 
     <!-- Contenido de Configuración -->
-    <div class="settings-container">
+    <!-- Título de página -->
+    <div class="px-8 pt-6 pb-2" @fadeInUp>
+      <h1 class="text-[20px] font-normal text-[#FFD8A9]" style="font-family: 'Titulo'">Configuración</h1>
+      <p class="text-[#FDFDFD]/70 text-xs mt-1 text-[14px]">Personaliza tu experiencia en HoneyBalance</p>
+    </div>
+
+    <div class="settings-container" @fadeInUp>
       <!-- Menú lateral de configuración -->
       <aside class="settings-sidebar">
         <nav class="settings-nav">
