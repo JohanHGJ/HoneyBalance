@@ -1,7 +1,25 @@
-import { Component, OnInit, inject, signal, HostListener, computed } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  inject,
+  signal,
+  HostListener,
+  computed,
+  effect,
+  untracked,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import {
+  trigger,
+  transition,
+  style,
+  animate,
+  group,
+  query,
+  animateChild,
+} from '@angular/animations';
 import { AuthService } from '../../core/services/auth.service';
 import {
   DashboardSidebarComponent,
@@ -16,9 +34,60 @@ import { EditMetaModalComponent } from './components/edit-meta-modal/edit-meta-m
 import { DeleteMetaModalComponent } from './components/delete-meta-modal/delete-meta-modal.component';
 import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
 import { ToastService } from '../../core/services/toast.service';
-import { fadeInUp } from '../../shared/animations';
 import { DashboardHeaderComponent } from '../../shared/components/dashboard-header/dashboard-header';
 import { LayoutStateService } from '../../core/services/layout-state.service';
+
+// ── Animación A: Card "Progreso General" ────────────────────────────────────
+const progressCardEnter = trigger('progressCardEnter', [
+  transition(':enter', [
+    style({ opacity: 0, transform: 'translateY(10px)' }),
+    group([
+      animate('300ms ease', style({ opacity: 1, transform: 'translateY(0)' })),
+      query('@*', animateChild(), { optional: true }),
+    ]),
+  ]),
+]);
+
+// ── Animación A.1: Barra de progreso general ────────────────────────────────
+const progressBarFill = trigger('progressBarFill', [
+  transition(':enter', [
+    style({ width: '0%' }),
+    animate('800ms ease-out', style({ width: '{{ targetWidth }}' })),
+  ], { params: { targetWidth: '0%' } }),
+]);
+
+// ── Animación B: Card de meta (fade + slide escalonado) ─────────────────────
+const goalCardEnter = trigger('goalCardEnter', [
+  transition(':enter', [
+    style({ opacity: 0, transform: 'translateY(20px)' }),
+    group([
+      animate(
+        '{{ duration }}ms {{ delay }}ms ease-out',
+        style({ opacity: 1, transform: 'translateY(0)' })
+      ),
+      query('@*', animateChild(), { optional: true }),
+    ]),
+  ], { params: { duration: 600, delay: 0 } }),
+]);
+
+// ── Animación B.1: Barra de progreso de cada meta ───────────────────────────
+const goalBarFill = trigger('goalBarFill', [
+  transition(':enter', [
+    style({ width: '0%' }),
+    animate('800ms {{ barDelay }}ms ease', style({ width: '{{ barWidth }}' })),
+  ], { params: { barDelay: 0, barWidth: '0%' } }),
+]);
+
+// ── Animación B.2: Puntos de hito (scale 0 → 1) ─────────────────────────────
+const milestoneEnter = trigger('milestoneEnter', [
+  transition(':enter', [
+    style({ transform: 'translate(-50%, -50%) scale(0)' }),
+    animate(
+      '300ms {{ msDelay }}ms ease',
+      style({ transform: 'translate(-50%, -50%) scale(1)' })
+    ),
+  ], { params: { msDelay: 0 } }),
+]);
 
 @Component({
   selector: 'app-metas',
@@ -35,7 +104,7 @@ import { LayoutStateService } from '../../core/services/layout-state.service';
   ],
   templateUrl: './metas.component.html',
   styleUrl: './metas.component.scss',
-  animations: [fadeInUp],
+  animations: [progressCardEnter, progressBarFill, goalCardEnter, goalBarFill, milestoneEnter],
 })
 export class MetasComponent implements OnInit {
   private authService = inject(AuthService);
@@ -56,12 +125,17 @@ export class MetasComponent implements OnInit {
   selectedMeta: Meta | null = null;
   openMenuId: string | null = null;
 
-  // ── Filtros y búsqueda ─────────────────────────────────────
+  // ── Filtros, búsqueda y ordenamiento ──────────────────────
   searchTerm = signal<string>('');
   filterStatus = signal<'all' | 'en_progreso' | 'completadas'>('all');
-  sortOrder = signal<string>('recientes');
+  sortBy = signal<string>('recientes');
 
-  // Sidebar items - Menú de navegación lateral
+  // ── Paginación y animación ─────────────────────────────────
+  readonly GOALS_PER_PAGE = 6;
+  currentPage = signal<number>(1);
+  animationKey = signal<string>('init');
+
+  // Sidebar items
   sidebarItems: SidebarItem[] = [
     { id: 'overview', label: 'Dashboard', icon: 'layout-dashboard', route: '/dashboard' },
     {
@@ -81,33 +155,79 @@ export class MetasComponent implements OnInit {
   totalObjetivo = this.metasService.totalObjetivo;
   progresoGeneral = this.metasService.progresoGeneral;
 
-  // Nombre de la moneda para mostrar en UI
+  // Nombre de la moneda
   currencyName = computed(() => this.prefs.currencyName());
 
-  // Metas filtradas según búsqueda y estado
+  // Metas filtradas Y ordenadas
   filteredMetas = computed(() => {
     let list = [...this.metas()];
     const term = this.searchTerm().toLowerCase().trim();
     const status = this.filterStatus();
+    const sort = this.sortBy();
 
+    // Filtro por estado
     if (status === 'en_progreso') {
       list = list.filter((m) => this.getProgreso(m) < 100);
     } else if (status === 'completadas') {
       list = list.filter((m) => this.getProgreso(m) >= 100);
     }
 
+    // Filtro por búsqueda
     if (term) {
       list = list.filter((m) => m.nombre.toLowerCase().includes(term));
+    }
+
+    // Ordenamiento
+    switch (sort) {
+      case 'progreso':
+        list = list.sort((a, b) => this.getProgreso(b) - this.getProgreso(a));
+        break;
+      case 'monto':
+        list = list.sort((a, b) => b.montoObjetivo - a.montoObjetivo);
+        break;
+      case 'nombre':
+        list = list.sort((a, b) => a.nombre.localeCompare(b.nombre));
+        break;
     }
 
     return list;
   });
 
+  // ── Computed de paginación ─────────────────────────────────
+
+  totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.filteredMetas().length / this.GOALS_PER_PAGE))
+  );
+
+  startIndex = computed(() => (this.currentPage() - 1) * this.GOALS_PER_PAGE);
+
+  endIndex = computed(() => this.startIndex() + this.GOALS_PER_PAGE);
+
+  paginatedMetas = computed(() =>
+    this.filteredMetas().slice(this.startIndex(), this.endIndex())
+  );
+
+  pageNumbers = computed(() =>
+    this.getPageNumbers(this.currentPage(), this.totalPages())
+  );
+
   // Hitos para la barra de progreso por etapas
   readonly milestones = [25, 50, 75, 100];
 
+  constructor() {
+    // Resetear página y re-disparar animaciones al cambiar filtros
+    effect(() => {
+      this.searchTerm();
+      this.filterStatus();
+      this.sortBy();
+      untracked(() => {
+        this.currentPage.set(1);
+        this.animationKey.set(`filter-${Date.now()}`);
+      });
+    });
+  }
+
   ngOnInit(): void {
-    // Verificar autenticación
     this.authService.getUser().subscribe({
       next: (user: any) => {
         if (!user) {
@@ -121,7 +241,6 @@ export class MetasComponent implements OnInit {
       },
     });
 
-    // Cargar avatar del usuario
     const savedAvatar = this.configService.obtenerAvatar();
     if (savedAvatar) {
       this.userAvatar.set(savedAvatar);
@@ -134,7 +253,6 @@ export class MetasComponent implements OnInit {
     this.toast.success('Foto de perfil actualizada');
   }
 
-  // Cerrar menú al hacer clic fuera
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     const target = event.target as HTMLElement;
@@ -177,7 +295,55 @@ export class MetasComponent implements OnInit {
   }
 
   onSortChange(sort: string): void {
-    this.sortOrder.set(sort);
+    this.sortBy.set(sort);
+  }
+
+  // ── Paginación ─────────────────────────────────────────────
+
+  getPageNumbers(currentPage: number, totalPages: number): (number | string)[] {
+    const pages: (number | string)[] = [];
+
+    if (totalPages <= 7) {
+      for (let i = 1; i <= totalPages; i++) {
+        pages.push(i);
+      }
+      return pages;
+    }
+
+    if (currentPage <= 3) {
+      pages.push(1, 2, 3, 4, '...', totalPages);
+    } else if (currentPage >= totalPages - 2) {
+      pages.push(1, '...', totalPages - 3, totalPages - 2, totalPages - 1, totalPages);
+    } else {
+      pages.push(1, '...', currentPage - 1, currentPage, currentPage + 1, '...', totalPages);
+    }
+
+    return pages;
+  }
+
+  goToPrev(): void {
+    const prev = Math.max(1, this.currentPage() - 1);
+    this.currentPage.set(prev);
+    this.animationKey.set(`page-${prev}-${Date.now()}`);
+  }
+
+  goToNext(): void {
+    const next = Math.min(this.totalPages(), this.currentPage() + 1);
+    this.currentPage.set(next);
+    this.animationKey.set(`page-${next}-${Date.now()}`);
+  }
+
+  goToPage(page: number): void {
+    this.currentPage.set(page);
+    this.animationKey.set(`page-${page}-${Date.now()}`);
+  }
+
+  isEllipsis(page: number | string): boolean {
+    return page === '...';
+  }
+
+  min(a: number, b: number): number {
+    return Math.min(a, b);
   }
 
   // ── Modales ────────────────────────────────────────────────
@@ -191,11 +357,9 @@ export class MetasComponent implements OnInit {
   }
 
   onMetaCreated(meta: Meta): void {
-    // El servicio ya actualizó la lista automáticamente
     console.log('Meta creada:', meta);
   }
 
-  // Manage Money Modal
   openManageMoneyModal(meta: Meta): void {
     this.selectedMeta = meta;
     this.showManageMoneyModal = true;
@@ -211,7 +375,6 @@ export class MetasComponent implements OnInit {
     if (this.selectedMeta) {
       const newAmount = this.selectedMeta.montoActual + amount;
       this.metasService.actualizarMonto(this.selectedMeta.id, newAmount).subscribe();
-      console.log('Dinero agregado:', amount);
     }
   }
 
@@ -219,11 +382,9 @@ export class MetasComponent implements OnInit {
     if (this.selectedMeta) {
       const newAmount = Math.max(this.selectedMeta.montoActual - amount, 0);
       this.metasService.actualizarMonto(this.selectedMeta.id, newAmount).subscribe();
-      console.log('Dinero retirado:', amount);
     }
   }
 
-  // Edit Meta Modal
   openEditModal(meta: Meta): void {
     this.selectedMeta = meta;
     this.showEditModal = true;
@@ -238,7 +399,6 @@ export class MetasComponent implements OnInit {
   onMetaUpdated(updatedData: Partial<Meta>): void {
     if (this.selectedMeta) {
       this.metasService.updateMeta(this.selectedMeta.id, updatedData).subscribe();
-      console.log('Meta actualizada:', updatedData);
     }
   }
 
@@ -278,7 +438,6 @@ export class MetasComponent implements OnInit {
     return meta.montoActual >= meta.montoObjetivo;
   }
 
-  /** Cuántos hitos de [25, 50, 75, 100] han sido alcanzados */
   getMilestoneCount(meta: Meta): number {
     const progress = this.getProgreso(meta);
     return this.milestones.filter((m) => progress >= m).length;

@@ -22,7 +22,6 @@ import { DeleteTransaccionModalComponent } from './components/delete-transaccion
 import { UserPreferencesService } from '../../core/services/user-preferences.service';
 import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
 import { ToastService } from '../../core/services/toast.service';
-import { fadeInUp } from '../../shared/animations';
 import { DashboardHeaderComponent } from '../../shared/components/dashboard-header/dashboard-header';
 import { LayoutStateService } from '../../core/services/layout-state.service';
 
@@ -57,7 +56,7 @@ const transactionEnter = trigger('transactionEnter', [
   ],
   templateUrl: './transacciones.component.html',
   styleUrl: './transacciones.component.scss',
-  animations: [fadeInUp, transactionEnter],
+  animations: [transactionEnter],
 })
 export class TransaccionesComponent implements OnInit {
   private authService = inject(AuthService);

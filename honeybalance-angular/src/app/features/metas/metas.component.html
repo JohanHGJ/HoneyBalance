@@ -27,7 +27,7 @@
     ></app-dashboard-header>
 
     <!-- Contenido scrollable -->
-    <div class="dashboard-content" @fadeInUp>
+    <div class="dashboard-content">
 
       <!-- ① Cabecera de página: título + botón Nueva Meta -->
       <div class="metas-page-header">
@@ -60,12 +60,13 @@
         </div>
         <select
           class="metas-sort-select"
-          [ngModel]="sortOrder()"
+          [ngModel]="sortBy()"
           (ngModelChange)="onSortChange($event)"
         >
           <option value="recientes">Más recientes</option>
           <option value="progreso">Mayor progreso</option>
-          <option value="nombre">Por nombre</option>
+          <option value="monto">Mayor monto</option>
+          <option value="nombre">Nombre (A-Z)</option>
         </select>
       </div>
 
@@ -90,7 +91,7 @@
 
       <!-- ④ Progreso General -->
       @if (metas().length > 0) {
-        <div class="progreso-general-card">
+        <div class="progreso-general-card" [@progressCardEnter]>
           <div class="progreso-general-header">
             <div class="progreso-general-label">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -102,7 +103,9 @@
             <span class="progreso-general-pct">{{ progresoGeneral() | number: '1.1-1' }}%</span>
           </div>
           <div class="progreso-general-bar-wrap">
-            <div class="progreso-general-bar" [style.width.%]="progresoGeneral()"></div>
+            <div class="progreso-general-bar"
+            [@progressBarFill]="{ value: 'fill', params: { targetWidth: progresoGeneral() + '%' } }"
+            [style.width.%]="progresoGeneral()"></div>
           </div>
           <div class="progreso-general-amounts">
             <span class="pg-ahorrado">{{ formatCurrency(totalAhorrado()) }} ahorrado</span>
@@ -145,8 +148,9 @@
       } @else {
         <!-- ⑥ Lista de metas -->
         <div class="metas-list">
-          @for (meta of filteredMetas(); track meta.id) {
-            <div class="meta-card">
+          @for (meta of paginatedMetas(); track meta.id; let idx = $index) {
+            <div class="meta-card"
+              [@goalCardEnter]="{ value: animationKey(), params: { duration: 600, delay: idx * 50 } }">
 
               <!-- Fila 1: ícono + nombre + hitos + menú + porcentaje -->
               <div class="meta-card-header">
@@ -276,14 +280,16 @@
                   <!-- Fill de progreso -->
                   <div
                     class="milestone-fill"
+                    [@goalBarFill]="{ value: animationKey(), params: { barDelay: idx * 50 + 200, barWidth: getProgreso(meta) + '%' } }"
                     [style.width.%]="getProgreso(meta)"
                     [style.background]="'linear-gradient(to right, ' + meta.color + ', ' + meta.color + 'CC)'"
                   ></div>
 
                   <!-- Nodos en 25 / 50 / 75 / 100 % -->
-                  @for (m of milestones; track m) {
+                  @for (m of milestones; track m; let mIdx = $index) {
                     <div
                       class="milestone-dot"
+                      [@milestoneEnter]="{ value: animationKey(), params: { msDelay: idx * 50 + mIdx * 100 } }"
                       [class.reached]="getProgreso(meta) >= m"
                       [style.left.%]="m"
                       [style.backgroundColor]="getProgreso(meta) >= m ? meta.color : null"
@@ -319,6 +325,70 @@
             </div>
           }
         </div>
+
+        <!-- ⑦ Paginación -->
+        @if (totalPages() > 1) {
+          <div class="pagination-wrapper">
+            <div class="pagination-inner">
+
+              <!-- Texto informativo -->
+              <p class="pagination-info">
+                Mostrando
+                <span class="pagination-number">{{ startIndex() + 1 }}</span>
+                a
+                <span class="pagination-number">{{ min(endIndex(), filteredMetas().length) }}</span>
+                de
+                <span class="pagination-number">{{ filteredMetas().length }}</span>
+                metas
+              </p>
+
+              <!-- Controles -->
+              <div class="pagination-controls">
+
+                <!-- Botón Anterior -->
+                <button
+                  class="pagination-arrow"
+                  [class.pagination-arrow--disabled]="currentPage() === 1"
+                  [disabled]="currentPage() === 1"
+                  (click)="goToPrev()"
+                >
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="15 18 9 12 15 6"/>
+                  </svg>
+                </button>
+
+                <!-- Números de página -->
+                <div class="pagination-numbers">
+                  @for (page of pageNumbers(); track $index) {
+                    @if (isEllipsis(page)) {
+                      <span class="pagination-ellipsis">...</span>
+                    } @else {
+                      <button
+                        class="pagination-page"
+                        [class.pagination-page--active]="page === currentPage()"
+                        (click)="goToPage(+page)"
+                      >{{ page }}</button>
+                    }
+                  }
+                </div>
+
+                <!-- Botón Siguiente -->
+                <button
+                  class="pagination-arrow"
+                  [class.pagination-arrow--disabled]="currentPage() === totalPages()"
+                  [disabled]="currentPage() === totalPages()"
+                  (click)="goToNext()"
+                >
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9 18 15 12 9 6"/>
+                  </svg>
+                </button>
+
+              </div>
+            </div>
+          </div>
+        }
+
       }
 
     </div>
