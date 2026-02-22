@@ -1,0 +1,144 @@
+// Design tokens
+$honey-05: rgba(255, 216, 169, 0.05);
+$honey-10: rgba(255, 216, 169, 0.10);
+$honey-15: rgba(255, 216, 169, 0.15);
+$honey-25: rgba(255, 216, 169, 0.25);
+$honey-30: rgba(255, 216, 169, 0.30);
+$green-10: rgba(16, 185, 129, 0.10);
+$red-10: rgba(239, 68, 68, 0.10);
+
+$col-layout: 1fr 140px 180px 150px;
+
+.list-container {
+  background: #000;
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow:
+    1px 1px 1px 0px rgba(255, 216, 169, 0.25),
+    0 0 15px rgba(255, 216, 169, 0.10);
+}
+
+.table-header {
+  display: grid;
+  grid-template-columns: $col-layout;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  background: rgba(255, 216, 169, 0.03);
+  border-bottom: 1px solid rgba(255, 216, 169, 0.15);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #9CA3AF;
+}
+
+.table-row {
+  display: grid;
+  grid-template-columns: $col-layout;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid rgba(255, 216, 169, 0.1);
+  transition: background 150ms;
+
+  &:hover { background: rgba(255, 216, 169, 0.05); }
+  &.last-row { border-bottom: none; }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.badge-ingreso {
+  background: $green-10;
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+.badge-gasto {
+  background: $red-10;
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.badge-neutral {
+  background: rgba(255, 255, 255, 0.06);
+  color: #A1A1B5;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.btn-ver {
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border: 1px solid rgba(255, 216, 169, 0.15);
+  background: $honey-05;
+  color: #A1A1B5;
+  cursor: pointer;
+  transition: all 200ms;
+
+  &:hover {
+    background: $honey-10;
+    border-color: $honey-30;
+    color: #FFD8A9;
+  }
+}
+
+.menu-trigger {
+  color: #A1A1B5;
+  cursor: pointer;
+  transition: all 200ms;
+  border: none;
+  background: transparent;
+
+  &:hover {
+    color: #FFD8A9;
+    background: $honey-10;
+  }
+}
+
+.dropdown-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  width: 160px;
+  border-radius: 0.5rem;
+  background: rgba(18, 18, 28, 0.97);
+  border: 1px solid rgba(255, 216, 169, 0.2);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  z-index: 20;
+  overflow: hidden;
+}
+
+.dropdown-item {
+  width: 100%;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  color: #A1A1B5;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  transition: all 150ms;
+
+  &:hover {
+    background: $honey-10;
+    color: #FFD8A9;
+  }
+}
+
+.dropdown-delete {
+  color: #ef4444;
+
+  &:hover {
+    background: $red-10;
+    color: #f87171;
+  }
+}

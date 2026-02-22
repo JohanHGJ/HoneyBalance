@@ -1,4 +1,4 @@
-import { Component, signal, inject, OnInit } from '@angular/core';
+import { Component, signal, inject, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   DashboardSidebarComponent,
@@ -15,6 +15,7 @@ import {
   CustomTemplate,
   CustomTemplateUse,
   CustomField,
+  TEMPLATE_CATEGORIES,
 } from '../../core/models/template.models';
 import { UseCustomTemplateModalComponent } from '../../layout/modals/templates/use-custom-template-modal/use-custom-template-modal.component';
 import { ViewAllUsesModalComponent } from '../../layout/modals/templates/view-all-uses-modal/view-all-uses-modal.component';
@@ -28,6 +29,8 @@ import { CreateCustomTemplateModalComponent } from '../../layout/modals/template
 import { DeleteCustomTemplateUseModalComponent } from '../../layout/modals/templates/delete-custom-template-use-modal/delete-custom-template-use-modal.component';
 import { ApplyChangesToUsesModalComponent } from '../../layout/modals/templates/apply-changes-to-uses-modal/apply-changes-to-uses-modal.component';
 import { fadeInUp } from '../../shared/animations';
+import { TemplateDetailViewComponent } from './components/template-detail-view/template-detail-view.component';
+import { BalanceViewComponent } from './components/balance-view/balance-view.component';
 
 @Component({
   selector: 'app-templates',
@@ -47,6 +50,8 @@ import { fadeInUp } from '../../shared/animations';
     ViewAllInitialTemplatesModalComponent,
     DeleteCustomTemplateUseModalComponent,
     ApplyChangesToUsesModalComponent,
+    TemplateDetailViewComponent,
+    BalanceViewComponent,
   ],
   templateUrl: './templates.component.html',
   styleUrl: './templates.component.scss',
@@ -98,6 +103,88 @@ export class TemplatesComponent implements OnInit {
   customTemplates = this.store.customTemplates;
   initialTemplates = this.store.initialTemplates;
   showCreate = signal<boolean>(false);
+
+  // Filtros para Mis Plantillas
+  searchQuery = signal<string>('');
+  categoryFilter = signal<string>('todas');
+  sortFilter = signal<string>('recent');
+  tabFilter = signal<string>('all');
+
+  // Categorías fijas para el dropdown de filtro
+  allTemplateCategories = ['todas', ...TEMPLATE_CATEGORIES];
+
+  // Computed: categorías únicas de las plantillas personalizadas
+  uniqueCategories = computed(() => {
+    const usedCats = new Set(this.customTemplates().map((t) => t.category).filter(Boolean));
+    return this.allTemplateCategories.filter((c) => c === 'todas' || usedCats.has(c));
+  });
+
+  // Computed: plantillas filtradas por búsqueda, categoría y orden
+  filteredTemplates = computed(() => {
+    let list = this.customTemplates();
+    const q = this.searchQuery().toLowerCase().trim();
+    const cat = this.categoryFilter();
+    const sort = this.sortFilter();
+    const tab = this.tabFilter();
+
+    if (q) {
+      list = list.filter(
+        (t) =>
+          t.name.toLowerCase().includes(q) ||
+          (t.description || '').toLowerCase().includes(q) ||
+          (t.category || '').toLowerCase().includes(q),
+      );
+    }
+    if (cat !== 'todas') {
+      list = list.filter((t) => t.category === cat);
+    }
+    if (tab === 'favorites') {
+      list = list.filter((t) => t.isFavorite);
+    } else if (tab === 'normal') {
+      list = list.filter((t) => !t.isFavorite);
+    }
+
+    if (sort === 'recent') {
+      list = [...list].sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      );
+    } else if (sort === 'oldest') {
+      list = [...list].sort(
+        (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+      );
+    } else if (sort === 'name') {
+      list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+    } else if (sort === 'mostUsed') {
+      list = [...list].sort((a, b) => (b.usageCount ?? 0) - (a.usageCount ?? 0));
+    }
+
+    return list;
+  });
+
+  // Computed: solo favoritas
+  favoriteTemplates = computed(() =>
+    this.filteredTemplates().filter((t) => t.isFavorite),
+  );
+
+  // Computed: solo normales (no favoritas)
+  normalTemplates = computed(() =>
+    this.filteredTemplates().filter((t) => !t.isFavorite),
+  );
+
+  // Conteos totales (sin aplicar filtros de búsqueda/categoría)
+  totalFavorites = computed(() => this.customTemplates().filter((t) => t.isFavorite).length);
+  totalNormals = computed(() => this.customTemplates().filter((t) => !t.isFavorite).length);
+
+  // Vista de detalle del botón "Usar"
+  detailTemplate = signal<CustomTemplate | null>(null);
+  showBalance = signal<boolean>(false);
+
+  // Reactive version: reads fresh data from the store whenever store changes
+  reactiveDetailTemplate = computed(() => {
+    const dt = this.detailTemplate();
+    if (!dt) return null;
+    return this.customTemplates().find((t) => t.id === dt.id) ?? dt;
+  });
   showUse = signal<boolean>(false);
   showAllUses = signal<boolean>(false);
   showEdit = signal<boolean>(false);
@@ -342,6 +429,41 @@ export class TemplatesComponent implements OnInit {
   onLanguageClick(): void {}
   onNotificationsClick(): void {}
   onUserClick(): void {}
+
+  toggleFavorite(template: CustomTemplate): void {
+    this.store.toggleFavorite(template.id);
+  }
+
+  duplicateTemplate(template: CustomTemplate): void {
+    this.store.duplicateTemplate(template.id);
+  }
+
+  handleUseTemplate(template: CustomTemplate): void {
+    this.store.incrementUsageCount(template.id);
+    // Leer el template actualizado del store para tener el usageCount correcto
+    const updated = this.customTemplates().find((t) => t.id === template.id) ?? template;
+    this.detailTemplate.set(updated);
+  }
+
+  handleBackToTemplates(): void {
+    this.detailTemplate.set(null);
+    this.showBalance.set(false);
+  }
+
+  timeAgo(dateString: string): string {
+    const now = new Date();
+    const date = new Date(dateString);
+    const diffMs = now.getTime() - date.getTime();
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    if (diffDays === 0) return 'Hoy';
+    if (diffDays === 1) return 'Hace 1d';
+    if (diffDays < 30) return `Hace ${diffDays}d`;
+    const diffMonths = Math.floor(diffDays / 30);
+    if (diffMonths === 1) return 'Hace 1 mes';
+    if (diffMonths < 12) return `Hace ${diffMonths} meses`;
+    const diffYears = Math.floor(diffMonths / 12);
+    return diffYears === 1 ? 'Hace 1 año' : `Hace ${diffYears} años`;
+  }
 
   openCreate() {
     this.showCreate.set(true);

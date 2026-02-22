@@ -18,11 +18,26 @@ export interface CustomTemplate {
   name: string;
   description?: string;
   category?: string;
+  icon?: string;
   fields: CustomField[];
   color: string;
   uses: CustomTemplateUse[];
   createdAt: string;
+  isFavorite?: boolean;
+  usageCount?: number;
 }
+
+export const TEMPLATE_CATEGORIES: string[] = [
+  'Finanzas',
+  'Salud',
+  'Entretenimiento',
+  'Educación',
+  'Hogar',
+  'Transporte',
+  'Trabajo',
+  'Negocios',
+  'Otro',
+];
 
 export interface Template {
   id: number;

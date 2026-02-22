@@ -1,0 +1,24 @@
+.patrones-container {
+  height: 100%;
+}
+
+.period-cell {
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.summary-cell {
+  border: 1px solid rgba(255, 216, 169, 0.2);
+  background: rgba(18, 18, 28, 0.5);
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  transition: all 200ms;
+  cursor: default;
+
+  &:hover {
+    background: rgba(255, 216, 169, 0.08);
+    border-color: rgba(255, 216, 169, 0.35);
+    transform: translateY(-1px);
+  }
+}

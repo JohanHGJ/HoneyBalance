@@ -75,6 +75,43 @@ export class TemplatesStoreService {
     this.saveToStorage();
   }
 
+  toggleFavorite(id: number): void {
+    this.customTemplates.set(
+      this.customTemplates().map((t) =>
+        t.id === id ? { ...t, isFavorite: !t.isFavorite } : t,
+      ),
+    );
+    this.saveToStorage();
+  }
+
+  duplicateTemplate(id: number): number {
+    const original = this.customTemplates().find((t) => t.id === id);
+    if (!original) return -1;
+    const current = this.customTemplates();
+    const nextId = Math.max(0, ...current.map((t) => t.id)) + 1;
+    const copy: CustomTemplate = {
+      ...JSON.parse(JSON.stringify(original)),
+      id: nextId,
+      name: `${original.name} (copia)`,
+      uses: [],
+      usageCount: 0,
+      isFavorite: false,
+      createdAt: new Date().toISOString(),
+    };
+    this.customTemplates.set([copy, ...current]);
+    this.saveToStorage();
+    return nextId;
+  }
+
+  incrementUsageCount(id: number): void {
+    this.customTemplates.set(
+      this.customTemplates().map((t) =>
+        t.id === id ? { ...t, usageCount: (t.usageCount ?? 0) + 1 } : t,
+      ),
+    );
+    this.saveToStorage();
+  }
+
   addUse(templateId: number, data: Record<string, any>): void {
     const list = this.customTemplates();
     const idx = list.findIndex((t) => t.id === templateId);

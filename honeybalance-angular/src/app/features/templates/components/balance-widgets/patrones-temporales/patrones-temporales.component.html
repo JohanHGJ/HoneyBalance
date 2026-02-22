@@ -1,0 +1,100 @@
+<div class="patrones-container">
+
+  <!-- Header -->
+  <div class="flex items-center gap-3 mb-6">
+    <!-- Clock icon -->
+    <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+    </svg>
+    <h3 class="text-lg font-semibold text-[#E7E7F0]">Actividad por horario</h3>
+  </div>
+
+  <!-- Grid 2×2 de franjas horarias -->
+  <div class="grid grid-cols-2 gap-2 mb-4">
+    @for (period of periods(); track period.key) {
+      <div
+        class="period-cell border rounded-xl p-4 transition-all duration-200 cursor-default"
+        [ngClass]="[period.borderClass, period.bgClass]"
+      >
+        <!-- Ícono + label -->
+        <div class="flex items-center gap-2 mb-2">
+          <!-- Sun (mañana) -->
+          @if (period.key === 'mañana') {
+            <svg class="w-4 h-4 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z">
+              </path>
+            </svg>
+          }
+          <!-- Sunset (tarde) -->
+          @if (period.key === 'tarde') {
+            <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 3v1m0 16v1m9-9h-1M4 12H3M5.636 5.636l.707.707M17.657 17.657l.707.707M17.657 6.343l-.707.707M6.343 17.657l-.707-.707M3 12h18M2 22h20M5 19h14">
+              </path>
+            </svg>
+          }
+          <!-- Moon (noche) -->
+          @if (period.key === 'noche') {
+            <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z">
+              </path>
+            </svg>
+          }
+          <!-- Moon (madrugada) -->
+          @if (period.key === 'madrugada') {
+            <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z">
+              </path>
+            </svg>
+          }
+          <span class="text-xs font-semibold text-[#E7E7F0]">{{ period.label }}</span>
+        </div>
+
+        <!-- Contador -->
+        <p class="font-bold text-lg text-[#E7E7F0] leading-none mb-0.5">{{ period.count }}</p>
+        <p class="text-xs text-[#9CA3AF] mb-2">registros</p>
+
+        <!-- Mini barra de progreso -->
+        <div class="h-1.5 rounded-full overflow-hidden" style="background: rgba(255,216,169,0.1)">
+          <div
+            class="h-full rounded-full transition-all duration-500"
+            [ngClass]="period.barClass"
+            [style.width.%]="getPeriodWidth(period.count)"
+          ></div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Grid 2×2 de resumen compacto -->
+  <div class="grid grid-cols-2 gap-3">
+
+    <!-- Horario Más Activo -->
+    <div class="summary-cell">
+      <p class="text-xs font-medium text-[#A1A1B5] mb-1">Horario Más Activo</p>
+      @if (mostActivePeriod() && mostActivePeriod()!.count > 0) {
+        <p class="text-lg font-bold text-[#FFD8A9] capitalize">{{ mostActivePeriod()!.label }}</p>
+        <p class="text-xs text-[#9CA3AF]">{{ mostActivePeriod()!.count }} de {{ totalCount() }} registros</p>
+      } @else {
+        <p class="text-sm text-[#9CA3AF]">Sin datos</p>
+      }
+    </div>
+
+    <!-- Día Más Activo -->
+    <div class="summary-cell">
+      <p class="text-xs font-medium text-[#A1A1B5] mb-1">Día Más Activo</p>
+      @if (mostActiveDay() && mostActiveDay()!.count > 0) {
+        <p class="text-lg font-bold text-[#FFD8A9]">{{ mostActiveDay()!.name }}</p>
+        <p class="text-xs text-[#9CA3AF]">{{ mostActiveDay()!.count }} registros en este día</p>
+      } @else {
+        <p class="text-sm text-[#9CA3AF]">Sin datos</p>
+      }
+    </div>
+
+  </div>
+
+</div>
