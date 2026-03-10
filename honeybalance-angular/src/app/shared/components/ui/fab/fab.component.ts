@@ -37,7 +37,7 @@ const actionAnim = trigger('actionAnim', [
 
 const iconRotate = trigger('iconRotate', [
   state('closed', style({ transform: 'rotate(0deg)' })),
-  state('open',   style({ transform: 'rotate(45deg)' })),
+  state('open',   style({ transform: 'rotate(180deg)' })),
   transition('closed <=> open', animate('200ms cubic-bezier(0.4, 0, 0.2, 1)')),
 ]);
 

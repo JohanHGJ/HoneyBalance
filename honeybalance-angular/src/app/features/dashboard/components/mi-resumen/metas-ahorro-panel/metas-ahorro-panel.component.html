@@ -1,0 +1,49 @@
+<div class="panel-card">
+  <!-- Header -->
+  <div class="panel-header">
+    <div>
+      <h3 class="panel-title">Metas de ahorro</h3>
+      <p class="panel-subtitle">Tu progreso hacia tus objetivos</p>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="panel-body">
+    @for (meta of metas; track meta.id) {
+      <div class="meta-row">
+        <!-- Icon -->
+        <div
+          class="meta-icon"
+          [style.background]="iconBg(meta.color)"
+          [style.border-color]="iconBorder(meta.color)"
+        >
+          <lucide-icon [name]="getGoalIcon(meta.nombre)" [size]="18" [style.color]="meta.color"></lucide-icon>
+        </div>
+
+        <!-- Info -->
+        <div class="meta-info">
+          <!-- Top: name + pct -->
+          <div class="meta-info-top">
+            <span class="meta-name">{{ meta.nombre }}</span>
+            <span class="meta-pct" [style.color]="meta.color">{{ pct(meta) }}%</span>
+          </div>
+
+          <!-- Progress bar -->
+          <div class="meta-bar-track">
+            <div
+              class="meta-bar-fill"
+              [style.background]="meta.color"
+              [style.width.%]="pct(meta)"
+              [style.animation-delay]="barDelay(meta)"
+            ></div>
+          </div>
+
+          <!-- Bottom text -->
+          <div class="meta-muted">
+            {{ formatCurrency(meta.actual) }} de {{ formatCurrency(meta.meta) }} · {{ meta.fecha }}
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>

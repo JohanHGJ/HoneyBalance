@@ -112,9 +112,79 @@
   </div>
 
   <!-- ═══════════════════════════════════════════════════════════
-       ZONA 3 — Gráfica de Actividad (placeholder)
+       ZONA 3 — Gráfica de Actividad
        ═══════════════════════════════════════════════════════════ -->
-  <!-- ACTIVITY CHART PLACEHOLDER -->
+  <app-activity-chart
+    [chartData]="chartData()"
+    [viewMode]="viewMode()"
+    [dataFilter]="dataFilter()"
+    [selectedWeek]="selectedWeek()"
+    [selectedMonth]="selectedMonth()"
+    [selectedYear]="selectedYear()"
+    [formatCurrency]="formatCurrency"
+    (daySelected)="onDaySelected($event)"
+    (weekChanged)="selectedWeek.set($event)"
+    (monthChanged)="selectedMonth.set($event.month); selectedYear.set($event.year)"
+    (yearChanged)="selectedYear.set($event)"
+    (viewModeChanged)="viewMode.set($event)"
+    (dataFilterChanged)="dataFilter.set($event)">
+  </app-activity-chart>
+
+  <!-- Panel Detalles del Día (solo modo semanal, al hacer clic en una barra) -->
+  @if (selectedDay() && getSelectedDayUses().length > 0) {
+    <div #dayDetailsRef class="p-6 mb-8 rounded-2xl bg-black day-details-panel" @fadeSlideIn>
+
+      <!-- Header del panel -->
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <!-- Calendar icon -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#3b82f6"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8"  y1="2" x2="8"  y2="6"></line>
+            <line x1="3"  y1="10" x2="21" y2="10"></line>
+          </svg>
+          <h3 class="text-lg font-semibold" style="color: #E7E7F0">
+            Detalles del {{ selectedDay() }}
+          </h3>
+        </div>
+        <button class="close-btn" (click)="selectedDay.set(null)">Cerrar</button>
+      </div>
+
+      <!-- Lista de usos del día -->
+      <div class="space-y-2">
+        @for (use of getSelectedDayUses(); track use.id) {
+          <div class="use-row-detail flex items-center justify-between p-3 rounded-lg">
+            <div class="flex items-center gap-3 flex-1 min-w-0">
+              <div class="w-2 h-2 rounded-full flex-shrink-0"
+                   [class.bg-green-400]="getUseType(use) === 'Ingreso'"
+                   [class.bg-red-400]="getUseType(use) === 'Gasto'"
+                   [class.bg-gray-400]="getUseType(use) !== 'Ingreso' && getUseType(use) !== 'Gasto'">
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="font-medium text-sm truncate" style="color: #E7E7F0">{{ getUseName(use) }}</p>
+                <span class="badge-type"
+                      [class.ingreso]="getUseType(use) === 'Ingreso'"
+                      [class.gasto]="getUseType(use) === 'Gasto'">
+                  {{ getUseType(use) || 'Sin tipo' }}
+                </span>
+              </div>
+            </div>
+            @if (getUseMonetaryValue(use) > 0) {
+              <span class="text-sm font-semibold flex-shrink-0 ml-3"
+                    [class.text-green-300]="getUseType(use) === 'Ingreso'"
+                    [class.text-red-300]="getUseType(use) === 'Gasto'"
+                    [class.text-white]="getUseType(use) !== 'Ingreso' && getUseType(use) !== 'Gasto'">
+                {{ getUseType(use) === 'Ingreso' ? '+' : getUseType(use) === 'Gasto' ? '-' : '' }}{{ formatCurrency(getUseMonetaryValue(use)) }}
+              </span>
+            }
+          </div>
+        }
+      </div>
+
+    </div>
+  }
 
   <!-- ═══════════════════════════════════════════════════════════
        ZONA 4 — Actividad Reciente + Patrones Temporales

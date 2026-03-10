@@ -1,430 +1,330 @@
-/**
- * @fileoverview Componente principal del módulo Transacciones
- * @description Vista principal para gestionar todas las transacciones del usuario.
- * Incluye: estado vacío, lista paginada con animación stagger, filtros y modales.
- */
-
-import { Component, OnInit, inject, signal, HostListener, computed } from '@angular/core';
+import { Component, OnInit, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MatSelectModule } from '@angular/material/select';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { trigger, transition, style, animate } from '@angular/animations';
+import { LucideAngularModule } from 'lucide-angular';
+
 import { AuthService } from '../../core/services/auth.service';
+import { User } from '../../core/services/api.service';
 import {
   DashboardSidebarComponent,
   SidebarItem,
 } from '../../shared/components/dashboard/dashboard-sidebar/dashboard-sidebar.component';
-import { TransaccionesService } from './services/transacciones.service';
-import { Transaccion } from './models/transaccion.model';
-import { CreateTransaccionModalComponent } from './components/create-transaccion-modal/create-transaccion-modal.component';
-import { DeleteTransaccionModalComponent } from './components/delete-transaccion-modal/delete-transaccion-modal.component';
-import { UserPreferencesService } from '../../core/services/user-preferences.service';
-import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
-import { ToastService } from '../../core/services/toast.service';
 import { DashboardHeaderComponent } from '../../shared/components/dashboard-header/dashboard-header';
 import { LayoutStateService } from '../../core/services/layout-state.service';
+import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
+import { fadeInUp } from '../../shared/animations';
 
-/** Número de transacciones por página */
-const TRANSACTIONS_PER_PAGE = 8;
+/* ─── Data model ─── */
+export interface Transaccion {
+  id: number;
+  fecha: string;
+  descripcion: string;
+  monto: number;
+  categoria: string;
+}
 
-/**
- * Animación de entrada escalonada (stagger) para cada fila.
- * El delay es parametrizado: índice × 30 ms.
- */
-const transactionEnter = trigger('transactionEnter', [
-  transition(':enter', [
-    style({ opacity: 0, transform: 'translateY(10px)' }),
-    animate(
-      '400ms {{ delay }}ms ease-out',
-      style({ opacity: 1, transform: 'translateY(0)' })
-    ),
-  ], { params: { delay: 0 } }),
+/* ─── Constants ─── */
+const CATEGORIAS: string[] = [
+  'Alimentación', 'Transporte', 'Casa / Renta', 'Entretenimiento',
+  'Salud', 'Ropa', 'Educación', 'Suscripciones',
+  'Ahorro', 'Deudas', 'Freelance', 'Nómina',
+];
+
+const CATEGORIAS_FILTRO = ['Todos', ...CATEGORIAS];
+
+const CAT_ICON: Record<string, string> = {
+  'Alimentación':    'utensils',
+  'Transporte':      'car',
+  'Casa / Renta':    'home',
+  'Entretenimiento': 'gamepad-2',
+  'Salud':           'heart-pulse',
+  'Ropa':            'shopping-bag',
+  'Educación':       'book-open',
+  'Suscripciones':   'smartphone',
+  'Ahorro':          'piggy-bank',
+  'Deudas':          'credit-card',
+  'Freelance':       'laptop',
+  'Nómina':          'building-2',
+};
+
+const MOCK_LISTA: Transaccion[] = [
+  { id: 1,  fecha: '2026-02-22', descripcion: 'Super Walmart',        monto: -820,   categoria: 'Alimentación' },
+  { id: 2,  fecha: '2026-02-21', descripcion: 'Nómina Empresa XYZ',   monto: 18500,  categoria: 'Nómina' },
+  { id: 3,  fecha: '2026-02-20', descripcion: 'Gasolina Shell',       monto: -680,   categoria: 'Transporte' },
+  { id: 4,  fecha: '2026-02-19', descripcion: 'Netflix + Spotify',    monto: -220,   categoria: 'Suscripciones' },
+  { id: 5,  fecha: '2026-02-18', descripcion: 'Farmacia del Ahorro',  monto: -220,   categoria: 'Salud' },
+  { id: 6,  fecha: '2026-02-17', descripcion: 'Cine con amigos',      monto: -380,   categoria: 'Entretenimiento' },
+  { id: 7,  fecha: '2026-02-16', descripcion: 'Transferencia ahorro', monto: -1500,  categoria: 'Ahorro' },
+  { id: 8,  fecha: '2026-02-15', descripcion: 'Ingreso freelance',    monto: 5200,   categoria: 'Freelance' },
+  { id: 9,  fecha: '2026-02-14', descripcion: 'Comida La Especial',   monto: -340,   categoria: 'Alimentación' },
+  { id: 10, fecha: '2026-02-13', descripcion: 'Uber / DiDi',          monto: -180,   categoria: 'Transporte' },
+  { id: 11, fecha: '2026-02-12', descripcion: 'Ropa Zara',            monto: -390,   categoria: 'Ropa' },
+  { id: 12, fecha: '2026-02-11', descripcion: 'Renta febrero',        monto: -7500,  categoria: 'Casa / Renta' },
+  { id: 13, fecha: '2026-02-10', descripcion: 'Udemy cursos',         monto: -500,   categoria: 'Educación' },
+  { id: 14, fecha: '2026-02-09', descripcion: 'Despensa Costco',      monto: -1240,  categoria: 'Alimentación' },
+  { id: 15, fecha: '2026-02-08', descripcion: 'Pago mínimo tarjeta',  monto: -3000,  categoria: 'Deudas' },
+];
+
+/* ─── Animations ─── */
+const pageChangeTrigger = trigger('pageChange', [
+  transition('* => *', [
+    style({ opacity: 0, transform: 'translateY(6px)' }),
+    animate('180ms ease-out', style({ opacity: 1, transform: 'translateY(0)' })),
+  ]),
 ]);
 
+const modalAnim = trigger('modalAnim', [
+  transition(':enter', [
+    style({ opacity: 0, transform: 'scale(0.92) translateY(20px)' }),
+    animate(
+      '280ms cubic-bezier(0.34, 1.3, 0.64, 1)',
+      style({ opacity: 1, transform: 'scale(1) translateY(0)' })
+    ),
+  ]),
+]);
+
+/* ─── Component ─── */
 @Component({
   selector: 'app-transacciones',
   standalone: true,
   imports: [
     CommonModule,
     FormsModule,
-    MatSelectModule,
+    RouterModule,
     DashboardSidebarComponent,
     DashboardHeaderComponent,
-    CreateTransaccionModalComponent,
-    DeleteTransaccionModalComponent,
+    LucideAngularModule,
   ],
   templateUrl: './transacciones.component.html',
   styleUrl: './transacciones.component.scss',
-  animations: [transactionEnter],
+  animations: [fadeInUp, pageChangeTrigger, modalAnim],
 })
 export class TransaccionesComponent implements OnInit {
-  private authService = inject(AuthService);
-  private router = inject(Router);
-  private transaccionesService = inject(TransaccionesService);
-  private prefs = inject(UserPreferencesService);
+  /* ── Auth & layout ── */
+  private authService   = inject(AuthService);
+  private router        = inject(Router);
+  private layoutState   = inject(LayoutStateService);
   private configService = inject(ConfiguracionesUsuarioService);
-  private toast = inject(ToastService);
-  private layoutState = inject(LayoutStateService);
 
-  user = signal<any>(null);
-  userAvatar = signal<string | null>(null);
+  user             = signal<User | null>(null);
+  userAvatar       = signal<string | null>(null);
   sidebarCollapsed = this.layoutState.sidebarCollapsed;
 
-  // ── Modales ────────────────────────────────────────────────
-  showCreateModal = signal<boolean>(false);
-  showDeleteModal = signal<boolean>(false);
-  selectedTransaccion = signal<Transaccion | null>(null);
-  transaccionToDelete = signal<Transaccion | null>(null);
-
-  // ── Filtros ────────────────────────────────────────────────
-  searchTerm = signal<string>('');
-  selectedMonth = signal<number | null>(null);
-  selectedYear = signal<number | null>(null);
-  filterType = signal<'all' | 'ingreso' | 'gasto'>('all');
-
-  // ── Paginación y animación ─────────────────────────────────
-  currentPage = signal<number>(1);
-  /** Cambia para re-disparar la animación stagger en la lista */
-  animationKey = signal<string>('initial');
-  readonly TRANSACTIONS_PER_PAGE = TRANSACTIONS_PER_PAGE;
-
-  // ── Dropdown de acciones ───────────────────────────────────
-  openMenuId: string | null = null;
-
-  // ── Meses para el selector ─────────────────────────────────
-  readonly months = [
-    { value: 0,  label: 'Enero' },
-    { value: 1,  label: 'Febrero' },
-    { value: 2,  label: 'Marzo' },
-    { value: 3,  label: 'Abril' },
-    { value: 4,  label: 'Mayo' },
-    { value: 5,  label: 'Junio' },
-    { value: 6,  label: 'Julio' },
-    { value: 7,  label: 'Agosto' },
-    { value: 8,  label: 'Septiembre' },
-    { value: 9,  label: 'Octubre' },
-    { value: 10, label: 'Noviembre' },
-    { value: 11, label: 'Diciembre' },
-  ];
-
-  // ── Items del sidebar ──────────────────────────────────────
   sidebarItems: SidebarItem[] = [
-    { id: 'overview',      label: 'Dashboard',      icon: 'layout-dashboard', route: '/dashboard' },
-    { id: 'transactions',  label: 'Transacciones',  icon: 'receipt',          route: '/dashboard/transacciones' },
-    { id: 'templates',     label: 'Plantillas',     icon: 'file-text',        route: '/dashboard/templates' },
-    { id: 'goals',         label: 'Metas',          icon: 'target',           route: '/dashboard/metas' },
-    { id: 'settings',      label: 'Configuración',  icon: 'settings',         route: '/dashboard/settings' },
+    { id: 'overview',     label: 'Dashboard',     icon: 'layout-dashboard', route: '/dashboard' },
+    { id: 'transactions', label: 'Mis Gastos',    icon: 'receipt',          route: '/dashboard/transacciones' },
+    { id: 'templates',    label: 'Plantillas',    icon: 'file-text',        route: '/dashboard/templates' },
+    { id: 'goals',        label: 'Metas',         icon: 'target',           route: '/dashboard/metas' },
+    { id: 'settings',     label: 'Configuración', icon: 'settings',         route: '/dashboard/settings' },
   ];
 
-  // ── Signals del servicio ───────────────────────────────────
-  transacciones    = this.transaccionesService.transaccionesOrdenadas;
-  hasTransacciones = this.transaccionesService.hasTransacciones;
-  totalIngresos    = this.transaccionesService.totalIngresos;
-  totalGastos      = this.transaccionesService.totalGastos;
-  balance          = this.transaccionesService.balance;
+  /* ── Data ── */
+  lista = signal<Transaccion[]>([...MOCK_LISTA]);
 
-  currencyName = computed(() => this.prefs.currencyName());
+  /* ── Filters ── */
+  search     = signal('');
+  catFiltro  = signal('Todos');
+  tipoFiltro = signal<'todos' | 'gasto' | 'ingreso'>('todos');
+  page       = signal(1);
+  readonly PAGE_SIZE = 10;
 
-  // Años disponibles dinámicamente
-  availableYears = computed(() => {
-    const all = this.transacciones();
-    const years = new Set<number>();
-    years.add(new Date().getFullYear());
-    all.forEach((t) => years.add(new Date(t.fecha).getFullYear()));
-    return Array.from(years).sort((a, b) => b - a);
-  });
+  /* ── Modal state ── */
+  showAdd         = signal(false);
+  editItem        = signal<Transaccion | null>(null);
+  confirmDeleteId = signal<number | null>(null);
 
-  // ── Filtrado ───────────────────────────────────────────────
+  /* ── Form data (plain objects for ngModel) ── */
+  addFormData: { descripcion: string; monto: string; categoria: string; fecha: string } =
+    { descripcion: '', monto: '', categoria: 'Alimentación', fecha: '' };
+  addErrors: Record<string, string> = {};
 
-  /** Todas las transacciones con los filtros aplicados (sin paginar). */
-  filteredTransacciones = computed(() => {
-    let filtered = this.transacciones();
-    const term  = this.searchTerm().toLowerCase().trim();
-    const month = this.selectedMonth();
-    const year  = this.selectedYear();
-    const type  = this.filterType();
+  editFormData: { descripcion: string; monto: string; categoria: string; fecha: string } =
+    { descripcion: '', monto: '', categoria: '', fecha: '' };
+  editErrors: Record<string, string> = {};
 
-    if (type !== 'all') {
-      filtered = filtered.filter((t) => t.tipo === type);
-    }
+  /* ── Constants exposed to template ── */
+  readonly CATEGORIAS        = CATEGORIAS;
+  readonly CATEGORIAS_FILTRO = CATEGORIAS_FILTRO;
 
-    if (month !== null || year !== null) {
-      filtered = filtered.filter((t) => {
-        const date       = new Date(t.fecha);
-        const matchMonth = month === null || date.getMonth()    === month;
-        const matchYear  = year  === null || date.getFullYear() === year;
-        return matchMonth && matchYear;
-      });
-    }
-
-    if (term) {
-      filtered = filtered.filter(
-        (t) =>
-          t.nombre.toLowerCase().includes(term) ||
-          t.categoria?.toLowerCase().includes(term) ||
-          t.tipo.toLowerCase().includes(term) ||
-          this.formatCurrency(t.monto).toLowerCase().includes(term),
+  /* ── Computed ── */
+  filtered = computed(() => {
+    const s    = this.search().toLowerCase();
+    const cat  = this.catFiltro();
+    const tipo = this.tipoFiltro();
+    return this.lista()
+      .filter(t => t.descripcion.toLowerCase().includes(s))
+      .filter(t => cat === 'Todos' || t.categoria === cat)
+      .filter(t =>
+        tipo === 'todos'  ? true :
+        tipo === 'gasto'  ? t.monto < 0 :
+                            t.monto > 0
       );
-    }
-
-    return filtered;
   });
 
-  // ── Paginación ─────────────────────────────────────────────
+  totalPages = computed(() => Math.max(1, Math.ceil(this.filtered().length / this.PAGE_SIZE)));
+  safePage   = computed(() => Math.min(this.page(), this.totalPages()));
 
-  totalTransacciones = computed(() => this.filteredTransacciones().length);
+  paginated = computed(() => {
+    const start = (this.safePage() - 1) * this.PAGE_SIZE;
+    return this.filtered().slice(start, start + this.PAGE_SIZE);
+  });
 
-  totalPages = computed(() =>
-    Math.max(1, Math.ceil(this.totalTransacciones() / TRANSACTIONS_PER_PAGE))
+  totalGastos   = computed(() =>
+    this.filtered().filter(t => t.monto < 0).reduce((a, t) => a + Math.abs(t.monto), 0)
+  );
+  totalIngresos = computed(() =>
+    this.filtered().filter(t => t.monto > 0).reduce((a, t) => a + t.monto, 0)
+  );
+  diferencia    = computed(() => this.totalIngresos() - this.totalGastos());
+
+  paginationFrom = computed(() => (this.safePage() - 1) * this.PAGE_SIZE + 1);
+  paginationTo   = computed(() =>
+    Math.min(this.safePage() * this.PAGE_SIZE, this.filtered().length)
   );
 
-  startIndex = computed(() => (this.currentPage() - 1) * TRANSACTIONS_PER_PAGE);
-  endIndex   = computed(() => this.startIndex() + TRANSACTIONS_PER_PAGE);
-
-  /** Página actual de transacciones para mostrar en la lista. */
-  paginatedTransacciones = computed(() =>
-    this.filteredTransacciones().slice(this.startIndex(), this.endIndex())
-  );
-
-  /**
-   * Números de página visibles (máximo 5 visibles).
-   * Inserta '...' cuando hay saltos.
-   */
-  visiblePages = computed((): (number | '...')[] => {
+  pageNumbers = computed<(number | string)[]>(() => {
     const total   = this.totalPages();
-    const current = this.currentPage();
-
-    if (total <= 5) {
-      return Array.from({ length: total }, (_, i) => i + 1);
-    }
-
-    const pages: (number | '...')[] = [];
-
-    if (current <= 3) {
-      pages.push(1, 2, 3, 4, '...', total);
-    } else if (current >= total - 2) {
-      pages.push(1, '...', total - 3, total - 2, total - 1, total);
-    } else {
-      pages.push(1, '...', current - 1, current, current + 1, '...', total);
-    }
-
-    return pages;
+    const current = this.safePage();
+    if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1);
+    const result: (number | string)[] = [1];
+    if (current > 3) result.push('...');
+    const start = Math.max(2, current - 1);
+    const end   = Math.min(total - 1, current + 1);
+    for (let i = start; i <= end; i++) result.push(i);
+    if (current < total - 2) result.push('...');
+    result.push(total);
+    return result;
   });
 
-  hasActiveFilters = computed(() =>
-    this.selectedMonth() !== null ||
-    this.selectedYear()  !== null ||
-    this.searchTerm().trim() !== '' ||
-    this.filterType() !== 'all'
-  );
-
-  // ── Lifecycle ──────────────────────────────────────────────
-
+  /* ── Lifecycle ── */
   ngOnInit(): void {
     this.authService.getUser().subscribe({
-      next: (user: any) => {
-        if (!user) {
-          this.router.navigate(['/']);
-        } else {
-          this.user.set(user);
-        }
-      },
-      error: () => {
-        this.router.navigate(['/']);
-      },
+      next: (user: any) => { this.user.set(user); if (!user) this.router.navigate(['/']); },
+      error: () => this.router.navigate(['/'])
     });
-
-    const savedAvatar = this.configService.obtenerAvatar();
-    if (savedAvatar) {
-      this.userAvatar.set(savedAvatar);
-    }
+    const saved = this.configService.obtenerAvatar();
+    if (saved) this.userAvatar.set(saved);
   }
 
-  onPhotoChanged(photoData: string): void {
-    this.userAvatar.set(photoData);
-    this.configService.guardarAvatar(photoData);
-    this.toast.success('Foto de perfil actualizada');
-  }
-
-  /** Cierra el menú dropdown al hacer click fuera de él */
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    const target = event.target as HTMLElement;
-    if (!target.closest('.transaccion-menu') && !target.closest('.transaccion-dropdown')) {
-      this.openMenuId = null;
-    }
-  }
-
-  // ── Sidebar / sesión ───────────────────────────────────────
-
-  onSidebarToggle(collapsed: boolean): void {
-    this.layoutState.toggle(collapsed);
-  }
-
-  onLogout(): void {
-    this.authService.logout();
-    this.router.navigate(['/']);
-  }
-
-  onThemeClick(): void {}
-  onLanguageClick(): void {}
+  /* ── Sidebar handlers ── */
+  onSidebarToggle(collapsed: boolean): void { this.layoutState.toggle(collapsed); }
+  onLogout(): void { this.authService.logout(); this.router.navigate(['/']); }
+  onUserClick(): void       { this.router.navigate(['/dashboard/settings']); }
+  onThemeClick(): void      {}
+  onLanguageClick(): void   {}
   onNotificationsClick(): void {}
-  onUserClick(): void {}
+  onPhotoChanged(p: string): void { this.userAvatar.set(p); }
 
   getInitials(name: string): string {
     if (!name) return 'U';
     const parts = name.split(' ');
-    if (parts.length >= 2) {
-      return (parts[0][0] + parts[1][0]).toUpperCase();
-    }
-    return name.substring(0, 2).toUpperCase();
+    return parts.length >= 2
+      ? (parts[0][0] + parts[1][0]).toUpperCase()
+      : name.substring(0, 2).toUpperCase();
   }
 
-  // ── Modales ────────────────────────────────────────────────
+  /* ── Filter actions ── */
+  setSearch(v: string): void                          { this.search.set(v);    this.page.set(1); }
+  setCatFiltro(cat: string): void                     { this.catFiltro.set(cat); this.page.set(1); }
+  setTipoFiltro(t: 'todos' | 'gasto' | 'ingreso'): void { this.tipoFiltro.set(t); this.page.set(1); }
+  goToPage(p: number): void { if (p >= 1 && p <= this.totalPages()) this.page.set(p); }
+  prevPage(): void           { this.goToPage(this.safePage() - 1); }
+  nextPage(): void           { this.goToPage(this.safePage() + 1); }
 
-  openCreateModal(): void {
-    this.selectedTransaccion.set(null);
-    this.showCreateModal.set(true);
+  /* ── Add ── */
+  openAdd(): void {
+    this.addFormData = { descripcion: '', monto: '', categoria: 'Alimentación', fecha: this.getToday() };
+    this.addErrors   = {};
+    this.showAdd.set(true);
+  }
+  closeAdd(): void { this.showAdd.set(false); this.addErrors = {}; }
+
+  handleAdd(): void {
+    this.addErrors = this.validateForm(this.addFormData);
+    if (Object.keys(this.addErrors).length > 0) return;
+    this.lista.update(l => [{
+      id:          Date.now(),
+      fecha:       this.addFormData.fecha,
+      descripcion: this.addFormData.descripcion.trim(),
+      monto:       parseFloat(this.addFormData.monto),
+      categoria:   this.addFormData.categoria,
+    }, ...l]);
+    this.page.set(1);
+    this.closeAdd();
   }
 
-  openEditModal(transaccion: Transaccion): void {
-    this.selectedTransaccion.set(transaccion);
-    this.showCreateModal.set(true);
-    this.openMenuId = null;
+  /* ── Edit ── */
+  openEdit(t: Transaccion): void {
+    this.editFormData = {
+      descripcion: t.descripcion,
+      monto:       String(t.monto),
+      categoria:   t.categoria,
+      fecha:       t.fecha,
+    };
+    this.editErrors = {};
+    this.editItem.set(t);
+  }
+  closeEdit(): void { this.editItem.set(null); this.editErrors = {}; }
+
+  handleEdit(): void {
+    this.editErrors = this.validateForm(this.editFormData);
+    if (Object.keys(this.editErrors).length > 0) return;
+    const id = this.editItem()!.id;
+    this.lista.update(l => l.map(t =>
+      t.id !== id ? t : {
+        ...t,
+        descripcion: this.editFormData.descripcion.trim(),
+        monto:       parseFloat(this.editFormData.monto),
+        categoria:   this.editFormData.categoria,
+        fecha:       this.editFormData.fecha,
+      }
+    ));
+    this.closeEdit();
   }
 
-  closeCreateModal(): void {
-    this.showCreateModal.set(false);
-    this.selectedTransaccion.set(null);
+  /* ── Delete ── */
+  startDelete(id: number): void   { this.confirmDeleteId.set(id); }
+  cancelDelete(): void            { this.confirmDeleteId.set(null); }
+  confirmDelete(id: number): void {
+    this.lista.update(l => l.filter(t => t.id !== id));
+    this.confirmDeleteId.set(null);
   }
 
-  onTransaccionCreated(transaccion: Transaccion): void {
-    console.log('✅ Transacción creada:', transaccion);
-  }
-
-  onTransaccionUpdated(transaccion: Transaccion): void {
-    console.log('✏️ Transacción actualizada:', transaccion);
-  }
-
-  toggleMenu(transaccionId: string): void {
-    this.openMenuId = this.openMenuId === transaccionId ? null : transaccionId;
-  }
-
-  deleteTransaccion(transaccion: Transaccion): void {
-    this.transaccionToDelete.set(transaccion);
-    this.showDeleteModal.set(true);
-    this.openMenuId = null;
-  }
-
-  closeDeleteModal(): void {
-    this.showDeleteModal.set(false);
-    this.transaccionToDelete.set(null);
-  }
-
-  confirmDelete(): void {
-    const transaccion = this.transaccionToDelete();
-    if (transaccion) {
-      this.transaccionesService.deleteTransaccion(transaccion.id).subscribe(() => {
-        this.closeDeleteModal();
-      });
-    }
-  }
-
-  // ── Filtros ────────────────────────────────────────────────
-
-  /**
-   * Cambia el filtro de tipo, vuelve a la página 1 y
-   * re-dispara la animación stagger de todas las filas.
-   */
-  setTypeFilter(type: 'all' | 'ingreso' | 'gasto'): void {
-    this.filterType.set(type);
-    this.currentPage.set(1);
-    this.animationKey.set(`filter-${type}-${Date.now()}`);
-  }
-
-  onFilterTypeChange(type: 'all' | 'ingreso' | 'gasto'): void {
-    this.setTypeFilter(type);
-  }
-
-  onSearchChange(term: string): void {
-    this.searchTerm.set(term);
-    this.currentPage.set(1);
-    this.animationKey.set(`search-${Date.now()}`);
-  }
-
-  onMonthChange(month: number | null): void {
-    this.selectedMonth.set(month);
-    this.currentPage.set(1);
-    this.animationKey.set(`month-${month}-${Date.now()}`);
-  }
-
-  onYearChange(year: number | null): void {
-    this.selectedYear.set(year);
-    this.currentPage.set(1);
-    this.animationKey.set(`year-${year}-${Date.now()}`);
-  }
-
-  clearFilters(): void {
-    this.searchTerm.set('');
-    this.selectedMonth.set(null);
-    this.selectedYear.set(null);
-    this.filterType.set('all');
-    this.currentPage.set(1);
-    this.animationKey.set(`clear-${Date.now()}`);
-  }
-
-  // ── Paginación ─────────────────────────────────────────────
-
-  /**
-   * Navega a la página indicada y re-dispara la animación stagger.
-   */
-  goToPage(page: number): void {
-    if (page < 1 || page > this.totalPages()) return;
-    this.currentPage.set(page);
-    this.animationKey.set(`page-${page}-${Date.now()}`);
-    document
-      .querySelector('.transaction-list')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  // ── Helpers de template ────────────────────────────────────
-
-  min(a: number, b: number): number {
-    return Math.min(a, b);
-  }
+  /* ── Utilities ── */
+  getCatIcon(cat: string): string { return CAT_ICON[cat] ?? 'dollar-sign'; }
 
   formatCurrency(amount: number): string {
-    return this.prefs.formatCurrency(amount);
+    return new Intl.NumberFormat('es-MX', {
+      style: 'currency', currency: 'MXN',
+      minimumFractionDigits: 0, maximumFractionDigits: 0,
+    }).format(Math.abs(amount));
   }
 
-  formatCurrencyWithSign(amount: number, tipo: 'ingreso' | 'gasto'): string {
-    return this.prefs.formatCurrencyWithSign(amount, tipo);
+  formatMontoDisplay(t: Transaccion): string {
+    const f = this.formatCurrency(t.monto);
+    return t.monto > 0 ? `+${f}` : `-${f}`;
   }
 
-  formatDate(dateStr: string): string {
-    return this.prefs.formatDate(dateStr);
-  }
+  private getToday(): string { return new Date().toISOString().split('T')[0]; }
 
-  getCategoryIcon(categoria: string | undefined, tipo: 'ingreso' | 'gasto'): string {
-    const iconMap: Record<string, string> = {
-      salario:        'briefcase',
-      freelance:      'laptop',
-      inversiones:    'trending-up',
-      regalo:         'gift',
-      alimentacion:   'shopping-cart',
-      transporte:     'car',
-      servicios:      'zap',
-      entretenimiento:'coffee',
-      vivienda:       'home',
-      salud:          'heart',
-      educacion:      'book',
-    };
+  private validateForm(
+    form: { descripcion: string; monto: string; categoria: string; fecha: string }
+  ): Record<string, string> {
+    const errors: Record<string, string> = {};
+    const d = form.descripcion.trim();
+    if      (!d)           errors['descripcion'] = 'Este campo es obligatorio';
+    else if (d.length < 2) errors['descripcion'] = 'Mínimo 2 caracteres';
+    else if (d.length > 60)errors['descripcion'] = 'Máximo 60 caracteres';
 
-    if (categoria && iconMap[categoria]) {
-      return iconMap[categoria];
-    }
+    const m = (form.monto ?? '').toString();
+    if      (!m)                   errors['monto'] = 'Este campo es obligatorio';
+    else if (isNaN(parseFloat(m))) errors['monto'] = 'Debe ser un número válido';
+    else if (parseFloat(m) === 0)  errors['monto'] = 'El monto no puede ser cero';
 
-    return tipo === 'ingreso' ? 'arrow-up-right' : 'arrow-down-right';
+    if (!form.categoria) errors['categoria'] = 'Este campo es obligatorio';
+    if (!form.fecha)     errors['fecha']     = 'Este campo es obligatorio';
+    return errors;
   }
 }

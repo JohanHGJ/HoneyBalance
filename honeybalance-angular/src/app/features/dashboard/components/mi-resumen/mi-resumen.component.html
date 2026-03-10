@@ -1,0 +1,40 @@
+@if (loading()) {
+  <app-mi-resumen-skeleton />
+} @else {
+  <div class="resumen-container">
+
+    <!-- BLOQUE 1 — KPI Cards -->
+    <section class="kpi-grid">
+      @for (card of kpiCards; track card.label) {
+        <app-kpi-card
+          [label]="card.label"
+          [value]="card.value"
+          [iconName]="card.iconName"
+          [changeText]="card.changeText"
+          [positive]="card.positive"
+          [accentColor]="card.accentColor"
+          [dimColor]="card.dimColor"
+          [showTooltip]="card.showTooltip"
+          [tooltipTitle]="card.tooltipTitle"
+          [tooltipText]="card.tooltipText"
+        />
+      }
+    </section>
+
+    <!-- BLOQUE 2 — Metas de ahorro -->
+    <section>
+      <app-metas-ahorro-panel [metas]="metas" />
+    </section>
+
+    <!-- BLOQUE 3 — Gráfica D3.js: Ingresos vs Gastos vs Ahorro -->
+    <section>
+      <app-grafica-flujo [datos]="datosFlujo" moneda="MXN" [altura]="240" />
+    </section>
+
+    <!-- BLOQUE 4 — Últimas transacciones -->
+    <section>
+      <app-transacciones-recientes [transacciones]="transaccionesRecientes" />
+    </section>
+
+  </div>
+}

@@ -1,12 +1,32 @@
-<!-- Backdrop -->
+<!-- Backdrop (cierra al hacer clic fuera) -->
 @if (fabOpen()) {
   <div class="fab-backdrop" (click)="close()" @backdropAnim></div>
 }
 
-<!-- Speed Dial Container -->
+<!-- Speed Dial Container (inline en el header) -->
 <div class="fab-container">
 
-  <!-- Action buttons (rendered bottom to top = first action is topmost in array = bottom of list) -->
+  <!-- Main trigger: chevron pill -->
+  <button
+    class="fab-main"
+    (click)="toggle()"
+    [class.open]="fabOpen()"
+    aria-label="Acciones rápidas"
+  >
+    <span class="fab-main-label">Acciones</span>
+    <svg
+      [@iconRotate]="fabOpen() ? 'open' : 'closed'"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+    >
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6"></path>
+    </svg>
+  </button>
+
+  <!-- Action buttons (drop below the trigger) -->
   @if (fabOpen()) {
     <div class="fab-actions">
       @for (action of actions; track action.id) {
@@ -14,14 +34,6 @@
           class="fab-action-row"
           [@actionAnim]="{ value: true, params: { delay: action.actionDelay } }"
         >
-          <!-- Label -->
-          <span
-            class="fab-action-label"
-            [@labelAnim]="{ value: true, params: { delay: action.labelDelay } }"
-          >
-            {{ action.label }}
-          </span>
-
           <!-- Icon button -->
           <button
             class="fab-action-btn"
@@ -31,31 +43,21 @@
             (click)="onAction(action.id)"
             [attr.aria-label]="action.label"
           >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="action.icon"></path>
             </svg>
           </button>
+
+          <!-- Label -->
+          <span
+            class="fab-action-label"
+            [@labelAnim]="{ value: true, params: { delay: action.labelDelay } }"
+          >
+            {{ action.label }}
+          </span>
         </div>
       }
     </div>
   }
-
-  <!-- Main FAB button -->
-  <button
-    class="fab-main"
-    (click)="toggle()"
-    [class.open]="fabOpen()"
-    aria-label="Menú de acciones rápidas"
-  >
-    <svg
-      [@iconRotate]="fabOpen() ? 'open' : 'closed'"
-      class="w-6 h-6"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-    >
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-    </svg>
-  </button>
 
 </div>

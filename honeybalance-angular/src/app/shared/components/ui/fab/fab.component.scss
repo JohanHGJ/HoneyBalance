@@ -1,9 +1,8 @@
 /* ==========================================
-   FAB SPEED DIAL COMPONENT
+   FAB SPEED DIAL — Inline chevron trigger
    ========================================== */
 
-$honey:    #FFD8A9;
-$fab-size: 3.25rem; // 52px
+$honey: #FFD8A9;
 
 // Backdrop — blur overlay over dashboard content
 .fab-backdrop {
@@ -15,31 +14,33 @@ $fab-size: 3.25rem; // 52px
   -webkit-backdrop-filter: blur(3px);
 }
 
-// Outer container — fixed bottom-right
+// Container — inline, relative (lives inside the page header row)
 .fab-container {
-  position: fixed;
-  bottom: 2rem;
-  right: 2rem;
-  z-index: 50;
-  display: flex;
+  position: relative;
+  display: inline-flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0.75rem;
+  z-index: 50;
+  flex-shrink: 0;
 }
 
-// Speed dial actions list
+// Speed dial actions list — drops below the trigger button
 .fab-actions {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
   display: flex;
-  flex-direction: column-reverse; // bottom action renders first (topmost in DOM)
-  gap: 0.625rem;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 60;
 }
 
-// Each action row: label + button
+// Each action row: icon button (left) + label (right)
 .fab-action-row {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.75rem;
+  gap: 0.625rem;
 }
 
 // Action label pill
@@ -47,7 +48,7 @@ $fab-size: 3.25rem; // 52px
   background: rgba(10, 10, 10, 0.92);
   border: 1px solid rgba(255, 216, 169, 0.18);
   color: #f9f9f9;
-  font-size: 0.8125rem;  // 13px
+  font-size: 0.8125rem; // 13px
   font-weight: 500;
   padding: 0.25rem 0.75rem;
   border-radius: 999px;
@@ -58,9 +59,9 @@ $fab-size: 3.25rem; // 52px
 
 // Individual action icon button
 .fab-action-btn {
-  width: 2.75rem;  // 44px
-  height: 2.75rem;
-  border-radius: 0.875rem;
+  width: 2.5rem;   // 40px
+  height: 2.5rem;
+  border-radius: 0.75rem;
   border: 1px solid;
   display: flex;
   align-items: center;
@@ -69,63 +70,54 @@ $fab-size: 3.25rem; // 52px
   flex-shrink: 0;
   transition:
     transform 150ms ease,
-    box-shadow 150ms ease,
-    background 150ms ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    box-shadow 150ms ease;
 
   &:hover {
-    transform: scale(1.10);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    transform: scale(1.08);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
   }
 
-  &:active {
-    transform: scale(0.94);
-  }
+  &:active { transform: scale(0.94); }
 }
 
-// Main FAB button
+// Main trigger button — pill with label + chevron
 .fab-main {
-  width: $fab-size;
-  height: $fab-size;
-  border-radius: 2rem;
-  background: rgba(0, 0, 0, 0.85);
-  color: $honey;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.70);
+  border: 1px solid rgba(255, 216, 169, 0.22);
+  border-radius: 10px;
+  padding: 7px 14px;
+  color: $honey;
   cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: 'Textos', sans-serif;
   transition:
-    box-shadow 200ms ease,
+    background 200ms ease,
     border-color 200ms ease,
-    background 200ms ease;
-  box-shadow:
-    0 0 20px rgba(255, 216, 169, 0.30),
-    0 4px 12px rgba(0, 0, 0, 0.4);
-  flex-shrink: 0;
+    box-shadow 200ms ease;
+  white-space: nowrap;
 
   svg {
-    // The rotation is handled by Angular animation
     display: block;
+    flex-shrink: 0;
   }
 
   &:hover {
-    box-shadow:
-      0 0 30px rgba(255, 216, 169, 0.50),
-      0 6px 20px rgba(0, 0, 0, 0.5);
-    border-color: rgba(255, 216, 169, 0.55);
-    background: rgba(10, 10, 10, 0.90);
+    background: rgba(10, 10, 10, 0.85);
+    border-color: rgba(255, 216, 169, 0.40);
+    box-shadow: 0 0 14px rgba(255, 216, 169, 0.15);
   }
 
   &.open {
-    box-shadow:
-      0 0 28px rgba(255, 216, 169, 0.45),
-      0 4px 16px rgba(0, 0, 0, 0.5);
-    border-color: rgba(255, 216, 169, 0.50);
+    background: rgba(255, 216, 169, 0.08);
+    border-color: rgba(255, 216, 169, 0.40);
+    box-shadow: 0 0 18px rgba(255, 216, 169, 0.15);
   }
 
-  &:active {
-    transform: scale(0.93);
-  }
+  &:active { transform: scale(0.96); }
 
   &:focus-visible {
     outline: 2px solid rgba(255, 216, 169, 0.50);
@@ -133,10 +125,6 @@ $fab-size: 3.25rem; // 52px
   }
 }
 
-// Responsive — slightly smaller on mobile
-@media (max-width: 640px) {
-  .fab-container {
-    bottom: 1.5rem;
-    right: 1.25rem;
-  }
+.fab-main-label {
+  color: rgba(255, 216, 169, 0.85);
 }

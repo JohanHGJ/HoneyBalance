@@ -1,0 +1,48 @@
+<div class="kpi-card" [style.--accent]="accentColor" [style.--dim]="dimColor">
+  <!-- Corner glow -->
+  <div class="corner-glow" [style.background]="'radial-gradient(circle at top right, ' + accentColor + '26, transparent 70%)'"></div>
+
+  <!-- Top row: label + icon -->
+  <div class="kpi-top-row">
+    <!-- Label with optional tooltip -->
+    <span
+      #labelRef
+      class="kpi-label"
+      [class.has-tooltip]="showTooltip"
+      (mouseenter)="onLabelEnter()"
+      (mouseleave)="onLabelLeave()"
+    >
+      {{ label }}
+      @if (showTooltip) {
+        <svg class="help-icon" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+          <path d="M12 17h.01"/>
+        </svg>
+      }
+
+      <!-- Tooltip -->
+      @if (showTooltip && tooltipVisible()) {
+        <div class="kpi-tooltip" [class.above]="tooltipAbove()" [class.below]="!tooltipAbove()">
+          <div class="tooltip-arrow" [class.arrow-below]="tooltipAbove()" [class.arrow-above]="!tooltipAbove()"></div>
+          <p class="tooltip-title">{{ tooltipTitle }}</p>
+          <p class="tooltip-body">{{ tooltipText }}</p>
+        </div>
+      }
+    </span>
+
+    <!-- Icon -->
+    <div class="kpi-icon-wrap" [style.background]="dimColor" [style.color]="accentColor">
+      <lucide-icon [name]="iconName" [size]="20"></lucide-icon>
+    </div>
+  </div>
+
+  <!-- Value -->
+  <div class="kpi-value">{{ value }}</div>
+
+  <!-- Change text -->
+  <div class="kpi-change" [class.positive]="positive" [class.negative]="!positive">
+    <span class="change-arrow">{{ positive ? '↑' : '↓' }}</span>
+    {{ changeText }}
+  </div>
+</div>

@@ -1,37 +1,52 @@
-import { Component, input, output, signal, computed } from '@angular/core';
+import {
+  Component,
+  input,
+  output,
+  signal,
+  computed,
+  ViewChild,
+  ElementRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { trigger, transition, style, animate } from '@angular/animations';
 import { CustomTemplate, CustomTemplateUse } from '../../../../core/models/template.models';
 import { PatronesTemporalesComponent } from '../balance-widgets/patrones-temporales/patrones-temporales.component';
-
-type ViewMode = 'weekly' | 'monthly' | 'yearly';
-type DataFilter = 'all' | 'ingresos' | 'gastos';
-
-interface ChartDataPoint {
-  name: string;
-  fullDate?: string;
-  Ingresos: number;
-  Gastos: number;
-  usesCount: number;
-}
+import {
+  ActivityChartComponent,
+  ChartDataPoint,
+  ViewMode,
+  DataFilter,
+} from './activity-chart/activity-chart.component';
 
 @Component({
   selector: 'app-balance-view',
   standalone: true,
-  imports: [CommonModule, PatronesTemporalesComponent],
+  imports: [CommonModule, PatronesTemporalesComponent, ActivityChartComponent],
   templateUrl: './balance-view.component.html',
   styleUrl: './balance-view.component.scss',
+  animations: [
+    trigger('fadeSlideIn', [
+      transition(':enter', [
+        style({ opacity: 0, transform: 'translateY(-10px)' }),
+        animate('300ms ease-out', style({ opacity: 1, transform: 'translateY(0)' })),
+      ]),
+    ]),
+  ],
 })
 export class BalanceViewComponent {
   template = input.required<CustomTemplate>();
   onBack = output<void>();
 
   // ── View state ─────────────────────────────────────────────────
-  viewMode = signal<ViewMode>('weekly');
-  dataFilter = signal<DataFilter>('all');
-  selectedWeek = signal<number>(0);
+  viewMode     = signal<ViewMode>('weekly');
+  dataFilter   = signal<DataFilter>('all');
+  selectedWeek  = signal<number>(0);
   selectedMonth = signal<number>(new Date().getMonth());
-  selectedYear = signal<number>(new Date().getFullYear());
-  selectedDay = signal<string | null>(null);
+  selectedYear  = signal<number>(new Date().getFullYear());
+  selectedDay   = signal<string | null>(null);
+
+  // ── ViewChild for scroll-to ────────────────────────────────────
+  @ViewChild('dayDetailsRef') dayDetailsRef?: ElementRef<HTMLDivElement>;
 
   // ── Computed core data ─────────────────────────────────────────
   ingresos = computed(() =>
@@ -43,8 +58,8 @@ export class BalanceViewComponent {
   );
 
   totalIngresos = computed(() => this.calculateTotal(this.ingresos()));
-  totalGastos = computed(() => this.calculateTotal(this.gastos()));
-  balance = computed(() => this.totalIngresos() - this.totalGastos());
+  totalGastos   = computed(() => this.calculateTotal(this.gastos()));
+  balance       = computed(() => this.totalIngresos() - this.totalGastos());
 
   recentUses = computed(() =>
     [...this.template().uses]
@@ -63,7 +78,7 @@ export class BalanceViewComponent {
     return Math.min(Math.max((this.balance() / ti) * 100, 0), 100);
   });
 
-  chartData = computed(() => this.buildChartData());
+  chartData      = computed(() => this.buildChartData());
   chartDataSlice = computed(() => this.chartData().slice(0, 7));
 
   // Stats table computeds
@@ -101,6 +116,25 @@ export class BalanceViewComponent {
     return ti + tg > 0 ? (tg / (ti + tg)) * 100 : 50;
   });
 
+  // ── Chart event handlers ───────────────────────────────────────
+
+  onDaySelected(fullDate: string): void {
+    this.selectedDay.set(fullDate);
+    setTimeout(() => {
+      this.dayDetailsRef?.nativeElement?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }, 100);
+  }
+
+  getSelectedDayUses(): CustomTemplateUse[] {
+    const day = this.selectedDay();
+    if (!day) return [];
+    const dayData = this.chartData().find(d => d.fullDate === day);
+    return dayData?.uses ?? [];
+  }
+
   // ── Private helpers ────────────────────────────────────────────
   private calculateTotal(usesList: CustomTemplateUse[]): number {
     return usesList.reduce((sum, use) => {
@@ -127,8 +161,8 @@ export class BalanceViewComponent {
 
     if (mode === 'weekly') {
       const offset = this.selectedWeek();
-      const now = new Date();
-      const dow = now.getDay();
+      const now    = new Date();
+      const dow    = now.getDay();
       const mondayDelta = dow === 0 ? -6 : 1 - dow;
       const monday = new Date(now);
       monday.setDate(now.getDate() + mondayDelta - offset * 7);
@@ -144,29 +178,30 @@ export class BalanceViewComponent {
           name,
           fullDate: day.toLocaleDateString('es-ES'),
           Ingresos: this.calculateTotal(dayUses.filter((u) => u.data['Tipo'] === 'Ingreso')),
-          Gastos: this.calculateTotal(dayUses.filter((u) => u.data['Tipo'] === 'Gasto')),
+          Gastos:   this.calculateTotal(dayUses.filter((u) => u.data['Tipo'] === 'Gasto')),
           usesCount: dayUses.length,
+          uses: dayUses,
         };
       });
     }
 
     if (mode === 'monthly') {
-      const month = this.selectedMonth();
-      const year = this.selectedYear();
+      const month       = this.selectedMonth();
+      const year        = this.selectedYear();
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       return ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4'].map((name, i) => {
         const startDay = 1 + i * 7;
-        const endDay = Math.min(startDay + 6, daysInMonth);
-        const wStart = new Date(year, month, startDay, 0, 0, 0);
-        const wEnd = new Date(year, month, endDay, 23, 59, 59);
-        const wUses = uses.filter((u) => {
+        const endDay   = Math.min(startDay + 6, daysInMonth);
+        const wStart   = new Date(year, month, startDay, 0, 0, 0);
+        const wEnd     = new Date(year, month, endDay, 23, 59, 59);
+        const wUses    = uses.filter((u) => {
           const d = new Date(u.createdAt);
           return d >= wStart && d <= wEnd;
         });
         return {
           name,
-          Ingresos: this.calculateTotal(wUses.filter((u) => u.data['Tipo'] === 'Ingreso')),
-          Gastos: this.calculateTotal(wUses.filter((u) => u.data['Tipo'] === 'Gasto')),
+          Ingresos:  this.calculateTotal(wUses.filter((u) => u.data['Tipo'] === 'Ingreso')),
+          Gastos:    this.calculateTotal(wUses.filter((u) => u.data['Tipo'] === 'Gasto')),
           usesCount: wUses.length,
         };
       });
@@ -184,8 +219,8 @@ export class BalanceViewComponent {
       });
       return {
         name,
-        Ingresos: this.calculateTotal(mUses.filter((u) => u.data['Tipo'] === 'Ingreso')),
-        Gastos: this.calculateTotal(mUses.filter((u) => u.data['Tipo'] === 'Gasto')),
+        Ingresos:  this.calculateTotal(mUses.filter((u) => u.data['Tipo'] === 'Ingreso')),
+        Gastos:    this.calculateTotal(mUses.filter((u) => u.data['Tipo'] === 'Gasto')),
         usesCount: mUses.length,
       };
     });
@@ -198,9 +233,9 @@ export class BalanceViewComponent {
     return Math.max(pct, 10);
   }
 
-  formatCurrency(value: number): string {
-    return new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'USD' }).format(value);
-  }
+  // Arrow function preserves `this` context when passed as @Input
+  formatCurrency = (value: number): string =>
+    new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'USD' }).format(value);
 
   formatDate(dateString: string): string {
     return new Date(dateString).toLocaleDateString('es-ES');

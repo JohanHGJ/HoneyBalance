@@ -1,10 +1,7 @@
-<!--
-  Componente: Transacciones
-  Descripción: Vista principal para gestionar transacciones financieras.
-  Incluye: sidebar, header, filtros, lista paginada con stagger y modales.
--->
-<div class="dashboard-layout">
-  <!-- Sidebar de navegación -->
+<!-- Mis Gastos — Layout principal -->
+<div class="mg-layout">
+
+  <!-- Sidebar -->
   <app-dashboard-sidebar
     [collapsed]="sidebarCollapsed()"
     [items]="sidebarItems"
@@ -12,9 +9,10 @@
     (onLogout)="onLogout()"
   ></app-dashboard-sidebar>
 
-  <!-- Contenido principal -->
-  <div class="dashboard-main" [class.sidebar-collapsed]="sidebarCollapsed()">
-    <!-- Header estático global -->
+  <!-- Main area -->
+  <div class="mg-main" [class.sidebar-collapsed]="sidebarCollapsed()">
+
+    <!-- Top header -->
     <app-dashboard-header
       [userName]="user()?.nombreCompleto || user()?.name || 'Usuario HoneyBalance'"
       [userRole]="'Administrador'"
@@ -26,337 +24,459 @@
       (onUserClick)="onUserClick()"
     ></app-dashboard-header>
 
-    <!-- Contenido scrollable -->
-    <div class="dashboard-content">
+    <div class="mg-content">
 
-      <!-- ① Cabecera de página: título + botón Nueva Transacción -->
-      <div class="tx-page-header">
-        <div class="tx-page-titles">
-          <h1 class="tx-page-title">Transacciones</h1>
-          <p class="tx-page-subtitle">
-            {{ totalTransacciones() }} transacciones registradas · {{ currencyName() }}
-          </p>
+      <!-- ─── A. HEADER DE PÁGINA ─── -->
+      <div class="mg-page-header" @fadeInUp>
+        <div>
+          <h1 class="mg-page-title">Mis Gastos</h1>
+          <p class="mg-page-subtitle">Registro de todos tus movimientos personales</p>
         </div>
-        <button class="btn-nueva-transaccion" (click)="openCreateModal()">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-          </svg>
-          Nueva Transacción
+        <button class="mg-btn-add" (click)="openAdd()">
+          <lucide-icon name="plus" [size]="15"></lucide-icon>
+          Agregar movimiento
         </button>
       </div>
 
-      <!-- ② Fila 1: búsqueda + filtro de tipo -->
-      <div class="tx-search-row">
+      <!-- ─── B. TARJETAS DE RESUMEN ─── -->
+      <div class="mg-cards-grid">
+
+        <!-- Gastos -->
+        <div class="mg-summary-card">
+          <div class="msc-icon" style="background: rgba(244,63,94,0.15); color: #F43F5E">
+            <lucide-icon name="trending-down" [size]="16"></lucide-icon>
+          </div>
+          <div>
+            <span class="msc-label">Total gastos</span>
+            <span class="msc-value" style="color: #F43F5E">{{ formatCurrency(totalGastos()) }}</span>
+          </div>
+        </div>
+
+        <!-- Ingresos -->
+        <div class="mg-summary-card">
+          <div class="msc-icon" style="background: rgba(16,185,129,0.15); color: #10B981">
+            <lucide-icon name="trending-up" [size]="16"></lucide-icon>
+          </div>
+          <div>
+            <span class="msc-label">Total ingresos</span>
+            <span class="msc-value" style="color: #10B981">{{ formatCurrency(totalIngresos()) }}</span>
+          </div>
+        </div>
+
+        <!-- Diferencia (color dinámico) -->
+        <div class="mg-summary-card">
+          <div
+            class="msc-icon"
+            [style.background]="diferencia() >= 0 ? 'rgba(16,185,129,0.15)' : 'rgba(244,63,94,0.15)'"
+            [style.color]="diferencia() >= 0 ? '#10B981' : '#F43F5E'"
+          >
+            <lucide-icon name="arrow-left-right" [size]="16"></lucide-icon>
+          </div>
+          <div>
+            <span class="msc-label">Diferencia</span>
+            <span class="msc-value" [style.color]="diferencia() >= 0 ? '#10B981' : '#F43F5E'">
+              {{ formatCurrency(diferencia()) }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Movimientos -->
+        <div class="mg-summary-card">
+          <div class="msc-icon" style="background: rgba(255,216,169,0.15); color: #FFD8A9">
+            <lucide-icon name="receipt" [size]="16"></lucide-icon>
+          </div>
+          <div>
+            <span class="msc-label">Movimientos</span>
+            <span class="msc-value" style="color: #FFD8A9">{{ filtered().length }}</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ─── C. BARRA DE FILTROS ─── -->
+      <div class="mg-filters">
+
         <!-- Búsqueda -->
-        <div class="tx-search-wrap">
-          <svg class="tx-search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-          </svg>
+        <div class="mg-search-wrap">
+          <lucide-icon name="search" [size]="14" class="mg-search-icon"></lucide-icon>
           <input
+            class="mg-input mg-input-search"
             type="text"
-            placeholder="Buscar transacciones..."
-            [ngModel]="searchTerm()"
-            (ngModelChange)="onSearchChange($event)"
-            class="tx-search-input"
+            placeholder="Buscar movimiento..."
+            [ngModel]="search()"
+            (ngModelChange)="setSearch($event)"
           />
         </div>
 
-        <!-- ⑤ Tabs Todo / Ingresos / Gastos -->
-        <div class="tx-type-tabs">
-          <button
-            class="tx-type-btn"
-            [class.active]="filterType() === 'all'"
-            (click)="onFilterTypeChange('all')"
-          >Todo</button>
-          <button
-            class="tx-type-btn"
-            [class.active]="filterType() === 'ingreso'"
-            (click)="onFilterTypeChange('ingreso')"
-          >Ingresos</button>
-          <button
-            class="tx-type-btn"
-            [class.active]="filterType() === 'gasto'"
-            (click)="onFilterTypeChange('gasto')"
-          >Gastos</button>
-        </div>
-      </div>
-
-      <!-- Fila 2: filtros de fecha -->
-      <div class="tx-date-row">
-        <mat-select
-          [value]="selectedMonth()"
-          (selectionChange)="onMonthChange($event.value)"
-          [panelClass]="'hb-select-panel'"
-          class="hb-select-trigger tx-date-select"
-          placeholder="Todos los meses"
-          disableRipple
-        >
-          <mat-option [value]="null">Todos los meses</mat-option>
-          @for (month of months; track month.value) {
-            <mat-option [value]="month.value">{{ month.label }}</mat-option>
-          }
-        </mat-select>
-
-        <mat-select
-          [value]="selectedYear()"
-          (selectionChange)="onYearChange($event.value)"
-          [panelClass]="'hb-select-panel'"
-          class="hb-select-trigger tx-date-select"
-          placeholder="Todos los años"
-          disableRipple
-        >
-          <mat-option [value]="null">Todos los años</mat-option>
-          @for (year of availableYears(); track year) {
-            <mat-option [value]="year">{{ year }}</mat-option>
-          }
-        </mat-select>
-
-        @if (hasActiveFilters()) {
-          <button class="tx-clear-btn" (click)="clearFilters()">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M6 18L18 6M6 6l12 12"></path>
-            </svg>
-            Limpiar
-          </button>
-        }
-      </div>
-
-      <!-- Estado vacío -->
-      @if (!hasTransacciones()) {
-        <div class="empty-state">
-          <div class="empty-icon">
-            <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
-            </svg>
-          </div>
-          <h3 class="empty-state-title">No tienes transacciones aún</h3>
-          <p class="empty-state-desc">
-            Comienza a registrar tus ingresos y gastos para llevar un control de tus finanzas
-          </p>
-          <button class="btn-crear-primera" (click)="openCreateModal()">
-            Agregar primera transacción
-          </button>
-        </div>
-
-      } @else {
-        <!-- ① Lista paginada con animación stagger -->
-        <div class="transaction-list">
-          @for (transaccion of paginatedTransacciones(); track transaccion.id; let idx = $index) {
-            <div
-              class="transaccion-item"
-              [@transactionEnter]="{ value: animationKey(), params: { delay: idx * 30 } }"
+        <!-- Toggle de tipo -->
+        <div class="mg-type-toggle">
+          @for (tipo of ['todos', 'gasto', 'ingreso']; track tipo) {
+            <button
+              class="mtt-btn"
+              [class.mtt-btn--active]="tipoFiltro() === tipo"
+              (click)="setTipoFiltro($any(tipo))"
             >
-              <!-- COL 1 — Ícono circular según categoría/tipo -->
-              <div
-                class="transaccion-icon"
-                [class.ingreso]="transaccion.tipo === 'ingreso'"
-                [class.gasto]="transaccion.tipo === 'gasto'"
-              >
-                @switch (getCategoryIcon(transaccion.categoria, transaccion.tipo)) {
-                  @case ('briefcase') {
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
-                    </svg>
-                  }
-                  @case ('shopping-cart') {
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                    </svg>
-                  }
-                  @case ('car') {
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M19 17a2 2 0 100-4 2 2 0 000 4zm-14 0a2 2 0 100-4 2 2 0 000 4zM13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10h10zm0-7h6l3 5v2h-3"></path>
-                    </svg>
-                  }
-                  @case ('zap') {
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                    </svg>
-                  }
-                  @case ('home') {
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
-                    </svg>
-                  }
-                  @case ('coffee') {
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
-                    </svg>
-                  }
-                  @case ('heart') {
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
-                    </svg>
-                  }
-                  @case ('gift') {
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"></path>
-                    </svg>
-                  }
-                  @case ('laptop') {
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
-                    </svg>
-                  }
-                  @case ('trending-up') {
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
-                    </svg>
-                  }
-                  @case ('book') {
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                    </svg>
-                  }
-                  @default {
-                    @if (transaccion.tipo === 'ingreso') {
-                      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
-                      </svg>
-                    } @else {
-                      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path>
-                      </svg>
-                    }
-                  }
-                }
-              </div>
+              {{ tipo === 'todos' ? 'Todos' : tipo === 'gasto' ? 'Gastos' : 'Ingresos' }}
+            </button>
+          }
+        </div>
 
-              <!-- COL 2 — Nombre y Fecha -->
-              <div class="transaccion-info">
-                <h3 class="transaccion-nombre">{{ transaccion.nombre }}</h3>
-                <p class="transaccion-fecha">{{ formatDate(transaccion.fecha) }}</p>
-              </div>
+        <!-- Selector de categoría -->
+        <select
+          class="mg-select"
+          [ngModel]="catFiltro()"
+          (ngModelChange)="setCatFiltro($event)"
+        >
+          @for (cat of CATEGORIAS_FILTRO; track cat) {
+            <option [value]="cat">{{ cat }}</option>
+          }
+        </select>
 
-              <!-- COL 3 — Monto y Menú de acciones -->
-              <div class="transaccion-col3">
-                <span
-                  class="transaccion-monto"
-                  [class.ingreso]="transaccion.tipo === 'ingreso'"
-                  [class.gasto]="transaccion.tipo === 'gasto'"
+      </div>
+
+      <!-- ─── D. SECTION CARD ─── -->
+      <div class="mg-section-card">
+
+        <!-- SectionHeader -->
+        <div class="mg-section-header">
+          <div>
+            <p class="mg-section-title">{{ filtered().length }} movimientos</p>
+            <p class="mg-section-sub">Página {{ safePage() }} de {{ totalPages() }}</p>
+          </div>
+        </div>
+
+        <!-- Estado vacío -->
+        @if (filtered().length === 0) {
+          <div class="mg-empty">
+            <lucide-icon name="receipt" [size]="40" class="mg-empty-icon"></lucide-icon>
+            <p class="mg-empty-title">Sin movimientos</p>
+            <p class="mg-empty-sub">No se encontraron movimientos con ese filtro</p>
+          </div>
+        }
+
+        <!-- Lista de movimientos -->
+        @if (filtered().length > 0) {
+          <div class="mg-list" [@pageChange]="safePage()">
+            @for (t of paginated(); track t.id; let last = $last) {
+              <div class="mg-row" [class.mg-row--last]="last">
+
+                <!-- A) Ícono de categoría -->
+                <div
+                  class="mg-row-icon"
+                  [style.background]="t.monto < 0 ? 'rgba(244,63,94,0.15)' : 'rgba(16,185,129,0.15)'"
+                  [style.color]="t.monto < 0 ? '#F43F5E' : '#10B981'"
                 >
-                  {{ formatCurrencyWithSign(transaccion.monto, transaccion.tipo) }}
-                </span>
+                  <lucide-icon [name]="getCatIcon(t.categoria)" [size]="16"></lucide-icon>
+                </div>
 
-                <!-- Menú de acciones (⋮) -->
-                <div class="transaccion-menu" (click)="$event.stopPropagation()">
-                  <button
-                    class="menu-trigger"
-                    (click)="toggleMenu(transaccion.id)"
-                    [class.active]="openMenuId === transaccion.id"
-                  >
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
-                    </svg>
-                  </button>
+                <!-- B) Info -->
+                <div class="mg-row-info">
+                  <span class="mg-row-desc">{{ t.descripcion }}</span>
+                  <div class="mg-row-meta">
+                    <span class="mg-row-date">{{ t.fecha }}</span>
+                    <span class="mg-row-sep">·</span>
+                    <span
+                      class="mg-row-badge"
+                      [style.background]="t.monto < 0 ? 'rgba(244,63,94,0.15)' : 'rgba(16,185,129,0.15)'"
+                      [style.color]="t.monto < 0 ? '#F43F5E' : '#10B981'"
+                    >{{ t.categoria }}</span>
+                  </div>
+                </div>
 
-                  @if (openMenuId === transaccion.id) {
-                    <div class="transaccion-dropdown">
-                      <button class="dropdown-item" (click)="openEditModal(transaccion)">
-                        ✏️ Editar
-                      </button>
-                      <button class="dropdown-item delete" (click)="deleteTransaccion(transaccion)">
-                        🗑️ Eliminar
-                      </button>
+                <!-- C) Monto -->
+                <span
+                  class="mg-row-monto"
+                  [style.color]="t.monto < 0 ? '#F43F5E' : '#10B981'"
+                >{{ formatMontoDisplay(t) }}</span>
+
+                <!-- D) Acciones -->
+                <div class="mg-row-actions">
+
+                  @if (confirmDeleteId() !== t.id) {
+                    <!-- Estado normal: editar + eliminar -->
+                    <button
+                      class="mg-action-btn mg-action-btn--edit"
+                      title="Editar movimiento"
+                      (click)="openEdit(t)"
+                    >
+                      <lucide-icon name="pencil" [size]="13"></lucide-icon>
+                    </button>
+                    <button
+                      class="mg-action-btn mg-action-btn--delete"
+                      title="Eliminar movimiento"
+                      (click)="startDelete(t.id)"
+                    >
+                      <lucide-icon name="trash-2" [size]="13"></lucide-icon>
+                    </button>
+                  } @else {
+                    <!-- Estado confirmación eliminar -->
+                    <div class="mg-confirm-delete">
+                      <span class="mg-confirm-text">¿Eliminar?</span>
+                      <button class="mg-confirm-yes" (click)="confirmDelete(t.id)">Sí</button>
+                      <button class="mg-confirm-no" (click)="cancelDelete()">No</button>
                     </div>
                   }
+
                 </div>
-              </div>
-            </div>
-          }
-        </div>
 
-        <!-- ④ Paginación (solo si hay más de 1 página) -->
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Paginación -->
         @if (totalPages() > 1) {
-          <div class="pagination-wrapper">
-            <div class="pagination-inner">
+          <div class="mg-pagination">
+            <span class="pg-info">
+              Mostrando
+              <span class="pg-hl">{{ paginationFrom() }}</span>–<span class="pg-hl">{{ paginationTo() }}</span>
+              de <span class="pg-hl">{{ filtered().length }}</span>
+            </span>
+            <div class="pg-controls">
+              <!-- Anterior -->
+              <button
+                class="pg-btn"
+                [disabled]="safePage() === 1"
+                [class.pg-btn--disabled]="safePage() === 1"
+                (click)="prevPage()"
+              >
+                <lucide-icon name="chevron-left" [size]="15"></lucide-icon>
+              </button>
 
-              <!-- Info: Mostrando X a Y de Z -->
-              <p class="pagination-info">
-                Mostrando
-                <span class="pagination-hl">{{ startIndex() + 1 }}</span>
-                a
-                <span class="pagination-hl">{{ min(endIndex(), totalTransacciones()) }}</span>
-                de
-                <span class="pagination-hl">{{ totalTransacciones() }}</span>
-                transacciones
-              </p>
-
-              <!-- Controles de página -->
-              <div class="pagination-controls">
-
-                <!-- Botón anterior -->
-                <button
-                  class="pagination-nav-btn"
-                  [disabled]="currentPage() === 1"
-                  (click)="goToPage(currentPage() - 1)"
-                >
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-                  </svg>
-                </button>
-
-                <!-- Números de página -->
-                @for (page of visiblePages(); track $index) {
-                  @if (page === '...') {
-                    <span class="pagination-ellipsis">...</span>
-                  } @else {
-                    <button
-                      class="pagination-page-btn"
-                      [class.active]="page === currentPage()"
-                      (click)="goToPage(+page)"
-                    >{{ page }}</button>
-                  }
+              <!-- Números -->
+              @for (p of pageNumbers(); track $index) {
+                @if (p === '...') {
+                  <span class="pg-ellipsis">…</span>
+                } @else {
+                  <button
+                    class="pg-btn"
+                    [class.pg-btn--active]="p === safePage()"
+                    (click)="goToPage(+p)"
+                  >{{ p }}</button>
                 }
+              }
 
-                <!-- Botón siguiente -->
-                <button
-                  class="pagination-nav-btn"
-                  [disabled]="currentPage() === totalPages()"
-                  (click)="goToPage(currentPage() + 1)"
-                >
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                  </svg>
-                </button>
-
-              </div>
+              <!-- Siguiente -->
+              <button
+                class="pg-btn"
+                [disabled]="safePage() === totalPages()"
+                [class.pg-btn--disabled]="safePage() === totalPages()"
+                (click)="nextPage()"
+              >
+                <lucide-icon name="chevron-right" [size]="15"></lucide-icon>
+              </button>
             </div>
           </div>
         }
-      }
+
+      </div>
+      <!-- /section card -->
 
     </div>
-  </div>
-</div>
+    <!-- /content -->
 
-<!-- Modal de creación/edición -->
-@if (showCreateModal()) {
-  <app-create-transaccion-modal
-    [transaccion]="selectedTransaccion()"
-    (closed)="closeCreateModal()"
-    (created)="onTransaccionCreated($event)"
-  ></app-create-transaccion-modal>
+  </div>
+  <!-- /main -->
+
+</div>
+<!-- /layout -->
+
+
+<!-- ─── MODAL AGREGAR ─── -->
+@if (showAdd()) {
+  <div class="mg-modal-overlay" (click)="closeAdd()">
+    <div class="mg-modal-panel" (click)="$event.stopPropagation()" @modalAnim>
+
+      <!-- Header -->
+      <div class="mg-modal-header">
+        <h3 class="mg-modal-title">Agregar movimiento</h3>
+        <button class="mg-modal-close" (click)="closeAdd()">×</button>
+      </div>
+
+      <!-- Body -->
+      <div class="mg-modal-body">
+
+        <!-- Descripción -->
+        <div class="mg-field">
+          <label class="mg-label">Descripción</label>
+          <input
+            class="mg-input"
+            type="text"
+            placeholder="Ej: Super Walmart"
+            [(ngModel)]="addFormData.descripcion"
+            name="add-descripcion"
+          />
+          @if (addErrors['descripcion']) {
+            <span class="mg-error">
+              <lucide-icon name="alert-triangle" [size]="11"></lucide-icon>
+              {{ addErrors['descripcion'] }}
+            </span>
+          }
+        </div>
+
+        <!-- Monto -->
+        <div class="mg-field">
+          <label class="mg-label">Monto &nbsp;<span class="mg-label-hint">(negativo = gasto, positivo = ingreso)</span></label>
+          <input
+            class="mg-input"
+            type="number"
+            placeholder="Ej: -820 para gasto · 5200 para ingreso"
+            [(ngModel)]="addFormData.monto"
+            name="add-monto"
+          />
+          @if (addFormData.monto && +addFormData.monto !== 0) {
+            <span class="mg-monto-indicator">
+              {{ +addFormData.monto < 0 ? '🔴 Gasto' : '🟢 Ingreso' }}
+            </span>
+          }
+          @if (addErrors['monto']) {
+            <span class="mg-error">
+              <lucide-icon name="alert-triangle" [size]="11"></lucide-icon>
+              {{ addErrors['monto'] }}
+            </span>
+          }
+        </div>
+
+        <!-- Categoría -->
+        <div class="mg-field">
+          <label class="mg-label">Categoría</label>
+          <select class="mg-select mg-select--full" [(ngModel)]="addFormData.categoria" name="add-categoria">
+            @for (cat of CATEGORIAS; track cat) {
+              <option [value]="cat">{{ cat }}</option>
+            }
+          </select>
+          @if (addErrors['categoria']) {
+            <span class="mg-error">
+              <lucide-icon name="alert-triangle" [size]="11"></lucide-icon>
+              {{ addErrors['categoria'] }}
+            </span>
+          }
+        </div>
+
+        <!-- Fecha -->
+        <div class="mg-field">
+          <label class="mg-label">Fecha</label>
+          <input
+            class="mg-input"
+            type="date"
+            [(ngModel)]="addFormData.fecha"
+            name="add-fecha"
+          />
+          @if (addErrors['fecha']) {
+            <span class="mg-error">
+              <lucide-icon name="alert-triangle" [size]="11"></lucide-icon>
+              {{ addErrors['fecha'] }}
+            </span>
+          }
+        </div>
+
+        <!-- Botones -->
+        <div class="mg-modal-actions">
+          <button class="mg-modal-btn mg-modal-btn--cancel" (click)="closeAdd()">Cancelar</button>
+          <button class="mg-modal-btn mg-modal-btn--save" (click)="handleAdd()">Guardar</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
 }
 
-<!-- Modal de confirmación de eliminación -->
-@if (showDeleteModal() && transaccionToDelete()) {
-  <app-delete-transaccion-modal
-    [transaccion]="transaccionToDelete()!"
-    (closed)="closeDeleteModal()"
-    (confirmed)="confirmDelete()"
-  ></app-delete-transaccion-modal>
+
+<!-- ─── MODAL EDITAR ─── -->
+@if (editItem()) {
+  <div class="mg-modal-overlay" (click)="closeEdit()">
+    <div class="mg-modal-panel" (click)="$event.stopPropagation()" @modalAnim>
+
+      <!-- Header -->
+      <div class="mg-modal-header">
+        <h3 class="mg-modal-title">Editar movimiento</h3>
+        <button class="mg-modal-close" (click)="closeEdit()">×</button>
+      </div>
+
+      <!-- Body -->
+      <div class="mg-modal-body">
+
+        <!-- Descripción -->
+        <div class="mg-field">
+          <label class="mg-label">Descripción</label>
+          <input
+            class="mg-input"
+            type="text"
+            placeholder="Ej: Super Walmart"
+            [(ngModel)]="editFormData.descripcion"
+            name="edit-descripcion"
+          />
+          @if (editErrors['descripcion']) {
+            <span class="mg-error">
+              <lucide-icon name="alert-triangle" [size]="11"></lucide-icon>
+              {{ editErrors['descripcion'] }}
+            </span>
+          }
+        </div>
+
+        <!-- Monto -->
+        <div class="mg-field">
+          <label class="mg-label">Monto &nbsp;<span class="mg-label-hint">(negativo = gasto, positivo = ingreso)</span></label>
+          <input
+            class="mg-input"
+            type="number"
+            placeholder="Ej: -820 para gasto · 5200 para ingreso"
+            [(ngModel)]="editFormData.monto"
+            name="edit-monto"
+          />
+          @if (editFormData.monto && +editFormData.monto !== 0) {
+            <span class="mg-monto-indicator">
+              {{ +editFormData.monto < 0 ? '🔴 Gasto' : '🟢 Ingreso' }}
+            </span>
+          }
+          @if (editErrors['monto']) {
+            <span class="mg-error">
+              <lucide-icon name="alert-triangle" [size]="11"></lucide-icon>
+              {{ editErrors['monto'] }}
+            </span>
+          }
+        </div>
+
+        <!-- Categoría -->
+        <div class="mg-field">
+          <label class="mg-label">Categoría</label>
+          <select class="mg-select mg-select--full" [(ngModel)]="editFormData.categoria" name="edit-categoria">
+            @for (cat of CATEGORIAS; track cat) {
+              <option [value]="cat">{{ cat }}</option>
+            }
+          </select>
+          @if (editErrors['categoria']) {
+            <span class="mg-error">
+              <lucide-icon name="alert-triangle" [size]="11"></lucide-icon>
+              {{ editErrors['categoria'] }}
+            </span>
+          }
+        </div>
+
+        <!-- Fecha -->
+        <div class="mg-field">
+          <label class="mg-label">Fecha</label>
+          <input
+            class="mg-input"
+            type="date"
+            [(ngModel)]="editFormData.fecha"
+            name="edit-fecha"
+          />
+          @if (editErrors['fecha']) {
+            <span class="mg-error">
+              <lucide-icon name="alert-triangle" [size]="11"></lucide-icon>
+              {{ editErrors['fecha'] }}
+            </span>
+          }
+        </div>
+
+        <!-- Botones -->
+        <div class="mg-modal-actions">
+          <button class="mg-modal-btn mg-modal-btn--cancel" (click)="closeEdit()">Cancelar</button>
+          <button class="mg-modal-btn mg-modal-btn--save" (click)="handleEdit()">Guardar cambios</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
 }

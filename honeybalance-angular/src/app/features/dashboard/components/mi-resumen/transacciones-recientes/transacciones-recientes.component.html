@@ -1,0 +1,32 @@
+<div class="panel-card">
+  <!-- Header -->
+  <div class="panel-header">
+    <div>
+      <h3 class="panel-title">Últimas transacciones</h3>
+      <p class="panel-subtitle">Movimientos recientes</p>
+    </div>
+  </div>
+
+  <!-- List -->
+  <div class="tx-list">
+    @for (t of transacciones; track t.id; let last = $last) {
+      <div class="tx-row" [class.no-border]="last">
+        <!-- Icon -->
+        <div class="tx-icon" [style.background]="iconBg(t)" [style.color]="iconColor(t)">
+          <lucide-icon [name]="getCategoryIcon(t.categoria)" [size]="16"></lucide-icon>
+        </div>
+
+        <!-- Description -->
+        <div class="tx-info">
+          <span class="tx-desc">{{ t.descripcion }}</span>
+          <span class="tx-sub">{{ t.categoria }} · {{ t.fecha }}</span>
+        </div>
+
+        <!-- Amount -->
+        <div class="tx-amount" [class.ingreso]="isIngreso(t)" [class.gasto]="!isIngreso(t)">
+          {{ formatMonto(t) }}
+        </div>
+      </div>
+    }
+  </div>
+</div>

@@ -632,3 +632,22 @@ input[type='number']::-webkit-inner-spin-button {
     top: 20px !important;
   }
 }
+
+/* === HoneyBalance — Tour highlight === */
+.tour-highlighted {
+  position: relative;
+  z-index: 9001 !important;
+  outline: none !important;
+  box-shadow:
+    0 0 0 3px #FFD8A9,
+    0 0 0 7px rgba(255, 216, 169, 0.15),
+    0 0 32px rgba(255, 216, 169, 0.1) !important;
+  border-radius: 8px;
+  transition: box-shadow 0.3s ease;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0A0A0A; }
+::-webkit-scrollbar-thumb { background: #2A2A2A; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #3A3A3A; }

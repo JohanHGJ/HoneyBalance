@@ -1,589 +1,604 @@
-/**
- * Estilos del componente Transacciones
- * Design tokens, hover stagger y paginación.
- */
+/* === MIS GASTOS — Estilos completos === */
 
-// ── Design tokens ────────────────────────────────────────────
-$color-text-primary:  #E8E8F0;
-$color-text-muted:    #A1A1B5;
-$color-text-disabled: #6B6B7B;
-
-$honey-15: rgba(255, 216, 169, 0.15);
-$honey-20: rgba(255, 216, 169, 0.20);
-$honey-30: rgba(255, 216, 169, 0.30);
-$honey-50: rgba(255, 216, 169, 0.50);
-$honey-60: rgba(255, 216, 169, 0.60);
-
-$icon-income-bg:     rgba(34, 197, 94, 0.20);
-$icon-income-color:  #4ADE80;
-$icon-expense-bg:    rgba(239, 68, 68, 0.20);
-$icon-expense-color: #F87171;
-
-$row-hover-shadow:
-  0 4px 24px rgba(255, 216, 169, 0.12),
-  inset 0 0 0 1px rgba(255, 216, 169, 0.08);
-$row-hover-border: rgba(255, 216, 169, 0.60);
-$row-hover-lift:   translateY(-2px);
-
-$transition-fast:   150ms ease;
-$transition-medium: 200ms ease;
-
-// ── Layout base ───────────────────────────────────────────────
-
-.dashboard-layout {
+/* ─── Layout ─── */
+.mg-layout {
+  display: flex;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 20% 30%, rgba(255, 216, 169, 0.03) 0%, transparent 50%),
-    radial-gradient(circle at 80% 70%, rgba(235, 169, 78, 0.02) 0%, transparent 50%),
-    #000000;
+  background: #000;
+  position: relative;
 }
 
-.dashboard-main {
-  transition: margin-left 200ms ease;
-  will-change: margin-left;
+.mg-main {
+  flex: 1;
   margin-left: 14rem;
   padding-top: 64px;
+  transition: margin-left 200ms ease;
 
-  &.sidebar-collapsed {
-    margin-left: 4rem;
-  }
+  &.sidebar-collapsed { margin-left: 4rem; }
 }
 
-.dashboard-content {
-  padding: 24px 32px;
-}
-
-// ── Cabecera de página ────────────────────────────────────────
-
-.tx-page-header {
+.mg-content {
+  padding: 32px;
+  max-width: 1440px;
+  margin: 0 auto;
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ─── A. Page header ─── */
+.mg-page-header {
+  display: flex;
   justify-content: space-between;
-  margin-bottom: 24px;
+  align-items: flex-start;
+  flex-wrap: wrap;
   gap: 16px;
 }
 
-.tx-page-titles {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.tx-page-title {
-  font-family: 'Titulo', sans-serif;
-  font-size: 28px;
+.mg-page-title {
+  color: #F5F5F5;
+  font-size: 26px;
   font-weight: 700;
-  color: #ffffff;
-  line-height: 1.1;
   margin: 0;
+  font-family: 'Titulo', sans-serif;
 }
 
-.tx-page-subtitle {
-  font-size: 13px;
-  color: $color-text-muted;
-  margin: 0;
+.mg-page-subtitle {
+  color: #A1A1B5;
+  font-size: 14px;
+  margin-top: 4px;
 }
 
-.btn-nueva-transaccion {
-  display: flex;
+.mg-btn-add {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 18px;
-  border-radius: 10px;
-  background: transparent;
-  border: 1px solid $honey-30;
+  padding: 11px 22px;
+  border-radius: 12px;
+  background: rgba(255, 216, 169, 0.15);
+  border: 1px solid rgba(255, 216, 169, 0.30);
   color: #FFD8A9;
+  font-weight: 600;
   font-size: 14px;
-  font-weight: 500;
   cursor: pointer;
-  transition: all $transition-medium;
-  white-space: nowrap;
-  flex-shrink: 0;
-
-  &:hover {
-    background: $honey-15;
-    border-color: $honey-50;
-  }
-
-  &:active {
-    transform: scale(0.97);
-  }
-}
-
-// ── Fila búsqueda + tabs ──────────────────────────────────────
-
-.tx-search-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.tx-search-wrap {
-  position: relative;
-  flex: 1;
-}
-
-.tx-search-icon {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 18px;
-  height: 18px;
-  color: rgba(255, 216, 169, 0.4);
-  pointer-events: none;
-}
-
-.tx-search-input {
-  width: 100%;
-  padding: 11px 16px 11px 44px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: $color-text-primary;
-  font-size: 14px;
-  outline: none;
-  transition: border-color $transition-medium, background $transition-medium;
-
-  &::placeholder {
-    color: $color-text-disabled;
-  }
-
-  &:focus {
-    border-color: $honey-30;
-    background: rgba(255, 255, 255, 0.04);
-  }
-}
-
-// ── Tabs Todo / Ingresos / Gastos ─────────────────────────────
-
-.tx-type-tabs {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.tx-type-btn {
-  padding: 0.625rem 1.25rem;   // py-2.5 px-5
-  border-radius: 0.5rem;        // rounded-lg
-  border: 1px solid $honey-30;
-  background: #000000;
-  color: $color-text-muted;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all $transition-fast;
-  white-space: nowrap;
-
-  &:hover {
-    background: $honey-15;
-    border-color: $honey-50;
-  }
-
-  &.active {
-    background: $honey-15;
-    border-color: $honey-50;
-    color: $color-text-primary;
-  }
-}
-
-// ── Fila filtros de fecha ─────────────────────────────────────
-
-.tx-date-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.tx-date-select {
-  flex: 1;
-}
-
-.tx-clear-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 14px;
-  border-radius: 10px;
-  background: $honey-15;
-  border: 1px solid $honey-20;
-  color: #FFD8A9;
-  font-size: 13px;
-  cursor: pointer;
-  transition: all $transition-fast;
-  white-space: nowrap;
-  flex-shrink: 0;
+  transition: background 0.15s, border-color 0.15s;
 
   &:hover {
     background: rgba(255, 216, 169, 0.22);
-    border-color: $honey-30;
+    border-color: rgba(255, 216, 169, 0.45);
   }
 }
 
-// ── Lista de transacciones ────────────────────────────────────
-
-.transaction-list {
-  display: flex;
-  flex-direction: column;
+/* ─── B. Summary cards ─── */
+.mg-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
 }
 
-// ③ Fila de transacción con hover dorado
-.transaccion-item {
+.mg-summary-card {
+  background: transparent;
+  border: 1px solid rgba(255, 216, 169, 0.18);
+  border-radius: 16px;
+  padding: 18px 20px;
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 1rem;
-  border-bottom: 1px solid $honey-20;
-  border-left: 2px solid rgba(255, 216, 169, 0);  // transparente en reposo
-  box-shadow: none;
-  transition:
-    border-left-color $transition-medium,
-    box-shadow        $transition-medium,
-    transform         $transition-medium;
-
-  &:last-child {
-    border-bottom: none;
-  }
+  gap: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 216, 169, 0.12);
+  transition: border-color 0.2s, background 0.2s;
 
   &:hover {
-    border-left-color: $row-hover-border;
-    box-shadow: $row-hover-shadow;
-    transform: $row-hover-lift;
+    border-color: rgba(255, 216, 169, 0.40);
+    background: rgba(255, 216, 169, 0.08);
   }
 }
 
-// COL 1 — Ícono circular
-.transaccion-icon {
+.msc-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 3rem;     // 48px
-  height: 3rem;
-  border-radius: 9999px;   // rounded-full
+}
+
+.msc-label {
+  display: block;
+  color: #A1A1B5;
+  font-size: 12px;
+}
+
+.msc-value {
+  display: block;
+  font-weight: 700;
+  font-size: 20px;
+  margin-top: 2px;
+  font-family: 'Titulo', sans-serif;
+}
+
+/* ─── C. Filters ─── */
+.mg-filters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.mg-search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 200px;
+}
+
+.mg-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #4A4A4A;
+  pointer-events: none;
+}
+
+.mg-input {
+  width: 100%;
+  background: #0D0D0D;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  padding: 9px 14px;
+  color: #F5F5F5;
+  font-size: 13px;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.15s;
+
+  &:focus { border-color: rgba(255, 216, 169, 0.30); }
+  &::placeholder { color: #4A4A4A; }
+}
+
+.mg-input-search { padding-left: 34px; }
+
+/* Type toggle */
+.mg-type-toggle {
+  display: flex;
+  background: #0D0D0D;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  padding: 4px;
   flex-shrink: 0;
+}
 
-  &.ingreso {
-    background: $icon-income-bg;
-    color: $icon-income-color;
-  }
+.mtt-btn {
+  padding: 6px 14px;
+  border-radius: 7px;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  background: transparent;
+  color: #A1A1B5;
+  transition: all 0.15s;
 
-  &.gasto {
-    background: $icon-expense-bg;
-    color: $icon-expense-color;
+  &.mtt-btn--active {
+    background: rgba(255, 216, 169, 0.15);
+    color: #FFD8A9;
   }
 }
 
-// COL 2 — Nombre y fecha
-.transaccion-info {
+/* Category select */
+.mg-select {
+  background: #0D0D0D;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  padding: 9px 14px;
+  color: #F5F5F5;
+  font-size: 13px;
+  cursor: pointer;
+  outline: none;
+  flex-shrink: 0;
+  transition: border-color 0.15s;
+
+  &:focus { border-color: rgba(255, 216, 169, 0.30); }
+
+  option { background: #0D0D0D; color: #F5F5F5; }
+}
+
+.mg-select--full { width: 100%; }
+
+/* ─── D. Section card ─── */
+.mg-section-card {
+  background: #000;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow:
+    1px 1px 1px 0px rgba(255, 216, 169, 0.25),
+    0 0 15px rgba(255, 216, 169, 0.10);
+}
+
+.mg-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.mg-section-title {
+  color: #F5F5F5;
+  font-weight: 600;
+  font-size: 15px;
+  margin: 0;
+}
+
+.mg-section-sub {
+  color: #A1A1B5;
+  font-size: 12px;
+  margin: 2px 0 0 0;
+}
+
+/* Empty state */
+.mg-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 24px;
+  gap: 10px;
+}
+
+.mg-empty-icon { color: #4A4A4A; opacity: 0.5; }
+
+.mg-empty-title {
+  color: #A1A1B5;
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.mg-empty-sub { color: #4A4A4A; font-size: 14px; margin: 0; }
+
+/* List */
+.mg-list { display: flex; flex-direction: column; }
+
+.mg-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  transition: background 0.15s;
+
+  &.mg-row--last { border-bottom: none; }
+  &:hover { background: rgba(255, 216, 169, 0.04); }
+}
+
+.mg-row-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mg-row-info {
   flex: 1;
   min-width: 0;
 }
 
-.transaccion-nombre {
-  color: $color-text-primary;
-  font-weight: 500;
-  font-size: 15px;
-  margin: 0 0 3px;
-  word-break: break-all;
-}
-
-.transaccion-fecha {
-  color: $color-text-muted;
+.mg-row-desc {
+  display: block;
+  color: #F5F5F5;
   font-size: 14px;
   white-space: nowrap;
-  margin: 0;
-}
-
-// COL 3 — Monto + menú
-.transaccion-col3 {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-shrink: 0;
-}
-
-.transaccion-monto {
-  font-size: 16px;
-  font-weight: 500;
-  white-space: nowrap;
-  color: $color-text-muted;  // igual para ingresos y gastos (per spec)
-}
-
-// Menú de acciones (⋮)
-.transaccion-menu {
-  position: relative;
-  flex-shrink: 0;
-}
-
-.menu-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.5rem;
-  border-radius: 0.5rem;
-  background: transparent;
-  border: none;
-  color: #9CA3AF;
-  cursor: pointer;
-  transition: color $transition-fast, background $transition-fast;
-
-  &:hover,
-  &.active {
-    color: #ffffff;
-    background: #3F3F46;
-  }
-}
-
-// Dropdown contextual
-.transaccion-dropdown {
-  position: absolute;
-  right: 0;
-  top: 100%;
-  margin-top: 0.5rem;
-  width: 10rem;
-  background: #27272A;
-  border: 1px solid #3F3F46;
-  border-radius: 0.5rem;
-  box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5), 0 10px 10px -5px rgba(0,0,0,0.4);
-  z-index: 20;
   overflow: hidden;
-  animation: dropdownFadeIn 0.15s ease-out;
+  text-overflow: ellipsis;
 }
 
-@keyframes dropdownFadeIn {
-  from { opacity: 0; transform: translateY(-6px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.dropdown-item {
-  display: block;
-  width: 100%;
-  padding: 0.625rem 1rem;
-  text-align: left;
-  font-size: 0.875rem;
-  background: transparent;
-  border: none;
-  color: #D1D5DB;
-  cursor: pointer;
-  transition: background $transition-fast;
-
-  &:hover {
-    background: #3F3F46;
-  }
-
-  &.delete {
-    color: $icon-expense-color;
-
-    &:hover {
-      background: rgba(239, 68, 68, 0.1);
-    }
-  }
-}
-
-// ── Paginación ────────────────────────────────────────────────
-
-.pagination-wrapper {
-  margin-top: 1.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.pagination-inner {
+.mg-row-meta {
   display: flex;
+  gap: 8px;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  margin-top: 2px;
   flex-wrap: wrap;
 }
 
-.pagination-info {
-  font-size: 14px;
-  color: $color-text-muted;
-  margin: 0;
+.mg-row-date { color: #A1A1B5; font-size: 12px; }
+.mg-row-sep  { color: #A1A1B5; font-size: 12px; }
+
+.mg-row-badge {
+  border-radius: 8px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
 }
 
-.pagination-hl {
-  color: $color-text-primary;
-  font-weight: 500;
+.mg-row-monto {
+  flex-shrink: 0;
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
 }
 
-.pagination-controls {
+/* Row actions */
+.mg-row-actions {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
-// Botones anterior / siguiente
-.pagination-nav-btn {
-  padding: 0.5rem;
-  border-radius: 0.5rem;
-  border: 1px solid $honey-30;
-  background: #000000;
-  color: $color-text-muted;
+.mg-action-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: transparent;
   cursor: pointer;
+  color: #A1A1B5;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all $transition-fast;
-
-  &:hover:not(:disabled) {
-    background: $honey-15;
-    color: $color-text-primary;
-  }
-
-  &:disabled {
-    background: rgba(0, 0, 0, 0.3);
-    border-color: $honey-20;
-    color: $color-text-disabled;
-    cursor: not-allowed;
-  }
+  transition: all 0.15s;
 }
 
-// Números de página
-.pagination-page-btn {
-  min-width: 2.5rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
-  border: 1px solid $honey-30;
-  background: #000000;
-  color: $color-text-muted;
-  font-weight: 500;
-  font-size: 14px;
-  text-align: center;
+.mg-action-btn--edit:hover {
+  background: rgba(255, 216, 169, 0.15);
+  color: #FFD8A9;
+  border-color: rgba(255, 216, 169, 0.30);
+}
+
+.mg-action-btn--delete:hover {
+  background: rgba(244, 63, 94, 0.15);
+  color: #F43F5E;
+  border-color: rgba(244, 63, 94, 0.50);
+}
+
+/* Confirm delete */
+.mg-confirm-delete {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mg-confirm-text {
+  color: #F43F5E;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mg-confirm-yes {
+  background: rgba(244, 63, 94, 0.15);
+  border: 1px solid rgba(244, 63, 94, 0.50);
+  border-radius: 8px;
+  padding: 4px 10px;
+  color: #F43F5E;
+  font-size: 12px;
+  font-weight: 700;
   cursor: pointer;
-  transition: all $transition-fast;
+  transition: background 0.15s;
 
-  &:hover {
-    background: $honey-15;
-    border-color: $honey-50;
-    color: $color-text-primary;
+  &:hover { background: rgba(244, 63, 94, 0.25); }
+}
+
+.mg-confirm-no {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  padding: 4px 8px;
+  color: #A1A1B5;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover { background: rgba(255, 255, 255, 0.04); }
+}
+
+/* ─── Pagination ─── */
+.mg-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pg-info {
+  color: #4A4A4A;
+  font-size: 13px;
+}
+
+.pg-hl {
+  color: #A1A1B5;
+  font-weight: 600;
+}
+
+.pg-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pg-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: transparent;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: #A1A1B5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+
+  &:hover:not([disabled]):not(.pg-btn--disabled) {
+    border-color: rgba(255, 216, 169, 0.30);
+    color: #FFD8A9;
+    background: rgba(255, 216, 169, 0.06);
   }
 
-  &.active {
-    background: $honey-15;
-    border-color: $honey-50;
-    color: $color-text-primary;
+  &.pg-btn--active {
+    background: rgba(255, 216, 169, 0.15);
+    color: #FFD8A9;
+    border-color: rgba(255, 216, 169, 0.30);
+  }
+
+  &.pg-btn--disabled,
+  &[disabled] {
+    color: #4A4A4A;
+    opacity: 0.4;
+    cursor: default;
   }
 }
 
-// Ellipsis (...)
-.pagination-ellipsis {
-  padding: 0.5rem 0.75rem;
-  color: $color-text-disabled;
-  font-size: 14px;
+.pg-ellipsis {
+  color: #4A4A4A;
+  font-size: 13px;
+  padding: 0 4px;
   user-select: none;
 }
 
-// ── Estado vacío ──────────────────────────────────────────────
-
-.empty-state {
-  text-align: center;
-  padding: 64px 24px;
-  max-width: 400px;
-  margin: 0 auto;
-}
-
-.empty-icon {
+/* ─── Modals ─── */
+.mg-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 72px;
-  height: 72px;
-  margin: 0 auto 20px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  color: $color-text-disabled;
+  padding: 24px;
 }
 
-.empty-state-title {
-  color: $color-text-primary;
-  font-size: 16px;
-  font-weight: normal;
-  font-family: 'Titulo';
-  margin: 0 0 8px;
-  line-height: 1.4;
+.mg-modal-panel {
+  background: #0A0A0A;
+  border: 1px solid rgba(255, 216, 169, 0.18);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow: auto;
+  box-shadow:
+    0 0 60px rgba(255, 216, 169, 0.08),
+    0 32px 80px rgba(0, 0, 0, 0.90),
+    inset 0 1px 0 rgba(255, 216, 169, 0.20);
 }
 
-.empty-state-desc {
-  color: $color-text-muted;
-  font-size: 14px;
-  line-height: 1.5;
-  margin: 0 0 24px;
+.mg-modal-header {
+  padding: 24px 28px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
-.btn-crear-primera {
-  padding: 10px 20px;
-  border-radius: 10px;
-  background: $honey-15;
-  border: 1px solid $honey-20;
-  color: #FFD8A9;
-  font-size: 14px;
+.mg-modal-title {
+  color: #F5F5F5;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.mg-modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: none;
   cursor: pointer;
-  transition: all $transition-medium;
+  color: #A1A1B5;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s, background 0.15s;
+  line-height: 1;
+
+  &:hover { color: #F5F5F5; background: rgba(255, 255, 255, 0.10); }
+}
+
+.mg-modal-body {
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mg-field { display: flex; flex-direction: column; gap: 6px; }
+
+.mg-label {
+  color: #A1A1B5;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.mg-label-hint {
+  color: #4A4A4A;
+  font-size: 11px;
+}
+
+.mg-monto-indicator {
+  color: #A1A1B5;
+  font-size: 12px;
+}
+
+.mg-error {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #F43F5E;
+  font-size: 12px;
+}
+
+.mg-modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.mg-modal-btn {
+  flex: 1;
+  padding: 11px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.mg-modal-btn--cancel {
+  background: transparent;
+  border: 1px solid rgba(255, 216, 169, 0.30);
+  color: #F5F5F5;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 216, 169, 0.50);
+  }
+}
+
+.mg-modal-btn--save {
+  background: rgba(255, 216, 169, 0.15);
+  border: 1px solid rgba(255, 216, 169, 0.30);
+  color: #FFD8A9;
 
   &:hover {
     background: rgba(255, 216, 169, 0.22);
-    border-color: $honey-30;
+    border-color: rgba(255, 216, 169, 0.50);
   }
 }
 
-// ── Responsive ────────────────────────────────────────────────
-
+/* ─── Responsive ─── */
 @media (max-width: 768px) {
-  .dashboard-main {
-    margin-left: 0;
-    padding-top: 64px;
-
-    &.sidebar-collapsed {
-      margin-left: 0;
-    }
-  }
-
-  .dashboard-content {
-    padding: 20px 16px;
-  }
-
-  .tx-page-header {
-    flex-wrap: wrap;
-  }
-
-  .tx-search-row {
-    flex-wrap: wrap;
-  }
-
-  .tx-type-tabs {
-    width: 100%;
-
-    .tx-type-btn {
-      flex: 1;
-      text-align: center;
-    }
-  }
-
-  .tx-date-row {
-    flex-wrap: wrap;
-  }
-
-  .transaccion-icon {
-    width: 40px;
-    height: 40px;
-  }
-
-  .pagination-inner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
-}
-
-// Prevenir scroll horizontal
-.dashboard-layout,
-.dashboard-main,
-.dashboard-content {
-  overflow-x: hidden;
-  max-width: 100%;
+  .mg-main { margin-left: 0; &.sidebar-collapsed { margin-left: 0; } }
+  .mg-content { padding: 16px; }
+  .mg-row { gap: 10px; padding: 11px 14px; }
+  .mg-row-monto { font-size: 13px; }
 }

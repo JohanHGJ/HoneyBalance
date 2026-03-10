@@ -32,13 +32,11 @@ export interface SidebarItem {
           [attr.aria-label]="collapsed() ? 'Expandir sidebar' : 'Colapsar sidebar'"
         >
           @if (collapsed()) {
-            <!-- ChevronRight cuando colapsado -->
             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M9 5l7 7-7 7"></path>
             </svg>
           } @else {
-            <!-- ChevronLeft cuando expandido -->
             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M15 19l-7-7 7-7"></path>
@@ -57,6 +55,7 @@ export interface SidebarItem {
                 class="sidebar-item"
                 [class.sidebar-item--collapsed]="collapsed()"
                 [attr.title]="collapsed() ? item.label : null"
+                [attr.data-tour]="'nav-' + item.id"
               >
                 <div class="sidebar-item-icon">
                   @if (item.id === 'overview' || item.icon === 'layout-dashboard') {
