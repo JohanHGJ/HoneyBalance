@@ -21,12 +21,81 @@
       }
     </section>
 
-    <!-- BLOQUE 2 — Gráfica D3.js: Ingresos vs Gastos vs Ahorro -->
+    <!-- BLOQUE 2 — Metas de Ahorro (sincronizado con /dashboard/ahorro) -->
+    <section class="metas-card">
+
+      <!-- SectionHeader: título izq. · subtítulo der. -->
+      <div class="metas-header">
+        <h3 class="metas-header-title">Metas de ahorro</h3>
+        <div class="metas-header-right">
+          <span class="metas-header-subtitle">Tu progreso hacia tus objetivos</span>
+          <a routerLink="/dashboard/ahorro" class="metas-ver-todas">
+            Ver todas
+            <lucide-icon name="arrow-right" [size]="13" />
+          </a>
+        </div>
+      </div>
+
+      <!-- Lista de metas -->
+      <div class="metas-lista">
+        @if (metasSvc.metasActivas().length === 0) {
+          <div class="metas-empty">
+            <lucide-icon name="piggy-bank" [size]="32" class="metas-empty-icon" />
+            <p>Aún no tienes metas de ahorro.</p>
+            <a routerLink="/dashboard/ahorro" class="metas-empty-link">Crear primera meta</a>
+          </div>
+        } @else {
+          @for (meta of metasSvc.metasActivas(); track meta.id; let i = $index) {
+            <div class="meta-fila">
+
+              <!-- Icono 40×40 -->
+              <div
+                class="meta-icono"
+                [style.background]="meta.color + '26'"
+                [style.border-color]="meta.color + '40'"
+                [style.color]="meta.color"
+              >
+                <lucide-icon [name]="meta.icono" [size]="18" />
+              </div>
+
+              <!-- Bloque de texto -->
+              <div class="meta-contenido">
+                <!-- Fila superior: nombre + % -->
+                <div class="meta-top">
+                  <span class="meta-nombre">{{ meta.nombre }}</span>
+                  <span class="meta-pct" [style.color]="meta.color">{{ pct(meta) }}%</span>
+                </div>
+
+                <!-- Barra de progreso -->
+                <div class="meta-barra-track">
+                  <div
+                    class="meta-barra-fill"
+                    [style.width.%]="barrasAnimadas() ? pct(meta) : 0"
+                    [style.background]="meta.color"
+                    [style.transition-delay]="getDelay(i)"
+                  ></div>
+                </div>
+
+                <!-- Texto de pie -->
+                <span class="meta-pie">
+                  {{ fmtMeta(meta.montoActual) }} de {{ fmtMeta(meta.montoObjetivo) }}
+                  @if (meta.fechaObjetivo) { · {{ formatFecha(meta.fechaObjetivo) }} }
+                </span>
+              </div>
+
+            </div>
+          }
+        }
+      </div>
+
+    </section>
+
+    <!-- BLOQUE 3 — Gráfica D3.js: Ingresos vs Gastos vs Ahorro -->
     <section>
       <app-grafica-flujo [transacciones]="allTransacciones()" moneda="MXN" [altura]="248" />
     </section>
 
-    <!-- BLOQUE 3 — Últimas transacciones -->
+    <!-- BLOQUE 4 — Últimas transacciones -->
     <section>
       <app-transacciones-recientes [transacciones]="transaccionesRecientes()" />
     </section>

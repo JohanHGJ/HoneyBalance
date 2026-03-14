@@ -25,8 +25,7 @@ export class App implements OnInit {
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe((event: any) => {
         // Ocultar header/footer público en rutas autenticadas
-        const authenticatedRoutes = ['/ahorro', '/settings', '/entornos'];
-        this.showPublicLayout = !authenticatedRoutes.some((route) => event.url.startsWith(route));
+        this.showPublicLayout = !event.url.startsWith('/dashboard');
       });
   }
 

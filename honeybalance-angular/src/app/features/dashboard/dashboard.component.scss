@@ -1,0 +1,249 @@
+// Estilos para el Dashboard principal
+
+.dashboard-layout {
+  @apply min-h-screen;
+  position: relative;
+  background: #000;
+
+  // Noise/grain texture sutil
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    opacity: 0.4;
+  }
+}
+
+.dashboard-main {
+  transition: margin-left 200ms ease;
+  will-change: margin-left;
+  margin-left: 14rem;
+  padding-top: 64px; /* fixed header height */
+
+  &.sidebar-collapsed {
+    margin-left: 4rem;
+  }
+}
+
+.dashboard-content {
+  @apply px-8 py-6;
+  max-width: 1440px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.section-title {
+  @apply text-lg;
+  font-family: 'Titulo'; /* Sublime-Regular */
+  font-weight: normal;
+  color: #d1d1d1;
+  @apply mb-4;
+  letter-spacing: -0.01em;
+}
+
+// Header de página con título y selector de fecha
+.dashboard-page-header {
+  @apply flex items-center justify-between mb-8;
+  @apply flex-wrap gap-4;
+}
+
+.dashboard-page-title {
+  @apply text-2xl font-normal text-[#E7E7F0];
+  font-family: 'Titulo';
+  letter-spacing: -0.02em;
+}
+
+.dashboard-page-subtitle {
+  @apply text-sm text-[#F9F9F9]/60 mt-1;
+  font-family: 'Textos';
+}
+
+.date-selector-btn {
+  @apply flex items-center gap-3;
+  @apply px-4 py-2.5 rounded-lg;
+  @apply transition-all duration-300;
+  @apply border;
+  background: rgba(255, 216, 169, 0.05);
+  border-color: rgba(255, 216, 169, 0.15);
+  color: #F9F9F9;
+  font-family: 'Textos';
+  font-size: 14px;
+
+  &:hover {
+    background: rgba(255, 216, 169, 0.1);
+    border-color: rgba(255, 216, 169, 0.25);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(255, 216, 169, 0.15);
+  }
+
+  svg {
+    @apply flex-shrink-0;
+    color: #FFD8A9;
+  }
+
+  span {
+    @apply font-medium;
+  }
+}
+
+.date-selector-wrapper {
+  @apply relative;
+
+  &.loading {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+}
+
+.historical-badge {
+  @apply px-2 py-0.5 rounded text-xs font-semibold;
+  background: rgba(168, 85, 247, 0.15);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  color: #c084fc;
+}
+
+// Aplicar Titulo (Sublime-Regular) a todos los h3 del dashboard
+.dashboard-content h3 {
+  font-family: 'Titulo';
+  font-weight: normal;
+}
+
+.stats-grid {
+  @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6;
+  @apply mb-8;
+  perspective: 1000px;
+}
+
+.stats-grid-4 {
+  @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6;
+  @apply mb-8;
+  perspective: 1000px;
+}
+
+.chart-section {
+  @apply grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6;
+}
+
+.chart-main {
+  @apply relative overflow-hidden;
+  @apply p-6 rounded-2xl;
+  @apply transition-all duration-200;
+  @apply cursor-pointer;
+  background: #000;
+  box-shadow: 1px 1px 1px 0px rgba(255, 216, 169, 0.25), 0 0 15px rgba(255, 216, 169, 0.10);
+}
+
+.chart-wrapper-new {
+  @apply relative;
+  height: 280px;
+  padding: 0.5rem 0;
+}
+
+.chart-container {
+  @apply relative overflow-hidden;
+  @apply p-6 rounded-2xl;
+  @apply transition-all duration-200;
+  background: #000;
+  box-shadow: 1px 1px 1px 0px rgba(255, 216, 169, 0.25), 0 0 15px rgba(255, 216, 169, 0.10);
+}
+
+.card-container {
+  @apply relative overflow-hidden;
+  @apply p-6 rounded-2xl;
+  @apply transition-all duration-200;
+  background: #000;
+  box-shadow: 1px 1px 1px 0px rgba(255, 216, 169, 0.25), 0 0 15px rgba(255, 216, 169, 0.10);
+}
+
+.card-header {
+  @apply flex items-center justify-between mb-4 pb-4;
+  border-bottom: 1px solid rgba(255, 216, 169, 0.1);
+}
+
+.transactions-list {
+  @apply space-y-3;
+}
+
+.stats-sidebar-panel {
+  @apply flex flex-col gap-4;
+}
+
+.stat-item-new {
+  @apply p-4 rounded-xl;
+  @apply flex items-center gap-4;
+  @apply transition-all duration-200;
+  @apply cursor-pointer;
+  background: #000;
+  box-shadow: 1px 1px 1px 0px rgba(255, 216, 169, 0.25), 0 0 15px rgba(255, 216, 169, 0.10);
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  &.stat-highlight {
+    .stat-icon-new {
+      background: rgba(255, 216, 169, 0.15);
+      color: #FFD8A9;
+    }
+    .stat-value-new {
+      color: #FFD8A9;
+    }
+  }
+}
+
+.stat-icon-new {
+  @apply w-12 h-12 flex items-center justify-center rounded-lg flex-shrink-0;
+  background: rgba(255, 216, 169, 0.1);
+  color: #F9F9F9;
+}
+
+.stat-content-new { @apply flex flex-col flex-1; }
+.stat-label-new {
+  @apply text-xs;
+  color: #F9F9F9;
+  opacity: 0.6;
+  font-family: 'Textos';
+}
+.stat-value-new {
+  @apply text-lg font-semibold;
+  color: #F9F9F9;
+  font-family: 'Titulo';
+}
+
+/* Backdrop del FAB */
+.fab-backdrop {
+  @apply fixed inset-0 z-40;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  @apply transition-opacity duration-300;
+}
+
+/* Blur del contenido cuando FAB está abierto */
+.dashboard-content.fab-open {
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .dashboard-main {
+    margin-left: 0;
+
+    &.sidebar-collapsed {
+      margin-left: 0;
+    }
+  }
+
+  .dashboard-content {
+    @apply p-4;
+  }
+
+  .stats-grid {
+    @apply grid-cols-1;
+  }
+}

@@ -1,9 +1,13 @@
-import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { LucideAngularModule } from 'lucide-angular';
 import {
   DashboardPersonalService,
   Transaccion,
 } from '../../services/dashboard-personal.service';
+import { MetasService } from '../../../metas/services/metas.service';
+import { Meta } from '../../../metas/models/meta.model';
 import { KpiCardComponent } from './kpi-card/kpi-card.component';
 import { GraficaFlujoComponent } from './grafica-flujo/grafica-flujo.component';
 import { TransaccionesRecientesComponent } from './transacciones-recientes/transacciones-recientes.component';
@@ -27,6 +31,8 @@ export interface KpiCardData {
   standalone: true,
   imports: [
     CommonModule,
+    RouterLink,
+    LucideAngularModule,
     KpiCardComponent,
     GraficaFlujoComponent,
     TransaccionesRecientesComponent,
@@ -35,10 +41,12 @@ export interface KpiCardData {
   templateUrl: './mi-resumen.component.html',
   styleUrl: './mi-resumen.component.scss',
 })
-export class MiResumenComponent implements OnInit, OnDestroy {
-  private svc = inject(DashboardPersonalService);
+export class MiResumenComponent implements OnInit, AfterViewInit, OnDestroy {
+  private svc      = inject(DashboardPersonalService);
+  metasSvc         = inject(MetasService);
 
-  loading = signal(true);
+  loading        = signal(true);
+  barrasAnimadas = signal(false);
 
   /** Computed reactivos — se actualizan automáticamente cuando cambia transacciones en Mis Gastos */
   kpiCards = computed<KpiCardData[]>(() => {
@@ -112,8 +120,14 @@ export class MiResumenComponent implements OnInit, OnDestroy {
   );
 
   ngOnInit(): void {
-    setTimeout(() => this.loading.set(false), 900);
+    setTimeout(() => {
+      this.loading.set(false);
+      // Pequeño delay para que Angular procese el DOM antes de animar las barras
+      setTimeout(() => this.barrasAnimadas.set(true), 60);
+    }, 900);
   }
+
+  ngAfterViewInit(): void { /* barras se activan desde ngOnInit */ }
 
   ngOnDestroy(): void { /* cleanup placeholder */ }
 
@@ -128,5 +142,21 @@ export class MiResumenComponent implements OnInit, OnDestroy {
       currency: 'MXN',
       maximumFractionDigits: 0,
     }).format(n);
+  }
+
+  fmtMeta(n: number): string { return this.fmt(n); }
+
+  pct(meta: Meta): number {
+    if (!meta.montoObjetivo || meta.montoObjetivo === 0) return 0;
+    return Math.min(Math.round((meta.montoActual / meta.montoObjetivo) * 100), 100);
+  }
+
+  getDelay(i: number): string { return `${i * 80}ms`; }
+
+  formatFecha(fecha?: string): string {
+    if (!fecha) return '';
+    const [y, m] = fecha.split('T')[0].split('-').map(Number);
+    const str = new Date(y, m - 1, 1).toLocaleDateString('es-MX', { month: 'short', year: 'numeric' });
+    return str.charAt(0).toUpperCase() + str.slice(1).replace(/\.$/, '');
   }
 }

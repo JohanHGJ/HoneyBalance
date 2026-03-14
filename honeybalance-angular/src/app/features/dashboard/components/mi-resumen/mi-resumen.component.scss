@@ -19,3 +19,168 @@
     grid-template-columns: 1fr;
   }
 }
+
+// ── Panel Metas de Ahorro (spec) ───────────────────────────────────────────
+
+.metas-card {
+  background: transparent;
+  border: 1px solid rgba(255, 216, 169, 0.18);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgba(255, 216, 169, 0.12);
+  overflow: hidden;
+}
+
+// SectionHeader — título izquierda, subtítulo + link derecha
+.metas-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px 0;
+  flex-wrap: wrap;
+}
+
+.metas-header-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #F5F5F5;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.metas-header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.metas-header-subtitle {
+  font-size: 13px;
+  color: #A1A1B5;
+}
+
+.metas-ver-todas {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 216, 169, 0.65);
+  text-decoration: none;
+  transition: color 200ms ease;
+  white-space: nowrap;
+
+  &:hover { color: #FFD8A9; }
+}
+
+// Lista de metas — contenedor con flex-col
+.metas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 20px;
+}
+
+// Estado vacío
+.metas-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 0;
+  color: rgba(249, 249, 249, 0.35);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.metas-empty-icon { opacity: 0.4; }
+
+.metas-empty-link {
+  color: #FFD8A9;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
+  border: 1px solid rgba(255, 216, 169, 0.25);
+  padding: 4px 12px;
+  border-radius: 6px;
+  transition: all 200ms ease;
+  margin-top: 4px;
+
+  &:hover {
+    background: rgba(255, 216, 169, 0.08);
+    border-color: rgba(255, 216, 169, 0.5);
+  }
+}
+
+// Fila individual de meta
+.meta-fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+// Icono 40×40
+.meta-icono {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+// Bloque de texto (flex:1)
+.meta-contenido {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+// Fila nombre + porcentaje
+.meta-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 5px;
+}
+
+.meta-nombre {
+  font-size: 13px;
+  font-weight: 500;
+  color: #F5F5F5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meta-pct {
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+// Barra de progreso (spec: height 5px)
+.meta-barra-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.meta-barra-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s ease-out;  // animación al entrar
+}
+
+// Texto de pie
+.meta-pie {
+  font-size: 11px;
+  color: #A1A1B5;
+  margin-top: 4px;
+}

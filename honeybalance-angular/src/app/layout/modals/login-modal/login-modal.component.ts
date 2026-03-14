@@ -175,8 +175,8 @@ export class LoginModalComponent {
             // Cerrar modal inmediatamente
             this.dialogRef.close(true);
 
-            // Redirigir a entornos (el toast ya se muestra desde AuthService)
-            this.router.navigate(['/entornos']);
+            // Redirigir al dashboard (el toast ya se muestra desde AuthService)
+            this.router.navigate(['/dashboard']);
           },
           error: (err) => {
             // Extraer mensaje específico del backend

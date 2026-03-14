@@ -10,7 +10,6 @@ import {
   LoginResponse,
   RegisterRequest,
   ChangePasswordRequest,
-  ForgotPasswordRequest,
   ResetPasswordRequest,
 } from '../models/auth.models';
 import { environment } from '../../../environments/environment';
@@ -113,7 +112,7 @@ export class AuthService {
    */
   register(userData: RegisterRequest): Observable<any> {
     return this.http.post(`${this.API_URL}/register`, userData).pipe(
-      tap((response) => {}),
+      tap(() => {}),
       catchError(this.handleError.bind(this)),
     );
   }
@@ -141,11 +140,6 @@ export class AuthService {
    */
   private notifyServicesToReload(): void {
     try {
-      import('../../features/transacciones/services/transacciones.service').then((m) => {
-        const transaccionesService = this.injector.get(m.TransaccionesService);
-        transaccionesService.reloadForCurrentUser();
-      });
-
       // Recargar configuraciones del usuario
       import('./configuraciones-usuario.service').then((m) => {
         const configuracionesService = this.injector.get(m.ConfiguracionesUsuarioService);
@@ -162,11 +156,6 @@ export class AuthService {
    */
   private notifyServicesToClear(): void {
     try {
-      import('../../features/transacciones/services/transacciones.service').then((m) => {
-        const transaccionesService = this.injector.get(m.TransaccionesService);
-        transaccionesService.clear();
-      });
-
       // Limpiar configuraciones del usuario
       import('./configuraciones-usuario.service').then((m) => {
         const configuracionesService = this.injector.get(m.ConfiguracionesUsuarioService);
@@ -215,7 +204,7 @@ export class AuthService {
    */
   forgotPassword(email: string): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(`${this.API_URL}/forgot-password`, { email }).pipe(
-      tap((response) => {}),
+      tap(() => {}),
       catchError(this.handleError.bind(this)),
     );
   }
@@ -225,7 +214,7 @@ export class AuthService {
    */
   resetPassword(request: ResetPasswordRequest): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(`${this.API_URL}/reset-password`, request).pipe(
-      tap((response) => {}),
+      tap(() => {}),
       catchError(this.handleError.bind(this)),
     );
   }
@@ -300,7 +289,7 @@ export class AuthService {
   /**
    * Obtener usuario actual (para compatibilidad con componentes existentes)
    */
-  getUser(options: { forceRefresh?: boolean } = {}): Observable<any> {
+  getUser(_options: { forceRefresh?: boolean } = {}): Observable<any> {
     const user = this.tokenService.getUserInfo();
     return new Observable((observer) => {
       observer.next(user);

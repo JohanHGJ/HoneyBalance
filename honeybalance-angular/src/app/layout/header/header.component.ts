@@ -110,7 +110,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   goToDashboard(): void {
-    this.router.navigate(['/entornos']);
+    this.router.navigate(['/dashboard']);
     this.isMobileMenuOpen.set(false);
   }
 }
