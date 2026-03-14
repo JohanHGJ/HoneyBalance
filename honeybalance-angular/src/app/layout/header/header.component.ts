@@ -51,18 +51,16 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     // Suscribirse al estado de autenticación (tipado explícito)
-    this.authSubscription = this.authService.state$.subscribe((state: {
-      isAuthenticated: boolean;
-      token: string | null;
-      user: any;
-    }) => {
-      this.isAuthenticated.set(state.isAuthenticated);
-      if (state.user) {
-        this.userName.set(state.user.nombreCompleto || state.user.email);
-      } else {
-        this.userName.set('');
-      }
-    });
+    this.authSubscription = this.authService.state$.subscribe(
+      (state: { isAuthenticated: boolean; token: string | null; user: any }) => {
+        this.isAuthenticated.set(state.isAuthenticated);
+        if (state.user) {
+          this.userName.set(state.user.nombreCompleto || state.user.email);
+        } else {
+          this.userName.set('');
+        }
+      },
+    );
   }
 
   ngOnDestroy(): void {
@@ -112,7 +110,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   goToDashboard(): void {
-    this.router.navigate(['/dashboard']);
+    this.router.navigate(['/entornos']);
     this.isMobileMenuOpen.set(false);
   }
 }

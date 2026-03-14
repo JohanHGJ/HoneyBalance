@@ -1,0 +1,193 @@
+import { Component, signal, computed, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { EntornoStorageService } from '../../services/entorno-storage.service';
+import { RegistroGuardado } from '../../models/registro-guardado.model';
+import { Suscripcion, FrecuenciaSuscripcion } from '../../models/suscripcion.model';
+import { HistorialPanelComponent } from '../../components/historial-panel/historial-panel.component';
+import { InfoBannerComponent } from '../../components/info-banner/info-banner.component';
+import { CurrencyInputDirective } from '../../directives/currency-input.directive';
+import { ExportPdfService } from '../../services/export-pdf.service';
+import { serializeSuscripciones } from '../../services/pdf-serializers';
+import { SUSCRIPCIONES_PRESETS, PresetSuscripcion } from '../../constants/suscripciones.presets';
+import { generarId, fechaHoy, formatearMoneda } from '../../utils/format.util';
+import { fadeSlide, staggerFade, collapse } from '../../animations/entornos-animations';
+
+@Component({
+  selector: 'app-suscripciones',
+  standalone: true,
+  imports: [CommonModule, FormsModule, InfoBannerComponent, HistorialPanelComponent, CurrencyInputDirective],
+  templateUrl: './suscripciones.component.html',
+  styleUrl: './suscripciones.component.scss',
+  animations: [fadeSlide, staggerFade, collapse],
+})
+export class SuscripcionesComponent {
+  private storage = inject(EntornoStorageService);
+  private exportPdf = inject(ExportPdfService);
+
+  // Subscriptions list
+  suscripciones = signal<Suscripcion[]>([]);
+
+  // Income
+  ingresoMensual = signal(0);
+
+  // Add form state
+  mostrarFormAgregar = signal(false);
+  tabActiva = signal<'populares' | 'personalizada'>('populares');
+  busquedaPreset = signal('');
+
+  // Custom form fields
+  customNombre = signal('');
+  customMonto = signal(0);
+  customFrecuencia = signal<FrecuenciaSuscripcion>('mensual');
+  customCategoria = signal('Otro');
+
+  // Presets
+  presets = SUSCRIPCIONES_PRESETS;
+
+  presetsFiltrados = computed(() => {
+    const term = this.busquedaPreset().toLowerCase();
+    if (!term) return this.presets;
+    return this.presets.filter((p) => p.nombre.toLowerCase().includes(term));
+  });
+
+  // KPIs
+  totalMensual = computed(() => {
+    return this.suscripciones().reduce((sum, s) => {
+      return sum + (s.frecuencia === 'anual' ? s.monto / 12 : s.monto);
+    }, 0);
+  });
+
+  totalAnual = computed(() => this.totalMensual() * 12);
+  cantidadActivas = computed(() => this.suscripciones().length);
+  porcentajeIngreso = computed(() => {
+    if (this.ingresoMensual() <= 0) return 0;
+    return (this.totalMensual() / this.ingresoMensual()) * 100;
+  });
+
+  // Historial
+  registros = signal<RegistroGuardado[]>([]);
+  guardado = signal(false);
+
+  constructor() {
+    this.registros.set(this.storage.obtenerRegistros('suscripciones'));
+    this.storage.obtenerRegistros$('suscripciones').subscribe((r) => this.registros.set(r));
+  }
+
+  toggleFormAgregar(): void {
+    this.mostrarFormAgregar.update((v) => !v);
+  }
+
+  agregarDesdePreset(preset: PresetSuscripcion): void {
+    // Check if already added
+    const existe = this.suscripciones().some((s) => s.nombre === preset.nombre);
+    if (existe) return;
+
+    this.suscripciones.update((list) => [
+      ...list,
+      {
+        nombre: preset.nombre,
+        monto: preset.monto,
+        frecuencia: preset.frecuencia,
+        categoria: preset.categoria,
+      },
+    ]);
+  }
+
+  agregarPersonalizada(): void {
+    if (!this.customNombre() || this.customMonto() <= 0) return;
+
+    this.suscripciones.update((list) => [
+      ...list,
+      {
+        nombre: this.customNombre(),
+        monto: this.customMonto(),
+        frecuencia: this.customFrecuencia(),
+        categoria: this.customCategoria(),
+      },
+    ]);
+
+    // Reset form
+    this.customNombre.set('');
+    this.customMonto.set(0);
+    this.customFrecuencia.set('mensual');
+    this.customCategoria.set('Otro');
+  }
+
+  eliminarSuscripcion(index: number): void {
+    this.suscripciones.update((list) => list.filter((_, i) => i !== index));
+  }
+
+  esAgregada(nombre: string): boolean {
+    return this.suscripciones().some((s) => s.nombre === nombre);
+  }
+
+  costoMensualizado(s: Suscripcion): number {
+    return s.frecuencia === 'anual' ? s.monto / 12 : s.monto;
+  }
+
+  guardarAnalisis(): void {
+    const registro: RegistroGuardado = {
+      id: generarId(),
+      fecha: fechaHoy(),
+      titulo: 'Control de Suscripciones',
+      subtitulo: `${this.cantidadActivas()} suscripciones activas`,
+      valorPrincipal: formatearMoneda(this.totalMensual()) + '/mes',
+      etiqueta: this.porcentajeIngreso() > 15 ? 'Alto' : 'Normal',
+      datos: {
+        suscripciones: this.suscripciones(),
+        totalMensual: this.totalMensual(),
+        totalAnual: this.totalAnual(),
+        cantidadActivas: this.cantidadActivas(),
+        ingresoMensual: this.ingresoMensual(),
+        porcentajeIngreso: this.porcentajeIngreso(),
+      },
+    };
+    this.storage.guardar('suscripciones', registro);
+    this.guardado.set(true);
+    setTimeout(() => this.guardado.set(false), 3000);
+  }
+
+  onEditar(registro: RegistroGuardado): void {
+    const d = registro.datos;
+    this.suscripciones.set((d['suscripciones'] as Suscripcion[]) || []);
+    this.ingresoMensual.set((d['ingresoMensual'] as number) || 0);
+  }
+
+  onEliminar(id: string): void {
+    this.storage.eliminar('suscripciones', id);
+  }
+  onLimpiar(): void {
+    this.storage.limpiar('suscripciones');
+  }
+
+  async exportarPdf(datos?: Record<string, unknown>): Promise<void> {
+    const d = datos ?? {
+      suscripciones: this.suscripciones(),
+      totalMensual: this.totalMensual(),
+      totalAnual: this.totalAnual(),
+      cantidadActivas: this.cantidadActivas(),
+      ingresoMensual: this.ingresoMensual(),
+      porcentajeIngreso: this.porcentajeIngreso(),
+    };
+    const sections = serializeSuscripciones(d);
+    await this.exportPdf.exportSnapshotToPdf('suscripciones', sections);
+  }
+
+  formatCurrency(value: number): string {
+    return formatearMoneda(value);
+  }
+
+  categorias = [
+    'Streaming',
+    'Musica',
+    'Productividad',
+    'IA',
+    'Diseno',
+    'Educacion',
+    'Gaming',
+    'Almacenamiento',
+    'Salud',
+    'Otro',
+  ];
+}

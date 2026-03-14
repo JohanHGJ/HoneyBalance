@@ -38,10 +38,21 @@ export interface Meta {
 }
 
 export type MetaCategoria =
+  | 'alimentacion'
+  | 'transporte'
+  | 'casa_renta'
+  | 'entretenimiento'
+  | 'salud'
+  | 'ropa'
+  | 'educacion'
+  | 'suscripciones'
   | 'ahorro'
+  | 'deudas'
+  | 'freelance'
+  | 'nomina'
+  // Legacy (backward compatibility)
   | 'vivienda'
   | 'vacaciones'
-  | 'educacion'
   | 'vehiculo'
   | 'emergencia'
   | 'tecnologia'
@@ -55,10 +66,21 @@ export interface MetaCategoriaInfo {
 }
 
 export const CATEGORIAS_META: MetaCategoriaInfo[] = [
-  { id: 'ahorro', nombre: 'Ahorro General', icono: 'piggy-bank', color: '#4ADE80' },
+  { id: 'alimentacion', nombre: 'Alimentación', icono: 'utensils', color: '#F59E0B' },
+  { id: 'transporte', nombre: 'Transporte', icono: 'car', color: '#3B82F6' },
+  { id: 'casa_renta', nombre: 'Casa / Renta', icono: 'home', color: '#8B5CF6' },
+  { id: 'entretenimiento', nombre: 'Entretenimiento', icono: 'gamepad', color: '#EC4899' },
+  { id: 'salud', nombre: 'Salud', icono: 'heart', color: '#EF4444' },
+  { id: 'ropa', nombre: 'Ropa', icono: 'shirt', color: '#A855F7' },
+  { id: 'educacion', nombre: 'Educación', icono: 'graduation-cap', color: '#14B8A6' },
+  { id: 'suscripciones', nombre: 'Suscripciones', icono: 'refresh', color: '#6366F1' },
+  { id: 'ahorro', nombre: 'Ahorro', icono: 'piggy-bank', color: '#4ADE80' },
+  { id: 'deudas', nombre: 'Deudas', icono: 'credit-card', color: '#F43F5E' },
+  { id: 'freelance', nombre: 'Freelance', icono: 'briefcase', color: '#22D3EE' },
+  { id: 'nomina', nombre: 'Nómina', icono: 'wallet', color: '#10B981' },
+  // Legacy
   { id: 'vivienda', nombre: 'Vivienda', icono: 'home', color: '#8B5CF6' },
   { id: 'vacaciones', nombre: 'Vacaciones', icono: 'plane', color: '#3B82F6' },
-  { id: 'educacion', nombre: 'Educación', icono: 'graduation-cap', color: '#14B8A6' },
   { id: 'vehiculo', nombre: 'Vehículo', icono: 'car', color: '#F97316' },
   { id: 'emergencia', nombre: 'Fondo de Emergencia', icono: 'shield', color: '#EF4444' },
   { id: 'tecnologia', nombre: 'Tecnología', icono: 'laptop', color: '#EC4899' },

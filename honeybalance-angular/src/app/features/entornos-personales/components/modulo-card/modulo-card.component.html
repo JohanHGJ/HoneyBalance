@@ -1,0 +1,40 @@
+<button
+  class="modulo-card"
+  [class.disabled]="!modulo().activo"
+  (click)="onSeleccionar()"
+  [attr.aria-disabled]="!modulo().activo"
+  type="button"
+>
+  @if (badge() > 0) {
+    <span class="badge">{{ badge() }}</span>
+  }
+
+  @if (!modulo().activo) {
+    <div class="disabled-overlay">
+      <span class="proximamente">Pr&oacute;ximamente</span>
+    </div>
+  }
+
+  <div
+    class="icon-area"
+    [style.background]="modulo().color + '12'"
+    [style.border-color]="modulo().color + '30'"
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="28"
+      height="28"
+      viewBox="0 0 24 24"
+      fill="none"
+      [attr.stroke]="modulo().color"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path [attr.d]="getIconPath()" />
+    </svg>
+  </div>
+
+  <h3 class="modulo-name">{{ modulo().nombre }}</h3>
+  <p class="modulo-desc">{{ modulo().descripcion }}</p>
+</button>

@@ -40,7 +40,6 @@ export interface EstadisticaMensual {
   mes: number; // 1-12
   totalIngresos?: number;
   totalGastos?: number;
-  numTransacciones?: number;
   categoriaMayorGastoId?: number;
   montoMayorGasto?: number;
   fechaCalculo?: string;
@@ -103,53 +102,4 @@ export interface MetaAhorroResponseDto {
   activa?: boolean;
   completada?: boolean;
   porcentajeAvance: number; // Calculado por el backend
-}
-
-// ============================================
-// TRANSACCIONES (API /api/Transacciones)
-// ============================================
-
-/**
- * Tipo de transacción
- */
-export type TipoTransaccionBackend = 'ingreso' | 'gasto';
-
-/**
- * DTO para crear una nueva transacción
- * POST /api/Transacciones
- */
-export interface TransaccionCreateDto {
-  nombre: string; // Requerido
-  monto: number; // Requerido, debe ser > 0
-  tipo: TipoTransaccionBackend; // Requerido: 'ingreso' | 'gasto'
-  fecha: string; // Requerido, formato YYYY-MM-DD
-  categoria?: string; // Opcional
-  usuarioId: number; // Requerido
-}
-
-/**
- * DTO para actualizar una transacción
- * PUT /api/Transacciones/{id}
- */
-export interface TransaccionUpdateDto {
-  nombre?: string;
-  monto?: number;
-  tipo?: TipoTransaccionBackend;
-  fecha?: string;
-  categoria?: string;
-}
-
-/**
- * DTO de respuesta del backend para transacciones
- * Usado en GET, POST, PUT responses
- */
-export interface TransaccionResponseDto {
-  transaccionId: number;
-  usuarioId: number;
-  nombre: string;
-  monto: number;
-  tipo: TipoTransaccionBackend;
-  fecha: string; // Formato YYYY-MM-DD
-  categoria?: string;
-  fechaCreacion: string; // ISO DateTime
 }

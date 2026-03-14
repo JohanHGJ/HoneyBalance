@@ -37,6 +37,7 @@
     "chart.js": "^4.5.1",
     "chartjs-plugin-datalabels": "^2.2.0",
     "d3": "^7.9.0",
+    "jspdf": "^4.2.0",
     "lucide-angular": "^0.552.0",
     "ng2-charts": "^6.0.1",
     "ngx-toastr": "^19.1.0",

@@ -1,0 +1,401 @@
+<div class="gastos-container" @fadeSlide>
+  <!-- Module Header -->
+  <header class="module-header">
+    <div
+      class="header-icon"
+      style="background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.2)"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="28"
+        height="28"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#F59E0B"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+      </svg>
+    </div>
+    <div class="header-text">
+      <h2>Gastos Hormiga</h2>
+      <p>Descubre cuanto dinero se escapa en pequenos habitos diarios</p>
+    </div>
+  </header>
+
+  <!-- Info Banner -->
+  <app-info-banner>
+    Los <strong>gastos hormiga</strong> son pequenos gastos que parecen insignificantes pero que
+    sumados representan una fuga importante de dinero. Un cafe diario de $5.000 equivale a
+    <strong>$1.800.000 al ano</strong>. Identifica los tuyos y descubre cuanto podrias ahorrar o
+    invertir.
+  </app-info-banner>
+
+  <!-- Preset Grid Section -->
+  <div class="seccion-presets">
+    <div class="seccion-header">
+      <h3 class="seccion-titulo">Selecciona tus gastos frecuentes</h3>
+      <span class="contador-activos">{{ presetsActivos() }} seleccionados</span>
+    </div>
+
+    <div class="presets-grid" [@staggerFade]="presets().length">
+      @for (preset of presets(); track $index) {
+        <div
+          class="preset-card"
+          [class.activo]="preset.activo"
+          (click)="!preset.activo ? togglePreset($index) : null"
+        >
+          <div class="preset-header" (click)="preset.activo ? togglePreset($index) : null">
+            <div class="preset-icon-wrapper" [class.activo]="preset.activo">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                [attr.stroke]="preset.activo ? '#F59E0B' : 'rgba(255,255,255,0.4)'"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                [innerHTML]="getIconSvg(preset.icono)"
+              ></svg>
+            </div>
+            <span class="preset-nombre" [class.activo]="preset.activo">{{ preset.nombre }}</span>
+            <div class="preset-toggle" [class.activo]="preset.activo">
+              <div class="toggle-dot"></div>
+            </div>
+          </div>
+
+          @if (preset.activo) {
+            <div class="preset-detalles" @fadeSlide>
+              <div class="preset-inputs">
+                <div class="campo-mini">
+                  <label class="label-mini">Monto ($)</label>
+                  <input
+                    class="input-mini"
+                    type="text"
+                    inputmode="numeric"
+                    appCurrencyInput
+                    [ngModel]="preset.montoActual"
+                    (ngModelChange)="updatePresetMonto($index, $event)"
+                    (click)="$event.stopPropagation()"
+                  />
+                </div>
+                <div class="campo-mini">
+                  <label class="label-mini">Veces/semana</label>
+                  <input
+                    class="input-mini"
+                    type="number"
+                    min="0"
+                    max="7"
+                    [ngModel]="preset.frecuenciaActual"
+                    (ngModelChange)="updatePresetFrecuencia($index, $event)"
+                    (click)="$event.stopPropagation()"
+                  />
+                </div>
+              </div>
+              <div class="preset-mensual">
+                {{ formatCurrency(preset.montoActual * preset.frecuenciaActual * 4.33) }}/mes
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Custom Expenses Section -->
+  <div class="seccion-custom">
+    @if (gastosCustom().length > 0) {
+      <h3 class="seccion-titulo">Gastos personalizados</h3>
+      <div class="custom-lista">
+        @for (gasto of gastosCustom(); track $index) {
+          <div class="custom-row" @fadeSlide>
+            <div class="custom-campos">
+              <div class="campo-custom">
+                <label class="label-mini">Nombre</label>
+                <input
+                  class="input-mini"
+                  type="text"
+                  placeholder="Nombre del gasto"
+                  [ngModel]="gasto.nombre"
+                  (ngModelChange)="updateGastoCustom($index, 'nombre', $event)"
+                />
+              </div>
+              <div class="campo-custom campo-small">
+                <label class="label-mini">Monto ($)</label>
+                <input
+                  class="input-mini"
+                  type="text"
+                  inputmode="numeric"
+                  appCurrencyInput
+                  [ngModel]="gasto.monto"
+                  (ngModelChange)="updateGastoCustom($index, 'monto', $event)"
+                />
+              </div>
+              <div class="campo-custom campo-small">
+                <label class="label-mini">Veces/semana</label>
+                <input
+                  class="input-mini"
+                  type="number"
+                  min="0"
+                  max="7"
+                  [ngModel]="gasto.frecuencia"
+                  (ngModelChange)="updateGastoCustom($index, 'frecuencia', $event)"
+                />
+              </div>
+              <button
+                class="btn-eliminar-custom"
+                (click)="eliminarGastoCustom($index)"
+                title="Eliminar"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <button class="btn-agregar" (click)="agregarGastoCustom()">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <line x1="12" y1="5" x2="12" y2="19" />
+        <line x1="5" y1="12" x2="19" y2="12" />
+      </svg>
+      Agregar gasto personalizado
+    </button>
+  </div>
+
+  <!-- Additional Inputs -->
+  <div class="seccion-adicional">
+    <div class="adicional-grid">
+      <div class="campo">
+        <label class="entorno-label">Ingreso mensual (opcional)</label>
+        <input
+          class="entorno-input"
+          type="text"
+          inputmode="numeric"
+          appCurrencyInput
+          placeholder="0"
+          [ngModel]="ingresoMensual()"
+          (ngModelChange)="ingresoMensual.set($event || 0)"
+        />
+      </div>
+      <div class="campo">
+        <label class="entorno-label">Tasa de inversion (% EA)</label>
+        <input
+          class="entorno-input"
+          type="number"
+          placeholder="0"
+          min="0"
+          max="100"
+          step="0.1"
+          [ngModel]="tasaInversion()"
+          (ngModelChange)="tasaInversion.set($event || 0)"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- Analyze Button -->
+  <div class="seccion-accion">
+    <button class="btn-primary" [disabled]="!puedeAnalizar()" (click)="analizarImpacto()">
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M21 21l-6-6m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0z" />
+      </svg>
+      Analizar impacto
+    </button>
+  </div>
+
+  <!-- Results Section -->
+  @if (mostrarResultados() && gastosActivos().length > 0) {
+    <div class="seccion-resultados" @fadeSlide>
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total mensual</div>
+          <div class="kpi-value kpi-danger">{{ formatCurrency(totalMensual()) }}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total anual</div>
+          <div class="kpi-value kpi-warning">{{ formatCurrency(totalAnual()) }}</div>
+        </div>
+        @if (ingresoMensual() > 0) {
+          <div class="kpi-card">
+            <div class="kpi-label">% del ingreso</div>
+            <div
+              class="kpi-value"
+              [class.kpi-danger]="porcentajeIngreso() > 15"
+              [class.kpi-warning]="porcentajeIngreso() > 5 && porcentajeIngreso() <= 15"
+              [class.kpi-ok]="porcentajeIngreso() <= 5"
+            >
+              {{ formatPorcentaje(porcentajeIngreso()) }}
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Top 3 Most Expensive -->
+      @if (top3().length > 0) {
+        <div class="seccion-top3">
+          <h3 class="seccion-titulo">Top 3 mas costosos</h3>
+          <div class="top3-lista">
+            @for (gasto of top3(); track gasto.nombre; let i = $index) {
+              <div class="top3-item">
+                <div class="top3-rank">{{ i + 1 }}</div>
+                <div class="top3-info">
+                  <div class="top3-header">
+                    <span class="top3-nombre">{{ gasto.nombre }}</span>
+                    <span class="top3-monto">{{ formatCurrency(gasto.costoMensual) }}/mes</span>
+                  </div>
+                  <div class="top3-bar-container">
+                    <div
+                      class="top3-bar"
+                      @barGrow
+                      [style.width.%]="barWidth(gasto.costoMensual)"
+                      [class.bar-1]="i === 0"
+                      [class.bar-2]="i === 1"
+                      [class.bar-3]="i === 2"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Opportunity Cost Section -->
+      <div class="seccion-oportunidad">
+        <h3 class="seccion-titulo">Costo de oportunidad</h3>
+        <p class="seccion-subtitulo">Si invirtieras este dinero en lugar de gastarlo...</p>
+
+        <div class="oportunidad-grid">
+          <div class="oportunidad-card">
+            <div class="oportunidad-periodo">5 anos</div>
+            <div class="oportunidad-valor">{{ formatCurrency(costoOportunidad().anos5) }}</div>
+            <div class="oportunidad-detalle">
+              @if (tasaInversion() > 0) {
+                Con {{ tasaInversion() }}% EA de rendimiento
+              } @else {
+                Sin rendimiento (solo ahorro)
+              }
+            </div>
+          </div>
+          <div class="oportunidad-card oportunidad-destacado">
+            <div class="oportunidad-periodo">10 anos</div>
+            <div class="oportunidad-valor">{{ formatCurrency(costoOportunidad().anos10) }}</div>
+            <div class="oportunidad-detalle">
+              @if (tasaInversion() > 0) {
+                Con {{ tasaInversion() }}% EA de rendimiento
+              } @else {
+                Sin rendimiento (solo ahorro)
+              }
+            </div>
+          </div>
+          <div class="oportunidad-card">
+            <div class="oportunidad-periodo">20 anos</div>
+            <div class="oportunidad-valor">{{ formatCurrency(costoOportunidad().anos20) }}</div>
+            <div class="oportunidad-detalle">
+              @if (tasaInversion() > 0) {
+                Con {{ tasaInversion() }}% EA de rendimiento
+              } @else {
+                Sin rendimiento (solo ahorro)
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Save Button -->
+      <div class="seccion-guardar">
+        <button class="btn-guardar" (click)="guardarResultado()" [disabled]="guardado()">
+          @if (guardado()) {
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            Guardado
+          } @else {
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+              <polyline points="17 21 17 13 7 13 7 21" />
+              <polyline points="7 3 7 8 15 8" />
+            </svg>
+            {{ editandoId() ? 'Actualizar analisis' : 'Guardar analisis' }}
+          }
+        </button>
+
+        @if (editandoId()) {
+          <button class="btn-cancelar-edicion" (click)="resetFormulario()">Cancelar edicion</button>
+        }
+
+        <button class="btn-export-pdf" type="button" (click)="exportarPdf()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Exportar PDF
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Historial Panel -->
+  <app-historial-panel
+    [registros]="registros()"
+    (editar)="onEditar($event)"
+    (eliminar)="onEliminar($event)"
+    (exportar)="exportarPdf($event.datos)"
+    (limpiar)="onLimpiar()"
+  />
+</div>

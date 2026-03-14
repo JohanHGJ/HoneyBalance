@@ -1,0 +1,680 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.gastos-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 24px 0;
+}
+
+// ─── Module Header ───────────────────────────────────────────
+.module-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 4px;
+
+  .header-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    border: 1px solid;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .header-text {
+    h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #f5f5f5;
+      margin: 0 0 4px;
+    }
+
+    p {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.5);
+      margin: 0;
+      line-height: 1.5;
+    }
+  }
+}
+
+// ─── Shared Input Styles ─────────────────────────────────────
+.entorno-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 12px 16px;
+  color: #f5f5f5;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 200ms ease;
+  box-sizing: border-box;
+
+  &:focus {
+    border-color: rgba(255, 216, 169, 0.4);
+  }
+
+  &::placeholder {
+    color: rgba(255, 255, 255, 0.3);
+  }
+}
+
+.entorno-label {
+  display: block;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 6px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+}
+
+// ─── Section Headers ─────────────────────────────────────────
+.seccion-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.seccion-titulo {
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0;
+}
+
+.seccion-subtitulo {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.4);
+  margin: 4px 0 16px 0;
+}
+
+.contador-activos {
+  font-size: 12px;
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.1);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+// ─── Preset Grid ─────────────────────────────────────────────
+.seccion-presets {
+  display: flex;
+  flex-direction: column;
+}
+
+.presets-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.preset-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 200ms ease;
+  user-select: none;
+
+  &:hover {
+    border-color: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  &.activo {
+    border-color: rgba(245, 158, 11, 0.3);
+    background: rgba(245, 158, 11, 0.05);
+
+    &:hover {
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+  }
+}
+
+.preset-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.preset-icon-wrapper {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 200ms ease;
+
+  &.activo {
+    background: rgba(245, 158, 11, 0.12);
+  }
+}
+
+.preset-nombre {
+  flex: 1;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5);
+  font-weight: 500;
+  transition: color 200ms ease;
+  line-height: 1.3;
+
+  &.activo {
+    color: #f5f5f5;
+  }
+}
+
+.preset-toggle {
+  width: 32px;
+  height: 18px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.1);
+  position: relative;
+  flex-shrink: 0;
+  transition: background 200ms ease;
+
+  .toggle-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    transition: all 200ms ease;
+  }
+
+  &.activo {
+    background: rgba(245, 158, 11, 0.4);
+
+    .toggle-dot {
+      background: #f59e0b;
+      left: 16px;
+    }
+  }
+}
+
+.preset-detalles {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.preset-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.campo-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.label-mini {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.input-mini {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: #f5f5f5;
+  font-size: 13px;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 200ms ease;
+
+  &:focus {
+    border-color: rgba(245, 158, 11, 0.4);
+  }
+}
+
+.preset-mensual {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f59e0b;
+  text-align: right;
+}
+
+// ─── Custom Expenses ─────────────────────────────────────────
+.seccion-custom {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.custom-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.custom-row {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.custom-campos {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.campo-custom {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+
+  &.campo-small {
+    flex: 0 0 120px;
+  }
+}
+
+.btn-eliminar-custom {
+  background: rgba(244, 63, 94, 0.1);
+  border: 1px solid rgba(244, 63, 94, 0.2);
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #f43f5e;
+  flex-shrink: 0;
+  transition: all 200ms ease;
+
+  &:hover {
+    background: rgba(244, 63, 94, 0.2);
+  }
+}
+
+// ─── Add Button ──────────────────────────────────────────────
+.btn-agregar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 200ms ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(245, 158, 11, 0.3);
+    color: #f59e0b;
+  }
+}
+
+// ─── Additional Inputs ───────────────────────────────────────
+.seccion-adicional {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.adicional-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+// ─── Action Section ──────────────────────────────────────────
+.seccion-accion {
+  display: flex;
+  justify-content: center;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white;
+  border: none;
+  padding: 14px 32px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 200ms ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  &:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+// ─── Results Section ─────────────────────────────────────────
+.seccion-resultados {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+// ─── KPI Cards ───────────────────────────────────────────────
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.kpi-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+
+.kpi-label {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 4px;
+}
+
+.kpi-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: #f5f5f5;
+}
+
+.kpi-danger {
+  color: #f43f5e;
+}
+
+.kpi-warning {
+  color: #f59e0b;
+}
+
+.kpi-ok {
+  color: #10b981;
+}
+
+// ─── Top 3 Ranking ───────────────────────────────────────────
+.seccion-top3 {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.top3-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.top3-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.top3-rank {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.1);
+  color: #f59e0b;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.top3-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.top3-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.top3-nombre {
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.top3-monto {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f59e0b;
+  white-space: nowrap;
+}
+
+.top3-bar-container {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.top3-bar {
+  height: 100%;
+  border-radius: 3px;
+  min-width: 4px;
+}
+
+.bar-1 {
+  background: linear-gradient(90deg, #f59e0b, #eba94e);
+}
+
+.bar-2 {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.7), rgba(235, 169, 78, 0.7));
+}
+
+.bar-3 {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.4), rgba(235, 169, 78, 0.4));
+}
+
+// ─── Opportunity Cost ────────────────────────────────────────
+.seccion-oportunidad {
+  display: flex;
+  flex-direction: column;
+}
+
+.oportunidad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.oportunidad-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 18px 16px;
+  text-align: center;
+  transition: all 200ms ease;
+}
+
+.oportunidad-destacado {
+  border-color: rgba(245, 158, 11, 0.25);
+  background: rgba(245, 158, 11, 0.04);
+  transform: scale(1.02);
+}
+
+.oportunidad-periodo {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.oportunidad-valor {
+  font-size: 20px;
+  font-weight: 700;
+  color: #10b981;
+  margin-bottom: 6px;
+  word-break: break-word;
+}
+
+.oportunidad-detalle {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.35);
+  line-height: 1.3;
+}
+
+// ─── Save Section ────────────────────────────────────────────
+.seccion-guardar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: center;
+}
+
+.btn-guardar {
+  background: linear-gradient(135deg, #ffd8a9, #eba94e);
+  color: #000;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 200ms ease;
+
+  &:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: default;
+    transform: none;
+  }
+}
+
+.btn-cancelar-edicion {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.6);
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 200ms ease;
+
+  &:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+    color: rgba(255, 255, 255, 0.8);
+  }
+}
+
+.btn-export-pdf {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: 1px solid rgba(#ffd8a9, 0.3);
+  background: rgba(#ffd8a9, 0.08);
+  color: #ffd8a9;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 200ms ease;
+
+  &:hover {
+    background: rgba(#ffd8a9, 0.15);
+    border-color: rgba(#ffd8a9, 0.5);
+  }
+}
+
+// ─── Responsive ──────────────────────────────────────────────
+@media (max-width: 768px) {
+  .presets-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .adicional-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .oportunidad-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .oportunidad-destacado {
+    transform: none;
+  }
+
+  .custom-campos {
+    flex-wrap: wrap;
+  }
+
+  .campo-custom.campo-small {
+    flex: 1 1 100px;
+  }
+}
+
+@media (max-width: 480px) {
+  .presets-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .module-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}

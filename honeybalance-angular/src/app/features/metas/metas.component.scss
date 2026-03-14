@@ -1,25 +1,25 @@
 /**
  * Estilos del componente Metas de Ahorro
- * Rediseño: página plana sin contenedor glassmorphism,
- * con barra de hitos por etapas (milestones).
+ * Rediseño: panel resumen 4 columnas, grid 3 columnas,
+ * tarjetas con barra simple y botones aportar/retirar inline.
  */
 
 // ── Design tokens ──────────────────────────────────────────
-$honey:    #FFD8A9;
-$honey-10: rgba(255, 216, 169, 0.10);
+$honey: #ffd8a9;
+$honey-10: rgba(255, 216, 169, 0.1);
 $honey-15: rgba(255, 216, 169, 0.15);
-$honey-20: rgba(255, 216, 169, 0.20);
-$honey-30: rgba(255, 216, 169, 0.30);
-$honey-50: rgba(255, 216, 169, 0.50);
+$honey-20: rgba(255, 216, 169, 0.2);
+$honey-30: rgba(255, 216, 169, 0.3);
+$honey-50: rgba(255, 216, 169, 0.5);
 
-$text-primary:  #E8E8F0;
-$text-muted:    #A1A1B5;
-$text-disabled: #6B6B7B;
+$text-primary: #e8e8f0;
+$text-muted: #a1a1b5;
+$text-disabled: #6b6b7b;
 
-$card-bg:     rgba(15, 15, 15, 0.60);
+$card-bg: rgba(15, 15, 15, 0.6);
 $card-border: rgba(255, 216, 169, 0.14);
 
-$transition-fast:   150ms ease;
+$transition-fast: 150ms ease;
 $transition-medium: 200ms ease;
 
 // ── Layout base ────────────────────────────────────────────
@@ -28,8 +28,7 @@ $transition-medium: 200ms ease;
   min-height: 100vh;
   background:
     radial-gradient(circle at 20% 30%, rgba(255, 216, 169, 0.03) 0%, transparent 50%),
-    radial-gradient(circle at 80% 70%, rgba(235, 169, 78, 0.02) 0%, transparent 50%),
-    #000000;
+    radial-gradient(circle at 80% 70%, rgba(235, 169, 78, 0.02) 0%, transparent 50%), #000000;
 }
 
 .dashboard-main {
@@ -104,124 +103,14 @@ $transition-medium: 200ms ease;
   }
 }
 
-// ── Fila de búsqueda + ordenamiento ───────────────────────
+// ── Panel Resumen Global ─────────────────────────────────────
 
-.metas-search-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.metas-search-wrap {
-  position: relative;
-  flex: 1;
-}
-
-.metas-search-icon {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 18px;
-  height: 18px;
-  color: rgba(255, 216, 169, 0.40);
-  pointer-events: none;
-}
-
-.metas-search-input {
-  width: 100%;
-  padding: 11px 16px 11px 44px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: $text-primary;
-  font-size: 14px;
-  outline: none;
-  transition: border-color $transition-medium, background $transition-medium;
-
-  &::placeholder {
-    color: $text-disabled;
-  }
-
-  &:focus {
-    border-color: $honey-30;
-    background: rgba(255, 255, 255, 0.04);
-  }
-}
-
-.metas-sort-select {
-  padding: 11px 40px 11px 14px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: $text-primary;
-  font-size: 14px;
-  font-family: inherit;
-  cursor: pointer;
-  outline: none;
-  transition: border-color $transition-medium;
-  white-space: nowrap;
-  flex-shrink: 0;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  appearance: none;
-  background-repeat: no-repeat;
-  background-position: right 12px center;
-  background-size: 14px 14px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23FFD8A9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-
-  &:focus {
-    border-color: $honey-30;
-  }
-
-  option {
-    background: #0f0f0f;
-    color: $text-primary;
-  }
-}
-
-// ── Tabs de estado ────────────────────────────────────────
-
-.metas-status-tabs {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 20px;
-}
-
-.metas-tab-btn {
-  padding: 0.5rem 1.125rem;
-  border-radius: 0.5rem;
-  border: 1px solid $honey-30;
-  background: #000000;
-  color: $text-muted;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all $transition-fast;
-  white-space: nowrap;
-
-  &:hover {
-    background: $honey-15;
-    border-color: $honey-50;
-  }
-
-  &.active {
-    background: $honey-15;
-    border-color: $honey-50;
-    color: $text-primary;
-  }
-}
-
-// ── Progreso General ──────────────────────────────────────
-
-.progreso-general-card {
+.summary-panel {
   background: $card-bg;
   border: 1px solid $card-border;
   border-radius: 14px;
-  padding: 20px 24px;
-  margin-bottom: 16px;
+  padding: 24px 28px;
+  margin-bottom: 24px;
   position: relative;
 
   &::before {
@@ -231,83 +120,118 @@ $transition-medium: 200ms ease;
     left: 20%;
     right: 20%;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255, 216, 169, 0.20), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255, 216, 169, 0.2), transparent);
     border-radius: 14px 14px 0 0;
   }
 }
 
-.progreso-general-header {
+.summary-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.summary-stat {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.progreso-general-label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: $text-primary;
-  font-weight: 600;
-  font-size: 15px;
-
-  svg {
-    color: $honey;
-    flex-shrink: 0;
-  }
-}
-
-.progreso-general-pct {
-  color: $honey;
-  font-weight: 700;
-  font-size: 20px;
-}
-
-.progreso-general-bar-wrap {
-  width: 100%;
-  height: 9px;
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.06);
-  overflow: hidden;
-  margin-bottom: 12px;
-}
-
-.progreso-general-bar {
-  height: 100%;
-  border-radius: 5px;
-  background: linear-gradient(to right, #ffd8a9, #eba94e);
-  transition: width 0.6s ease-out;
-}
-
-.progreso-general-amounts {
-  display: flex;
-  justify-content: space-between;
+.stat-label {
   font-size: 13px;
-}
-
-.pg-ahorrado {
-  color: $honey;
-}
-
-.pg-objetivo {
   color: $text-muted;
 }
 
-// ── Lista de metas ────────────────────────────────────────
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: $text-primary;
 
-.metas-list {
+  &.green {
+    color: #4ade80;
+  }
+  &.amber {
+    color: $honey;
+  }
+  &.cyan {
+    color: #22d3ee;
+  }
+}
+
+// ── Progreso Global ──────────────────────────────────────────
+
+.summary-progress {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 12px;
 }
 
-// ── Tarjeta de meta individual ─────────────────────────────
+.summary-progress-label {
+  font-size: 13px;
+  color: $text-muted;
+  white-space: nowrap;
+}
+
+.summary-progress-bar-wrap {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.summary-progress-bar {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(to right, #4ade80, #22d3ee);
+  transition: width 0.6s ease-out;
+}
+
+.summary-progress-pct {
+  font-size: 14px;
+  font-weight: 600;
+  color: $honey;
+  white-space: nowrap;
+}
+
+// ── Encabezado del grid ──────────────────────────────────────
+
+.grid-section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding: 16px 0 0;
+}
+
+.grid-section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: $text-primary;
+  margin: 0;
+}
+
+.grid-section-page {
+  font-size: 13px;
+  color: $text-muted;
+}
+
+// ── Grid de metas ────────────────────────────────────────────
+
+.metas-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+// ── Tarjeta de meta individual ─────────────────────────────────
 
 .meta-card {
   background: $card-bg;
   border: 1px solid $card-border;
   border-radius: 14px;
-  padding: 20px 24px;
+  padding: 20px;
   transition:
     background $transition-medium,
     border-color $transition-medium,
@@ -331,8 +255,8 @@ $transition-medium: 200ms ease;
     border-color: rgba(255, 216, 169, 0.25);
     box-shadow:
       0 0 20px rgba(255, 216, 169, 0.05),
-      inset 0 1px 0 rgba(255, 216, 169, 0.10);
-    transform: translateX(4px);
+      inset 0 1px 0 rgba(255, 216, 169, 0.1);
+    transform: translateY(-2px);
   }
 }
 
@@ -340,18 +264,18 @@ $transition-medium: 200ms ease;
 
 .meta-card-header {
   display: flex;
-  align-items: center;
-  gap: 14px;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
-// Ícono circular de categoría
 .meta-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 9999px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
   border: 1px solid;
   flex-shrink: 0;
 }
@@ -365,229 +289,275 @@ $transition-medium: 200ms ease;
   color: $text-primary;
   font-weight: 600;
   font-size: 15px;
-  margin: 0 0 3px;
+  margin: 0 0 2px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.meta-hitos {
-  font-size: 13px;
+.meta-descripcion {
+  font-size: 12px;
   color: $text-muted;
   margin: 0;
-}
-
-.meta-vencida {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 4px;
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: rgba(239, 68, 68, 0.10);
-  color: #ef4444;
-  font-size: 11px;
-}
-
-// Lado derecho de la cabecera
-.meta-header-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.meta-porcentaje {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  color: $honey;
-  font-weight: 700;
-  font-size: 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.meta-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: transparent;
+  border: none;
+  color: $text-muted;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: $text-primary;
+  }
+
+  &.delete:hover {
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.1);
+  }
+}
+
+// ── Fecha ────────────────────────────────────────────────────
+
+.meta-fecha {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: $text-muted;
+  margin-bottom: 14px;
 
   svg {
-    color: $honey;
-    opacity: 0.80;
+    width: 14px;
+    height: 14px;
     flex-shrink: 0;
   }
 }
 
-// Menú de 3 puntos
-.meta-menu-wrap {
-  position: relative;
-}
+// ── Montos ───────────────────────────────────────────────────
 
-.meta-menu {
+.meta-amounts {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: transparent;
-  border: none;
-  color: rgba(249, 249, 249, 0.40);
-  cursor: pointer;
-  transition: color $transition-fast, background $transition-fast;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 10px;
+}
 
-  &:hover,
-  &.active {
-    background: rgba(255, 255, 255, 0.05);
-    color: #f9f9f9;
+.meta-amount-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.meta-amount-right {
+  text-align: right;
+}
+
+.amount-label {
+  font-size: 11px;
+  color: $text-muted;
+}
+
+.amount-value {
+  font-size: 20px;
+  font-weight: 700;
+
+  &.objetivo {
+    color: $text-primary;
   }
 }
 
-.meta-dropdown {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 6px);
-  background: #1c1c1c;
-  border: 1px solid rgba(255, 216, 169, 0.15);
-  border-radius: 8px;
-  padding: 4px;
-  z-index: 20;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.50);
-  min-width: 165px;
-  animation: dropdownFadeIn 0.15s ease-out;
+// ── Barra de progreso simple ─────────────────────────────────
 
-  button {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    padding: 8px 12px;
-    border: none;
-    background: transparent;
-    color: rgba(249, 249, 249, 0.80);
-    font-size: 13px;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: background $transition-fast;
-    white-space: nowrap;
-
-    svg {
-      color: rgba(255, 216, 169, 0.60);
-      flex-shrink: 0;
-    }
-
-    &:hover {
-      background: rgba(255, 216, 169, 0.10);
-
-      svg { color: $honey; }
-    }
-
-    &.delete-btn {
-      color: #ef4444;
-      svg { color: #ef4444; }
-      &:hover { background: rgba(239, 68, 68, 0.10); }
-    }
-  }
-}
-
-@keyframes dropdownFadeIn {
-  from { opacity: 0; transform: translateY(-6px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-// ── Barra de hitos (milestone bar) ────────────────────────
-
-.milestone-region {
-  padding: 16px 0 26px; // espacio para nodos arriba y etiquetas abajo
-  margin-top: 6px;
-}
-
-.milestone-track {
-  position: relative;
+.meta-progress-bar {
+  width: 100%;
   height: 4px;
-  background: rgba(255, 255, 255, 0.08);
   border-radius: 2px;
-  overflow: visible; // nodos y etiquetas sobresalen
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-bottom: 8px;
 }
 
-.milestone-fill {
-  position: absolute;
-  left: 0;
-  top: 0;
+.meta-progress-fill {
   height: 100%;
   border-radius: 2px;
   transition: width 0.5s ease-out;
 }
 
-// Nodo circular en cada hito
-.milestone-dot {
-  position: absolute;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: rgba(30, 30, 40, 0.95);
-  border: 2px solid rgba(255, 255, 255, 0.12);
-  top: 50%;
-  transform: translate(-50%, -50%);
+// ── Info de progreso ─────────────────────────────────────────
+
+.meta-progress-info {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  transition:
-    background $transition-medium,
-    border-color $transition-medium;
-
-  svg {
-    width: 11px;
-    height: 11px;
-    stroke-width: 3;
-    color: #ffffff;
-  }
-
-  &.reached {
-    border-color: transparent;
-  }
-}
-
-// Etiqueta de porcentaje debajo del nodo
-.milestone-pct {
-  position: absolute;
-  top: calc(50% + 14px); // debajo del track + mitad del nodo
-  transform: translateX(-50%);
-  font-size: 11px;
-  color: $text-disabled;
-  white-space: nowrap;
-  user-select: none;
-}
-
-// ── Fila de montos ────────────────────────────────────────
-
-.meta-amounts-row {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  padding-top: 4px;
+  font-size: 12px;
+  margin-bottom: 14px;
+
+  .restante {
+    color: $text-muted;
+  }
+}
+
+// ── Botones Aportar / Retirar ────────────────────────────────
+
+.meta-card-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
 
-.meta-amount-actual {
-  font-size: 13px;
-  color: $text-primary;
-  font-weight: 500;
-}
-
-.meta-amount-objetivo {
-  font-size: 13px;
-  color: $text-muted;
-}
-
-// Meta completada badge
-.meta-completada {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.btn-aportar {
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: $honey-15;
+  border: 1px solid $honey-30;
   color: $honey;
   font-size: 13px;
   font-weight: 500;
+  cursor: pointer;
+  transition: all $transition-medium;
+  text-align: center;
 
-  svg {
-    width: 16px;
-    height: 16px;
+  &:hover {
+    background: $honey-20;
+    border-color: $honey-50;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.btn-retirar {
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #ef4444;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all $transition-medium;
+  text-align: center;
+
+  &:hover {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: rgba(239, 68, 68, 0.5);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+// ── Inline Input (Aportar / Retirar) ─────────────────────────
+
+.inline-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 10px;
+  background: rgba(10, 10, 10, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+
+  input {
+    flex: 1;
+    min-width: 0;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 6px;
+    padding: 7px 10px;
+    color: $text-primary;
+    font-size: 13px;
+    outline: none;
+    -moz-appearance: textfield;
+
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    &::placeholder {
+      color: $text-disabled;
+    }
+
+    &:focus {
+      border-color: $honey-30;
+    }
+  }
+
+  .btn-inline-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background: transparent;
+    border: none;
+    color: $text-muted;
+    cursor: pointer;
+    border-radius: 4px;
     flex-shrink: 0;
+    transition: color $transition-fast;
+
+    &:hover {
+      color: $text-primary;
+    }
+  }
+}
+
+.btn-inline-aportar {
+  padding: 7px 14px;
+  border-radius: 6px;
+  background: $honey-15;
+  border: 1px solid $honey-30;
+  color: $honey;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all $transition-fast;
+
+  &:hover {
+    background: $honey-20;
+  }
+}
+
+.btn-inline-retirar {
+  padding: 7px 14px;
+  border-radius: 6px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #ef4444;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all $transition-fast;
+
+  &:hover {
+    background: rgba(239, 68, 68, 0.18);
   }
 }
 
@@ -645,45 +615,6 @@ $transition-medium: 200ms ease;
   }
 }
 
-// ── Responsive ────────────────────────────────────────────
-
-@media (max-width: 768px) {
-  .dashboard-main,
-  .dashboard-main.sidebar-collapsed {
-    margin-left: 0;
-    padding-top: 64px;
-  }
-
-  .dashboard-content {
-    padding: 20px 16px;
-  }
-
-  .metas-page-header {
-    flex-wrap: wrap;
-  }
-
-  .metas-search-row {
-    flex-wrap: wrap;
-  }
-
-  .metas-sort-select {
-    width: 100%;
-  }
-
-  .metas-status-tabs {
-    flex-wrap: wrap;
-  }
-
-  .meta-card {
-    padding: 16px;
-  }
-
-  .meta-icon {
-    width: 40px;
-    height: 40px;
-  }
-}
-
 // ── Paginación ────────────────────────────────────────────
 
 .pagination-wrapper {
@@ -700,12 +631,12 @@ $transition-medium: 200ms ease;
 
 .pagination-info {
   font-size: 0.875rem;
-  color: #A1A1B5;
+  color: #a1a1b5;
 }
 
 .pagination-number {
   font-weight: 500;
-  color: #E8E8F0;
+  color: #e8e8f0;
 }
 
 .pagination-controls {
@@ -719,12 +650,12 @@ $transition-medium: 200ms ease;
   border-radius: 0.5rem;
   border: 1px solid rgba(255, 216, 169, 0.25);
   background: #000000;
-  color: #A1A1B5;
+  color: #a1a1b5;
   cursor: pointer;
   transition:
     background-color 150ms ease,
-    color           150ms ease,
-    border-color    150ms ease;
+    color 150ms ease,
+    border-color 150ms ease;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -736,20 +667,20 @@ $transition-medium: 200ms ease;
 
   &:hover {
     background: rgba(255, 216, 169, 0.08);
-    color: #E8E8F0;
+    color: #e8e8f0;
   }
 
   &--disabled,
   &:disabled {
     background: rgba(0, 0, 0, 0.3);
     border-color: rgba(255, 216, 169, 0.15);
-    color: #6B6B7B;
+    color: #6b6b7b;
     cursor: not-allowed;
     pointer-events: none;
 
     &:hover {
       background: rgba(0, 0, 0, 0.3);
-      color: #6B6B7B;
+      color: #6b6b7b;
     }
   }
 }
@@ -766,38 +697,81 @@ $transition-medium: 200ms ease;
   border-radius: 0.5rem;
   border: 1px solid rgba(255, 216, 169, 0.25);
   background: #000000;
-  color: #A1A1B5;
+  color: #a1a1b5;
   font-weight: 500;
   text-align: center;
   cursor: pointer;
   transition:
     background-color 150ms ease,
-    border-color     150ms ease,
-    color            150ms ease;
+    border-color 150ms ease,
+    color 150ms ease;
 
   &:hover {
     background: rgba(255, 216, 169, 0.1);
     border-color: rgba(255, 216, 169, 0.4);
-    color: #E8E8F0;
+    color: #e8e8f0;
   }
 
   &--active {
     background: rgba(255, 216, 169, 0.1);
     border-color: rgba(255, 216, 169, 0.4);
-    color: #E8E8F0;
+    color: #e8e8f0;
 
     &:hover {
       background: rgba(255, 216, 169, 0.1);
       border-color: rgba(255, 216, 169, 0.4);
-      color: #E8E8F0;
+      color: #e8e8f0;
     }
   }
 }
 
 .pagination-ellipsis {
   padding: 0.5rem 0.75rem;
-  color: #6B6B7B;
+  color: #6b6b7b;
   user-select: none;
+}
+
+// ── Responsive ────────────────────────────────────────────
+
+@media (max-width: 1200px) {
+  .metas-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-main,
+  .dashboard-main.sidebar-collapsed {
+    margin-left: 0;
+    padding-top: 64px;
+  }
+
+  .dashboard-content {
+    padding: 20px 16px;
+  }
+
+  .metas-page-header {
+    flex-wrap: wrap;
+  }
+
+  .metas-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .meta-card {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .summary-stats {
+    grid-template-columns: 1fr;
+  }
 }
 
 // Prevenir scroll horizontal

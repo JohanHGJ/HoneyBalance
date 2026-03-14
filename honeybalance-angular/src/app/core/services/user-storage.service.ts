@@ -12,9 +12,7 @@ const STORAGE_PREFIX = 'honeybalance';
 
 /** Claves de datos que deben ser segregadas por usuario */
 export enum StorageKey {
-  TRANSACCIONES = 'transacciones',
   METAS = 'metas',
-  TEMPLATES = 'templates_custom',
   CONFIGURACION = 'configuracion',
 }
 
@@ -172,9 +170,7 @@ export class UserStorageService {
     if (!userId) return;
 
     const legacyMappings: { legacy: string; key: StorageKey }[] = [
-      { legacy: 'honeybalance_transacciones', key: StorageKey.TRANSACCIONES },
       { legacy: 'honeybalance_metas', key: StorageKey.METAS },
-      { legacy: 'hb_templates_custom', key: StorageKey.TEMPLATES },
     ];
 
     try {
@@ -203,7 +199,7 @@ export class UserStorageService {
    * Verifica si existen datos legacy que necesitan migración
    */
   hasLegacyData(): boolean {
-    const legacyKeys = ['honeybalance_transacciones', 'honeybalance_metas', 'hb_templates_custom'];
+    const legacyKeys = ['honeybalance_metas'];
 
     return legacyKeys.some((key) => localStorage.getItem(key) !== null);
   }

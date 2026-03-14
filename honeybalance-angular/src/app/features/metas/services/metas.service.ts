@@ -83,6 +83,10 @@ export class MetasService {
 
   readonly cantidadMetas = computed(() => this.metasSignal().length);
 
+  readonly porCompletar = computed(() => Math.max(this.totalObjetivo() - this.totalAhorrado(), 0));
+
+  readonly completadasCount = computed(() => this.metasCompletadas().length);
+
   constructor() {
     // 1. Cargar desde localStorage inmediatamente
     this.loadFromStorage();
@@ -191,6 +195,7 @@ export class MetasService {
     fechaObjetivo?: string;
     descripcion?: string;
     prioridad?: number;
+    color?: string;
   }): Observable<Meta> {
     const usuarioId = this.obtenerUsuarioId();
     const categoriaInfo = getCategoriaInfo(data.categoria);
@@ -205,7 +210,7 @@ export class MetasService {
       montoActual: data.montoInicial || 0,
       fechaObjetivo: data.fechaObjetivo,
       fechaCreacion: new Date().toISOString().split('T')[0],
-      color: categoriaInfo.color,
+      color: data.color || categoriaInfo.color,
       icono: categoriaInfo.icono,
       prioridad: data.prioridad,
       activa: true,
@@ -231,7 +236,7 @@ export class MetasService {
       montoActual: data.montoInicial || 0,
       usuarioId,
       fechaObjetivo: data.fechaObjetivo,
-      color: categoriaInfo.color,
+      color: data.color || categoriaInfo.color,
       icono: categoriaInfo.icono,
       prioridad: data.prioridad,
     };

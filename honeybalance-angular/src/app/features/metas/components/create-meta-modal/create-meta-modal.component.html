@@ -1,11 +1,7 @@
-<div
-  class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-[60] modal-overlay"
-  (click)="onOverlayClick($event)"
-  (keydown.escape)="onCancel()"
->
+<div class="modal-overlay" (click)="onOverlayClick($event)" (keydown.escape)="onCancel()">
   <div
     [@fadeScale]="closing ? 'out' : 'in'"
-    class="relative bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl w-full max-w-md shadow-2xl border border-[#FFD8A9]/20"
+    class="modal-panel"
     role="dialog"
     aria-modal="true"
     aria-labelledby="modal-title"
@@ -13,235 +9,103 @@
     #modalRef
     (click)="$event.stopPropagation()"
   >
-    <!-- Decorative glow effects -->
-    <div
-      class="absolute -top-20 -right-20 w-40 h-40 bg-[#FFD8A9]/10 rounded-full blur-3xl pointer-events-none"
-    ></div>
-    <div
-      class="absolute -bottom-20 -left-20 w-40 h-40 bg-[#EBA94E]/10 rounded-full blur-3xl pointer-events-none"
-    ></div>
-
     <!-- Close (X) button -->
-    <button
-      type="button"
-      (click)="onCancel()"
-      aria-label="Cerrar"
-      class="absolute top-2 right-2 w-7 h-7 rounded-lg text-[#F9F9F9]/70 text-[20px] hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center z-10"
-    >
-      x
+    <button type="button" (click)="onCancel()" aria-label="Cerrar" class="modal-close">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M6 18L18 6M6 6l12 12"
+        ></path>
+      </svg>
     </button>
 
     <!-- Content -->
-    <div class="relative p-8">
-      <h2
-        id="modal-title"
-        class="text-lg font-semibold mb-8 bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent"
-      >
-        Crear Nueva Meta
-      </h2>
+    <div class="modal-content">
+      <h2 id="modal-title" class="modal-title">Nueva meta de ahorro</h2>
 
-      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-5">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="modal-form">
         <!-- Nombre de la meta -->
-        <div>
-          <label for="nombre" class="block text-sm font-medium mb-2 text-[#FFD8A9]/90"
-            >Nombre de la meta</label
-          >
+        <div class="field">
+          <label for="nombre">Nombre de la meta</label>
           <input
             type="text"
             id="nombre"
             formControlName="nombre"
-            placeholder="Ej: Vacaciones de verano"
-            class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] placeholder-[#F9F9F9]/30 border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm"
+            placeholder="Ej: Vacaciones Europa"
           />
           @if (isFieldInvalid('nombre')) {
-            <p class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1">
-              <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
-              El nombre es requerido
-            </p>
+            <p class="error-text">El nombre es requerido</p>
           }
+        </div>
+
+        <!-- Monto objetivo ($) -->
+        <div class="field">
+          <label for="montoObjetivo">Monto objetivo ($)</label>
+          <input
+            type="number"
+            id="montoObjetivo"
+            formControlName="montoObjetivo"
+            placeholder="Ej: 35000"
+            min="1"
+          />
+          @if (isFieldInvalid('montoObjetivo')) {
+            <p class="error-text">El monto debe ser mayor a 0</p>
+          }
+        </div>
+
+        <!-- Descripción (opcional) -->
+        <div class="field">
+          <label for="descripcion">Descripción (opcional)</label>
+          <input
+            type="text"
+            id="descripcion"
+            formControlName="descripcion"
+            placeholder="¿Para qué es esta meta?"
+          />
+        </div>
+
+        <!-- Fecha límite (opcional) -->
+        <div class="field">
+          <label for="fechaObjetivo">Fecha límite (opcional)</label>
+          <input type="date" id="fechaObjetivo" formControlName="fechaObjetivo" [min]="minDate" />
+        </div>
+
+        <!-- Color del ícono -->
+        <div class="field">
+          <label>Color del ícono</label>
+          <div class="color-picker-row">
+            @for (color of colorOptions; track color) {
+              <button
+                type="button"
+                class="color-circle"
+                [style.backgroundColor]="color"
+                [class.selected]="form.get('color')?.value === color"
+                (click)="selectColor(color)"
+              ></button>
+            }
+            <div class="color-preview" [style.backgroundColor]="form.get('color')?.value"></div>
+          </div>
         </div>
 
         <!-- Categoría -->
-        <div>
-          <label class="block text-sm font-medium mb-3 text-[#FFD8A9]/90"
-            >Categoría <span class="text-[#EBA94E]">*</span></label
-          >
-          <div class="grid grid-cols-4 gap-2">
+        <div class="field">
+          <label for="categoria">Categoría</label>
+          <select id="categoria" formControlName="categoria" class="categoria-select">
             @for (cat of categorias; track cat.id) {
-              <button
-                type="button"
-                (click)="selectCategoria(cat.id)"
-                class="categoria-btn flex flex-col items-center justify-center p-3 rounded-xl border transition-all duration-200"
-                [class.selected]="isCategoriaSelected(cat.id)"
-                [class.border-[#FFD8A9]/20]="!isCategoriaSelected(cat.id)"
-                [class.bg-transparent]="!isCategoriaSelected(cat.id)"
-                [class.border-[#FFD8A9]]="isCategoriaSelected(cat.id)"
-                [class.bg-[#FFD8A9]/10]="isCategoriaSelected(cat.id)"
-                [style.--cat-color]="cat.color"
-              >
-                <div
-                  class="w-8 h-8 rounded-lg flex items-center justify-center mb-1.5 transition-all"
-                  [class.bg-[#FFD8A9]/10]="!isCategoriaSelected(cat.id)"
-                  [style.backgroundColor]="isCategoriaSelected(cat.id) ? cat.color + '30' : ''"
-                >
-                  <svg
-                    class="w-4 h-4 transition-colors"
-                    [style.color]="isCategoriaSelected(cat.id) ? cat.color : '#FFD8A9'"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    stroke-width="2"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      [attr.d]="getCategoriaIcon(cat.icono)"
-                    ></path>
-                  </svg>
-                </div>
-                <span
-                  class="text-[10px] text-center leading-tight transition-colors"
-                  [class.text-[#F9F9F9]/60]="!isCategoriaSelected(cat.id)"
-                  [class.text-[#FFD8A9]]="isCategoriaSelected(cat.id)"
-                  >{{ cat.nombre }}</span
-                >
-              </button>
+              <option [value]="cat.id">{{ cat.nombre }}</option>
             }
-          </div>
+          </select>
           @if (isFieldInvalid('categoria')) {
-            <p class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1">
-              <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
-              La categoría es requerida
-            </p>
+            <p class="error-text">La categoría es requerida</p>
           }
-        </div>
-
-        <!-- Monto objetivo -->
-        <div>
-          <label for="montoObjetivo" class="block text-sm font-medium mb-2 text-[#FFD8A9]/90"
-            >Monto objetivo (COP)</label
-          >
-          <div class="relative hb-number-wrapper">
-            <span
-              class="absolute left-4 top-1/2 -translate-y-1/2 text-[#FFD8A9]/60 font-semibold z-10"
-            >
-              $
-            </span>
-            <input
-              type="number"
-              id="montoObjetivo"
-              formControlName="montoObjetivo"
-              appNumbersOnly
-              placeholder="0"
-              min="1"
-              step="1000"
-              class="w-full px-4 py-3 pl-8 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] placeholder-[#F9F9F9]/30 border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm"
-              #montoObjetivoInput
-            />
-            <div class="hb-number-arrows">
-              <button
-                type="button"
-                (click)="incrementMonto('montoObjetivo', montoObjetivoInput)"
-                tabindex="-1"
-              >
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                (click)="decrementMonto('montoObjetivo', montoObjetivoInput)"
-                tabindex="-1"
-              >
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-          @if (isFieldInvalid('montoObjetivo')) {
-            <p class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1">
-              <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
-              El monto debe ser mayor a 0
-            </p>
-          }
-        </div>
-
-        <!-- Monto inicial (opcional) -->
-        <div>
-          <label for="montoInicial" class="block text-sm font-medium mb-2 text-[#FFD8A9]/90"
-            >Monto inicial (opcional)</label
-          >
-          <div class="relative hb-number-wrapper">
-            <span
-              class="absolute left-4 top-1/2 -translate-y-1/2 text-[#FFD8A9]/60 font-semibold z-10"
-            >
-              $
-            </span>
-            <input
-              type="number"
-              id="montoInicial"
-              formControlName="montoInicial"
-              appNumbersOnly
-              placeholder="0"
-              min="0"
-              step="1000"
-              class="w-full px-4 py-3 pl-8 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] placeholder-[#F9F9F9]/30 border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm"
-              #montoInicialInput
-            />
-            <div class="hb-number-arrows">
-              <button
-                type="button"
-                (click)="incrementMonto('montoInicial', montoInicialInput)"
-                tabindex="-1"
-              >
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                (click)="decrementMonto('montoInicial', montoInicialInput)"
-                tabindex="-1"
-              >
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Fecha objetivo (opcional) -->
-        <div>
-          <label for="fechaObjetivo" class="block text-sm font-medium mb-2 text-[#FFD8A9]/90"
-            >Fecha objetivo (opcional)</label
-          >
-          <input
-            type="date"
-            id="fechaObjetivo"
-            formControlName="fechaObjetivo"
-            [min]="minDate"
-            class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm"
-          />
         </div>
 
         <!-- Botones -->
-        <div class="flex gap-3 pt-4">
-          <button
-            type="button"
-            (click)="onCancel()"
-            class="flex-1 px-6 py-3 rounded-xl border border-[#FFD8A9]/30 text-[#F9F9F9] hover:bg-[#FFD8A9]/10 transition-all font-medium"
-          >
-            Cancelar
-          </button>
-          <button
-            type="submit"
-            [disabled]="form.invalid"
-            class="flex-1 px-6 py-3 rounded-xl bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] text-[#0F0F0F] font-semibold hover:shadow-lg hover:shadow-[#FFD8A9]/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Crear Meta
-          </button>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" (click)="onCancel()">Cancelar</button>
+          <button type="submit" class="btn-submit" [disabled]="form.invalid">Crear meta</button>
         </div>
       </form>
     </div>

@@ -1,0 +1,381 @@
+<div class="deudas-container" @fadeSlide>
+  <!-- Module Header -->
+  <header class="module-header">
+    <div
+      class="header-icon"
+      style="background: rgba(244, 63, 94, 0.12); border-color: rgba(244, 63, 94, 0.2)"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="28"
+        height="28"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#F43F5E"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
+        />
+      </svg>
+    </div>
+    <div class="header-text">
+      <h2>Eliminador de Deudas</h2>
+      <p>Compara estrategias y encuentra la forma mas rapida de salir de tus deudas</p>
+    </div>
+  </header>
+
+  <!-- Info Banner -->
+  <app-info-banner>
+    <strong>Avalancha vs Bola de Nieve:</strong> El metodo Avalancha prioriza las deudas con mayor
+    tasa de interes (ahorras mas dinero). El metodo Bola de Nieve prioriza las deudas con menor
+    saldo (victorias rapidas que motivan). Ambos funcionan, elige el que se adapte mejor a tu
+    estilo.
+  </app-info-banner>
+
+  <!-- Debt Form Section -->
+  <div class="seccion-formulario">
+    <h3 class="seccion-titulo">Tus deudas</h3>
+
+    <div class="deudas-lista" [@staggerFade]="deudas().length">
+      @for (deuda of deudas(); track $index) {
+        <div class="deuda-row" @fadeSlide>
+          <div class="deuda-row-header">
+            <span class="deuda-numero">Deuda {{ $index + 1 }}</span>
+            @if (deudas().length > 1) {
+              <button
+                class="btn-eliminar-deuda"
+                (click)="eliminarDeuda($index)"
+                title="Eliminar deuda"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            }
+          </div>
+
+          <div class="deuda-campos">
+            <div class="campo">
+              <label class="entorno-label">Nombre de la deuda</label>
+              <input
+                class="entorno-input"
+                type="text"
+                placeholder="Ej: Tarjeta Visa"
+                [ngModel]="deuda.nombre"
+                (ngModelChange)="updateDeuda($index, 'nombre', $event)"
+              />
+            </div>
+            <div class="campo">
+              <label class="entorno-label">Saldo actual ($)</label>
+              <input
+                class="entorno-input"
+                type="text"
+                inputmode="numeric"
+                appCurrencyInput
+                placeholder="0"
+                [ngModel]="deuda.saldo"
+                (ngModelChange)="updateDeuda($index, 'saldo', $event)"
+              />
+            </div>
+            <div class="campo">
+              <label class="entorno-label">Tasa mensual (%)</label>
+              <input
+                class="entorno-input"
+                type="number"
+                placeholder="0"
+                min="0"
+                max="100"
+                step="0.1"
+                [ngModel]="deuda.tasaMensual"
+                (ngModelChange)="updateDeuda($index, 'tasaMensual', $event)"
+              />
+            </div>
+            <div class="campo">
+              <label class="entorno-label">Pago minimo ($)</label>
+              <input
+                class="entorno-input"
+                type="text"
+                inputmode="numeric"
+                appCurrencyInput
+                placeholder="0"
+                [ngModel]="deuda.pagoMinimo"
+                (ngModelChange)="updateDeuda($index, 'pagoMinimo', $event)"
+              />
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <button class="btn-agregar" (click)="agregarDeuda()">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <line x1="12" y1="5" x2="12" y2="19" />
+        <line x1="5" y1="12" x2="19" y2="12" />
+      </svg>
+      Agregar deuda
+    </button>
+  </div>
+
+  <!-- Pago Extra Section -->
+  <div class="seccion-pago-extra">
+    <div class="pago-extra-grid">
+      <div class="campo">
+        <label class="entorno-label">Pago extra mensual (opcional)</label>
+        <input
+          class="entorno-input"
+          type="text"
+          inputmode="numeric"
+          appCurrencyInput
+          placeholder="0"
+          [ngModel]="pagoExtra()"
+          (ngModelChange)="pagoExtra.set($event || 0)"
+        />
+      </div>
+      <div class="total-disponible-card">
+        <span class="total-disponible-label">Total disponible mensual</span>
+        <span class="total-disponible-valor">{{ formatCurrency(totalDisponible()) }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compare Button -->
+  <div class="seccion-accion">
+    <button
+      class="btn-primary btn-comparar"
+      [disabled]="!puedeComparar()"
+      (click)="compararEstrategias()"
+    >
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+      </svg>
+      Comparar estrategias
+    </button>
+  </div>
+
+  <!-- Results Section -->
+  @if (mostrarResultados() && resultadoAvalancha() && resultadoBolaNieve()) {
+    <div class="seccion-resultados" @fadeSlide>
+      <!-- Strategy recommendation -->
+      @if (mejorEstrategia() !== 'empate') {
+        <div class="recomendacion-banner">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#10B981"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+          <span>
+            @if (mejorEstrategia() === 'avalancha') {
+              El metodo <strong>Avalancha</strong> te ahorra
+              <strong>{{ formatCurrency(ahorroEntrante()) }}</strong> en intereses
+            } @else {
+              El metodo <strong>Bola de Nieve</strong> te ahorra
+              <strong>{{ formatCurrency(ahorroEntrante()) }}</strong> en intereses
+            }
+          </span>
+        </div>
+      }
+
+      <!-- Side-by-side strategy cards -->
+      <div class="estrategias-grid">
+        <!-- Avalancha Card -->
+        <div
+          class="estrategia-card estrategia-avalancha"
+          [class.mejor]="mejorEstrategia() === 'avalancha'"
+        >
+          <div class="estrategia-header">
+            <div class="estrategia-icono avalancha-icono">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#F43F5E"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+                <polyline points="17 6 23 6 23 12" />
+              </svg>
+            </div>
+            <div>
+              <h4 class="estrategia-nombre">Metodo Avalancha</h4>
+              <p class="estrategia-desc">Prioriza deudas con mayor tasa de interes</p>
+            </div>
+            @if (mejorEstrategia() === 'avalancha') {
+              <span class="badge-mejor">Recomendado</span>
+            }
+          </div>
+
+          <div class="estrategia-metricas">
+            <div class="metrica">
+              <span class="metrica-label">Meses para quedar libre</span>
+              <span class="metrica-valor">{{ resultadoAvalancha()!.mesesTotal }}</span>
+            </div>
+            <div class="metrica">
+              <span class="metrica-label">Total intereses pagados</span>
+              <span class="metrica-valor metrica-interes">{{
+                formatCurrency(resultadoAvalancha()!.totalIntereses)
+              }}</span>
+            </div>
+            <div class="metrica">
+              <span class="metrica-label">Libertad financiera en</span>
+              <span class="metrica-valor metrica-fecha">{{
+                fechaLibertad(resultadoAvalancha()!.mesesTotal)
+              }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bola de Nieve Card -->
+        <div
+          class="estrategia-card estrategia-bolanieve"
+          [class.mejor]="mejorEstrategia() === 'bola-de-nieve'"
+        >
+          <div class="estrategia-header">
+            <div class="estrategia-icono bolanieve-icono">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#3B82F6"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <circle cx="12" cy="12" r="6" />
+                <circle cx="12" cy="12" r="2" />
+              </svg>
+            </div>
+            <div>
+              <h4 class="estrategia-nombre">Metodo Bola de Nieve</h4>
+              <p class="estrategia-desc">Prioriza deudas con menor saldo</p>
+            </div>
+            @if (mejorEstrategia() === 'bola-de-nieve') {
+              <span class="badge-mejor">Recomendado</span>
+            }
+          </div>
+
+          <div class="estrategia-metricas">
+            <div class="metrica">
+              <span class="metrica-label">Meses para quedar libre</span>
+              <span class="metrica-valor">{{ resultadoBolaNieve()!.mesesTotal }}</span>
+            </div>
+            <div class="metrica">
+              <span class="metrica-label">Total intereses pagados</span>
+              <span class="metrica-valor metrica-interes">{{
+                formatCurrency(resultadoBolaNieve()!.totalIntereses)
+              }}</span>
+            </div>
+            <div class="metrica">
+              <span class="metrica-label">Libertad financiera en</span>
+              <span class="metrica-valor metrica-fecha">{{
+                fechaLibertad(resultadoBolaNieve()!.mesesTotal)
+              }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Save Button -->
+      <div class="seccion-guardar">
+        <button class="btn-guardar" (click)="guardarResultado()" [disabled]="guardado()">
+          @if (guardado()) {
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            Guardado
+          } @else {
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+              <polyline points="17 21 17 13 7 13 7 21" />
+              <polyline points="7 3 7 8 15 8" />
+            </svg>
+            {{ editandoId() ? 'Actualizar analisis' : 'Guardar analisis' }}
+          }
+        </button>
+
+        @if (editandoId()) {
+          <button class="btn-cancelar-edicion" (click)="resetFormulario()">Cancelar edicion</button>
+        }
+
+        <button class="btn-export-pdf" type="button" (click)="exportarPdf()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Exportar PDF
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Historial Panel -->
+  <app-historial-panel
+    [registros]="registros()"
+    (editar)="onEditar($event)"
+    (eliminar)="onEliminar($event)"
+    (exportar)="exportarPdf($event.datos)"
+    (limpiar)="onLimpiar()"
+  />
+</div>

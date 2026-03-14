@@ -1,0 +1,135 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.stepper-list {
+  display: flex;
+  align-items: flex-start;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  gap: 0;
+}
+
+.stepper-item {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  position: relative;
+
+  &:last-child {
+    flex: 0 0 auto;
+  }
+}
+
+.step-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 8px;
+  transition: opacity 0.2s ease;
+  color: inherit;
+  font-family: inherit;
+  outline: none;
+  white-space: nowrap;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffd8a9;
+    outline-offset: 2px;
+  }
+}
+
+.step-circle {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all 0.25s ease;
+
+  .activo & {
+    border-color: #ffd8a9;
+    background: rgba(255, 216, 169, 0.15);
+    color: #ffd8a9;
+  }
+
+  .completado & {
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+  }
+}
+
+.step-number {
+  line-height: 1;
+}
+
+.step-text {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.step-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.4);
+  transition: color 0.25s ease;
+
+  .activo & {
+    color: #ffd8a9;
+  }
+
+  .completado & {
+    color: rgba(255, 255, 255, 0.7);
+  }
+}
+
+.step-desc {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.3);
+  margin-top: 2px;
+}
+
+.step-connector {
+  flex: 1;
+  height: 2px;
+  min-width: 24px;
+  margin: 0 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 1px;
+  transition: background 0.25s ease;
+  align-self: center;
+  margin-top: -16px;
+
+  &.completado {
+    background: rgba(16, 185, 129, 0.4);
+  }
+}
+
+@media (max-width: 600px) {
+  .step-text {
+    display: none;
+  }
+
+  .step-connector {
+    margin-top: 0;
+  }
+}

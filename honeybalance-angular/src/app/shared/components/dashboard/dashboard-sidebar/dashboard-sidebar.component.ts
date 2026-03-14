@@ -17,14 +17,12 @@ export interface SidebarItem {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <div class="sidebar-host">
-
       <!-- Mobile overlay: visible solo cuando está expandido en pantallas pequeñas -->
       @if (!collapsed()) {
         <div class="sidebar-overlay" (click)="toggleCollapse()"></div>
       }
 
       <aside [class.collapsed]="collapsed()" class="sidebar">
-
         <!-- Botón toggle chevron — el ÚNICO que modifica el estado del sidebar -->
         <button
           class="sidebar-toggle-btn"
@@ -34,58 +32,79 @@ export interface SidebarItem {
           @if (collapsed()) {
             <!-- ChevronRight cuando colapsado -->
             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M9 5l7 7-7 7"></path>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5l7 7-7 7"
+              ></path>
             </svg>
           } @else {
             <!-- ChevronLeft cuando expandido -->
             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M15 19l-7-7 7-7"></path>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 19l-7-7 7-7"
+              ></path>
             </svg>
           }
         </button>
 
         <!-- Navegación — los clicks SOLO cambian la sección, nunca el sidebar -->
         <nav class="sidebar-nav">
-          <div [class]="collapsed() ? 'items-container items-container--collapsed' : 'items-container'">
+          <div
+            [class]="collapsed() ? 'items-container items-container--collapsed' : 'items-container'"
+          >
             @for (item of items(); track item.id) {
               <a
                 [routerLink]="item.route"
                 routerLinkActive="active"
-                [routerLinkActiveOptions]="{ exact: item.route === '/dashboard' }"
+                [routerLinkActiveOptions]="{ exact: true }"
                 class="sidebar-item"
                 [class.sidebar-item--collapsed]="collapsed()"
                 [attr.title]="collapsed() ? item.label : null"
               >
                 <div class="sidebar-item-icon">
-                  @if (item.id === 'overview' || item.icon === 'layout-dashboard') {
-                    <lottie-player
-                      src="/assets/animation/dashboard.json"
-                      background="transparent" speed="0.5" loop autoplay renderer="svg"
-                      style="width:20px;height:20px;display:block;"></lottie-player>
-                  } @else if (item.id === 'transactions' || item.icon === 'receipt') {
-                    <lottie-player
-                      src="/assets/animation/transaction.json"
-                      background="transparent" speed="0.5" loop autoplay renderer="svg"
-                      style="width:20px;height:20px;display:block;"></lottie-player>
-                  } @else if (item.id === 'goals' || item.icon === 'target') {
+                  @if (item.id === 'goals' || item.icon === 'target') {
                     <lottie-player
                       src="/assets/animation/goals.json"
-                      background="transparent" speed="0.5" loop autoplay renderer="svg"
-                      style="width:20px;height:20px;display:block;"></lottie-player>
-                  } @else if (item.id === 'templates' || item.icon === 'file-text') {
-                    <lottie-player
-                      src="/assets/animation/templates.json"
-                      background="transparent" speed="0.5" loop autoplay renderer="svg"
-                      style="width:20px;height:20px;display:block;"></lottie-player>
+                      background="transparent"
+                      speed="0.5"
+                      loop
+                      autoplay
+                      renderer="svg"
+                      style="width:20px;height:20px;display:block;"
+                    ></lottie-player>
                   } @else if (item.id === 'settings' || item.icon === 'settings') {
                     <lottie-player
                       src="/assets/animation/config.json"
-                      background="transparent" speed="0.5" loop autoplay renderer="svg"
-                      style="width:20px;height:20px;display:block;"></lottie-player>
+                      background="transparent"
+                      speed="0.5"
+                      loop
+                      autoplay
+                      renderer="svg"
+                      style="width:20px;height:20px;display:block;"
+                    ></lottie-player>
+                  } @else if (item.id === 'entornos' || item.icon === 'compass') {
+                    <lottie-player
+                      src="/assets/animation/goals.json"
+                      background="transparent"
+                      speed="0.5"
+                      loop
+                      autoplay
+                      renderer="svg"
+                      style="width:20px;height:20px;display:block;"
+                    ></lottie-player>
                   } @else {
-                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg
+                      width="20"
+                      height="20"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
                       <circle cx="12" cy="12" r="3"></circle>
                     </svg>
                   }
@@ -112,9 +131,12 @@ export interface SidebarItem {
           >
             <div class="sidebar-item-icon">
               <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
-                </path>
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                ></path>
               </svg>
             </div>
             @if (!collapsed()) {
@@ -122,7 +144,6 @@ export interface SidebarItem {
             }
           </button>
         </div>
-
       </aside>
     </div>
   `,
