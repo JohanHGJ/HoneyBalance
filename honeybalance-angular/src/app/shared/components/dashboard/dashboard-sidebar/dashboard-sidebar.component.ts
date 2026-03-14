@@ -68,16 +68,6 @@ export interface SidebarItem {
                       src="/assets/animation/transaction.json"
                       background="transparent" speed="0.5" loop autoplay renderer="svg"
                       style="width:20px;height:20px;display:block;"></lottie-player>
-                  } @else if (item.id === 'goals' || item.icon === 'target') {
-                    <lottie-player
-                      src="/assets/animation/goals.json"
-                      background="transparent" speed="0.5" loop autoplay renderer="svg"
-                      style="width:20px;height:20px;display:block;"></lottie-player>
-                  } @else if (item.id === 'templates' || item.icon === 'file-text') {
-                    <lottie-player
-                      src="/assets/animation/templates.json"
-                      background="transparent" speed="0.5" loop autoplay renderer="svg"
-                      style="width:20px;height:20px;display:block;"></lottie-player>
                   } @else if (item.id === 'settings' || item.icon === 'settings') {
                     <lottie-player
                       src="/assets/animation/config.json"

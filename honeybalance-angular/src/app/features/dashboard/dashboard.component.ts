@@ -64,11 +64,9 @@ export class DashboardComponent implements OnInit {
   fabMenuOpen      = signal<boolean>(false);
 
   sidebarItems: SidebarItem[] = [
-    { id: 'overview',     label: 'Dashboard',      icon: 'layout-dashboard', route: '/dashboard' },
+    { id: 'overview',     label: 'Dashboard',     icon: 'layout-dashboard', route: '/dashboard' },
     { id: 'transactions', label: 'Mis Gastos',    icon: 'receipt',          route: '/dashboard/transacciones' },
-    { id: 'templates',    label: 'Plantillas',     icon: 'file-text',        route: '/dashboard/templates' },
-    { id: 'goals',        label: 'Metas',          icon: 'target',           route: '/dashboard/metas' },
-    { id: 'settings',     label: 'Configuración',  icon: 'settings',         route: '/dashboard/settings' },
+    { id: 'settings',     label: 'Configuración', icon: 'settings',         route: '/dashboard/settings' },
   ];
 
   ngOnInit(): void {
@@ -117,8 +115,6 @@ export class DashboardComponent implements OnInit {
   onFabNavigate(id: string): void {
     switch (id) {
       case 'transaction': this.router.navigate(['/dashboard/transacciones']); break;
-      case 'template':    this.router.navigate(['/dashboard/templates']);     break;
-      case 'goal':        this.router.navigate(['/dashboard/metas']);         break;
       case 'report':      this.toast.info('Función de reportes próximamente'); break;
     }
   }

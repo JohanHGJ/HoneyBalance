@@ -12,8 +12,6 @@ import { Component } from '@angular/core';
         <div class="skeleton-block skeleton-kpi"></div>
         <div class="skeleton-block skeleton-kpi"></div>
       </div>
-      <!-- Metas panel -->
-      <div class="skeleton-block skeleton-panel-metas"></div>
       <!-- Grafica placeholder -->
       <div class="skeleton-block skeleton-panel-chart"></div>
       <!-- Transacciones panel -->
@@ -58,7 +56,6 @@ import { Component } from '@angular/core';
     }
 
     .skeleton-kpi      { height: 140px; }
-    .skeleton-panel-metas { height: 220px; }
     .skeleton-panel-chart { height: 240px; }
     .skeleton-panel-tx    { height: 320px; }
 

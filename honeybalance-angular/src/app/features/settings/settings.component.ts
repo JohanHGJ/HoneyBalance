@@ -98,16 +98,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   // Sidebar items - Menú de navegación lateral (con settings activo)
   sidebarItems: SidebarItem[] = [
-    { id: 'overview', label: 'Dashboard', icon: 'layout-dashboard', route: '/dashboard' },
-    {
-      id: 'transactions',
-      label: 'Transacciones',
-      icon: 'receipt',
-      route: '/dashboard/transacciones',
-    },
-    { id: 'templates', label: 'Plantillas', icon: 'file-text', route: '/dashboard/templates' },
-    { id: 'goals', label: 'Metas', icon: 'target', route: '/dashboard/metas' },
-    { id: 'settings', label: 'Configuración', icon: 'settings', route: '/dashboard/settings' },
+    { id: 'overview',     label: 'Dashboard',     icon: 'layout-dashboard', route: '/dashboard' },
+    { id: 'transactions', label: 'Mis Gastos',    icon: 'receipt',          route: '/dashboard/transacciones' },
+    { id: 'settings',     label: 'Configuración', icon: 'settings',         route: '/dashboard/settings' },
   ];
 
   // Secciones del menú de configuración

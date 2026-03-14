@@ -22,24 +22,6 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
-    path: 'dashboard/metas',
-    loadComponent: () => import('./features/metas/metas.component').then((m) => m.MetasComponent),
-    canActivate: [authGuard],
-  },
-  {
-    path: 'dashboard/templates',
-    loadComponent: () =>
-      import('./features/templates/templates.component').then((m) => m.TemplatesComponent),
-    canActivate: [authGuard],
-  },
-  {
-    path: 'dashboard/settings',
-    loadComponent: () =>
-      import('./features/settings/settings.component').then((m) => m.SettingsComponent),
-    canActivate: [authGuard],
-  },
-  // Ruta por defecto - redirigir a home
-  {
     path: 'dashboard/settings',
     loadComponent: () =>
       import('./features/settings/settings.component').then((m) => m.SettingsComponent),

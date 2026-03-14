@@ -15,15 +15,7 @@ import { DashboardHeaderComponent } from '../../shared/components/dashboard-head
 import { LayoutStateService } from '../../core/services/layout-state.service';
 import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
 import { fadeInUp } from '../../shared/animations';
-
-/* ─── Data model ─── */
-export interface Transaccion {
-  id: number;
-  fecha: string;
-  descripcion: string;
-  monto: number;
-  categoria: string;
-}
+import { DashboardPersonalService, Transaccion } from '../dashboard/services/dashboard-personal.service';
 
 /* ─── Constants ─── */
 const CATEGORIAS: string[] = [
@@ -48,24 +40,6 @@ const CAT_ICON: Record<string, string> = {
   'Freelance':       'laptop',
   'Nómina':          'building-2',
 };
-
-const MOCK_LISTA: Transaccion[] = [
-  { id: 1,  fecha: '2026-02-22', descripcion: 'Super Walmart',        monto: -820,   categoria: 'Alimentación' },
-  { id: 2,  fecha: '2026-02-21', descripcion: 'Nómina Empresa XYZ',   monto: 18500,  categoria: 'Nómina' },
-  { id: 3,  fecha: '2026-02-20', descripcion: 'Gasolina Shell',       monto: -680,   categoria: 'Transporte' },
-  { id: 4,  fecha: '2026-02-19', descripcion: 'Netflix + Spotify',    monto: -220,   categoria: 'Suscripciones' },
-  { id: 5,  fecha: '2026-02-18', descripcion: 'Farmacia del Ahorro',  monto: -220,   categoria: 'Salud' },
-  { id: 6,  fecha: '2026-02-17', descripcion: 'Cine con amigos',      monto: -380,   categoria: 'Entretenimiento' },
-  { id: 7,  fecha: '2026-02-16', descripcion: 'Transferencia ahorro', monto: -1500,  categoria: 'Ahorro' },
-  { id: 8,  fecha: '2026-02-15', descripcion: 'Ingreso freelance',    monto: 5200,   categoria: 'Freelance' },
-  { id: 9,  fecha: '2026-02-14', descripcion: 'Comida La Especial',   monto: -340,   categoria: 'Alimentación' },
-  { id: 10, fecha: '2026-02-13', descripcion: 'Uber / DiDi',          monto: -180,   categoria: 'Transporte' },
-  { id: 11, fecha: '2026-02-12', descripcion: 'Ropa Zara',            monto: -390,   categoria: 'Ropa' },
-  { id: 12, fecha: '2026-02-11', descripcion: 'Renta febrero',        monto: -7500,  categoria: 'Casa / Renta' },
-  { id: 13, fecha: '2026-02-10', descripcion: 'Udemy cursos',         monto: -500,   categoria: 'Educación' },
-  { id: 14, fecha: '2026-02-09', descripcion: 'Despensa Costco',      monto: -1240,  categoria: 'Alimentación' },
-  { id: 15, fecha: '2026-02-08', descripcion: 'Pago mínimo tarjeta',  monto: -3000,  categoria: 'Deudas' },
-];
 
 /* ─── Animations ─── */
 const pageChangeTrigger = trigger('pageChange', [
@@ -107,6 +81,7 @@ export class TransaccionesComponent implements OnInit {
   private router        = inject(Router);
   private layoutState   = inject(LayoutStateService);
   private configService = inject(ConfiguracionesUsuarioService);
+  private dashboardSvc  = inject(DashboardPersonalService);
 
   user             = signal<User | null>(null);
   userAvatar       = signal<string | null>(null);
@@ -115,13 +90,11 @@ export class TransaccionesComponent implements OnInit {
   sidebarItems: SidebarItem[] = [
     { id: 'overview',     label: 'Dashboard',     icon: 'layout-dashboard', route: '/dashboard' },
     { id: 'transactions', label: 'Mis Gastos',    icon: 'receipt',          route: '/dashboard/transacciones' },
-    { id: 'templates',    label: 'Plantillas',    icon: 'file-text',        route: '/dashboard/templates' },
-    { id: 'goals',        label: 'Metas',         icon: 'target',           route: '/dashboard/metas' },
     { id: 'settings',     label: 'Configuración', icon: 'settings',         route: '/dashboard/settings' },
   ];
 
-  /* ── Data ── */
-  lista = signal<Transaccion[]>([...MOCK_LISTA]);
+  /* ── Data — fuente de verdad compartida con Dashboard ── */
+  lista = this.dashboardSvc.transacciones;
 
   /* ── Filters ── */
   search     = signal('');

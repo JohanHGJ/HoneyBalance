@@ -1,14 +1,4 @@
-import { Injectable } from '@angular/core';
-
-export interface MetaAhorro {
-  id: number;
-  nombre: string;
-  meta: number;
-  actual: number;
-  color: string;
-  fecha: string;
-  descripcion: string;
-}
+import { Injectable, signal, effect } from '@angular/core';
 
 export interface Transaccion {
   id: number;
@@ -18,35 +8,34 @@ export interface Transaccion {
   categoria: string;
 }
 
+export interface Cuenta {
+  id: number;
+  nombre: string;
+  saldo: number;
+  color: string;
+  tipo: string;
+}
+
 export interface PerfilPersonal {
   nombre: string;
   iniciales: string;
   ocupacion: string;
-  ingresoMensual: number;
-  ingresoExtra: number;
   ciudad: string;
 }
+
+const LS_TX = 'honeybalance_transacciones_personal';
 
 @Injectable({ providedIn: 'root' })
 export class DashboardPersonalService {
 
   private readonly perfil: PerfilPersonal = {
-    nombre: 'Carlos Méndez',
+    nombre:    'Carlos Méndez',
     iniciales: 'CM',
     ocupacion: 'Diseñador Freelance',
-    ingresoMensual: 18500,
-    ingresoExtra: 5200,
-    ciudad: 'Ciudad de México',
+    ciudad:    'Ciudad de México',
   };
 
-  private readonly metas: MetaAhorro[] = [
-    { id: 1, nombre: 'Fondo de emergencia', meta: 60000, actual: 45000, color: '#10B981', fecha: 'Jun 2026', descripcion: '6 meses de gastos cubiertos' },
-    { id: 2, nombre: 'Vacaciones Europa',   meta: 35000, actual: 12000, color: '#8B5CF6', fecha: 'Dic 2026', descripcion: 'Viaje de 3 semanas por Europa' },
-    { id: 3, nombre: 'Nuevo MacBook',       meta: 28000, actual: 9500,  color: '#06B6D4', fecha: 'Abr 2026', descripcion: 'MacBook Pro M4 para trabajo' },
-    { id: 4, nombre: 'Enganche depa',       meta: 150000, actual: 28000, color: '#FFD8A9', fecha: 'Dic 2027', descripcion: 'Entrada para departamento propio' },
-  ];
-
-  private readonly transacciones: Transaccion[] = [
+  private readonly transaccionesMock: Transaccion[] = [
     { id: 1,  fecha: '2026-02-22', descripcion: 'Super Walmart',        monto: -820,   categoria: 'Alimentación' },
     { id: 2,  fecha: '2026-02-21', descripcion: 'Nómina Empresa XYZ',   monto: 18500,  categoria: 'Nómina' },
     { id: 3,  fecha: '2026-02-20', descripcion: 'Gasolina Shell',        monto: -680,   categoria: 'Transporte' },
@@ -64,43 +53,36 @@ export class DashboardPersonalService {
     { id: 15, fecha: '2026-02-08', descripcion: 'Pago mínimo tarjeta',   monto: -3000,  categoria: 'Deudas' },
   ];
 
-  getPerfil(): PerfilPersonal {
-    return this.perfil;
+  private readonly cuentas: Cuenta[] = [
+    { id: 1, nombre: 'BBVA Débito',        saldo: 45000, color: '#004FFF', tipo: 'Débito' },
+    { id: 2, nombre: 'HSBC Cuenta Mix',    saldo: 27500, color: '#EE0000', tipo: 'Débito' },
+    { id: 3, nombre: 'Efectivo',           saldo: 5000,  color: '#10B981', tipo: 'Efectivo' },
+    { id: 4, nombre: 'Kuspit Inversiones', saldo: 17000, color: '#8B5CF6', tipo: 'Inversión' },
+  ];
+
+  /** Signal reactivo compartido de transacciones — fuente de verdad única */
+  readonly transacciones = signal<Transaccion[]>(this.loadTransacciones());
+
+  constructor() {
+    // Persistir automáticamente en localStorage cuando cambia el signal
+    effect(() => {
+      localStorage.setItem(LS_TX, JSON.stringify(this.transacciones()));
+    });
   }
 
-  getMetas(): MetaAhorro[] {
-    return this.metas;
+  private loadTransacciones(): Transaccion[] {
+    try {
+      const raw = localStorage.getItem(LS_TX);
+      if (raw) return JSON.parse(raw) as Transaccion[];
+    } catch { /* datos corruptos — usar mock */ }
+    return [...this.transaccionesMock];
   }
 
-  getTransaccionesRecientes(limit: number): Transaccion[] {
-    return this.transacciones.slice(0, limit);
-  }
+  getPerfil(): PerfilPersonal { return this.perfil; }
 
-  calcularIngresoMes(): number {
-    return this.perfil.ingresoMensual + this.perfil.ingresoExtra;
-  }
-
-  calcularGastoMes(): number {
-    return this.transacciones
-      .filter(t => t.monto < 0)
-      .reduce((acc, t) => acc + Math.abs(t.monto), 0);
-  }
-
-  calcularAhorroMes(): number {
-    return this.calcularIngresoMes() - this.calcularGastoMes();
-  }
-
-  calcularTasaAhorro(): string {
-    const ingreso = this.calcularIngresoMes();
-    if (ingreso === 0) return '0.0';
-    return ((this.calcularAhorroMes() / ingreso) * 100).toFixed(1);
-  }
+  getCuentas(): Cuenta[] { return this.cuentas; }
 
   calcularPatrimonioNeto(): number {
-    return this.metas.reduce((acc, m) => acc + m.actual, 0);
-  }
-
-  calcularPctMeta(meta: MetaAhorro): number {
-    return Math.round((meta.actual / meta.meta) * 100);
+    return this.cuentas.reduce((sum, c) => sum + c.saldo, 0);
   }
 }

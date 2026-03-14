@@ -11,6 +11,8 @@ export const CATEGORY_ICONS: Record<string, string> = {
   'Deudas':          'credit-card',
   'Freelance':       'laptop',
   'Nómina':          'building-2',
+  'Viajes':          'plane',
+  'Tecnología':      'monitor',
 };
 
 export const DEFAULT_CATEGORY_ICON = 'dollar-sign';

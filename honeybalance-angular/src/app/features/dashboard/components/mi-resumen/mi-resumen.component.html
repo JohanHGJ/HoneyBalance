@@ -5,7 +5,7 @@
 
     <!-- BLOQUE 1 — KPI Cards -->
     <section class="kpi-grid">
-      @for (card of kpiCards; track card.label) {
+      @for (card of kpiCards(); track card.label) {
         <app-kpi-card
           [label]="card.label"
           [value]="card.value"
@@ -21,19 +21,14 @@
       }
     </section>
 
-    <!-- BLOQUE 2 — Metas de ahorro -->
+    <!-- BLOQUE 2 — Gráfica D3.js: Ingresos vs Gastos vs Ahorro -->
     <section>
-      <app-metas-ahorro-panel [metas]="metas" />
+      <app-grafica-flujo [transacciones]="allTransacciones()" moneda="MXN" [altura]="248" />
     </section>
 
-    <!-- BLOQUE 3 — Gráfica D3.js: Ingresos vs Gastos vs Ahorro -->
+    <!-- BLOQUE 3 — Últimas transacciones -->
     <section>
-      <app-grafica-flujo [datos]="datosFlujo" moneda="MXN" [altura]="240" />
-    </section>
-
-    <!-- BLOQUE 4 — Últimas transacciones -->
-    <section>
-      <app-transacciones-recientes [transacciones]="transaccionesRecientes" />
+      <app-transacciones-recientes [transacciones]="transaccionesRecientes()" />
     </section>
 
   </div>

@@ -141,20 +141,9 @@ export class AuthService {
    */
   private notifyServicesToReload(): void {
     try {
-      // Importación lazy de servicios para evitar dependencias circulares
       import('../../features/transacciones/services/transacciones.service').then((m) => {
         const transaccionesService = this.injector.get(m.TransaccionesService);
         transaccionesService.reloadForCurrentUser();
-      });
-
-      import('./templates-store.service').then((m) => {
-        const templatesStore = this.injector.get(m.TemplatesStoreService);
-        templatesStore.reloadForCurrentUser();
-      });
-
-      import('../../features/metas/services/metas.service').then((m) => {
-        const metasService = this.injector.get(m.MetasService);
-        metasService.reloadForCurrentUser();
       });
 
       // Recargar configuraciones del usuario
@@ -176,16 +165,6 @@ export class AuthService {
       import('../../features/transacciones/services/transacciones.service').then((m) => {
         const transaccionesService = this.injector.get(m.TransaccionesService);
         transaccionesService.clear();
-      });
-
-      import('./templates-store.service').then((m) => {
-        const templatesStore = this.injector.get(m.TemplatesStoreService);
-        templatesStore.clear();
-      });
-
-      import('../../features/metas/services/metas.service').then((m) => {
-        const metasService = this.injector.get(m.MetasService);
-        metasService.clear();
       });
 
       // Limpiar configuraciones del usuario
