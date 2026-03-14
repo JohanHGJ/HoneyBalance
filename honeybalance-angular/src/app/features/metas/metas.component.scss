@@ -1,0 +1,783 @@
+/**
+ * Estilos del componente Metas de Ahorro
+ * Rediseño: panel resumen 4 columnas, grid 3 columnas,
+ * tarjetas con barra simple y botones aportar/retirar inline.
+ */
+
+// ── Design tokens ──────────────────────────────────────────
+$honey: #ffd8a9;
+$honey-10: rgba(255, 216, 169, 0.1);
+$honey-15: rgba(255, 216, 169, 0.15);
+$honey-20: rgba(255, 216, 169, 0.2);
+$honey-30: rgba(255, 216, 169, 0.3);
+$honey-50: rgba(255, 216, 169, 0.5);
+
+$text-primary: #e8e8f0;
+$text-muted: #a1a1b5;
+$text-disabled: #6b6b7b;
+
+$card-bg: rgba(15, 15, 15, 0.6);
+$card-border: rgba(255, 216, 169, 0.14);
+
+$transition-fast: 150ms ease;
+$transition-medium: 200ms ease;
+
+// ── Layout base ────────────────────────────────────────────
+
+.dashboard-layout {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(255, 216, 169, 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(235, 169, 78, 0.02) 0%, transparent 50%), #000000;
+}
+
+.dashboard-main {
+  transition: margin-left 200ms ease;
+  will-change: margin-left;
+  margin-left: 14rem;
+  padding-top: 64px;
+
+  &.sidebar-collapsed {
+    margin-left: 4rem;
+  }
+}
+
+.dashboard-content {
+  padding: 24px 32px;
+}
+
+// ── Cabecera de página ─────────────────────────────────────
+
+.metas-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 16px;
+}
+
+.metas-page-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.metas-page-title {
+  font-family: 'Titulo', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.metas-page-subtitle {
+  font-size: 13px;
+  color: $text-muted;
+  margin: 0;
+}
+
+.btn-nueva-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: transparent;
+  border: 1px solid $honey-30;
+  color: $honey;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all $transition-medium;
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  &:hover {
+    background: $honey-15;
+    border-color: $honey-50;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+// ── Panel Resumen Global ─────────────────────────────────────
+
+.summary-panel {
+  background: $card-bg;
+  border: 1px solid $card-border;
+  border-radius: 14px;
+  padding: 24px 28px;
+  margin-bottom: 24px;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 20%;
+    right: 20%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 216, 169, 0.2), transparent);
+    border-radius: 14px 14px 0 0;
+  }
+}
+
+.summary-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.summary-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stat-label {
+  font-size: 13px;
+  color: $text-muted;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: $text-primary;
+
+  &.green {
+    color: #4ade80;
+  }
+  &.amber {
+    color: $honey;
+  }
+  &.cyan {
+    color: #22d3ee;
+  }
+}
+
+// ── Progreso Global ──────────────────────────────────────────
+
+.summary-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.summary-progress-label {
+  font-size: 13px;
+  color: $text-muted;
+  white-space: nowrap;
+}
+
+.summary-progress-bar-wrap {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.summary-progress-bar {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(to right, #4ade80, #22d3ee);
+  transition: width 0.6s ease-out;
+}
+
+.summary-progress-pct {
+  font-size: 14px;
+  font-weight: 600;
+  color: $honey;
+  white-space: nowrap;
+}
+
+// ── Encabezado del grid ──────────────────────────────────────
+
+.grid-section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding: 16px 0 0;
+}
+
+.grid-section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: $text-primary;
+  margin: 0;
+}
+
+.grid-section-page {
+  font-size: 13px;
+  color: $text-muted;
+}
+
+// ── Grid de metas ────────────────────────────────────────────
+
+.metas-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+// ── Tarjeta de meta individual ─────────────────────────────────
+
+.meta-card {
+  background: $card-bg;
+  border: 1px solid $card-border;
+  border-radius: 14px;
+  padding: 20px;
+  transition:
+    background $transition-medium,
+    border-color $transition-medium,
+    box-shadow $transition-medium,
+    transform $transition-medium;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 216, 169, 0.15), transparent);
+    border-radius: 14px 14px 0 0;
+  }
+
+  &:hover {
+    background: rgba(20, 20, 20, 0.75);
+    border-color: rgba(255, 216, 169, 0.25);
+    box-shadow:
+      0 0 20px rgba(255, 216, 169, 0.05),
+      inset 0 1px 0 rgba(255, 216, 169, 0.1);
+    transform: translateY(-2px);
+  }
+}
+
+// ── Cabecera de tarjeta ────────────────────────────────────
+
+.meta-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.meta-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid;
+  flex-shrink: 0;
+}
+
+.meta-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.meta-nombre {
+  color: $text-primary;
+  font-weight: 600;
+  font-size: 15px;
+  margin: 0 0 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta-descripcion {
+  font-size: 12px;
+  color: $text-muted;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: transparent;
+  border: none;
+  color: $text-muted;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: $text-primary;
+  }
+
+  &.delete:hover {
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.1);
+  }
+}
+
+// ── Fecha ────────────────────────────────────────────────────
+
+.meta-fecha {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: $text-muted;
+  margin-bottom: 14px;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+}
+
+// ── Montos ───────────────────────────────────────────────────
+
+.meta-amounts {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 10px;
+}
+
+.meta-amount-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.meta-amount-right {
+  text-align: right;
+}
+
+.amount-label {
+  font-size: 11px;
+  color: $text-muted;
+}
+
+.amount-value {
+  font-size: 20px;
+  font-weight: 700;
+
+  &.objetivo {
+    color: $text-primary;
+  }
+}
+
+// ── Barra de progreso simple ─────────────────────────────────
+
+.meta-progress-bar {
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.meta-progress-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.5s ease-out;
+}
+
+// ── Info de progreso ─────────────────────────────────────────
+
+.meta-progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 14px;
+
+  .restante {
+    color: $text-muted;
+  }
+}
+
+// ── Botones Aportar / Retirar ────────────────────────────────
+
+.meta-card-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-aportar {
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: $honey-15;
+  border: 1px solid $honey-30;
+  color: $honey;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all $transition-medium;
+  text-align: center;
+
+  &:hover {
+    background: $honey-20;
+    border-color: $honey-50;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.btn-retirar {
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #ef4444;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all $transition-medium;
+  text-align: center;
+
+  &:hover {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: rgba(239, 68, 68, 0.5);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+// ── Inline Input (Aportar / Retirar) ─────────────────────────
+
+.inline-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 10px;
+  background: rgba(10, 10, 10, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+
+  input {
+    flex: 1;
+    min-width: 0;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 6px;
+    padding: 7px 10px;
+    color: $text-primary;
+    font-size: 13px;
+    outline: none;
+    -moz-appearance: textfield;
+
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    &::placeholder {
+      color: $text-disabled;
+    }
+
+    &:focus {
+      border-color: $honey-30;
+    }
+  }
+
+  .btn-inline-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background: transparent;
+    border: none;
+    color: $text-muted;
+    cursor: pointer;
+    border-radius: 4px;
+    flex-shrink: 0;
+    transition: color $transition-fast;
+
+    &:hover {
+      color: $text-primary;
+    }
+  }
+}
+
+.btn-inline-aportar {
+  padding: 7px 14px;
+  border-radius: 6px;
+  background: $honey-15;
+  border: 1px solid $honey-30;
+  color: $honey;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all $transition-fast;
+
+  &:hover {
+    background: $honey-20;
+  }
+}
+
+.btn-inline-retirar {
+  padding: 7px 14px;
+  border-radius: 6px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #ef4444;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all $transition-fast;
+
+  &:hover {
+    background: rgba(239, 68, 68, 0.18);
+  }
+}
+
+// ── Estado vacío ──────────────────────────────────────────
+
+.empty-state {
+  text-align: center;
+  padding: 64px 24px;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  color: $text-disabled;
+}
+
+.empty-state-title {
+  color: $text-primary;
+  font-size: 16px;
+  font-weight: normal;
+  font-family: 'Titulo';
+  margin: 0 0 8px;
+  line-height: 1.4;
+}
+
+.empty-state-desc {
+  color: $text-muted;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0 0 24px;
+}
+
+.btn-crear-primera {
+  padding: 10px 20px;
+  border-radius: 10px;
+  background: $honey-15;
+  border: 1px solid $honey-20;
+  color: $honey;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all $transition-medium;
+
+  &:hover {
+    background: rgba(255, 216, 169, 0.22);
+    border-color: $honey-30;
+  }
+}
+
+// ── Paginación ────────────────────────────────────────────
+
+.pagination-wrapper {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 216, 169, 0.2);
+}
+
+.pagination-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pagination-info {
+  font-size: 0.875rem;
+  color: #a1a1b5;
+}
+
+.pagination-number {
+  font-weight: 500;
+  color: #e8e8f0;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pagination-arrow {
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(255, 216, 169, 0.25);
+  background: #000000;
+  color: #a1a1b5;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  &:hover {
+    background: rgba(255, 216, 169, 0.08);
+    color: #e8e8f0;
+  }
+
+  &--disabled,
+  &:disabled {
+    background: rgba(0, 0, 0, 0.3);
+    border-color: rgba(255, 216, 169, 0.15);
+    color: #6b6b7b;
+    cursor: not-allowed;
+    pointer-events: none;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.3);
+      color: #6b6b7b;
+    }
+  }
+}
+
+.pagination-numbers {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.pagination-page {
+  min-width: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(255, 216, 169, 0.25);
+  background: #000000;
+  color: #a1a1b5;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+
+  &:hover {
+    background: rgba(255, 216, 169, 0.1);
+    border-color: rgba(255, 216, 169, 0.4);
+    color: #e8e8f0;
+  }
+
+  &--active {
+    background: rgba(255, 216, 169, 0.1);
+    border-color: rgba(255, 216, 169, 0.4);
+    color: #e8e8f0;
+
+    &:hover {
+      background: rgba(255, 216, 169, 0.1);
+      border-color: rgba(255, 216, 169, 0.4);
+      color: #e8e8f0;
+    }
+  }
+}
+
+.pagination-ellipsis {
+  padding: 0.5rem 0.75rem;
+  color: #6b6b7b;
+  user-select: none;
+}
+
+// ── Responsive ────────────────────────────────────────────
+
+@media (max-width: 1200px) {
+  .metas-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-main,
+  .dashboard-main.sidebar-collapsed {
+    margin-left: 0;
+    padding-top: 64px;
+  }
+
+  .dashboard-content {
+    padding: 20px 16px;
+  }
+
+  .metas-page-header {
+    flex-wrap: wrap;
+  }
+
+  .metas-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .meta-card {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .summary-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Prevenir scroll horizontal
+.dashboard-layout,
+.dashboard-main,
+.dashboard-content {
+  overflow-x: hidden;
+  max-width: 100%;
+}

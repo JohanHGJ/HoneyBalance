@@ -1,0 +1,470 @@
+<section class="fondo-emergencia-container" @fadeSlide>
+  <!-- Header -->
+  <header class="module-header">
+    <div
+      class="header-icon"
+      style="background: rgba(59, 130, 246, 0.12); border-color: rgba(59, 130, 246, 0.2)"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="28"
+        height="28"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#3B82F6"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+        />
+      </svg>
+    </div>
+    <div class="header-text">
+      <h2>Calculadora de Fondo de Emergencia</h2>
+      <p>Descubre cuanto necesitas ahorrar segun tu perfil de riesgo</p>
+    </div>
+  </header>
+
+  <!-- Info banner -->
+  <app-info-banner>
+    Un fondo de emergencia te protege de <strong>imprevistos sin endeudarte</strong>. El monto ideal
+    depende de tu estabilidad laboral y numero de dependientes.
+  </app-info-banner>
+
+  <!-- Stepper + Steps container -->
+  <div class="stepper-container">
+    <app-stepper [pasos]="pasos" [pasoActual]="pasoActual()" (cambiarPaso)="irAPaso($event)" />
+
+    <!-- Step content -->
+    @switch (pasoActual()) {
+      @case (0) {
+        <!-- Step 1: Tu perfil -->
+        <div class="step-content" @fadeSlide>
+          <h3 class="step-titulo">Situacion laboral</h3>
+          <div class="toggle-group">
+            <button
+              class="toggle-btn"
+              [class.active]="situacionLaboral() === 'empleado'"
+              (click)="situacionLaboral.set('empleado')"
+            >
+              Empleado
+            </button>
+            <button
+              class="toggle-btn"
+              [class.active]="situacionLaboral() === 'independiente'"
+              (click)="situacionLaboral.set('independiente')"
+            >
+              Independiente/Freelance
+            </button>
+            <button
+              class="toggle-btn"
+              [class.active]="situacionLaboral() === 'mixto'"
+              (click)="situacionLaboral.set('mixto')"
+            >
+              Mixto
+            </button>
+          </div>
+
+          <h3 class="step-titulo">Estabilidad de ingresos</h3>
+          <div class="toggle-group">
+            <button
+              class="toggle-btn"
+              [class.active]="estabilidad() === 'alta'"
+              (click)="estabilidad.set('alta')"
+            >
+              Alta
+            </button>
+            <button
+              class="toggle-btn"
+              [class.active]="estabilidad() === 'media'"
+              (click)="estabilidad.set('media')"
+            >
+              Media
+            </button>
+            <button
+              class="toggle-btn"
+              [class.active]="estabilidad() === 'baja'"
+              (click)="estabilidad.set('baja')"
+            >
+              Baja
+            </button>
+          </div>
+
+          <h3 class="step-titulo">Numero de dependientes</h3>
+          <div class="toggle-group toggle-group--compact">
+            @for (n of [0, 1, 2, 3]; track n) {
+              <button
+                class="toggle-btn"
+                [class.active]="dependientes() === n"
+                (click)="dependientes.set(n)"
+              >
+                {{ n === 3 ? '3+' : n }}
+              </button>
+            }
+          </div>
+
+          @if (perfilCompleto()) {
+            <div class="recomendacion-card" @fadeSlide>
+              <span class="recomendacion-label">Segun tu perfil se recomiendan</span>
+              <span class="recomendacion-meses">{{ mesesRecomendados() }} meses</span>
+              <span class="recomendacion-detalle">de gastos esenciales cubiertos</span>
+            </div>
+          }
+
+          <div class="step-actions">
+            <button
+              class="btn-primary btn-full"
+              [disabled]="!perfilCompleto()"
+              (click)="siguiente()"
+            >
+              Siguiente
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      }
+
+      @case (1) {
+        <!-- Step 2: Gastos esenciales -->
+        <div class="step-content" @fadeSlide>
+          <label class="entorno-label">Cuanto gastas al mes en lo esencial?</label>
+          <input
+            type="text"
+            inputmode="numeric"
+            appCurrencyInput
+            class="entorno-input entorno-input-lg"
+            [ngModel]="gastoMensual()"
+            (ngModelChange)="gastoMensual.set($event)"
+            placeholder="0"
+          />
+
+          @if (gastoMensual() > 0) {
+            <div class="fondo-ideal-card" @fadeSlide>
+              <span class="fondo-ideal-label">Tu fondo ideal</span>
+              <span class="fondo-ideal-valor">{{ formatCurrency(fondoIdeal()) }}</span>
+              <span class="fondo-ideal-detalle"
+                >{{ mesesRecomendados() }} meses x {{ formatCurrency(gastoMensual()) }}/mes</span
+              >
+            </div>
+          }
+
+          <div class="step-actions step-actions--between">
+            <button class="btn-secondary" (click)="anterior()">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+              Anterior
+            </button>
+            <button class="btn-primary" [disabled]="gastoMensual() <= 0" (click)="siguiente()">
+              Siguiente
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      }
+
+      @case (2) {
+        <!-- Step 3: Ahorro actual -->
+        <div class="step-content" @fadeSlide>
+          <div class="inputs-grid">
+            <div class="input-group">
+              <label class="entorno-label">Cuanto tienes ahorrado actualmente</label>
+              <input
+                type="text"
+                inputmode="numeric"
+                appCurrencyInput
+                class="entorno-input"
+                [ngModel]="ahorroActual()"
+                (ngModelChange)="ahorroActual.set($event)"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label class="entorno-label">Aporte mensual posible</label>
+              <input
+                type="text"
+                inputmode="numeric"
+                appCurrencyInput
+                class="entorno-input"
+                [ngModel]="aporteMensual()"
+                (ngModelChange)="aporteMensual.set($event)"
+                placeholder="0"
+              />
+            </div>
+            <div class="input-group">
+              <label class="entorno-label">Tasa de rendimiento esperada (% EA)</label>
+              <input
+                type="number"
+                class="entorno-input"
+                [ngModel]="tasaRendimiento()"
+                (ngModelChange)="tasaRendimiento.set($event)"
+                placeholder="0"
+                min="0"
+                max="100"
+              />
+            </div>
+          </div>
+
+          <!-- Progress bar -->
+          @if (fondoIdeal() > 0) {
+            <div class="progress-section" @fadeSlide>
+              <div class="progress-header">
+                <span class="progress-label"
+                  >Progreso: {{ formatCurrency(ahorroActual()) }} /
+                  {{ formatCurrency(fondoIdeal()) }}</span
+                >
+                <span class="progress-pct">{{ progreso() | number: '1.0-1' }}%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" [style.width.%]="progreso()"></div>
+              </div>
+            </div>
+
+            <!-- Milestone cards -->
+            <div class="hitos-grid" @staggerFade>
+              @for (hito of hitos(); track hito.meses) {
+                <div
+                  class="hito-card"
+                  [class.alcanzado]="hito.alcanzado"
+                  [class.ideal]="hito.esIdeal"
+                >
+                  <span class="hito-meses">
+                    @if (hito.esIdeal) {
+                      {{ hito.meses }} meses (ideal)
+                    } @else {
+                      {{ hito.meses }} {{ hito.meses === 1 ? 'mes' : 'meses' }}
+                    }
+                  </span>
+                  <span class="hito-monto">{{ formatCurrency(hito.monto) }}</span>
+                  <span class="hito-estado">
+                    @if (hito.alcanzado) {
+                      <svg
+                        class="hito-check"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#10B981"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                      Alcanzado
+                    } @else {
+                      Pendiente
+                    }
+                  </span>
+                </div>
+              }
+            </div>
+          }
+
+          <!-- Projection message -->
+          @if (aporteMensual() > 0 && mesesParaAlcanzar() > 0) {
+            <div class="proyeccion-msg" @fadeSlide>
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              Con tu aporte de <strong>{{ formatCurrency(aporteMensual()) }}/mes</strong>,
+              alcanzaras tu fondo ideal en aproximadamente
+              <strong>{{ mesesParaAlcanzar() }} meses</strong>.
+            </div>
+          }
+
+          <!-- Distribucian sugerida -->
+          @if (fondoIdeal() > 0) {
+            <div class="distribucion-section" @fadeSlide>
+              <h4 class="distribucion-titulo">Distribucion sugerida del fondo</h4>
+              @for (d of distribucionConMontos(); track d.nombre) {
+                <div class="distribucion-item">
+                  <div class="distribucion-header">
+                    <span class="distribucion-nombre">{{ d.porcentaje }}% {{ d.nombre }}</span>
+                    <span class="distribucion-monto" [style.color]="d.color">{{
+                      formatCurrency(d.monto)
+                    }}</span>
+                  </div>
+                  <div class="distribucion-bar-bg">
+                    <div
+                      class="distribucion-bar-fill"
+                      [style.width.%]="d.porcentaje"
+                      [style.background]="d.color"
+                      @barGrow
+                    ></div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+          <div class="step-actions step-actions--between">
+            <button class="btn-secondary" (click)="anterior()">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+              Anterior
+            </button>
+            <button class="btn-primary btn-full-grow" (click)="verResultadoCompleto()">
+              Ver resultado completo
+            </button>
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  <!-- Final result -->
+  @if (mostrarResultadoFinal()) {
+    <div class="resultado-final" @fadeSlide>
+      <!-- Ideal fund summary -->
+      <div class="resultado-card">
+        <div class="resultado-izq">
+          <span class="resultado-label">Tu fondo de emergencia ideal</span>
+          <span class="resultado-monto">{{ formatCurrency(fondoIdeal()) }}</span>
+          <span class="resultado-detalle"
+            >{{ mesesRecomendados() }} meses x {{ formatCurrency(gastoMensual()) }}/mes</span
+          >
+        </div>
+        <div class="resultado-der">
+          <span class="resultado-progreso-label">Progreso actual</span>
+          <span class="resultado-progreso-valor">{{ progreso() | number: '1.0-0' }}%</span>
+          @if (faltante() > 0) {
+            <span class="resultado-faltante">Faltan {{ formatCurrency(faltante()) }}</span>
+          } @else {
+            <span class="resultado-completo">Fondo completo</span>
+          }
+        </div>
+      </div>
+
+      <!-- Reglas de oro -->
+      <div class="reglas-card">
+        <h4 class="reglas-titulo">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          Reglas de oro del fondo de emergencia
+        </h4>
+        <ul class="reglas-lista">
+          @for (regla of reglasDeOro; track regla) {
+            <li>{{ regla }}</li>
+          }
+        </ul>
+      </div>
+
+      <!-- Save button -->
+      <button class="btn-guardar btn-full" (click)="guardarAnalisis()" [disabled]="guardado()">
+        @if (guardado()) {
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+          Guardado
+        } @else {
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+            <polyline points="17 21 17 13 7 13 7 21" />
+            <polyline points="7 3 7 8 15 8" />
+          </svg>
+          Guardar analisis
+        }
+      </button>
+        <button class="btn-export-pdf" type="button" (click)="exportarPdf()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Exportar PDF
+        </button>
+    </div>
+  }
+
+  <!-- Historial -->
+  <app-historial-panel
+    [registros]="registros()"
+    (editar)="onEditar($event)"
+    (eliminar)="onEliminar($event)"
+    (exportar)="exportarPdf($event.datos)"
+    (limpiar)="onLimpiar()"
+  />
+</section>

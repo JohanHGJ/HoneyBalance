@@ -1,0 +1,279 @@
+<div class="suscripciones-container" @fadeSlide>
+  <!-- Header -->
+  <header class="module-header">
+    <div
+      class="header-icon"
+      style="background: rgba(139, 92, 246, 0.15); border-color: rgba(139, 92, 246, 0.2)"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="28"
+        height="28"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#8B5CF6"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+        />
+      </svg>
+    </div>
+    <div class="header-text">
+      <h2>Mis Suscripciones</h2>
+      <p>Controla y optimiza tus suscripciones para liberar dinero cada mes</p>
+    </div>
+  </header>
+
+  <app-info-banner>
+    Audita tus suscripciones · <strong>Detecta duplicados</strong> · Cancela lo innecesario
+  </app-info-banner>
+
+  <!-- KPI Cards -->
+  <div class="kpis-grid">
+    <div class="kpi-card">
+      <span class="kpi-label">Total mensual</span>
+      <span class="kpi-value">{{ formatCurrency(totalMensual()) }}</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Total anual</span>
+      <span class="kpi-value">{{ formatCurrency(totalAnual()) }}</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Activas</span>
+      <span class="kpi-value">{{ cantidadActivas() }}</span>
+    </div>
+    @if (ingresoMensual() > 0) {
+      <div class="kpi-card" [class.warning]="porcentajeIngreso() > 15">
+        <span class="kpi-label">% del ingreso</span>
+        <span class="kpi-value">{{ porcentajeIngreso() | number: '1.1-1' }}%</span>
+      </div>
+    }
+  </div>
+
+  <!-- Ingreso mensual -->
+  <div class="ingreso-section">
+    <label class="entorno-label">Ingreso mensual (opcional)</label>
+    <input
+      type="text"
+      inputmode="numeric"
+      appCurrencyInput
+      class="entorno-input"
+      [ngModel]="ingresoMensual()"
+      (ngModelChange)="ingresoMensual.set($event)"
+      placeholder="Para calcular % del ingreso"
+    />
+  </div>
+
+  <!-- Add subscription button -->
+  <button class="btn-agregar" (click)="toggleFormAgregar()">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+    >
+      <path d="M12 5v14M5 12h14"></path>
+    </svg>
+    {{ mostrarFormAgregar() ? 'Cerrar' : '+ Agregar suscripcion' }}
+  </button>
+
+  <!-- Add form (collapsible) -->
+  @if (mostrarFormAgregar()) {
+    <div class="agregar-panel" [@collapse]>
+      <!-- Tabs -->
+      <div class="tabs">
+        <button [class.active]="tabActiva() === 'populares'" (click)="tabActiva.set('populares')">
+          Populares
+        </button>
+        <button
+          [class.active]="tabActiva() === 'personalizada'"
+          (click)="tabActiva.set('personalizada')"
+        >
+          Personalizada
+        </button>
+      </div>
+
+      @if (tabActiva() === 'populares') {
+        <!-- Search -->
+        <input
+          type="text"
+          class="entorno-input search-input"
+          placeholder="Buscar servicio..."
+          [ngModel]="busquedaPreset()"
+          (ngModelChange)="busquedaPreset.set($event)"
+        />
+
+        <!-- Presets grid -->
+        <div class="presets-grid" [@staggerFade]="presetsFiltrados().length">
+          @for (preset of presetsFiltrados(); track preset.nombre) {
+            <div class="preset-card" [class.agregada]="esAgregada(preset.nombre)">
+              <div class="preset-info">
+                <span class="preset-nombre">{{ preset.nombre }}</span>
+                <span class="preset-precio">{{ formatCurrency(preset.monto) }}/mes</span>
+              </div>
+              <button
+                class="preset-btn-add"
+                [disabled]="esAgregada(preset.nombre)"
+                (click)="agregarDesdePreset(preset)"
+              >
+                {{ esAgregada(preset.nombre) ? '&#10003;' : '+' }}
+              </button>
+            </div>
+          }
+        </div>
+      } @else {
+        <!-- Custom form -->
+        <div class="custom-form">
+          <div class="input-group">
+            <label class="entorno-label">Nombre</label>
+            <input
+              type="text"
+              class="entorno-input"
+              [ngModel]="customNombre()"
+              (ngModelChange)="customNombre.set($event)"
+              placeholder="Ej: Servicio XYZ"
+            />
+          </div>
+          <div class="input-group">
+            <label class="entorno-label">Costo</label>
+            <input
+              type="text"
+              inputmode="numeric"
+              appCurrencyInput
+              class="entorno-input"
+              [ngModel]="customMonto()"
+              (ngModelChange)="customMonto.set($event)"
+              placeholder="0"
+            />
+          </div>
+          <div class="input-group">
+            <label class="entorno-label">Ciclo de pago</label>
+            <div class="toggle-group">
+              <button
+                [class.active]="customFrecuencia() === 'mensual'"
+                (click)="customFrecuencia.set('mensual')"
+              >
+                Mensual
+              </button>
+              <button
+                [class.active]="customFrecuencia() === 'anual'"
+                (click)="customFrecuencia.set('anual')"
+              >
+                Anual
+              </button>
+            </div>
+          </div>
+          <div class="input-group">
+            <label class="entorno-label">Categoria</label>
+            <select
+              class="entorno-input"
+              [ngModel]="customCategoria()"
+              (ngModelChange)="customCategoria.set($event)"
+            >
+              @for (cat of categorias; track cat) {
+                <option [value]="cat">{{ cat }}</option>
+              }
+            </select>
+          </div>
+          <button
+            class="btn-primary"
+            [disabled]="!customNombre() || customMonto() <= 0"
+            (click)="agregarPersonalizada()"
+          >
+            Agregar
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Subscriptions table -->
+  @if (suscripciones().length > 0) {
+    <div class="table-container">
+      <table class="suscripciones-table">
+        <thead>
+          <tr>
+            <th>SERVICIO</th>
+            <th>COSTO</th>
+            <th>CICLO</th>
+            <th>ESTADO</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (sub of suscripciones(); track sub.nombre; let i = $index) {
+            <tr [@fadeSlide]>
+              <td>
+                <div class="servicio-info">
+                  <span class="servicio-nombre">{{ sub.nombre }}</span>
+                  <span class="servicio-categoria">{{ sub.categoria }}</span>
+                </div>
+              </td>
+              <td class="costo-cell">{{ formatCurrency(costoMensualizado(sub)) }}/mes</td>
+              <td>
+                <span class="ciclo-badge">{{
+                  sub.frecuencia === 'mensual' ? 'Mensual' : 'Anual'
+                }}</span>
+              </td>
+              <td><span class="estado-badge activa">Activa</span></td>
+              <td>
+                <button class="btn-delete" (click)="eliminarSuscripcion(i)">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path
+                      d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+                    ></path>
+                  </svg>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="empty-state">
+      <p>No tienes suscripciones registradas. Agrega una para empezar.</p>
+    </div>
+  }
+
+  <!-- Actions -->
+  <div class="acciones-final">
+    @if (suscripciones().length > 0) {
+      @if (!guardado()) {
+        <button class="btn-guardar" (click)="guardarAnalisis()">Guardar analisis</button>
+      } @else {
+        <button class="btn-guardado" disabled>Guardado &#10003;</button>
+      }
+    }
+        <button class="btn-export-pdf" type="button" (click)="exportarPdf()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Exportar PDF
+        </button>
+  </div>
+
+  <!-- Historial -->
+  <app-historial-panel
+    [registros]="registros()"
+    (editar)="onEditar($event)"
+    (eliminar)="onEliminar($event)"
+    (exportar)="exportarPdf($event.datos)"
+    (limpiar)="onLimpiar()"
+  />
+</div>

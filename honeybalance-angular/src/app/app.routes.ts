@@ -4,7 +4,8 @@ import { authGuard } from './core/guards/auth.guard';
 export const routes: Routes = [
   {
     path: '',
-    loadComponent: () => import('./features/home/home.component').then((m) => m.HomeComponent),
+    loadComponent: () =>
+      import('./features/home/home.component').then((m) => m.HomeComponent),
   },
   {
     path: 'dashboard',
@@ -13,12 +14,25 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
-    // Ruta del módulo de Transacciones - gestión de ingresos y gastos
     path: 'dashboard/transacciones',
     loadComponent: () =>
       import('./features/transacciones/transacciones.component').then(
-        (m) => m.TransaccionesComponent
+        (m) => m.TransaccionesComponent,
       ),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'dashboard/ahorro',
+    loadComponent: () =>
+      import('./features/metas/metas.component').then((m) => m.MetasComponent),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'dashboard/entornos',
+    loadComponent: () =>
+      import(
+        './features/entornos-personales/pages/entornos-hub/entornos-hub.component'
+      ).then((m) => m.EntornosHubComponent),
     canActivate: [authGuard],
   },
   {

@@ -100,6 +100,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
   sidebarItems: SidebarItem[] = [
     { id: 'overview',     label: 'Dashboard',     icon: 'layout-dashboard', route: '/dashboard' },
     { id: 'transactions', label: 'Mis Gastos',    icon: 'receipt',          route: '/dashboard/transacciones' },
+    { id: 'goals',        label: 'Ahorro',        icon: 'target',           route: '/dashboard/ahorro' },
+    { id: 'entornos',     label: 'Entornos',      icon: 'compass',          route: '/dashboard/entornos' },
     { id: 'settings',     label: 'Configuración', icon: 'settings',         route: '/dashboard/settings' },
   ];
 
@@ -176,7 +178,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   // Formulario de Notificaciones
   notificationsForm = this.fb.group({
-    nuevasTransacciones: [true],
     alertasGastos: [true],
     resumenSemanal: [false],
     progresoMetas: [true],

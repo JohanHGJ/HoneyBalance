@@ -40,10 +40,56 @@ export interface EstadisticaMensual {
   mes: number; // 1-12
   totalIngresos?: number;
   totalGastos?: number;
-  numTransacciones?: number;
   categoriaMayorGastoId?: number;
   montoMayorGasto?: number;
   fechaCalculo?: string;
+}
+
+// ============================================
+// METAS DE AHORRO (API /api/metasahorro)
+// ============================================
+
+export interface MetaAhorroCreateDto {
+  nombre: string;
+  descripcion?: string;
+  montoObjetivo: number;
+  montoActual?: number;
+  usuarioId: number;
+  fechaObjetivo?: string;
+  color?: string;
+  icono?: string;
+  prioridad?: number;
+}
+
+export interface MetaAhorroUpdateDto {
+  nombre: string;
+  descripcion?: string;
+  montoObjetivo: number;
+  montoActual?: number;
+  fechaObjetivo?: string;
+  color?: string;
+  icono?: string;
+  prioridad?: number;
+  activa?: boolean;
+  completada?: boolean;
+}
+
+export interface MetaAhorroResponseDto {
+  metaId: number;
+  usuarioId: number;
+  nombre: string;
+  descripcion?: string;
+  montoObjetivo: number;
+  montoActual: number;
+  fechaInicio: string;
+  fechaObjetivo?: string;
+  fechaCompletada?: string;
+  color?: string;
+  icono?: string;
+  prioridad?: number;
+  activa?: boolean;
+  completada?: boolean;
+  porcentajeAvance: number;
 }
 
 // ============================================

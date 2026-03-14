@@ -1,0 +1,388 @@
+<section class="presupuesto-container" @fadeSlide>
+  <!-- Header -->
+  <header class="module-header">
+    <div class="header-icon">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="28"
+        height="28"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#FFD8A9"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M9 7h6m0 10v-3m-3 3h.01M9 17v-3m3 3h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+        />
+      </svg>
+    </div>
+    <div class="header-text">
+      <h2>Presupuesto 50/30/20</h2>
+      <p>Distribuye tus ingresos con la regla de oro del presupuesto personal</p>
+    </div>
+  </header>
+
+  <!-- Info banner -->
+  <app-info-banner>
+    La regla <strong>50/30/20</strong> divide tus ingresos en tres categorias:
+    <strong>50%</strong> para necesidades esenciales, <strong>30%</strong> para deseos personales y
+    <strong>20%</strong> para ahorro e inversion. Es un punto de partida flexible que puedes ajustar
+    a tu realidad.
+  </app-info-banner>
+
+  <!-- Income section -->
+  <div class="section income-section">
+    <h3 class="section-title">TUS INGRESOS MENSUALES</h3>
+    <div class="income-grid">
+      <div class="field">
+        <label class="entorno-label">Ingreso neto (tuyo)</label>
+        <input
+          class="entorno-input"
+          type="text"
+          inputmode="numeric"
+          appCurrencyInput
+          [ngModel]="ingresoNeto()"
+          (ngModelChange)="ingresoNeto.set($event)"
+          placeholder="0"
+        />
+      </div>
+      <div class="field">
+        <label class="entorno-label">Ingreso pareja (opcional)</label>
+        <input
+          class="entorno-input"
+          type="text"
+          inputmode="numeric"
+          appCurrencyInput
+          [ngModel]="ingresoPareja()"
+          (ngModelChange)="ingresoPareja.set($event)"
+          placeholder="0"
+        />
+      </div>
+      <div class="field">
+        <label class="entorno-label">Otros ingresos</label>
+        <input
+          class="entorno-input"
+          type="text"
+          inputmode="numeric"
+          appCurrencyInput
+          [ngModel]="otrosIngresos()"
+          (ngModelChange)="otrosIngresos.set($event)"
+          placeholder="0"
+        />
+      </div>
+    </div>
+
+    @if (ingresoTotal() > 0) {
+      <div class="income-total" @fadeSlide>
+        <span class="income-total-label">Ingreso total mensual</span>
+        <span class="income-total-value">{{ formatCurrency(ingresoTotal()) }}</span>
+      </div>
+    }
+  </div>
+
+  <!-- Necesidades (50%) -->
+  @if (ingresoTotal() > 0) {
+    <div class="section category-section necesidades" @fadeSlide>
+      <div class="section-header">
+        <div class="section-header-text">
+          <h3 class="section-title">Necesidades (50%)</h3>
+          <span class="section-subtitle"> Limite: {{ formatCurrency(limiteNecesidades()) }} </span>
+        </div>
+        <div class="section-badge" [class.exceeded]="disponibleNecesidades() < 0">
+          @if (disponibleNecesidades() >= 0) {
+            <span>Disponible: {{ formatCurrency(disponibleNecesidades()) }}</span>
+          } @else {
+            <span>Excedido: {{ formatCurrency(Math.abs(disponibleNecesidades())) }}</span>
+          }
+        </div>
+      </div>
+
+      <div class="progress-bar-container">
+        <div
+          class="progress-bar necesidades-bar"
+          [style.width.%]="porcentajeNecesidades()"
+          @barGrow
+        ></div>
+      </div>
+
+      <div class="subcategory-grid" @staggerFade>
+        @for (item of necesidadesItems(); track item.nombre; let i = $index) {
+          <div class="field">
+            <label class="entorno-label">{{ item.nombre }}</label>
+            <input
+              class="entorno-input"
+              type="text"
+              inputmode="numeric"
+              appCurrencyInput
+              [ngModel]="item.monto"
+              (ngModelChange)="updateItem('necesidades', i, $event)"
+              placeholder="0"
+            />
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Deseos (30%) -->
+  @if (ingresoTotal() > 0) {
+    <div class="section category-section deseos" @fadeSlide>
+      <div class="section-header">
+        <div class="section-header-text">
+          <h3 class="section-title">Deseos (30%)</h3>
+          <span class="section-subtitle"> Limite: {{ formatCurrency(limiteDeseos()) }} </span>
+        </div>
+        <div class="section-badge" [class.exceeded]="disponibleDeseos() < 0">
+          @if (disponibleDeseos() >= 0) {
+            <span>Disponible: {{ formatCurrency(disponibleDeseos()) }}</span>
+          } @else {
+            <span>Excedido: {{ formatCurrency(Math.abs(disponibleDeseos())) }}</span>
+          }
+        </div>
+      </div>
+
+      <div class="progress-bar-container">
+        <div class="progress-bar deseos-bar" [style.width.%]="porcentajeDeseos()" @barGrow></div>
+      </div>
+
+      <div class="subcategory-grid" @staggerFade>
+        @for (item of deseosItems(); track item.nombre; let i = $index) {
+          <div class="field">
+            <label class="entorno-label">{{ item.nombre }}</label>
+            <input
+              class="entorno-input"
+              type="text"
+              inputmode="numeric"
+              appCurrencyInput
+              [ngModel]="item.monto"
+              (ngModelChange)="updateItem('deseos', i, $event)"
+              placeholder="0"
+            />
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Ahorro (20%) -->
+  @if (ingresoTotal() > 0) {
+    <div class="section category-section ahorro" @fadeSlide>
+      <div class="section-header">
+        <div class="section-header-text">
+          <h3 class="section-title">Ahorro e Inversion (20%)</h3>
+          <span class="section-subtitle"> Limite: {{ formatCurrency(limiteAhorro()) }} </span>
+        </div>
+        <div class="section-badge" [class.exceeded]="disponibleAhorro() < 0">
+          @if (disponibleAhorro() >= 0) {
+            <span>Disponible: {{ formatCurrency(disponibleAhorro()) }}</span>
+          } @else {
+            <span>Excedido: {{ formatCurrency(Math.abs(disponibleAhorro())) }}</span>
+          }
+        </div>
+      </div>
+
+      <div class="progress-bar-container">
+        <div class="progress-bar ahorro-bar" [style.width.%]="porcentajeAhorro()" @barGrow></div>
+      </div>
+
+      <div class="subcategory-grid" @staggerFade>
+        @for (item of ahorroItems(); track item.nombre; let i = $index) {
+          <div class="field">
+            <label class="entorno-label">{{ item.nombre }}</label>
+            <input
+              class="entorno-input"
+              type="text"
+              inputmode="numeric"
+              appCurrencyInput
+              [ngModel]="item.monto"
+              (ngModelChange)="updateItem('ahorro', i, $event)"
+              placeholder="0"
+            />
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Ver resumen button -->
+  @if (ingresoTotal() > 0 && !mostrarResumen()) {
+    <div class="action-row" @fadeSlide>
+      <button class="btn-primary btn-ver-resumen" (click)="verResumen()">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+        Ver resumen
+      </button>
+    </div>
+  }
+
+  <!-- Summary section -->
+  @if (mostrarResumen()) {
+    <div class="resumen-section" @fadeSlide>
+      <h3 class="resumen-title">Resumen del presupuesto</h3>
+
+      <div class="summary-cards" @staggerFade>
+        <!-- Necesidades card -->
+        <div class="summary-card necesidades-card">
+          <div class="card-header">
+            <span class="card-dot necesidades-dot"></span>
+            <span class="card-name">Necesidades (50%)</span>
+          </div>
+          <div class="card-row">
+            <span class="card-label">Limite</span>
+            <span class="card-value">{{ formatCurrency(limiteNecesidades()) }}</span>
+          </div>
+          <div class="card-row">
+            <span class="card-label">Gastado</span>
+            <span class="card-value">{{ formatCurrency(totalNecesidades()) }}</span>
+          </div>
+          <div class="card-row card-row-main" [class.negative]="disponibleNecesidades() < 0">
+            <span class="card-label">Disponible</span>
+            <span class="card-value">{{ formatCurrency(disponibleNecesidades()) }}</span>
+          </div>
+        </div>
+
+        <!-- Deseos card -->
+        <div class="summary-card deseos-card">
+          <div class="card-header">
+            <span class="card-dot deseos-dot"></span>
+            <span class="card-name">Deseos (30%)</span>
+          </div>
+          <div class="card-row">
+            <span class="card-label">Limite</span>
+            <span class="card-value">{{ formatCurrency(limiteDeseos()) }}</span>
+          </div>
+          <div class="card-row">
+            <span class="card-label">Gastado</span>
+            <span class="card-value">{{ formatCurrency(totalDeseos()) }}</span>
+          </div>
+          <div class="card-row card-row-main" [class.negative]="disponibleDeseos() < 0">
+            <span class="card-label">Disponible</span>
+            <span class="card-value">{{ formatCurrency(disponibleDeseos()) }}</span>
+          </div>
+        </div>
+
+        <!-- Ahorro card -->
+        <div class="summary-card ahorro-card">
+          <div class="card-header">
+            <span class="card-dot ahorro-dot"></span>
+            <span class="card-name">Ahorro (20%)</span>
+          </div>
+          <div class="card-row">
+            <span class="card-label">Limite</span>
+            <span class="card-value">{{ formatCurrency(limiteAhorro()) }}</span>
+          </div>
+          <div class="card-row">
+            <span class="card-label">Asignado</span>
+            <span class="card-value">{{ formatCurrency(totalAhorro()) }}</span>
+          </div>
+          <div class="card-row card-row-main" [class.negative]="disponibleAhorro() < 0">
+            <span class="card-label">Disponible</span>
+            <span class="card-value">{{ formatCurrency(disponibleAhorro()) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sobrante bar -->
+      <div
+        class="sobrante-bar"
+        [class.positive]="sobrante() >= 0"
+        [class.negative]="sobrante() < 0"
+      >
+        <div class="sobrante-content">
+          <span class="sobrante-label">Sobrante del mes</span>
+          <span class="sobrante-value">{{ formatCurrency(sobrante()) }}</span>
+        </div>
+        @if (sobrante() < 0) {
+          <span class="sobrante-warning">Tu presupuesto excede tus ingresos</span>
+        }
+      </div>
+
+      <!-- Save button -->
+      <div class="action-row">
+        <button class="btn-reset" (click)="resetFormulario()">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="1 4 1 10 7 10" />
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+          </svg>
+          Reiniciar
+        </button>
+
+        <button class="btn-guardar" (click)="guardarPresupuesto()" [disabled]="guardado()">
+          @if (guardado()) {
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            Guardado
+          } @else {
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+              <polyline points="17 21 17 13 7 13 7 21" />
+              <polyline points="7 3 7 8 15 8" />
+            </svg>
+            @if (editandoId()) {
+              Actualizar presupuesto
+            } @else {
+              Guardar presupuesto
+            }
+          }
+        </button>
+
+        <button class="btn-export-pdf" type="button" (click)="exportarPdf()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Exportar PDF
+        </button>
+      </div>
+    </div>
+  }
+  <app-historial-panel
+    [registros]="registros()"
+    (editar)="onEditar($event)"
+    (eliminar)="onEliminar($event)"
+    (exportar)="exportarPdf($event.datos)"
+    (limpiar)="onLimpiar()"
+  />
+</section>

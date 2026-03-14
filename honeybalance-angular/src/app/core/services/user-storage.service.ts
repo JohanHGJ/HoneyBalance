@@ -13,6 +13,7 @@ const STORAGE_PREFIX = 'honeybalance';
 /** Claves de datos que deben ser segregadas por usuario */
 export enum StorageKey {
   TRANSACCIONES = 'transacciones',
+  METAS = 'metas',
   CONFIGURACION = 'configuracion',
 }
 

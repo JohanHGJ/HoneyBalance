@@ -11,4 +11,3 @@ export * from './mensajes-contacto.service';
 export * from './configuraciones-usuario.service';
 export * from './user-preferences.service';
 export * from './user-storage.service';
-// export de templates.service eliminado

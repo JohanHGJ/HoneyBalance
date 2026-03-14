@@ -86,7 +86,6 @@ export interface ConfiguracionLocal {
 
   // Notificaciones (solo local - backend no soporta)
   notificaciones: {
-    nuevasTransacciones: boolean;
     alertasGastos: boolean;
     resumenSemanal: boolean;
     progresoMetas: boolean;
@@ -107,7 +106,6 @@ export const CONFIGURACION_LOCAL_DEFAULT: ConfiguracionLocal = {
   tema: 'dark',
   formatoFecha: 'DD/MM/YYYY',
   notificaciones: {
-    nuevasTransacciones: true,
     alertasGastos: true,
     resumenSemanal: false,
     progresoMetas: true,

@@ -1,0 +1,113 @@
+<div class="modal-overlay" (click)="onOverlayClick($event)" (keydown.escape)="onCancel()">
+  <div
+    [@fadeScale]="closing ? 'out' : 'in'"
+    class="modal-panel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+    tabindex="-1"
+    #modalRef
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Close (X) button -->
+    <button type="button" (click)="onCancel()" aria-label="Cerrar" class="modal-close">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M6 18L18 6M6 6l12 12"
+        ></path>
+      </svg>
+    </button>
+
+    <!-- Content -->
+    <div class="modal-content">
+      <h2 id="modal-title" class="modal-title">Nueva meta de ahorro</h2>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="modal-form">
+        <!-- Nombre de la meta -->
+        <div class="field">
+          <label for="nombre">Nombre de la meta</label>
+          <input
+            type="text"
+            id="nombre"
+            formControlName="nombre"
+            placeholder="Ej: Vacaciones Europa"
+          />
+          @if (isFieldInvalid('nombre')) {
+            <p class="error-text">El nombre es requerido</p>
+          }
+        </div>
+
+        <!-- Monto objetivo ($) -->
+        <div class="field">
+          <label for="montoObjetivo">Monto objetivo ($)</label>
+          <input
+            type="number"
+            id="montoObjetivo"
+            formControlName="montoObjetivo"
+            placeholder="Ej: 35000"
+            min="1"
+          />
+          @if (isFieldInvalid('montoObjetivo')) {
+            <p class="error-text">El monto debe ser mayor a 0</p>
+          }
+        </div>
+
+        <!-- Descripción (opcional) -->
+        <div class="field">
+          <label for="descripcion">Descripción (opcional)</label>
+          <input
+            type="text"
+            id="descripcion"
+            formControlName="descripcion"
+            placeholder="¿Para qué es esta meta?"
+          />
+        </div>
+
+        <!-- Fecha límite (opcional) -->
+        <div class="field">
+          <label for="fechaObjetivo">Fecha límite (opcional)</label>
+          <input type="date" id="fechaObjetivo" formControlName="fechaObjetivo" [min]="minDate" />
+        </div>
+
+        <!-- Color del ícono -->
+        <div class="field">
+          <label>Color del ícono</label>
+          <div class="color-picker-row">
+            @for (color of colorOptions; track color) {
+              <button
+                type="button"
+                class="color-circle"
+                [style.backgroundColor]="color"
+                [class.selected]="form.get('color')?.value === color"
+                (click)="selectColor(color)"
+              ></button>
+            }
+            <div class="color-preview" [style.backgroundColor]="form.get('color')?.value"></div>
+          </div>
+        </div>
+
+        <!-- Categoría -->
+        <div class="field">
+          <label for="categoria">Categoría</label>
+          <select id="categoria" formControlName="categoria" class="categoria-select">
+            @for (cat of categorias; track cat.id) {
+              <option [value]="cat.id">{{ cat.nombre }}</option>
+            }
+          </select>
+          @if (isFieldInvalid('categoria')) {
+            <p class="error-text">La categoría es requerida</p>
+          }
+        </div>
+
+        <!-- Botones -->
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" (click)="onCancel()">Cancelar</button>
+          <button type="submit" class="btn-submit" [disabled]="form.invalid">Crear meta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

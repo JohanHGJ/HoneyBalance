@@ -1,0 +1,479 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.deudas-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 24px 0;
+}
+
+// ─── Module Header ───────────────────────────────────────────
+.module-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 4px;
+
+  .header-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    border: 1px solid;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .header-text {
+    h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #f5f5f5;
+      margin: 0 0 4px;
+    }
+
+    p {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.5);
+      margin: 0;
+      line-height: 1.5;
+    }
+  }
+}
+
+// ─── Shared Input Styles ─────────────────────────────────────
+.entorno-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 12px 16px;
+  color: #f5f5f5;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 200ms ease;
+  box-sizing: border-box;
+
+  &:focus {
+    border-color: rgba(255, 216, 169, 0.4);
+  }
+
+  &::placeholder {
+    color: rgba(255, 255, 255, 0.3);
+  }
+}
+
+.entorno-label {
+  display: block;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 6px;
+}
+
+// ─── Debt Form Section ───────────────────────────────────────
+.seccion-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.seccion-titulo {
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0;
+}
+
+.deudas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.deuda-row {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 16px;
+  transition: border-color 200ms ease;
+
+  &:hover {
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+}
+
+.deuda-row-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.deuda-numero {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.4);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.btn-eliminar-deuda {
+  background: rgba(244, 63, 94, 0.1);
+  border: 1px solid rgba(244, 63, 94, 0.2);
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #f43f5e;
+  transition: all 200ms ease;
+
+  &:hover {
+    background: rgba(244, 63, 94, 0.2);
+    border-color: rgba(244, 63, 94, 0.4);
+  }
+}
+
+.deuda-campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 12px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+}
+
+// ─── Add Debt Button ─────────────────────────────────────────
+.btn-agregar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 200ms ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 216, 169, 0.3);
+    color: #ffd8a9;
+  }
+}
+
+// ─── Pago Extra Section ──────────────────────────────────────
+.seccion-pago-extra {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.pago-extra-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: end;
+}
+
+.total-disponible-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: rgba(255, 216, 169, 0.06);
+  border: 1px solid rgba(255, 216, 169, 0.15);
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+
+.total-disponible-label {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.total-disponible-valor {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffd8a9;
+}
+
+// ─── Action Section ──────────────────────────────────────────
+.seccion-accion {
+  display: flex;
+  justify-content: center;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white;
+  border: none;
+  padding: 14px 32px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 200ms ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  &:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+// ─── Results Section ─────────────────────────────────────────
+.seccion-resultados {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.recomendacion-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+
+  strong {
+    color: #10b981;
+  }
+}
+
+.estrategias-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.estrategia-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 20px;
+  transition: all 200ms ease;
+
+  &.mejor {
+    border-color: rgba(16, 185, 129, 0.3);
+    background: rgba(16, 185, 129, 0.04);
+  }
+}
+
+.estrategia-avalancha {
+  border-top: 3px solid rgba(244, 63, 94, 0.5);
+}
+
+.estrategia-bolanieve {
+  border-top: 3px solid rgba(59, 130, 246, 0.5);
+}
+
+.estrategia-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.estrategia-icono {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.avalancha-icono {
+  background: rgba(244, 63, 94, 0.1);
+}
+
+.bolanieve-icono {
+  background: rgba(59, 130, 246, 0.1);
+}
+
+.estrategia-nombre {
+  font-size: 15px;
+  font-weight: 600;
+  color: #f5f5f5;
+  margin: 0 0 2px 0;
+}
+
+.estrategia-desc {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.4);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.badge-mejor {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.estrategia-metricas {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.metrica {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.metrica-label {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.metrica-valor {
+  font-size: 20px;
+  font-weight: 700;
+  color: #f5f5f5;
+}
+
+.metrica-interes {
+  color: #f43f5e;
+  font-size: 18px;
+}
+
+.metrica-fecha {
+  font-size: 16px;
+  color: #ffd8a9;
+  text-transform: capitalize;
+}
+
+// ─── Save Section ────────────────────────────────────────────
+.seccion-guardar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: center;
+}
+
+.btn-guardar {
+  background: linear-gradient(135deg, #ffd8a9, #eba94e);
+  color: #000;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 200ms ease;
+
+  &:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: default;
+    transform: none;
+  }
+}
+
+.btn-cancelar-edicion {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.6);
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 200ms ease;
+
+  &:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+    color: rgba(255, 255, 255, 0.8);
+  }
+}
+
+.btn-export-pdf {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: 1px solid rgba(#ffd8a9, 0.3);
+  background: rgba(#ffd8a9, 0.08);
+  color: #ffd8a9;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 200ms ease;
+
+  &:hover {
+    background: rgba(#ffd8a9, 0.15);
+    border-color: rgba(#ffd8a9, 0.5);
+  }
+}
+
+// ─── Responsive ──────────────────────────────────────────────
+@media (max-width: 768px) {
+  .deuda-campos {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .estrategias-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pago-extra-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .deuda-campos {
+    grid-template-columns: 1fr;
+  }
+
+  .module-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+}

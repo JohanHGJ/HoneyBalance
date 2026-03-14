@@ -1,0 +1,365 @@
+<section class="ahorro-meta-container" @fadeSlide>
+  <!-- Header -->
+  <header class="module-header">
+    <div
+      class="header-icon"
+      style="background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.2)"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="28"
+        height="28"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#10B981"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+        />
+      </svg>
+    </div>
+    <div class="header-text">
+      <h2>Calculadora de Meta de Ahorro</h2>
+      <p>Proyecta tu meta y observa el poder del interes compuesto.</p>
+    </div>
+  </header>
+
+  <!-- Info banner -->
+  <app-info-banner>
+    El <strong>interes compuesto</strong> hace que tus ahorros crezcan exponencialmente. Incluso un
+    rendimiento moderado puede generar una diferencia significativa a largo plazo. Ingresa tus datos
+    y descubre cuanto necesitas ahorrar cada mes.
+  </app-info-banner>
+
+  <!-- Form inputs -->
+  <div class="section form-section">
+    <h3 class="section-title">DATOS DE TU META</h3>
+
+    <div class="form-grid" @staggerFade>
+      <div class="field full-width">
+        <label class="entorno-label">Nombre de la meta</label>
+        <input
+          class="entorno-input"
+          type="text"
+          [ngModel]="nombreMeta()"
+          (ngModelChange)="nombreMeta.set($event)"
+          placeholder="Ej: Viaje, fondo de emergencia, carro..."
+        />
+      </div>
+
+      <div class="field">
+        <label class="entorno-label">Monto de la meta ($)</label>
+        <input
+          class="entorno-input"
+          type="text"
+          inputmode="numeric"
+          appCurrencyInput
+          [ngModel]="montoMeta()"
+          (ngModelChange)="montoMeta.set($event)"
+          placeholder="0"
+        />
+      </div>
+
+      <div class="field">
+        <label class="entorno-label">Ahorro acumulado actual ($)</label>
+        <input
+          class="entorno-input"
+          type="text"
+          inputmode="numeric"
+          appCurrencyInput
+          [ngModel]="ahorroAcumulado()"
+          (ngModelChange)="ahorroAcumulado.set($event)"
+          placeholder="0"
+        />
+      </div>
+
+      <div class="field">
+        <label class="entorno-label">Plazo (meses)</label>
+        <input
+          class="entorno-input"
+          type="number"
+          [ngModel]="plazoMeses()"
+          (ngModelChange)="plazoMeses.set($event)"
+          placeholder="12"
+          min="1"
+          max="600"
+        />
+      </div>
+
+      <div class="field">
+        <label class="entorno-label">Tasa de rendimiento (% EA)</label>
+        <input
+          class="entorno-input"
+          type="number"
+          [ngModel]="tasaRendimiento()"
+          (ngModelChange)="tasaRendimiento.set($event)"
+          placeholder="0"
+          min="0"
+          max="100"
+          step="0.1"
+        />
+      </div>
+
+      <div class="field">
+        <label class="entorno-label">Aporte extra mensual ($)</label>
+        <input
+          class="entorno-input"
+          type="text"
+          inputmode="numeric"
+          appCurrencyInput
+          [ngModel]="aporteExtra()"
+          (ngModelChange)="aporteExtra.set($event)"
+          placeholder="0"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- Calculate button -->
+  @if (!mostrarResultados()) {
+    <div class="action-row" @fadeSlide>
+      <button
+        class="btn-primary btn-calcular"
+        (click)="calcular()"
+        [disabled]="montoMeta() <= 0 || plazoMeses() <= 0"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="4" y="2" width="16" height="20" rx="2" />
+          <line x1="8" y1="6" x2="16" y2="6" />
+          <line x1="8" y1="10" x2="16" y2="10" />
+          <line x1="8" y1="14" x2="12" y2="14" />
+          <line x1="8" y1="18" x2="12" y2="18" />
+        </svg>
+        Calcular plan de ahorro
+      </button>
+    </div>
+  }
+
+  <!-- Results section -->
+  @if (mostrarResultados()) {
+    <div class="results-section" @fadeSlide>
+      <h3 class="results-title">Resultados de la proyeccion</h3>
+
+      <!-- Progress bar -->
+      <div class="progress-section">
+        <div class="progress-header">
+          <span class="progress-label">Progreso actual</span>
+          <span class="progress-percentage">{{ porcentajeProgreso() | number: '1.1-1' }}%</span>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-bar" [style.width.%]="porcentajeProgreso()"></div>
+        </div>
+        <div class="progress-footer">
+          <span class="progress-current">{{ formatCurrency(ahorroAcumulado()) }}</span>
+          <span class="progress-meta">{{ formatCurrency(montoMeta()) }}</span>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid" @staggerFade>
+        <div class="kpi-card">
+          <div class="kpi-label">Aporte mensual necesario</div>
+          <div class="kpi-value green">{{ formatCurrency(aporteMensualNecesario()) }}</div>
+          <div class="kpi-hint">Sin rendimiento</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Mes en que alcanzas la meta</div>
+          <div class="kpi-value" [class.green]="alcanzaMeta()" [class.red]="!alcanzaMeta()">
+            @if (alcanzaMeta()) {
+              Mes {{ mesAlcanzaMeta() }}
+            } @else {
+              No se alcanza
+            }
+          </div>
+          @if (alcanzaMeta() && tasaRendimiento() > 0) {
+            <div class="kpi-hint">Con rendimiento del {{ tasaRendimiento() }}% EA</div>
+          }
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Aporte total mensual</div>
+          <div class="kpi-value gold">{{ formatCurrency(aporteTotalMensual()) }}</div>
+          @if (aporteExtra() > 0) {
+            <div class="kpi-hint">Incluye aporte extra de {{ formatCurrency(aporteExtra()) }}</div>
+          }
+        </div>
+      </div>
+
+      <!-- Additional KPIs if interest > 0 -->
+      @if (tasaRendimiento() > 0) {
+        <div class="kpi-grid secondary-kpis" @staggerFade>
+          <div class="kpi-card">
+            <div class="kpi-label">Interes ganado</div>
+            <div class="kpi-value green">{{ formatCurrency(interesGanado()) }}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total al final del plazo</div>
+            <div class="kpi-value">{{ formatCurrency(totalFinalProyectado()) }}</div>
+          </div>
+        </div>
+      }
+
+      <!-- Chart -->
+      @if (proyeccion().length > 1) {
+        <div class="chart-section">
+          <h4 class="chart-title">Proyeccion de crecimiento</h4>
+          <div class="chart-container">
+            <canvas baseChart type="line" [data]="chartData()" [options]="chartOptions()"></canvas>
+          </div>
+        </div>
+      }
+
+      <!-- Status banner -->
+      <div class="status-banner" [class.success]="alcanzaMeta()" [class.warning]="!alcanzaMeta()">
+        @if (alcanzaMeta()) {
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+          <span>
+            Con este plan alcanzaras tu meta
+            @if (nombreMeta()) {
+              <strong>"{{ nombreMeta() }}"</strong>
+            }
+            en el <strong>mes {{ mesAlcanzaMeta() }}</strong
+            >.
+          </span>
+        } @else {
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <span>
+            Con el plan actual no se alcanza la meta en {{ plazoMeses() }} meses. Considera aumentar
+            el aporte mensual o el plazo.
+          </span>
+        }
+      </div>
+
+      <!-- Action buttons -->
+      <div class="action-row">
+        <button class="btn-reset" (click)="resetFormulario()">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="1 4 1 10 7 10" />
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+          </svg>
+          Reiniciar
+        </button>
+
+        <button class="btn-recalcular" (click)="calcular()">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="23 4 23 10 17 10" />
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+          </svg>
+          Recalcular
+        </button>
+
+        <button class="btn-guardar" (click)="guardarAnalisis()" [disabled]="guardado()">
+          @if (guardado()) {
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            Guardado
+          } @else {
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+              <polyline points="17 21 17 13 7 13 7 21" />
+              <polyline points="7 3 7 8 15 8" />
+            </svg>
+            @if (editandoId()) {
+              Actualizar analisis
+            } @else {
+              Guardar analisis
+            }
+          }
+        </button>
+
+        <button class="btn-export-pdf" type="button" (click)="exportarPdf()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Exportar PDF
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- History panel -->
+  <app-historial-panel
+    [registros]="registros()"
+    (editar)="onEditar($event)"
+    (eliminar)="onEliminar($event)"
+    (exportar)="exportarPdf($event.datos)"
+    (limpiar)="onLimpiar()"
+  />
+</section>

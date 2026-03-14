@@ -16,13 +16,17 @@ export class App implements OnInit {
   title = 'HoneyBalance';
   showPublicLayout = true;
 
-  constructor(private router: Router, private authService: AuthService) {
+  constructor(
+    private router: Router,
+    private authService: AuthService,
+  ) {
     // Detectar cambios de ruta para controlar qué layout mostrar
     this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe((event: any) => {
         // Ocultar header/footer público en rutas autenticadas
-        this.showPublicLayout = !event.url.includes('/dashboard');
+        const authenticatedRoutes = ['/ahorro', '/settings', '/entornos'];
+        this.showPublicLayout = !authenticatedRoutes.some((route) => event.url.startsWith(route));
       });
   }
 

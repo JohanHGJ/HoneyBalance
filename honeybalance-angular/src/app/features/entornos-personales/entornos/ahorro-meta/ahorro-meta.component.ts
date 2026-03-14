@@ -1,0 +1,318 @@
+import { Component, computed, inject, signal, ViewChild, ElementRef } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { BaseChartDirective } from 'ng2-charts';
+import { ChartOptions } from 'chart.js';
+
+import { EntornoStorageService } from '../../services/entorno-storage.service';
+import { RegistroGuardado } from '../../models/registro-guardado.model';
+import { PuntoProyeccion } from '../../models/ahorro-meta.model';
+import { HistorialPanelComponent } from '../../components/historial-panel/historial-panel.component';
+import { CurrencyInputDirective } from '../../directives/currency-input.directive';
+import { InfoBannerComponent } from '../../components/info-banner/info-banner.component';
+import { UserPreferencesService } from '../../../../core/services/user-preferences.service';
+import { generarId, fechaHoy, formatearMoneda } from '../../utils/format.util';
+import { ExportPdfService } from '../../services/export-pdf.service';
+import { serializeAhorroMeta } from '../../services/pdf-serializers';
+import { calcularProyeccionAhorro } from '../../utils/interest.util';
+import { fadeSlide, staggerFade } from '../../animations/entornos-animations';
+
+@Component({
+  selector: 'app-ahorro-meta',
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    InfoBannerComponent,
+    HistorialPanelComponent,
+    BaseChartDirective,
+    CurrencyInputDirective,
+  ],
+  templateUrl: './ahorro-meta.component.html',
+  styleUrl: './ahorro-meta.component.scss',
+  animations: [fadeSlide, staggerFade],
+})
+export class AhorroMetaComponent {
+  private storage = inject(EntornoStorageService);
+  private prefs = inject(UserPreferencesService);
+  private exportPdf = inject(ExportPdfService);
+
+  @ViewChild(BaseChartDirective) chartDirective?: BaseChartDirective;
+
+  // --- Form inputs ---
+  nombreMeta = signal('');
+  montoMeta = signal(0);
+  ahorroAcumulado = signal(0);
+  plazoMeses = signal(12);
+  tasaRendimiento = signal(0);
+  aporteExtra = signal(0);
+
+  // --- UI state ---
+  mostrarResultados = signal(false);
+  guardado = signal(false);
+  editandoId = signal<string | null>(null);
+  proyeccion = signal<PuntoProyeccion[]>([]);
+
+  // --- Computed KPIs ---
+  faltante = computed(() => {
+    const diff = this.montoMeta() - this.ahorroAcumulado();
+    return diff > 0 ? diff : 0;
+  });
+
+  aporteMensualNecesario = computed(() => {
+    if (this.plazoMeses() <= 0 || this.faltante() <= 0) return 0;
+    return Math.ceil(this.faltante() / this.plazoMeses());
+  });
+
+  aporteTotalMensual = computed(() => this.aporteMensualNecesario() + this.aporteExtra());
+
+  mesAlcanzaMeta = computed(() => {
+    const proy = this.proyeccion();
+    if (proy.length === 0) return 0;
+    const meta = this.montoMeta();
+    const punto = proy.find((p) => p.total >= meta);
+    return punto ? punto.mes : 0;
+  });
+
+  porcentajeProgreso = computed(() => {
+    if (this.montoMeta() <= 0) return 0;
+    return Math.min((this.ahorroAcumulado() / this.montoMeta()) * 100, 100);
+  });
+
+  totalFinalProyectado = computed(() => {
+    const proy = this.proyeccion();
+    if (proy.length === 0) return 0;
+    return proy[proy.length - 1].total;
+  });
+
+  interesGanado = computed(() => {
+    const proy = this.proyeccion();
+    if (proy.length === 0) return 0;
+    return proy[proy.length - 1].interes;
+  });
+
+  alcanzaMeta = computed(() => this.totalFinalProyectado() >= this.montoMeta());
+
+  // --- Chart data (ng2-charts) ---
+  chartData = computed(() => {
+    const proy = this.proyeccion();
+    return {
+      labels: proy.map((p) => (p.mes === 0 ? 'Inicio' : `Mes ${p.mes}`)),
+      datasets: [
+        {
+          label: 'Total acumulado',
+          data: proy.map((p) => p.total),
+          borderColor: '#10B981',
+          backgroundColor: 'rgba(16, 185, 129, 0.08)',
+          fill: true,
+          tension: 0.3,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          pointHoverBackgroundColor: '#10B981',
+          borderWidth: 2,
+        },
+        {
+          label: 'Aportado',
+          data: proy.map((p) => p.aportado),
+          borderColor: '#FFD8A9',
+          backgroundColor: 'transparent',
+          borderDash: [5, 5],
+          tension: 0.3,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          pointHoverBackgroundColor: '#FFD8A9',
+          borderWidth: 2,
+          fill: false,
+        },
+      ],
+    };
+  });
+
+  chartOptions = computed<ChartOptions<'line'>>(() => ({
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: {
+      mode: 'index',
+      intersect: false,
+    },
+    plugins: {
+      legend: {
+        labels: {
+          color: 'rgba(255,255,255,0.6)',
+          font: { size: 12 },
+          usePointStyle: true,
+          pointStyle: 'circle',
+          padding: 16,
+        },
+      },
+      tooltip: {
+        backgroundColor: 'rgba(0,0,0,0.85)',
+        titleColor: '#f5f5f5',
+        bodyColor: 'rgba(255,255,255,0.7)',
+        borderColor: 'rgba(255,255,255,0.1)',
+        borderWidth: 1,
+        padding: 12,
+        cornerRadius: 8,
+        callbacks: {
+          label: (ctx: any) => {
+            const value = ctx.parsed?.y ?? 0;
+            return ` ${ctx.dataset.label}: ${formatearMoneda(value)}`;
+          },
+        },
+      },
+      annotation: {
+        annotations: {
+          metaLine: {
+            type: 'line' as const,
+            yMin: this.montoMeta(),
+            yMax: this.montoMeta(),
+            borderColor: '#F43F5E',
+            borderDash: [6, 6],
+            borderWidth: 1.5,
+            label: {
+              display: true,
+              content: 'Meta',
+              position: 'end' as const,
+              color: '#F43F5E',
+              font: { size: 11, weight: 'bold' as const },
+              backgroundColor: 'rgba(244, 63, 94, 0.15)',
+              padding: 4,
+            },
+          },
+        },
+      },
+    },
+    scales: {
+      x: {
+        ticks: {
+          color: 'rgba(255,255,255,0.4)',
+          font: { size: 11 },
+          maxRotation: 0,
+          autoSkip: true,
+          maxTicksLimit: 12,
+        },
+        grid: { color: 'rgba(255,255,255,0.04)' },
+      },
+      y: {
+        ticks: {
+          color: 'rgba(255,255,255,0.4)',
+          font: { size: 11 },
+          callback: (value: any) => formatearMoneda(value),
+        },
+        grid: { color: 'rgba(255,255,255,0.04)' },
+      },
+    },
+  }));
+
+  // --- History ---
+  registros = signal<RegistroGuardado[]>([]);
+
+  constructor() {
+    this.registros.set(this.storage.obtenerRegistros('ahorro-meta'));
+    this.storage.obtenerRegistros$('ahorro-meta').subscribe((r) => this.registros.set(r));
+  }
+
+  // --- Calculate projection ---
+  calcular(): void {
+    if (this.montoMeta() <= 0 || this.plazoMeses() <= 0) return;
+
+    const aporteMensual = this.aporteTotalMensual();
+    const proy = calcularProyeccionAhorro(
+      this.ahorroAcumulado(),
+      aporteMensual,
+      this.tasaRendimiento(),
+      this.plazoMeses(),
+    );
+
+    this.proyeccion.set(proy);
+    this.mostrarResultados.set(true);
+  }
+
+  // --- Save analysis ---
+  guardarAnalisis(): void {
+    const registro: RegistroGuardado = {
+      id: this.editandoId() ?? generarId(),
+      fecha: fechaHoy(),
+      titulo: this.nombreMeta() || 'Meta de ahorro',
+      subtitulo: `${formatearMoneda(this.montoMeta())} en ${this.plazoMeses()} meses`,
+      valorPrincipal: formatearMoneda(this.aporteMensualNecesario()),
+      etiqueta: this.alcanzaMeta() ? 'Alcanzable' : 'Ajustar plan',
+      datos: {
+        nombreMeta: this.nombreMeta(),
+        montoMeta: this.montoMeta(),
+        ahorroAcumulado: this.ahorroAcumulado(),
+        plazoMeses: this.plazoMeses(),
+        tasaRendimiento: this.tasaRendimiento(),
+        aporteExtra: this.aporteExtra(),
+        aporteMensual: this.aporteMensualNecesario(),
+        totalFinalProyectado: this.totalFinalProyectado(),
+        interesGanado: this.interesGanado(),
+      },
+    };
+
+    if (this.editandoId()) {
+      this.storage.actualizar('ahorro-meta', this.editandoId()!, registro);
+      this.editandoId.set(null);
+    } else {
+      this.storage.guardar('ahorro-meta', registro);
+    }
+
+    this.guardado.set(true);
+    setTimeout(() => this.guardado.set(false), 3000);
+  }
+
+  // --- History handlers ---
+  onEditar(registro: RegistroGuardado): void {
+    const d = registro.datos as Record<string, any>;
+    this.nombreMeta.set(d['nombreMeta'] ?? '');
+    this.montoMeta.set(d['montoMeta'] ?? 0);
+    this.ahorroAcumulado.set(d['ahorroAcumulado'] ?? 0);
+    this.plazoMeses.set(d['plazoMeses'] ?? 12);
+    this.tasaRendimiento.set(d['tasaRendimiento'] ?? 0);
+    this.aporteExtra.set(d['aporteExtra'] ?? 0);
+    this.editandoId.set(registro.id);
+    this.calcular();
+  }
+
+  onEliminar(id: string): void {
+    this.storage.eliminar('ahorro-meta', id);
+  }
+
+  onLimpiar(): void {
+    this.storage.limpiar('ahorro-meta');
+  }
+
+  resetFormulario(): void {
+    this.nombreMeta.set('');
+    this.montoMeta.set(0);
+    this.ahorroAcumulado.set(0);
+    this.plazoMeses.set(12);
+    this.tasaRendimiento.set(0);
+    this.aporteExtra.set(0);
+    this.proyeccion.set([]);
+    this.mostrarResultados.set(false);
+    this.editandoId.set(null);
+  }
+
+  // --- Format helpers ---
+  formatCurrency(value: number): string {
+    return formatearMoneda(value);
+  }
+
+  async exportarPdf(datos?: Record<string, unknown>): Promise<void> {
+    const d = datos ?? {
+      nombreMeta: this.nombreMeta(),
+      montoMeta: this.montoMeta(),
+      ahorroAcumulado: this.ahorroAcumulado(),
+      plazoMeses: this.plazoMeses(),
+      tasaRendimiento: this.tasaRendimiento(),
+      aporteExtra: this.aporteExtra(),
+      aporteMensual: this.aporteMensualNecesario(),
+      totalFinalProyectado: this.totalFinalProyectado(),
+      interesGanado: this.interesGanado(),
+    };
+    const sections = serializeAhorroMeta(d);
+    const chartCanvas = this.chartDirective?.chart?.canvas;
+    await this.exportPdf.exportModuleToPdf('ahorro-meta', sections, chartCanvas);
+  }
+}

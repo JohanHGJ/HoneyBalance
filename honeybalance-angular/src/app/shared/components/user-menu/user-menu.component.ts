@@ -168,7 +168,7 @@ export class UserMenuComponent {
 
   onViewProfile(): void {
     this.isOpen.set(false);
-    this.router.navigate(['/dashboard/settings']);
+    this.router.navigate(['/settings']);
   }
 
   onChangePhoto(): void {
