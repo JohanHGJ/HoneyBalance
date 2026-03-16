@@ -83,7 +83,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   // Estado del avatar
   avatarHovered = signal<boolean>(false);
   userAvatar = signal<string | null>(null);
-  userEmail = signal<string>('usuario@ejemplo.com');
+  userEmail = signal<string>('');
 
   // Toast de notificaciones (interno del componente)
   showToast = signal<boolean>(false);
@@ -98,11 +98,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   // Sidebar items - Menú de navegación lateral (con settings activo)
   sidebarItems: SidebarItem[] = [
-    { id: 'overview',     label: 'Dashboard',     icon: 'layout-dashboard', route: '/dashboard' },
-    { id: 'transactions', label: 'Mis Gastos',    icon: 'receipt',          route: '/dashboard/transacciones' },
-    { id: 'goals',        label: 'Ahorro',        icon: 'target',           route: '/dashboard/ahorro' },
-    { id: 'entornos',     label: 'Entornos',      icon: 'compass',          route: '/dashboard/entornos' },
-    { id: 'settings',     label: 'Configuración', icon: 'settings',         route: '/dashboard/settings' },
+    { id: 'overview', label: 'Dashboard', icon: 'layout-dashboard', route: '/dashboard' },
+    { id: 'transactions', label: 'Mis Gastos', icon: 'receipt', route: '/dashboard/transacciones' },
+    { id: 'goals', label: 'Ahorro', icon: 'target', route: '/dashboard/ahorro' },
+    { id: 'entornos', label: 'Entornos', icon: 'compass', route: '/dashboard/entornos' },
+    { id: 'settings', label: 'Configuración', icon: 'settings', route: '/dashboard/settings' },
   ];
 
   // Secciones del menú de configuración
@@ -208,7 +208,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         nombreCompleto: user.nombreCompleto || '',
         email: user.correo || user.email || '',
       });
-      this.userEmail.set(user.correo || user.email || 'usuario@ejemplo.com');
+      this.userEmail.set(user.correo || user.email || '');
     }
   }
 
