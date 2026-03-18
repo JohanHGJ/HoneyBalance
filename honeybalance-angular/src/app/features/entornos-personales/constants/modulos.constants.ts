@@ -1,4 +1,4 @@
-import { ModuloDef } from '../models/modulo-def.model';
+import { ModuloClave, ModuloDef } from '../models/modulo-def.model';
 
 export const MODULOS: ModuloDef[] = [
   {
@@ -74,3 +74,8 @@ export const MODULOS: ModuloDef[] = [
     orden: 8,
   },
 ];
+
+/** All active module keys — single source of truth for iteration */
+export const ACTIVE_MODULO_CLAVES: ModuloClave[] = MODULOS.filter((m) => m.activo).map(
+  (m) => m.clave,
+);

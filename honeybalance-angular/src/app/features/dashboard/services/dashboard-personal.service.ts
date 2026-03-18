@@ -1,5 +1,12 @@
-import { Injectable, signal, effect } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { TransaccionesService } from '../../transacciones/services/transacciones.service';
+import { TransaccionResponseDto } from '../../../core/models/api-models';
 
+/**
+ * Interfaz legacy que consumen los subcomponentes del dashboard
+ * (grafica-flujo, transacciones-recientes, mi-resumen).
+ * Monto positivo = ingreso, negativo = gasto.
+ */
 export interface Transaccion {
   id: number;
   fecha: string;
@@ -8,45 +15,46 @@ export interface Transaccion {
   categoria: string;
 }
 
-export interface Cuenta {
-  id: number;
-  nombre: string;
-  saldo: number;
-  color: string;
-  tipo: string;
-}
-
-const LS_TX = 'honeybalance_transacciones_personal';
-
 @Injectable({ providedIn: 'root' })
 export class DashboardPersonalService {
-  private readonly cuentas: Cuenta[] = [];
+  private txSvc = inject(TransaccionesService);
 
-  /** Signal reactivo compartido de transacciones — fuente de verdad única */
-  readonly transacciones = signal<Transaccion[]>(this.loadTransacciones());
+  readonly transacciones = signal<Transaccion[]>([]);
+  readonly loading = signal(false);
+  readonly error = signal<string | null>(null);
 
-  constructor() {
-    // Persistir automáticamente en localStorage cuando cambia el signal
-    effect(() => {
-      localStorage.setItem(LS_TX, JSON.stringify(this.transacciones()));
+  /**
+   * Carga transacciones del backend y las mapea al formato legacy.
+   * Debe llamarse desde ngOnInit del componente que lo consume.
+   */
+  cargarTransacciones(): void {
+    this.loading.set(true);
+    this.error.set(null);
+
+    this.txSvc.obtenerMisTransacciones().subscribe({
+      next: (data) => {
+        this.transacciones.set(data.map(this.mapToLegacy));
+        this.loading.set(false);
+      },
+      error: (err) => {
+        console.error('Error cargando transacciones para dashboard:', err);
+        this.error.set('No se pudieron cargar las transacciones');
+        this.loading.set(false);
+      },
     });
   }
 
-  private loadTransacciones(): Transaccion[] {
-    try {
-      const raw = localStorage.getItem(LS_TX);
-      if (raw) return JSON.parse(raw) as Transaccion[];
-    } catch {
-      /* datos corruptos — iniciar vacío */
-    }
-    return [];
-  }
-
-  getCuentas(): Cuenta[] {
-    return this.cuentas;
-  }
-
   calcularPatrimonioNeto(): number {
-    return this.cuentas.reduce((sum, c) => sum + c.saldo, 0);
+    return this.transacciones().reduce((sum, t) => sum + t.monto, 0);
+  }
+
+  private mapToLegacy(dto: TransaccionResponseDto): Transaccion {
+    return {
+      id: dto.transaccionId,
+      fecha: dto.fecha,
+      descripcion: dto.nombre,
+      monto: dto.tipo === 'ingreso' ? dto.monto : -dto.monto,
+      categoria: dto.categoria ?? 'Sin categoría',
+    };
   }
 }

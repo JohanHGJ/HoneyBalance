@@ -95,6 +95,12 @@ export class AuthService {
           this.userStorage.migrateFromLegacyKeys();
         }
 
+        // Migrar transacciones de localStorage al backend (one-time)
+        this.migrateLocalTransactions();
+
+        // Migrar entornos personales de localStorage al backend (one-time)
+        this.migrateLocalEntornos();
+
         // Notificar a los servicios para recargar datos del usuario actual
         this.notifyServicesToReload();
 
@@ -164,6 +170,149 @@ export class AuthService {
     } catch (error) {
       console.error('[AuthService] Error limpiando servicios:', error);
     }
+  }
+
+  /**
+   * Migra transacciones de localStorage al backend (one-time).
+   * Lee la clave legacy, envía cada transacción al backend y limpia localStorage.
+   */
+  private migrateLocalTransactions(): void {
+    const LS_KEY = 'honeybalance_transacciones_personal';
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return;
+
+      const localTxs = JSON.parse(raw) as Array<{
+        id?: number;
+        fecha: string;
+        descripcion?: string;
+        monto: number;
+        categoria?: string;
+      }>;
+
+      if (!Array.isArray(localTxs) || localTxs.length === 0) {
+        localStorage.removeItem(LS_KEY);
+        return;
+      }
+
+      import('../../features/transacciones/services/transacciones.service').then((m) => {
+        const txSvc = this.injector.get(m.TransaccionesService);
+        let completed = 0;
+        const total = localTxs.length;
+
+        for (const tx of localTxs) {
+          const tipo = tx.monto >= 0 ? 'ingreso' : 'gasto';
+          const dto = {
+            nombre: tx.descripcion || 'Sin descripción',
+            monto: Math.abs(tx.monto),
+            tipo: tipo as 'ingreso' | 'gasto',
+            fecha: tx.fecha,
+            categoria: tx.categoria,
+            usuarioId: this.getCurrentUserId()!,
+          };
+
+          txSvc.crear(dto).subscribe({
+            next: () => {
+              completed++;
+              if (completed === total) {
+                localStorage.removeItem(LS_KEY);
+                this.toast.success(
+                  `${total} transacciones migradas al servidor`,
+                  'Datos sincronizados',
+                );
+              }
+            },
+            error: (err) => {
+              console.error('[AuthService] Error migrando transacción:', err);
+            },
+          });
+        }
+      });
+    } catch {
+      console.error('[AuthService] Error leyendo transacciones locales para migración');
+    }
+  }
+
+  /**
+   * Migra entornos personales de localStorage al backend (one-time).
+   * Lee las claves de cada módulo, envía al backend y deja localStorage como cache.
+   */
+  private migrateLocalEntornos(): void {
+    const userId = this.getCurrentUserId();
+    if (!userId) return;
+
+    import('../../features/entornos-personales/constants/modulos.constants').then(
+      ({ ACTIVE_MODULO_CLAVES }) => {
+        const modulesWithData: {
+          clave: string;
+          registros: Array<{
+            titulo?: string;
+            subtitulo?: string;
+            valorPrincipal?: string;
+            etiqueta?: string;
+            datos?: Record<string, unknown>;
+          }>;
+        }[] = [];
+
+        for (const clave of ACTIVE_MODULO_CLAVES) {
+          const raw = this.userStorage.getItem<any[]>(`entorno_${clave}`);
+          if (raw && Array.isArray(raw) && raw.length > 0) {
+            modulesWithData.push({ clave, registros: raw });
+          }
+        }
+
+        if (modulesWithData.length === 0) return;
+
+        import('../../features/entornos-personales/services/entornos-api.service').then((m) => {
+          const entornosApi = this.injector.get(m.EntornosApiService);
+
+          // First check if user already has data on the backend
+          entornosApi.obtenerTodos().subscribe({
+            next: (existing) => {
+              // If user already has backend data, skip migration (already migrated)
+              if (existing.length > 0) return;
+
+              let totalMigrated = 0;
+              const totalToMigrate = modulesWithData.reduce(
+                (sum, mod) => sum + mod.registros.length,
+                0,
+              );
+
+              for (const { clave, registros } of modulesWithData) {
+                for (const registro of registros) {
+                  const dto = {
+                    moduloClave: clave,
+                    titulo: registro.titulo || 'Sin título',
+                    subtitulo: registro.subtitulo,
+                    valorPrincipal: registro.valorPrincipal,
+                    etiqueta: registro.etiqueta,
+                    datosJson: JSON.stringify(registro.datos || {}),
+                  };
+
+                  entornosApi.crear(dto).subscribe({
+                    next: () => {
+                      totalMigrated++;
+                      if (totalMigrated === totalToMigrate) {
+                        this.toast.success(
+                          `${totalMigrated} registros de entornos migrados al servidor`,
+                          'Entornos sincronizados',
+                        );
+                      }
+                    },
+                    error: (err) => {
+                      console.error(`[AuthService] Error migrando entorno ${clave}:`, err);
+                    },
+                  });
+                }
+              }
+            },
+            error: (err) => {
+              console.error('[AuthService] Error verificando entornos existentes:', err);
+            },
+          });
+        });
+      },
+    );
   }
 
   /**

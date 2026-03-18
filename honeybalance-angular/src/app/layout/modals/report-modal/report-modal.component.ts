@@ -6,8 +6,7 @@ import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { TextFieldModule } from '@angular/cdk/text-field';
 import { MatSelectModule } from '@angular/material/select';
 import { ToastService } from '../../../core/services/toast.service';
-import { ReportesService } from '../../../core/services/reportes.service';
-import { Reporte } from '../../../core/models/api-models';
+import { MensajesContactoService } from '../../../core/services/mensajes-contacto.service';
 import { finalize } from 'rxjs/operators';
 
 @Component({
@@ -139,7 +138,7 @@ export class ReportModalComponent {
   private fb = inject(FormBuilder);
   private dialogRef = inject(MatDialogRef<ReportModalComponent>);
   private toastService = inject(ToastService);
-  private reportesService = inject(ReportesService);
+  private mensajesService = inject(MensajesContactoService);
 
   reportForm = this.fb.group({
     name: ['', Validators.required],
@@ -183,23 +182,21 @@ export class ReportModalComponent {
 
     const formValue = this.reportForm.value;
 
-    const payload: Reporte = {
+    const payload = {
       nombre: formValue.name ?? '',
-      tipoReporte: formValue.type ?? 'otro',
-      descripcion: formValue.description ?? '',
-      fechaReporte: new Date().toISOString(),
-      estado: 'Pendiente',
+      email: 'reporte@honeybalance.app',
+      mensaje: `[${(formValue.type ?? 'otro').toUpperCase()}] ${formValue.description ?? ''}`,
     };
 
     console.log('Enviando reporte a la API:', payload);
 
-    this.reportesService
+    this.mensajesService
       .crear(payload)
       .pipe(
         finalize(() => {
           this.loading = false;
           console.log('Finalizó el proceso de envío');
-        })
+        }),
       )
       .subscribe({
         next: (response) => {

@@ -1,48 +1,9 @@
-export interface Usuario {
-  usuarioId?: number;
-  nombreCompleto: string;
-  email: string;
-  passwordHash?: string;
-  fechaRegistro?: string; // ISO string
-  sesiones?: Sesion[]; // Incluir sesiones del usuario
-}
-
-export interface Reporte {
-  reporteId?: number;
-  nombre: string;
-  tipoReporte: string;
-  descripcion?: string;
-  fechaReporte?: string;
-  estado?: string;
-  usuarioId?: number;
-}
-
-export interface Sesion {
-  sesionId?: number;
-  usuarioId: number;
-  tokenSesion: string;
-  fechaExpiracion: string; // ISO string
-}
-
 export interface MensajeContacto {
   contactoId?: number;
   nombre: string;
   email: string;
   mensaje: string;
   fechaEnvio?: string;
-}
-
-// Estadísticas mensuales (según API /api/estadisticasMensuales)
-export interface EstadisticaMensual {
-  estadisticaId?: number;
-  usuarioId: number;
-  anio: number;
-  mes: number; // 1-12
-  totalIngresos?: number;
-  totalGastos?: number;
-  categoriaMayorGastoId?: number;
-  montoMayorGasto?: number;
-  fechaCalculo?: string;
 }
 
 // ============================================
@@ -139,4 +100,49 @@ export interface TransaccionResponseDto {
   fecha: string; // Formato YYYY-MM-DD
   categoria?: string;
   fechaCreacion: string; // ISO DateTime
+}
+
+// ============================================
+// ENTORNOS PERSONALES (API /api/EntornosPersonales)
+// ============================================
+
+/**
+ * DTO para crear un entorno personal
+ * POST /api/EntornosPersonales
+ */
+export interface EntornoPersonalCreateDto {
+  moduloClave: string;
+  titulo: string;
+  subtitulo?: string;
+  valorPrincipal?: string;
+  etiqueta?: string;
+  datosJson: string;
+}
+
+/**
+ * DTO para actualizar un entorno personal
+ * PUT /api/EntornosPersonales/{id}
+ */
+export interface EntornoPersonalUpdateDto {
+  titulo?: string;
+  subtitulo?: string;
+  valorPrincipal?: string;
+  etiqueta?: string;
+  datosJson?: string;
+}
+
+/**
+ * DTO de respuesta del backend para entornos personales
+ */
+export interface EntornoPersonalResponseDto {
+  entornoId: number;
+  usuarioId: number;
+  moduloClave: string;
+  titulo: string;
+  subtitulo?: string;
+  valorPrincipal?: string;
+  etiqueta?: string;
+  datosJson: string;
+  fechaCreacion: string;
+  fechaActualizacion: string;
 }

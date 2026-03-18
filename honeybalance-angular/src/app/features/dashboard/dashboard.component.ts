@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
-import { User } from '../../core/services/api.service';
+import { User } from '../../core/models/auth.models';
 import {
   DashboardSidebarComponent,
   SidebarItem,
@@ -24,9 +24,7 @@ const contentFade = trigger('contentFade', [
     style({ opacity: 0, transform: 'translateY(10px)' }),
     animate('350ms ease-out', style({ opacity: 1, transform: 'translateY(0)' })),
   ]),
-  transition(':leave', [
-    animate('1ms', style({ opacity: 1 })),
-  ]),
+  transition(':leave', [animate('1ms', style({ opacity: 1 }))]),
   transition('* => *', [
     style({ opacity: 0, transform: 'translateY(8px)' }),
     animate('300ms ease-out', style({ opacity: 1, transform: 'translateY(0)' })),
@@ -51,24 +49,24 @@ const contentFade = trigger('contentFade', [
   animations: [fadeInUp, contentFade],
 })
 export class DashboardComponent implements OnInit {
-  private authService  = inject(AuthService);
-  private router       = inject(Router);
+  private authService = inject(AuthService);
+  private router = inject(Router);
   private configService = inject(ConfiguracionesUsuarioService);
-  private toast        = inject(ToastService);
-  private layoutState  = inject(LayoutStateService);
-  private tourService  = inject(TourService);
+  private toast = inject(ToastService);
+  private layoutState = inject(LayoutStateService);
+  private tourService = inject(TourService);
 
-  user             = signal<User | null>(null);
+  user = signal<User | null>(null);
   sidebarCollapsed = this.layoutState.sidebarCollapsed;
-  userAvatar       = signal<string | null>(null);
-  fabMenuOpen      = signal<boolean>(false);
+  userAvatar = signal<string | null>(null);
+  fabMenuOpen = signal<boolean>(false);
 
   sidebarItems: SidebarItem[] = [
-    { id: 'overview',     label: 'Dashboard',     icon: 'layout-dashboard', route: '/dashboard' },
-    { id: 'transactions', label: 'Mis Gastos',    icon: 'receipt',          route: '/dashboard/transacciones' },
-    { id: 'goals',        label: 'Ahorro',        icon: 'target',           route: '/dashboard/ahorro' },
-    { id: 'entornos',     label: 'Entornos',      icon: 'compass',          route: '/dashboard/entornos' },
-    { id: 'settings',     label: 'Configuración', icon: 'settings',         route: '/dashboard/settings' },
+    { id: 'overview', label: 'Dashboard', icon: 'layout-dashboard', route: '/dashboard' },
+    { id: 'transactions', label: 'Mis Gastos', icon: 'receipt', route: '/dashboard/transacciones' },
+    { id: 'goals', label: 'Ahorro', icon: 'target', route: '/dashboard/ahorro' },
+    { id: 'entornos', label: 'Entornos', icon: 'compass', route: '/dashboard/entornos' },
+    { id: 'settings', label: 'Configuración', icon: 'settings', route: '/dashboard/settings' },
   ];
 
   ngOnInit(): void {
@@ -77,7 +75,7 @@ export class DashboardComponent implements OnInit {
         this.user.set(user);
         if (!user) this.router.navigate(['/']);
       },
-      error: () => this.router.navigate(['/'])
+      error: () => this.router.navigate(['/']),
     });
 
     const savedAvatar = this.configService.obtenerAvatar();
@@ -87,7 +85,9 @@ export class DashboardComponent implements OnInit {
     this.tourService.checkFirstVisit();
   }
 
-  onSidebarToggle(collapsed: boolean): void { this.layoutState.toggle(collapsed); }
+  onSidebarToggle(collapsed: boolean): void {
+    this.layoutState.toggle(collapsed);
+  }
 
   onLogout(): void {
     this.authService.logout();
@@ -111,13 +111,21 @@ export class DashboardComponent implements OnInit {
   onThemeClick(): void {}
   onLanguageClick(): void {}
   onNotificationsClick(): void {}
-  onUserClick(): void { this.router.navigate(['/dashboard/settings']); }
-  toggleFabMenu(): void { this.fabMenuOpen.set(!this.fabMenuOpen()); }
+  onUserClick(): void {
+    this.router.navigate(['/dashboard/settings']);
+  }
+  toggleFabMenu(): void {
+    this.fabMenuOpen.set(!this.fabMenuOpen());
+  }
 
   onFabNavigate(id: string): void {
     switch (id) {
-      case 'transaction': this.router.navigate(['/dashboard/transacciones']); break;
-      case 'report':      this.toast.info('Función de reportes próximamente'); break;
+      case 'transaction':
+        this.router.navigate(['/dashboard/transacciones']);
+        break;
+      case 'report':
+        this.toast.info('Función de reportes próximamente');
+        break;
     }
   }
 }

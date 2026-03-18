@@ -1,11 +1,16 @@
-import { Component, OnInit, AfterViewInit, OnDestroy, inject, signal, computed } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  AfterViewInit,
+  OnDestroy,
+  inject,
+  signal,
+  computed,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
-import {
-  DashboardPersonalService,
-  Transaccion,
-} from '../../services/dashboard-personal.service';
+import { DashboardPersonalService, Transaccion } from '../../services/dashboard-personal.service';
 import { MetasService } from '../../../metas/services/metas.service';
 import { Meta } from '../../../metas/models/meta.model';
 import { KpiCardComponent } from './kpi-card/kpi-card.component';
@@ -42,71 +47,73 @@ export interface KpiCardData {
   styleUrl: './mi-resumen.component.scss',
 })
 export class MiResumenComponent implements OnInit, AfterViewInit, OnDestroy {
-  private svc      = inject(DashboardPersonalService);
-  metasSvc         = inject(MetasService);
+  private svc = inject(DashboardPersonalService);
+  metasSvc = inject(MetasService);
 
-  loading        = signal(true);
+  loading = signal(true);
   barrasAnimadas = signal(false);
 
   /** Computed reactivos — se actualizan automáticamente cuando cambia transacciones en Mis Gastos */
   kpiCards = computed<KpiCardData[]>(() => {
-    const txs        = this.svc.transacciones();
-    const ingresosTxs = txs.filter(t => t.monto > 0);
-    const gastosTxs   = txs.filter(t => t.monto < 0);
-    const ingreso     = ingresosTxs.reduce((s, t) => s + t.monto, 0);
-    const gasto       = gastosTxs.reduce((s, t) => s + Math.abs(t.monto), 0);
-    const ahorro      = ingreso - gasto;
-    const tasa        = ingreso > 0 ? ((ahorro / ingreso) * 100).toFixed(1) : '0.0';
-    const patrimonio  = this.svc.calcularPatrimonioNeto();
+    const txs = this.svc.transacciones();
+    const ingresosTxs = txs.filter((t) => t.monto > 0);
+    const gastosTxs = txs.filter((t) => t.monto < 0);
+    const ingreso = ingresosTxs.reduce((s, t) => s + t.monto, 0);
+    const gasto = gastosTxs.reduce((s, t) => s + Math.abs(t.monto), 0);
+    const ahorro = ingreso - gasto;
+    const tasa = ingreso > 0 ? ((ahorro / ingreso) * 100).toFixed(1) : '0.0';
+    const patrimonio = this.svc.calcularPatrimonioNeto();
 
     return [
       {
-        label:        'Patrimonio Neto',
-        value:        this.fmt(patrimonio),
-        iconName:     'wallet',
-        changeText:   'vs mes anterior',
-        positive:     true,
-        accentColor:  '#FFD8A9',
-        dimColor:     'rgba(255,216,169,0.15)',
-        showTooltip:  true,
+        label: 'Patrimonio Neto',
+        value: this.fmt(patrimonio),
+        iconName: 'wallet',
+        changeText: 'vs mes anterior',
+        positive: true,
+        accentColor: '#FFD8A9',
+        dimColor: 'rgba(255,216,169,0.15)',
+        showTooltip: true,
         tooltipTitle: 'Patrimonio Neto',
-        tooltipText:  'Es todo lo que tienes (cuentas, ahorros, inversiones) menos todo lo que debes (deudas, préstamos). Si el número es positivo, vas bien.',
+        tooltipText:
+          'Es todo lo que tienes (cuentas, ahorros, inversiones) menos todo lo que debes (deudas, préstamos). Si el número es positivo, vas bien.',
       },
       {
-        label:        'Ingresos del mes',
-        value:        this.fmt(ingreso),
-        iconName:     'trending-up',
-        changeText:   `${ingresosTxs.length} ingresos registrados`,
-        positive:     true,
-        accentColor:  '#10B981',
-        dimColor:     'rgba(16,185,129,0.15)',
-        showTooltip:  false,
+        label: 'Ingresos del mes',
+        value: this.fmt(ingreso),
+        iconName: 'trending-up',
+        changeText: `${ingresosTxs.length} ingresos registrados`,
+        positive: true,
+        accentColor: '#10B981',
+        dimColor: 'rgba(16,185,129,0.15)',
+        showTooltip: false,
         tooltipTitle: '',
-        tooltipText:  '',
+        tooltipText: '',
       },
       {
-        label:        'Gastos del mes',
-        value:        this.fmt(gasto),
-        iconName:     'trending-down',
-        changeText:   `${gastosTxs.length} gastos registrados`,
-        positive:     false,
-        accentColor:  '#F43F5E',
-        dimColor:     'rgba(244,63,94,0.15)',
-        showTooltip:  false,
+        label: 'Gastos del mes',
+        value: this.fmt(gasto),
+        iconName: 'trending-down',
+        changeText: `${gastosTxs.length} gastos registrados`,
+        positive: false,
+        accentColor: '#F43F5E',
+        dimColor: 'rgba(244,63,94,0.15)',
+        showTooltip: false,
         tooltipTitle: '',
-        tooltipText:  '',
+        tooltipText: '',
       },
       {
-        label:        'Ahorro del mes',
-        value:        this.fmt(Math.abs(ahorro)),
-        iconName:     'piggy-bank',
-        changeText:   `Tasa: ${tasa}% de ingresos`,
-        positive:     ahorro >= 0,
-        accentColor:  ahorro >= 0 ? '#10B981' : '#F43F5E',
-        dimColor:     ahorro >= 0 ? 'rgba(16,185,129,0.15)' : 'rgba(244,63,94,0.15)',
-        showTooltip:  true,
+        label: 'Ahorro del mes',
+        value: this.fmt(Math.abs(ahorro)),
+        iconName: 'piggy-bank',
+        changeText: `Tasa: ${tasa}% de ingresos`,
+        positive: ahorro >= 0,
+        accentColor: ahorro >= 0 ? '#10B981' : '#F43F5E',
+        dimColor: ahorro >= 0 ? 'rgba(16,185,129,0.15)' : 'rgba(244,63,94,0.15)',
+        showTooltip: true,
         tooltipTitle: 'Tasa de ahorro',
-        tooltipText:  'Qué porcentaje de tus ingresos estás guardando. Lo ideal es ahorrar al menos el 20% de lo que ganas cada mes.',
+        tooltipText:
+          'Qué porcentaje de tus ingresos estás guardando. Lo ideal es ahorrar al menos el 20% de lo que ganas cada mes.',
       },
     ];
   });
@@ -115,21 +122,39 @@ export class MiResumenComponent implements OnInit, AfterViewInit, OnDestroy {
 
   transaccionesRecientes = computed<Transaccion[]>(() =>
     [...this.svc.transacciones()]
-      .sort((a, b) => this.parseLocalDate(b.fecha).getTime() - this.parseLocalDate(a.fecha).getTime())
-      .slice(0, 6)
+      .sort(
+        (a, b) => this.parseLocalDate(b.fecha).getTime() - this.parseLocalDate(a.fecha).getTime(),
+      )
+      .slice(0, 6),
   );
 
   ngOnInit(): void {
+    this.svc.cargarTransacciones();
+
+    // Esperar a que el servicio termine de cargar para quitar skeleton
+    const checkLoaded = setInterval(() => {
+      if (!this.svc.loading()) {
+        clearInterval(checkLoaded);
+        this.loading.set(false);
+        setTimeout(() => this.barrasAnimadas.set(true), 60);
+      }
+    }, 100);
+
+    // Fallback: quitar skeleton después de 5s máximo
     setTimeout(() => {
+      clearInterval(checkLoaded);
       this.loading.set(false);
-      // Pequeño delay para que Angular procese el DOM antes de animar las barras
       setTimeout(() => this.barrasAnimadas.set(true), 60);
-    }, 900);
+    }, 5000);
   }
 
-  ngAfterViewInit(): void { /* barras se activan desde ngOnInit */ }
+  ngAfterViewInit(): void {
+    /* barras se activan desde ngOnInit */
+  }
 
-  ngOnDestroy(): void { /* cleanup placeholder */ }
+  ngOnDestroy(): void {
+    /* cleanup placeholder */
+  }
 
   private parseLocalDate(fecha: string): Date {
     const [y, m, d] = fecha.split('-').map(Number);
@@ -144,19 +169,26 @@ export class MiResumenComponent implements OnInit, AfterViewInit, OnDestroy {
     }).format(n);
   }
 
-  fmtMeta(n: number): string { return this.fmt(n); }
+  fmtMeta(n: number): string {
+    return this.fmt(n);
+  }
 
   pct(meta: Meta): number {
     if (!meta.montoObjetivo || meta.montoObjetivo === 0) return 0;
     return Math.min(Math.round((meta.montoActual / meta.montoObjetivo) * 100), 100);
   }
 
-  getDelay(i: number): string { return `${i * 80}ms`; }
+  getDelay(i: number): string {
+    return `${i * 80}ms`;
+  }
 
   formatFecha(fecha?: string): string {
     if (!fecha) return '';
     const [y, m] = fecha.split('T')[0].split('-').map(Number);
-    const str = new Date(y, m - 1, 1).toLocaleDateString('es-MX', { month: 'short', year: 'numeric' });
+    const str = new Date(y, m - 1, 1).toLocaleDateString('es-MX', {
+      month: 'short',
+      year: 'numeric',
+    });
     return str.charAt(0).toUpperCase() + str.slice(1).replace(/\.$/, '');
   }
 }

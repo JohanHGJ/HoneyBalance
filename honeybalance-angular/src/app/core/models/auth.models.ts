@@ -1,5 +1,12 @@
 // Modelos específicos para autenticación JWT
 
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  nombreCompleto?: string;
+}
+
 export interface LoginRequest {
   email: string;
   password: string;

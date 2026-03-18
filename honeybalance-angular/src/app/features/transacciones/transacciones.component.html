@@ -1,6 +1,5 @@
 <!-- Mis Gastos — Layout principal -->
 <div class="mg-layout">
-
   <!-- Sidebar -->
   <app-dashboard-sidebar
     [collapsed]="sidebarCollapsed()"
@@ -11,7 +10,6 @@
 
   <!-- Main area -->
   <div class="mg-main" [class.sidebar-collapsed]="sidebarCollapsed()">
-
     <!-- Top header -->
     <app-dashboard-header
       [userName]="user()?.nombreCompleto || user()?.name || 'Usuario HoneyBalance'"
@@ -25,7 +23,6 @@
     ></app-dashboard-header>
 
     <div class="mg-content">
-
       <!-- ─── A. HEADER DE PÁGINA ─── -->
       <div class="mg-page-header" @fadeInUp>
         <div>
@@ -40,26 +37,29 @@
 
       <!-- ─── B. TARJETAS DE RESUMEN ─── -->
       <div class="mg-cards-grid">
-
         <!-- Gastos -->
         <div class="mg-summary-card">
-          <div class="msc-icon" style="background: rgba(244,63,94,0.15); color: #F43F5E">
+          <div class="msc-icon" style="background: rgba(244, 63, 94, 0.15); color: #f43f5e">
             <lucide-icon name="trending-down" [size]="16"></lucide-icon>
           </div>
           <div>
             <span class="msc-label">Total gastos</span>
-            <span class="msc-value" style="color: #F43F5E">{{ formatCurrency(totalGastos()) }}</span>
+            <span class="msc-value" style="color: #f43f5e">{{
+              formatCurrency(totalGastos())
+            }}</span>
           </div>
         </div>
 
         <!-- Ingresos -->
         <div class="mg-summary-card">
-          <div class="msc-icon" style="background: rgba(16,185,129,0.15); color: #10B981">
+          <div class="msc-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981">
             <lucide-icon name="trending-up" [size]="16"></lucide-icon>
           </div>
           <div>
             <span class="msc-label">Total ingresos</span>
-            <span class="msc-value" style="color: #10B981">{{ formatCurrency(totalIngresos()) }}</span>
+            <span class="msc-value" style="color: #10b981">{{
+              formatCurrency(totalIngresos())
+            }}</span>
           </div>
         </div>
 
@@ -67,7 +67,9 @@
         <div class="mg-summary-card">
           <div
             class="msc-icon"
-            [style.background]="diferencia() >= 0 ? 'rgba(16,185,129,0.15)' : 'rgba(244,63,94,0.15)'"
+            [style.background]="
+              diferencia() >= 0 ? 'rgba(16,185,129,0.15)' : 'rgba(244,63,94,0.15)'
+            "
             [style.color]="diferencia() >= 0 ? '#10B981' : '#F43F5E'"
           >
             <lucide-icon name="arrow-left-right" [size]="16"></lucide-icon>
@@ -82,20 +84,18 @@
 
         <!-- Movimientos -->
         <div class="mg-summary-card">
-          <div class="msc-icon" style="background: rgba(255,216,169,0.15); color: #FFD8A9">
+          <div class="msc-icon" style="background: rgba(255, 216, 169, 0.15); color: #ffd8a9">
             <lucide-icon name="receipt" [size]="16"></lucide-icon>
           </div>
           <div>
             <span class="msc-label">Movimientos</span>
-            <span class="msc-value" style="color: #FFD8A9">{{ filtered().length }}</span>
+            <span class="msc-value" style="color: #ffd8a9">{{ filtered().length }}</span>
           </div>
         </div>
-
       </div>
 
       <!-- ─── C. BARRA DE FILTROS ─── -->
       <div class="mg-filters">
-
         <!-- Búsqueda -->
         <div class="mg-search-wrap">
           <lucide-icon name="search" [size]="14" class="mg-search-icon"></lucide-icon>
@@ -122,21 +122,15 @@
         </div>
 
         <!-- Selector de categoría -->
-        <select
-          class="mg-select"
-          [ngModel]="catFiltro()"
-          (ngModelChange)="setCatFiltro($event)"
-        >
+        <select class="mg-select" [ngModel]="catFiltro()" (ngModelChange)="setCatFiltro($event)">
           @for (cat of CATEGORIAS_FILTRO; track cat) {
             <option [value]="cat">{{ cat }}</option>
           }
         </select>
-
       </div>
 
       <!-- ─── D. SECTION CARD ─── -->
       <div class="mg-section-card">
-
         <!-- SectionHeader -->
         <div class="mg-section-header">
           <div>
@@ -145,8 +139,16 @@
           </div>
         </div>
 
+        <!-- Loading -->
+        @if (loading()) {
+          <div class="mg-empty">
+            <lucide-icon name="loader-2" [size]="40" class="mg-empty-icon mg-spinner"></lucide-icon>
+            <p class="mg-empty-title">Cargando movimientos...</p>
+          </div>
+        }
+
         <!-- Estado vacío -->
-        @if (filtered().length === 0) {
+        @if (!loading() && filtered().length === 0) {
           <div class="mg-empty">
             <lucide-icon name="receipt" [size]="40" class="mg-empty-icon"></lucide-icon>
             <p class="mg-empty-title">Sin movimientos</p>
@@ -155,44 +157,48 @@
         }
 
         <!-- Lista de movimientos -->
-        @if (filtered().length > 0) {
+        @if (!loading() && filtered().length > 0) {
           <div class="mg-list" [@pageChange]="safePage()">
-            @for (t of paginated(); track t.id; let last = $last) {
+            @for (t of paginated(); track t.transaccionId; let last = $last) {
               <div class="mg-row" [class.mg-row--last]="last">
-
                 <!-- A) Ícono de categoría -->
                 <div
                   class="mg-row-icon"
-                  [style.background]="t.monto < 0 ? 'rgba(244,63,94,0.15)' : 'rgba(16,185,129,0.15)'"
-                  [style.color]="t.monto < 0 ? '#F43F5E' : '#10B981'"
+                  [style.background]="
+                    t.tipo === 'gasto' ? 'rgba(244,63,94,0.15)' : 'rgba(16,185,129,0.15)'
+                  "
+                  [style.color]="t.tipo === 'gasto' ? '#F43F5E' : '#10B981'"
                 >
                   <lucide-icon [name]="getCatIcon(t.categoria)" [size]="16"></lucide-icon>
                 </div>
 
                 <!-- B) Info -->
                 <div class="mg-row-info">
-                  <span class="mg-row-desc">{{ t.descripcion }}</span>
+                  <span class="mg-row-desc">{{ t.nombre }}</span>
                   <div class="mg-row-meta">
                     <span class="mg-row-date">{{ t.fecha }}</span>
                     <span class="mg-row-sep">·</span>
                     <span
                       class="mg-row-badge"
-                      [style.background]="t.monto < 0 ? 'rgba(244,63,94,0.15)' : 'rgba(16,185,129,0.15)'"
-                      [style.color]="t.monto < 0 ? '#F43F5E' : '#10B981'"
-                    >{{ t.categoria }}</span>
+                      [style.background]="
+                        t.tipo === 'gasto' ? 'rgba(244,63,94,0.15)' : 'rgba(16,185,129,0.15)'
+                      "
+                      [style.color]="t.tipo === 'gasto' ? '#F43F5E' : '#10B981'"
+                      >{{ t.categoria }}</span
+                    >
                   </div>
                 </div>
 
                 <!-- C) Monto -->
                 <span
                   class="mg-row-monto"
-                  [style.color]="t.monto < 0 ? '#F43F5E' : '#10B981'"
-                >{{ formatMontoDisplay(t) }}</span>
+                  [style.color]="t.tipo === 'gasto' ? '#F43F5E' : '#10B981'"
+                  >{{ formatMontoDisplay(t) }}</span
+                >
 
                 <!-- D) Acciones -->
                 <div class="mg-row-actions">
-
-                  @if (confirmDeleteId() !== t.id) {
+                  @if (confirmDeleteId() !== t.transaccionId) {
                     <!-- Estado normal: editar + eliminar -->
                     <button
                       class="mg-action-btn mg-action-btn--edit"
@@ -204,7 +210,7 @@
                     <button
                       class="mg-action-btn mg-action-btn--delete"
                       title="Eliminar movimiento"
-                      (click)="startDelete(t.id)"
+                      (click)="startDelete(t.transaccionId)"
                     >
                       <lucide-icon name="trash-2" [size]="13"></lucide-icon>
                     </button>
@@ -212,13 +218,13 @@
                     <!-- Estado confirmación eliminar -->
                     <div class="mg-confirm-delete">
                       <span class="mg-confirm-text">¿Eliminar?</span>
-                      <button class="mg-confirm-yes" (click)="confirmDelete(t.id)">Sí</button>
+                      <button class="mg-confirm-yes" (click)="confirmDelete(t.transaccionId)">
+                        Sí
+                      </button>
                       <button class="mg-confirm-no" (click)="cancelDelete()">No</button>
                     </div>
                   }
-
                 </div>
-
               </div>
             }
           </div>
@@ -229,8 +235,9 @@
           <div class="mg-pagination">
             <span class="pg-info">
               Mostrando
-              <span class="pg-hl">{{ paginationFrom() }}</span>–<span class="pg-hl">{{ paginationTo() }}</span>
-              de <span class="pg-hl">{{ filtered().length }}</span>
+              <span class="pg-hl">{{ paginationFrom() }}</span
+              >–<span class="pg-hl">{{ paginationTo() }}</span> de
+              <span class="pg-hl">{{ filtered().length }}</span>
             </span>
             <div class="pg-controls">
               <!-- Anterior -->
@@ -252,7 +259,9 @@
                     class="pg-btn"
                     [class.pg-btn--active]="p === safePage()"
                     (click)="goToPage(+p)"
-                  >{{ p }}</button>
+                  >
+                    {{ p }}
+                  </button>
                 }
               }
 
@@ -268,25 +277,19 @@
             </div>
           </div>
         }
-
       </div>
       <!-- /section card -->
-
     </div>
     <!-- /content -->
-
   </div>
   <!-- /main -->
-
 </div>
 <!-- /layout -->
-
 
 <!-- ─── MODAL AGREGAR ─── -->
 @if (showAdd()) {
   <div class="mg-modal-overlay" (click)="closeAdd()">
     <div class="mg-modal-panel" (click)="$event.stopPropagation()" @modalAnim>
-
       <!-- Header -->
       <div class="mg-modal-header">
         <h3 class="mg-modal-title">Agregar movimiento</h3>
@@ -295,40 +298,58 @@
 
       <!-- Body -->
       <div class="mg-modal-body">
-
-        <!-- Descripción -->
+        <!-- Nombre -->
         <div class="mg-field">
           <label class="mg-label">Descripción</label>
           <input
             class="mg-input"
             type="text"
             placeholder="Ej: Super Walmart"
-            [(ngModel)]="addFormData.descripcion"
-            name="add-descripcion"
+            [(ngModel)]="addFormData.nombre"
+            name="add-nombre"
           />
-          @if (addErrors['descripcion']) {
+          @if (addErrors['nombre']) {
             <span class="mg-error">
               <lucide-icon name="alert-triangle" [size]="11"></lucide-icon>
-              {{ addErrors['descripcion'] }}
+              {{ addErrors['nombre'] }}
             </span>
           }
         </div>
 
+        <!-- Tipo -->
+        <div class="mg-field">
+          <label class="mg-label">Tipo</label>
+          <div class="mg-type-toggle mg-type-toggle--form">
+            <button
+              class="mtt-btn"
+              [class.mtt-btn--active]="addFormData.tipo === 'gasto'"
+              (click)="addFormData.tipo = 'gasto'"
+              type="button"
+            >
+              Gasto
+            </button>
+            <button
+              class="mtt-btn"
+              [class.mtt-btn--active]="addFormData.tipo === 'ingreso'"
+              (click)="addFormData.tipo = 'ingreso'"
+              type="button"
+            >
+              Ingreso
+            </button>
+          </div>
+        </div>
+
         <!-- Monto -->
         <div class="mg-field">
-          <label class="mg-label">Monto &nbsp;<span class="mg-label-hint">(negativo = gasto, positivo = ingreso)</span></label>
+          <label class="mg-label">Monto</label>
           <input
             class="mg-input"
             type="number"
-            placeholder="Ej: -820 para gasto · 5200 para ingreso"
+            placeholder="Ej: 820"
             [(ngModel)]="addFormData.monto"
             name="add-monto"
+            min="0"
           />
-          @if (addFormData.monto && +addFormData.monto !== 0) {
-            <span class="mg-monto-indicator">
-              {{ +addFormData.monto < 0 ? '🔴 Gasto' : '🟢 Ingreso' }}
-            </span>
-          }
           @if (addErrors['monto']) {
             <span class="mg-error">
               <lucide-icon name="alert-triangle" [size]="11"></lucide-icon>
@@ -340,7 +361,11 @@
         <!-- Categoría -->
         <div class="mg-field">
           <label class="mg-label">Categoría</label>
-          <select class="mg-select mg-select--full" [(ngModel)]="addFormData.categoria" name="add-categoria">
+          <select
+            class="mg-select mg-select--full"
+            [(ngModel)]="addFormData.categoria"
+            name="add-categoria"
+          >
             @for (cat of CATEGORIAS; track cat) {
               <option [value]="cat">{{ cat }}</option>
             }
@@ -356,12 +381,7 @@
         <!-- Fecha -->
         <div class="mg-field">
           <label class="mg-label">Fecha</label>
-          <input
-            class="mg-input"
-            type="date"
-            [(ngModel)]="addFormData.fecha"
-            name="add-fecha"
-          />
+          <input class="mg-input" type="date" [(ngModel)]="addFormData.fecha" name="add-fecha" />
           @if (addErrors['fecha']) {
             <span class="mg-error">
               <lucide-icon name="alert-triangle" [size]="11"></lucide-icon>
@@ -373,20 +393,23 @@
         <!-- Botones -->
         <div class="mg-modal-actions">
           <button class="mg-modal-btn mg-modal-btn--cancel" (click)="closeAdd()">Cancelar</button>
-          <button class="mg-modal-btn mg-modal-btn--save" (click)="handleAdd()">Guardar</button>
+          <button
+            class="mg-modal-btn mg-modal-btn--save"
+            (click)="handleAdd()"
+            [disabled]="saving()"
+          >
+            {{ saving() ? 'Guardando...' : 'Guardar' }}
+          </button>
         </div>
-
       </div>
     </div>
   </div>
 }
 
-
 <!-- ─── MODAL EDITAR ─── -->
 @if (editItem()) {
   <div class="mg-modal-overlay" (click)="closeEdit()">
     <div class="mg-modal-panel" (click)="$event.stopPropagation()" @modalAnim>
-
       <!-- Header -->
       <div class="mg-modal-header">
         <h3 class="mg-modal-title">Editar movimiento</h3>
@@ -395,40 +418,58 @@
 
       <!-- Body -->
       <div class="mg-modal-body">
-
-        <!-- Descripción -->
+        <!-- Nombre -->
         <div class="mg-field">
           <label class="mg-label">Descripción</label>
           <input
             class="mg-input"
             type="text"
             placeholder="Ej: Super Walmart"
-            [(ngModel)]="editFormData.descripcion"
-            name="edit-descripcion"
+            [(ngModel)]="editFormData.nombre"
+            name="edit-nombre"
           />
-          @if (editErrors['descripcion']) {
+          @if (editErrors['nombre']) {
             <span class="mg-error">
               <lucide-icon name="alert-triangle" [size]="11"></lucide-icon>
-              {{ editErrors['descripcion'] }}
+              {{ editErrors['nombre'] }}
             </span>
           }
         </div>
 
+        <!-- Tipo -->
+        <div class="mg-field">
+          <label class="mg-label">Tipo</label>
+          <div class="mg-type-toggle mg-type-toggle--form">
+            <button
+              class="mtt-btn"
+              [class.mtt-btn--active]="editFormData.tipo === 'gasto'"
+              (click)="editFormData.tipo = 'gasto'"
+              type="button"
+            >
+              Gasto
+            </button>
+            <button
+              class="mtt-btn"
+              [class.mtt-btn--active]="editFormData.tipo === 'ingreso'"
+              (click)="editFormData.tipo = 'ingreso'"
+              type="button"
+            >
+              Ingreso
+            </button>
+          </div>
+        </div>
+
         <!-- Monto -->
         <div class="mg-field">
-          <label class="mg-label">Monto &nbsp;<span class="mg-label-hint">(negativo = gasto, positivo = ingreso)</span></label>
+          <label class="mg-label">Monto</label>
           <input
             class="mg-input"
             type="number"
-            placeholder="Ej: -820 para gasto · 5200 para ingreso"
+            placeholder="Ej: 820"
             [(ngModel)]="editFormData.monto"
             name="edit-monto"
+            min="0"
           />
-          @if (editFormData.monto && +editFormData.monto !== 0) {
-            <span class="mg-monto-indicator">
-              {{ +editFormData.monto < 0 ? '🔴 Gasto' : '🟢 Ingreso' }}
-            </span>
-          }
           @if (editErrors['monto']) {
             <span class="mg-error">
               <lucide-icon name="alert-triangle" [size]="11"></lucide-icon>
@@ -440,7 +481,11 @@
         <!-- Categoría -->
         <div class="mg-field">
           <label class="mg-label">Categoría</label>
-          <select class="mg-select mg-select--full" [(ngModel)]="editFormData.categoria" name="edit-categoria">
+          <select
+            class="mg-select mg-select--full"
+            [(ngModel)]="editFormData.categoria"
+            name="edit-categoria"
+          >
             @for (cat of CATEGORIAS; track cat) {
               <option [value]="cat">{{ cat }}</option>
             }
@@ -456,12 +501,7 @@
         <!-- Fecha -->
         <div class="mg-field">
           <label class="mg-label">Fecha</label>
-          <input
-            class="mg-input"
-            type="date"
-            [(ngModel)]="editFormData.fecha"
-            name="edit-fecha"
-          />
+          <input class="mg-input" type="date" [(ngModel)]="editFormData.fecha" name="edit-fecha" />
           @if (editErrors['fecha']) {
             <span class="mg-error">
               <lucide-icon name="alert-triangle" [size]="11"></lucide-icon>
@@ -473,9 +513,14 @@
         <!-- Botones -->
         <div class="mg-modal-actions">
           <button class="mg-modal-btn mg-modal-btn--cancel" (click)="closeEdit()">Cancelar</button>
-          <button class="mg-modal-btn mg-modal-btn--save" (click)="handleEdit()">Guardar cambios</button>
+          <button
+            class="mg-modal-btn mg-modal-btn--save"
+            (click)="handleEdit()"
+            [disabled]="saving()"
+          >
+            {{ saving() ? 'Guardando...' : 'Guardar cambios' }}
+          </button>
         </div>
-
       </div>
     </div>
   </div>
