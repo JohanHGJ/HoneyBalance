@@ -10,17 +10,23 @@ import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { TokenService } from '../services/token.service';
+import { environment } from '../../../environments/environment';
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
-  constructor(private tokenService: TokenService, private router: Router) {}
+  private readonly apiBase = environment.apiBase;
+
+  constructor(
+    private tokenService: TokenService,
+    private router: Router,
+  ) {}
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     // Obtener token
     const token = this.tokenService.getToken();
 
     // Si existe token y la petición es a la API, agregarlo
-    if (token && req.url.includes('localhost:5291')) {
+    if (token && req.url.startsWith(this.apiBase)) {
       req = req.clone({
         setHeaders: {
           Authorization: `Bearer ${token}`,
@@ -40,7 +46,7 @@ export class AuthInterceptor implements HttpInterceptor {
         }
         // Para otros 401 (como reportes sin autenticación), simplemente propagar el error
         return throwError(() => err);
-      })
+      }),
     );
   }
 }
