@@ -17,6 +17,7 @@ import {
 import { LOGO_BASE64 } from '../constants/logo-base64';
 
 type RGB = [number, number, number];
+type PdfExportClave = ModuloClave | 'settings';
 
 const PAGE_WIDTH = 210;
 const PAGE_HEIGHT = 297;
@@ -64,7 +65,7 @@ export class ExportPdfService {
   private cursorY = MARGIN;
   private currentModuleName = '';
 
-  async exportSnapshotToPdf(clave: ModuloClave, sections: PdfSection[]): Promise<void> {
+  async exportSnapshotToPdf(clave: PdfExportClave, sections: PdfSection[]): Promise<void> {
     const { jsPDF } = await import('jspdf');
     const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
@@ -83,7 +84,7 @@ export class ExportPdfService {
   }
 
   async exportModuleToPdf(
-    clave: ModuloClave,
+    clave: PdfExportClave,
     sections: PdfSection[],
     chartEl?: HTMLCanvasElement | SVGElement,
   ): Promise<void> {
@@ -748,7 +749,7 @@ export class ExportPdfService {
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(6);
       doc.setTextColor(...COLORS.textMuted);
-      doc.text('Procesado localmente | Datos privados', MARGIN + logoMiniSize + 30, footerY + 7);
+      doc.text('Procesado de forma segura | Datos privados', MARGIN + logoMiniSize + 30, footerY + 7);
 
       // Page number
       doc.setFont('helvetica', 'bold');

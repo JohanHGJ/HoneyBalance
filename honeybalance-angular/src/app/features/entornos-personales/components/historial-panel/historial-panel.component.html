@@ -135,6 +135,9 @@
               </button>
               <button
                 class="btn-icon btn-delete"
+                type="button"
+                (click)="solicitarEliminar(registro)"
+                title="Eliminar"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -159,9 +162,9 @@
           @if (estaExpandido(registro.id) && tieneDatosVisibles(registro.datos)) {
             <div class="registro-detalles" @collapse>
               <div class="detalles-grid">
-                @for (item of filtrarDatos(registro.datos) | keyvalue; track item.key) {
+                @for (item of obtenerDetalles(registro.datos); track item.key) {
                   <div class="detalle-item">
-                    <span class="detalle-key">{{ item.key }}</span>
+                    <span class="detalle-key">{{ item.label }}</span>
                     <span class="detalle-value">{{ item.value }}</span>
                   </div>
                 }

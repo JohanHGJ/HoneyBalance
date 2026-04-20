@@ -269,36 +269,6 @@
                 </div>
               </div>
 
-              <!-- Formato de fecha -->
-              <div class="preference-card">
-                <div class="preference-info">
-                  <div class="preference-icon">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                      ></path>
-                    </svg>
-                  </div>
-                  <div>
-                    <h3 class="preference-title">Formato de fecha</h3>
-                    <p class="preference-desc">Cómo se mostrarán las fechas</p>
-                  </div>
-                </div>
-                <mat-select
-                  formControlName="formatoFecha"
-                  [panelClass]="'hb-select-panel'"
-                  class="hb-select-trigger"
-                  disableRipple
-                >
-                  <mat-option value="DD/MM/YYYY">DD/MM/YYYY (31/12/2025)</mat-option>
-                  <mat-option value="MM/DD/YYYY">MM/DD/YYYY (12/31/2025)</mat-option>
-                  <mat-option value="YYYY-MM-DD">YYYY-MM-DD (2025-12-31)</mat-option>
-                </mat-select>
-              </div>
-
               <div class="form-actions">
                 <button type="button" class="btn-secondary" (click)="resetPreferencesForm()">
                   Restablecer
@@ -471,7 +441,7 @@
                     d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
                   ></path>
                 </svg>
-                <span>Modo sin conexión - Los datos se guardan localmente</span>
+                <span>Modo sin conexión: sincronización temporalmente pausada</span>
               </div>
             }
 
@@ -489,9 +459,9 @@
                 </div>
                 <div class="privacy-info">
                   <h3>Exportar mis datos</h3>
-                  <p>Descarga una copia de toda tu información</p>
+                  <p>Descarga un PDF con el resumen general de tu información</p>
                 </div>
-                <button class="btn-outline" (click)="exportData()">Exportar</button>
+                <button class="btn-outline" (click)="exportData()">Exportar PDF</button>
               </div>
 
               <div class="privacy-card">

@@ -29,6 +29,8 @@ import {
 import { fadeInUp } from '../../shared/animations';
 import { DashboardHeaderComponent } from '../../shared/components/dashboard-header/dashboard-header';
 import { LayoutStateService } from '../../core/services/layout-state.service';
+import { ExportPdfService } from '../entornos-personales/services/export-pdf.service';
+import { serializeSettingsData } from '../entornos-personales/services/pdf-serializers';
 
 // Interfaces para las secciones de configuración
 interface SettingsSection {
@@ -70,6 +72,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private configService = inject(ConfiguracionesUsuarioService);
   private toast = inject(ToastService);
+  private exportPdf = inject(ExportPdfService);
   private destroy$ = new Subject<void>();
   private layoutState = inject(LayoutStateService);
 
@@ -173,7 +176,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
     moneda: ['COP'],
     idioma: ['es'],
     tema: ['dark'],
-    formatoFecha: ['DD/MM/YYYY'],
   });
 
   // Formulario de Notificaciones
@@ -291,7 +293,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
       moneda: config.monedaPreferida || 'COP',
       idioma: config.idioma || 'es',
       tema: config.tema || 'dark',
-      formatoFecha: config.formatoFecha || 'DD/MM/YYYY',
     });
 
     console.log('[SettingsComponent] ✅ Configuración aplicada desde backend');
@@ -308,7 +309,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
       moneda: configLocal.moneda,
       idioma: configLocal.idioma,
       tema: configLocal.tema,
-      formatoFecha: configLocal.formatoFecha,
     });
 
     // Aplicar perfil
@@ -430,7 +430,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
         moneda: prefsData.moneda || 'COP',
         idioma: prefsData.idioma || 'es',
         tema: prefsData.tema || 'dark',
-        formatoFecha: prefsData.formatoFecha || 'DD/MM/YYYY',
       })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
@@ -453,7 +452,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
       moneda: 'COP',
       idioma: 'es',
       tema: 'dark',
-      formatoFecha: 'DD/MM/YYYY',
     });
     this.preferencesForm.markAsPristine();
   }
@@ -518,8 +516,12 @@ export class SettingsComponent implements OnInit, OnDestroy {
    * Limpia datos locales y cierra sesión
    */
   private limpiarYCerrarSesion(): void {
-    this.configService.limpiarDatosLocales();
-    this.toast.success('Datos eliminados correctamente');
+    const limpio = this.configService.limpiarDatosLocales();
+    if (!limpio) {
+      this.toast.warning('No se pudieron eliminar todos los datos locales, pero la sesión se cerrará.');
+    } else {
+      this.toast.success('Datos eliminados correctamente');
+    }
     this.auth.logout();
     this.router.navigate(['/']);
   }
@@ -527,38 +529,62 @@ export class SettingsComponent implements OnInit, OnDestroy {
   /**
    * Exporta los datos del usuario
    */
-  exportData(): void {
-    const data = {
-      ...this.configService.exportarDatos(),
-      perfil: this.profileForm.value,
-      preferencias: this.preferencesForm.value,
-      notificaciones: this.notificationsForm.value,
-    };
+  async exportData(): Promise<void> {
+    const nowIso = new Date().toISOString();
+    const notificaciones = this.notificationsForm.value;
+    const totalNotificaciones = Object.keys(notificaciones).length;
+    const notificacionesActivas = Object.values(notificaciones).filter(Boolean).length;
+    const config = this.configService.obtenerConfiguracionCombinada();
+    const nombreUsuario =
+      this.profileForm.controls.nombreCompleto.value ||
+      this.user()?.nombreCompleto ||
+      this.user()?.name ||
+      'Usuario HoneyBalance';
+    const correo = this.profileForm.controls.email.value || this.userEmail();
 
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `honeybalance-datos-${new Date().toISOString().split('T')[0]}.json`;
-    a.click();
-    window.URL.revokeObjectURL(url);
+    const sections = serializeSettingsData({
+      nombreUsuario,
+      correo,
+      moneda: config.moneda,
+      idioma: config.idioma,
+      tema: config.tema,
+      backendDisponible: this.backendDisponible(),
+      sincronizado: config.sincronizadoConBackend,
+      notificacionesActivas,
+      totalNotificaciones,
+      tieneAvatar: Boolean(this.userAvatar()),
+      fechaExportacion: nowIso,
+    });
 
-    this.showNotification('Datos exportados correctamente');
+    try {
+      await this.exportPdf.exportSnapshotToPdf('settings', sections);
+      this.showNotification('Datos exportados en PDF correctamente');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Error desconocido';
+      this.toast.error(`No fue posible exportar tus datos: ${message}`);
+    }
   }
 
   /**
    * Limpia solo las configuraciones locales (sin eliminar cuenta)
    */
   clearLocalData(): void {
-    if (
-      confirm(
-        '¿Estás seguro de que deseas limpiar las configuraciones locales? Esto no afecta tus datos en el servidor.',
-      )
-    ) {
-      this.configService.limpiarDatosLocales();
-      this.cargarConfiguracionCompleta(); // Recargar desde backend si está disponible
-      this.showNotification('Configuraciones locales eliminadas');
+    const confirmar = confirm(
+      '¿Seguro que deseas limpiar los datos locales? Esta acción elimina preferencias guardadas en este navegador y no se puede deshacer.',
+    );
+    if (!confirmar) {
+      return;
     }
+
+    const limpio = this.configService.limpiarDatosLocales();
+    if (!limpio) {
+      const error = this.configService.ultimoError() ?? 'No fue posible limpiar los datos locales.';
+      this.toast.error(error, 'Error de validación');
+      return;
+    }
+
+    this.cargarConfiguracionCompleta(); // Recargar desde backend si está disponible
+    this.showNotification('Datos locales eliminados');
   }
 
   /**

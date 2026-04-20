@@ -1,5 +1,5 @@
 import { PdfSection } from '../models/pdf.model';
-import { formatearMoneda, formatearPorcentaje } from '../utils/format.util';
+import { formatearMoneda, formatearNumero, formatearPorcentaje } from '../utils/format.util';
 
 type Datos = Record<string, unknown>;
 
@@ -431,6 +431,84 @@ export function serializeSuscripciones(datos: Datos): PdfSection[] {
   }
 
   return sections;
+}
+
+export interface SettingsPdfData {
+  nombreUsuario: string;
+  correo: string;
+  moneda: string;
+  idioma: string;
+  tema: string;
+  backendDisponible: boolean;
+  sincronizado: boolean;
+  notificacionesActivas: number;
+  totalNotificaciones: number;
+  tieneAvatar: boolean;
+  fechaExportacion: string;
+}
+
+export function serializeSettingsData(datos: SettingsPdfData): PdfSection[] {
+  return [
+    header('Configuración y privacidad'),
+    {
+      type: 'text-block',
+      data: {
+        text: `Resumen de datos de ${datos.nombreUsuario}`,
+        style: 'subtitle',
+      },
+    },
+    spacer(2),
+    {
+      type: 'kpi-row',
+      data: {
+        items: [
+          { label: 'Moneda', value: datos.moneda, highlight: true },
+          { label: 'Idioma', value: datos.idioma.toUpperCase() },
+          { label: 'Tema', value: datos.tema },
+        ],
+      },
+    },
+    {
+      type: 'kpi-row',
+      data: {
+        items: [
+          {
+            label: 'Estado de conexión',
+            value: datos.backendDisponible ? 'Disponible' : 'Sin conexión',
+            highlight: !datos.backendDisponible,
+          },
+          {
+            label: 'Sincronización',
+            value: datos.sincronizado ? 'Al día' : 'Pendiente',
+            highlight: !datos.sincronizado,
+          },
+          { label: 'Avatar', value: datos.tieneAvatar ? 'Configurado' : 'No configurado' },
+        ],
+      },
+    },
+    {
+      type: 'summary-box',
+      data: {
+        label: 'Notificaciones activas',
+        value: `${formatearNumero(datos.notificacionesActivas)}/${formatearNumero(datos.totalNotificaciones)}`,
+        variant: datos.notificacionesActivas > 0 ? 'info' : 'neutral',
+        description: `Exportado el ${new Date(datos.fechaExportacion).toLocaleString('es-CO')}`,
+      },
+    },
+    spacer(2),
+    {
+      type: 'table',
+      data: {
+        title: 'Datos de perfil',
+        headers: ['Campo', 'Valor'],
+        rows: [
+          ['Nombre', datos.nombreUsuario || 'Usuario HoneyBalance'],
+          ['Correo', datos.correo || '-'],
+        ],
+        columnWidths: [1, 2],
+      },
+    },
+  ];
 }
 
 const SERIALIZERS: Record<string, (datos: Datos) => PdfSection[]> = {
