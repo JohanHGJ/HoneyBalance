@@ -21,7 +21,7 @@
     ></app-dashboard-header>
 
     <div class="dashboard-content">
-      @if (!moduloActivo()) {
+      @if (!moduloRutaActiva()) {
         <!-- Hub grid -->
         <div class="entornos-header">
           <div>
@@ -65,29 +65,11 @@
             </svg>
             Ver todos los m&oacute;dulos
           </button>
+          <span class="module-active-title">{{ getModuloActivoNombre() }}</span>
         </div>
 
         <div class="modulo-content" [@fadeSlide]>
-          @switch (moduloActivo()) {
-            @case ('presupuesto') {
-              <app-presupuesto-personal />
-            }
-            @case ('ahorro-meta') {
-              <app-ahorro-meta />
-            }
-            @case ('deudas') {
-              <app-deudas-personales />
-            }
-            @case ('gastos-hormiga') {
-              <app-gastos-hormiga />
-            }
-            @case ('fondo-emergencia') {
-              <app-fondo-emergencia />
-            }
-            @case ('suscripciones') {
-              <app-suscripciones />
-            }
-          }
+          <router-outlet />
         </div>
       }
     </div>

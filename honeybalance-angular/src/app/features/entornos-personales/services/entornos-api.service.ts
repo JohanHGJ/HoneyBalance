@@ -1,12 +1,16 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
   EntornoPersonalCreateDto,
   EntornoPersonalUpdateDto,
   EntornoPersonalResponseDto,
 } from '../../../core/models/api-models';
+
+type EntornosListResponse =
+  | EntornoPersonalResponseDto[]
+  | { data?: EntornoPersonalResponseDto[]; items?: EntornoPersonalResponseDto[] };
 
 @Injectable({ providedIn: 'root' })
 export class EntornosApiService {
@@ -15,11 +19,13 @@ export class EntornosApiService {
   constructor(private http: HttpClient) {}
 
   obtenerTodos(): Observable<EntornoPersonalResponseDto[]> {
-    return this.http.get<EntornoPersonalResponseDto[]>(this.baseUrl);
+    return this.http
+      .get<EntornosListResponse>(this.baseUrl)
+      .pipe(map((response) => this.normalizeListResponse(response)));
   }
 
   obtenerPorModulo(moduloClave: string): Observable<EntornoPersonalResponseDto[]> {
-    return this.http.get<EntornoPersonalResponseDto[]>(`${this.baseUrl}/modulo/${moduloClave}`);
+    return this.obtenerTodos().pipe(map((response) => this.filterByModulo(response, moduloClave)));
   }
 
   obtenerPorId(id: number): Observable<EntornoPersonalResponseDto> {
@@ -38,7 +44,36 @@ export class EntornosApiService {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
 
-  limpiarModulo(moduloClave: string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/modulo/${moduloClave}`);
+  private normalizeListResponse(response: EntornosListResponse): EntornoPersonalResponseDto[] {
+    if (Array.isArray(response)) {
+      return response;
+    }
+
+    if (response && Array.isArray(response.data)) {
+      return response.data;
+    }
+
+    if (response && Array.isArray(response.items)) {
+      return response.items;
+    }
+
+    return [];
+  }
+
+  private filterByModulo(
+    response: EntornosListResponse,
+    moduloClave: string,
+  ): EntornoPersonalResponseDto[] {
+    const normalizedModulo = this.normalizeModuloClave(moduloClave);
+    return this.normalizeListResponse(response).filter((item) =>
+      this.normalizeModuloClave(item.moduloClave) === normalizedModulo,
+    );
+  }
+
+  private normalizeModuloClave(value: string): string {
+    return value
+      .toLowerCase()
+      .trim()
+      .replace(/[\s_]+/g, '-');
   }
 }

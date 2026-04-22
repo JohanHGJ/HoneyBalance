@@ -4,15 +4,15 @@
  * y permite navegar a cada herramienta individual.
  */
 
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ConfiguracionesUsuarioService } from '../../../../core/services/configuraciones-usuario.service';
 import { ToastService } from '../../../../core/services/toast.service';
 import { LayoutStateService } from '../../../../core/services/layout-state.service';
-import { UserPreferencesService } from '../../../../core/services/user-preferences.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs/operators';
 import {
   DashboardSidebarComponent,
   SidebarItem,
@@ -23,28 +23,16 @@ import { EntornoStorageService } from '../../services/entorno-storage.service';
 import { MODULOS } from '../../constants/modulos.constants';
 import { ModuloClave } from '../../models/modulo-def.model';
 import { staggerFade, fadeSlide } from '../../animations/entornos-animations';
-import { PresupuestoPersonalComponent } from '../../entornos/presupuesto-personal/presupuesto-personal.component';
-import { AhorroMetaComponent } from '../../entornos/ahorro-meta/ahorro-meta.component';
-import { DeudasPersonalesComponent } from '../../entornos/deudas-personales/deudas-personales.component';
-import { GastosHormigaComponent } from '../../entornos/gastos-hormiga/gastos-hormiga.component';
-import { FondoEmergenciaComponent } from '../../entornos/fondo-emergencia/fondo-emergencia.component';
-import { SuscripcionesComponent } from '../../entornos/suscripciones/suscripciones.component';
 
 @Component({
   selector: 'app-entornos-hub',
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule,
+    RouterOutlet,
     DashboardSidebarComponent,
     DashboardHeaderComponent,
     ModuloCardComponent,
-    PresupuestoPersonalComponent,
-    AhorroMetaComponent,
-    DeudasPersonalesComponent,
-    GastosHormigaComponent,
-    FondoEmergenciaComponent,
-    SuscripcionesComponent,
   ],
   templateUrl: './entornos-hub.component.html',
   styleUrl: './entornos-hub.component.scss',
@@ -53,11 +41,12 @@ import { SuscripcionesComponent } from '../../entornos/suscripciones/suscripcion
 export class EntornosHubComponent implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private configService = inject(ConfiguracionesUsuarioService);
   private toast = inject(ToastService);
   private layoutState = inject(LayoutStateService);
-  private prefs = inject(UserPreferencesService);
   private entornoStorage = inject(EntornoStorageService);
+  private destroyRef = inject(DestroyRef);
 
   user = signal<any>(null);
   userAvatar = signal<string | null>(null);
@@ -65,17 +54,17 @@ export class EntornosHubComponent implements OnInit {
 
   // -- Items del sidebar --
   sidebarItems: SidebarItem[] = [
-    { id: 'overview',     label: 'Dashboard',     icon: 'layout-dashboard', route: '/dashboard' },
-    { id: 'transactions', label: 'Mis Gastos',    icon: 'receipt',          route: '/dashboard/transacciones' },
-    { id: 'goals',        label: 'Ahorro',        icon: 'target',           route: '/dashboard/ahorro' },
-    { id: 'entornos',     label: 'Entornos',      icon: 'compass',          route: '/dashboard/entornos' },
-    { id: 'settings',     label: 'Configuración', icon: 'settings',         route: '/dashboard/settings' },
+    { id: 'overview', label: 'Dashboard', icon: 'layout-dashboard', route: '/dashboard' },
+    { id: 'transactions', label: 'Mis Gastos', icon: 'receipt', route: '/dashboard/transacciones' },
+    { id: 'goals', label: 'Ahorro', icon: 'target', route: '/dashboard/ahorro' },
+    { id: 'entornos', label: 'Entornos', icon: 'compass', route: '/dashboard/entornos' },
+    { id: 'settings', label: 'Configuración', icon: 'settings', route: '/dashboard/settings' },
   ];
 
   // -- Modulos --
   readonly MODULOS = MODULOS;
 
-  moduloActivo = signal<ModuloClave | null>(null);
+  moduloRutaActiva = signal<ModuloClave | null>(null);
 
   modulosActivos = computed(() =>
     this.MODULOS.filter((m) => m.activo).sort((a, b) => a.orden - b.orden),
@@ -107,6 +96,14 @@ export class EntornosHubComponent implements OnInit {
     if (savedAvatar) {
       this.userAvatar.set(savedAvatar);
     }
+
+    this.actualizarModuloDesdeRuta();
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.actualizarModuloDesdeRuta());
   }
 
   // -- Sidebar / sesion --
@@ -147,10 +144,28 @@ export class EntornosHubComponent implements OnInit {
   }
 
   seleccionarModulo(clave: ModuloClave): void {
-    this.moduloActivo.set(clave);
+    this.router.navigate([clave], { relativeTo: this.route });
   }
 
   volverAlGrid(): void {
-    this.moduloActivo.set(null);
+    this.router.navigate(['/dashboard/entornos']);
+  }
+
+  getModuloActivoNombre(): string {
+    const clave = this.moduloRutaActiva();
+    if (!clave) return '';
+    const modulo = this.MODULOS.find((m) => m.clave === clave);
+    return modulo?.nombre ?? 'Módulo';
+  }
+
+  private actualizarModuloDesdeRuta(): void {
+    const childPath = this.route.firstChild?.snapshot.routeConfig?.path ?? null;
+    if (!childPath) {
+      this.moduloRutaActiva.set(null);
+      return;
+    }
+
+    const existe = this.modulosActivos().some((m) => m.clave === childPath);
+    this.moduloRutaActiva.set(existe ? (childPath as ModuloClave) : null);
   }
 }

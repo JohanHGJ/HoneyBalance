@@ -4,8 +4,7 @@ import { authGuard } from './core/guards/auth.guard';
 export const routes: Routes = [
   {
     path: '',
-    loadComponent: () =>
-      import('./features/home/home.component').then((m) => m.HomeComponent),
+    loadComponent: () => import('./features/home/home.component').then((m) => m.HomeComponent),
   },
   {
     path: 'dashboard',
@@ -23,17 +22,64 @@ export const routes: Routes = [
   },
   {
     path: 'dashboard/ahorro',
-    loadComponent: () =>
-      import('./features/metas/metas.component').then((m) => m.MetasComponent),
+    loadComponent: () => import('./features/metas/metas.component').then((m) => m.MetasComponent),
     canActivate: [authGuard],
   },
   {
     path: 'dashboard/entornos',
     loadComponent: () =>
-      import(
-        './features/entornos-personales/pages/entornos-hub/entornos-hub.component'
-      ).then((m) => m.EntornosHubComponent),
+      import('./features/entornos-personales/pages/entornos-hub/entornos-hub.component').then(
+        (m) => m.EntornosHubComponent,
+      ),
     canActivate: [authGuard],
+    children: [
+      {
+        path: 'presupuesto',
+        loadComponent: () =>
+          import('./features/entornos-personales/entornos/presupuesto-personal/presupuesto-personal.component').then(
+            (m) => m.PresupuestoPersonalComponent,
+          ),
+      },
+      {
+        path: 'ahorro-meta',
+        loadComponent: () =>
+          import('./features/entornos-personales/entornos/ahorro-meta/ahorro-meta.component').then(
+            (m) => m.AhorroMetaComponent,
+          ),
+      },
+      {
+        path: 'deudas',
+        loadComponent: () =>
+          import('./features/entornos-personales/entornos/deudas-personales/deudas-personales.component').then(
+            (m) => m.DeudasPersonalesComponent,
+          ),
+      },
+      {
+        path: 'gastos-hormiga',
+        loadComponent: () =>
+          import('./features/entornos-personales/entornos/gastos-hormiga/gastos-hormiga.component').then(
+            (m) => m.GastosHormigaComponent,
+          ),
+      },
+      {
+        path: 'fondo-emergencia',
+        loadComponent: () =>
+          import('./features/entornos-personales/entornos/fondo-emergencia/fondo-emergencia.component').then(
+            (m) => m.FondoEmergenciaComponent,
+          ),
+      },
+      {
+        path: 'suscripciones',
+        loadComponent: () =>
+          import('./features/entornos-personales/entornos/suscripciones/suscripciones.component').then(
+            (m) => m.SuscripcionesComponent,
+          ),
+      },
+      {
+        path: '**',
+        redirectTo: '',
+      },
+    ],
   },
   {
     path: 'dashboard/settings',
