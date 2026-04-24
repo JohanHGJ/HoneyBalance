@@ -29,6 +29,7 @@ import {
 } from '../../shared/components/dashboard/dashboard-sidebar/dashboard-sidebar.component';
 import { fadeInUp } from '../../shared/animations';
 import { DashboardHeaderComponent } from '../../shared/components/dashboard-header/dashboard-header';
+import { ProfileEditorComponent } from '../../shared/components/profile-editor/profile-editor.component';
 import { LayoutStateService } from '../../core/services/layout-state.service';
 import { ExportPdfService } from '../entornos-personales/services/export-pdf.service';
 import { serializeSettingsData } from '../entornos-personales/services/pdf-serializers';
@@ -770,6 +771,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   onThemeClick(): void {}
   onLanguageClick(): void {}
   onNotificationsClick(): void {}
+  onUserClick(): void {}
 
   onLogout(): void {
     this.auth.logout();
