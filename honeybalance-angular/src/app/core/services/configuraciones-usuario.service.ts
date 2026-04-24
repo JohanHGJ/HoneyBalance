@@ -463,15 +463,30 @@ export class ConfiguracionesUsuarioService {
   /**
    * Limpia todos los datos locales del usuario actual
    */
-  limpiarDatosLocales(): void {
-    Object.values(STORAGE_KEYS).forEach((key) => {
-      this.userStorage.removeItem(key);
-    });
-    this.configLocalSubject.next(CONFIGURACION_LOCAL_DEFAULT);
-    console.log(
-      '[ConfigService] 🗑️ Datos locales eliminados para usuario:',
-      this.userStorage.getCurrentUserId(),
-    );
+  limpiarDatosLocales(): boolean {
+    try {
+      Object.values(STORAGE_KEYS).forEach((key) => {
+        this.userStorage.removeItem(key);
+      });
+      this.configLocalSubject.next({
+        ...CONFIGURACION_LOCAL_DEFAULT,
+        ultimaActualizacion: new Date().toISOString(),
+      });
+      this.ultimoError.set(null);
+      console.log(
+        '[ConfigService] 🗑️ Datos locales eliminados para usuario:',
+        this.userStorage.getCurrentUserId(),
+      );
+      return true;
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? `No se pudieron limpiar los datos locales: ${error.message}`
+          : 'No se pudieron limpiar los datos locales';
+      this.ultimoError.set(message);
+      console.error('[ConfigService] ❌ Error al limpiar datos locales:', error);
+      return false;
+    }
   }
 
   /**

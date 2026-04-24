@@ -62,7 +62,7 @@
                 <p class="registro-subtitulo">{{ registro.subtitulo }}</p>
               }
               <div class="registro-meta">
-                <span class="registro-valor">{{ registro.valorPrincipal }}</span>
+                <span class="registro-valor">{{ formatearValorPrincipalRegistro(registro) }}</span>
                 <span class="registro-fecha">{{ registro.fecha | date: 'dd/MM/yyyy HH:mm' }}</span>
               </div>
             </div>
@@ -135,6 +135,9 @@
               </button>
               <button
                 class="btn-icon btn-delete"
+                type="button"
+                (click)="solicitarEliminar(registro)"
+                title="Eliminar"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -159,10 +162,20 @@
           @if (estaExpandido(registro.id) && tieneDatosVisibles(registro.datos)) {
             <div class="registro-detalles" @collapse>
               <div class="detalles-grid">
-                @for (item of filtrarDatos(registro.datos) | keyvalue; track item.key) {
+                @for (item of obtenerDetalles(registro.datos); track item.key) {
                   <div class="detalle-item">
-                    <span class="detalle-key">{{ item.key }}</span>
+                    <span class="detalle-key">{{ item.label }}</span>
                     <span class="detalle-value">{{ item.value }}</span>
+                    @if (item.nested.length > 0) {
+                      <div class="detalle-nested">
+                        @for (sub of item.nested; track sub.label + '-' + $index) {
+                          <div class="detalle-nested-row">
+                            <span class="detalle-nested-key">{{ sub.label }}</span>
+                            <span class="detalle-nested-value">{{ sub.value }}</span>
+                          </div>
+                        }
+                      </div>
+                    }
                   </div>
                 }
               </div>

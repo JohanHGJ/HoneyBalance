@@ -17,6 +17,7 @@ import {
 import { LOGO_BASE64 } from '../constants/logo-base64';
 
 type RGB = [number, number, number];
+type PdfExportClave = ModuloClave | 'settings';
 
 const PAGE_WIDTH = 210;
 const PAGE_HEIGHT = 297;
@@ -59,17 +60,33 @@ const COLORS = {
   blue: [59, 130, 246] as RGB,
 };
 
+const MINIMAL_COLORS = {
+  pageBg: [255, 255, 255] as RGB,
+  text: [17, 24, 39] as RGB,
+  textSecondary: [75, 85, 99] as RGB,
+  textMuted: [107, 114, 128] as RGB,
+  heading: [31, 41, 55] as RGB,
+  border: [209, 213, 219] as RGB,
+  divider: [229, 231, 235] as RGB,
+  cardBg: [255, 255, 255] as RGB,
+  cardAccent: [235, 169, 78] as RGB,
+  rowAlt: [249, 250, 251] as RGB,
+  tableHeaderBg: [243, 244, 246] as RGB,
+};
+
 @Injectable({ providedIn: 'root' })
 export class ExportPdfService {
   private cursorY = MARGIN;
   private currentModuleName = '';
+  private isMinimalStyle = false;
 
-  async exportSnapshotToPdf(clave: ModuloClave, sections: PdfSection[]): Promise<void> {
+  async exportSnapshotToPdf(clave: PdfExportClave, sections: PdfSection[]): Promise<void> {
     const { jsPDF } = await import('jspdf');
     const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
     this.cursorY = MARGIN;
     this.currentModuleName = '';
+    this.isMinimalStyle = true;
     this.renderBackground(doc);
 
     for (const section of sections) {
@@ -83,7 +100,7 @@ export class ExportPdfService {
   }
 
   async exportModuleToPdf(
-    clave: ModuloClave,
+    clave: PdfExportClave,
     sections: PdfSection[],
     chartEl?: HTMLCanvasElement | SVGElement,
   ): Promise<void> {
@@ -114,6 +131,15 @@ export class ExportPdfService {
   // ── Background ──────────────────────────────────────────────────────
 
   private renderBackground(doc: jsPDF): void {
+    if (this.isMinimalStyle) {
+      doc.setFillColor(...MINIMAL_COLORS.pageBg);
+      doc.rect(0, 0, PAGE_WIDTH, PAGE_HEIGHT, 'F');
+      doc.setDrawColor(...MINIMAL_COLORS.divider);
+      doc.setLineWidth(0.2);
+      doc.line(MARGIN, MARGIN - 6, PAGE_WIDTH - MARGIN, MARGIN - 6);
+      return;
+    }
+
     doc.setFillColor(...COLORS.pageBg);
     doc.rect(0, 0, PAGE_WIDTH, PAGE_HEIGHT, 'F');
 
@@ -184,6 +210,39 @@ export class ExportPdfService {
   // ── Header ──────────────────────────────────────────────────────────
 
   private renderHeader(doc: jsPDF, data: PdfHeaderData): void {
+    if (this.isMinimalStyle) {
+      this.checkPageBreak(doc, 28);
+      this.currentModuleName = data.entornoNombre;
+
+      const logoSize = 8;
+      try {
+        doc.addImage(LOGO_BASE64, 'PNG', MARGIN, this.cursorY + 1, logoSize, logoSize);
+      } catch {
+        doc.setDrawColor(...MINIMAL_COLORS.border);
+        doc.setLineWidth(0.2);
+        doc.rect(MARGIN, this.cursorY + 1, logoSize, logoSize);
+      }
+
+      const textX = MARGIN + logoSize + 3;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(17);
+      doc.setTextColor(...MINIMAL_COLORS.heading);
+      doc.text(data.entornoNombre, textX, this.cursorY + 7);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.setTextColor(...MINIMAL_COLORS.textSecondary);
+      doc.text('Informe personal de HoneyBalance', textX, this.cursorY + 13);
+      doc.text(data.fecha, PAGE_WIDTH - MARGIN, this.cursorY + 7, { align: 'right' });
+
+      this.cursorY += 18;
+      doc.setDrawColor(...MINIMAL_COLORS.divider);
+      doc.setLineWidth(0.2);
+      doc.line(MARGIN, this.cursorY, PAGE_WIDTH - MARGIN, this.cursorY);
+      this.cursorY += 8;
+      return;
+    }
+
     this.checkPageBreak(doc, 42);
 
     const logoSize = 14;
@@ -240,6 +299,36 @@ export class ExportPdfService {
   // ── KPI Row ─────────────────────────────────────────────────────────
 
   private renderKpiRow(doc: jsPDF, data: PdfKpiRowData): void {
+    if (this.isMinimalStyle) {
+      const count = data.items.length;
+      const gap = 4;
+      const cardWidth = (CONTENT_WIDTH - (count - 1) * gap) / count;
+      const cardHeight = 21;
+
+      this.checkPageBreak(doc, cardHeight + 5);
+
+      data.items.forEach((item, i) => {
+        const x = MARGIN + i * (cardWidth + gap);
+        doc.setFillColor(...MINIMAL_COLORS.cardBg);
+        doc.setDrawColor(...MINIMAL_COLORS.border);
+        doc.setLineWidth(0.2);
+        doc.roundedRect(x, this.cursorY, cardWidth, cardHeight, 2, 2, 'FD');
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.5);
+        doc.setTextColor(...MINIMAL_COLORS.textMuted);
+        doc.text(item.label, x + 3.5, this.cursorY + 7);
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11.5);
+        doc.setTextColor(...(item.highlight ? MINIMAL_COLORS.cardAccent : MINIMAL_COLORS.text));
+        doc.text(item.value, x + 3.5, this.cursorY + 15);
+      });
+
+      this.cursorY += cardHeight + 5;
+      return;
+    }
+
     const count = data.items.length;
     const gap = 5;
     const cardWidth = (CONTENT_WIDTH - (count - 1) * gap) / count;
@@ -293,6 +382,66 @@ export class ExportPdfService {
   // ── Table ───────────────────────────────────────────────────────────
 
   private renderTable(doc: jsPDF, data: PdfTableData): void {
+    if (this.isMinimalStyle) {
+      const rowHeight = 8;
+      const headerHeight = 8;
+      const titleHeight = data.title ? 10 : 0;
+      const totalNeeded = headerHeight + data.rows.length * rowHeight + titleHeight + 6;
+
+      this.checkPageBreak(doc, Math.min(totalNeeded, 55));
+
+      if (data.title) {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10.5);
+        doc.setTextColor(...MINIMAL_COLORS.heading);
+        doc.text(data.title, MARGIN, this.cursorY + 6);
+        this.cursorY += 10;
+      }
+
+      const colCount = data.headers.length;
+      const colPositions = this.computeColumnPositions(data.columnWidths, colCount);
+
+      doc.setFillColor(...MINIMAL_COLORS.tableHeaderBg);
+      doc.setDrawColor(...MINIMAL_COLORS.border);
+      doc.setLineWidth(0.2);
+      doc.rect(MARGIN, this.cursorY, CONTENT_WIDTH, headerHeight, 'FD');
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.5);
+      doc.setTextColor(...MINIMAL_COLORS.heading);
+      data.headers.forEach((header, i) => {
+        doc.text(header, MARGIN + colPositions[i] + 3, this.cursorY + 5.5);
+      });
+
+      this.cursorY += headerHeight;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.8);
+      data.rows.forEach((row, rowIdx) => {
+        this.checkPageBreak(doc, rowHeight);
+        if (rowIdx % 2 === 1) {
+          doc.setFillColor(...MINIMAL_COLORS.rowAlt);
+          doc.rect(MARGIN, this.cursorY, CONTENT_WIDTH, rowHeight, 'F');
+        }
+
+        row.forEach((cell, colIdx) => {
+          const colWidth = (colPositions[colIdx + 1] ?? CONTENT_WIDTH) - colPositions[colIdx];
+          const maxWidth = colWidth - 6;
+          const text = doc.splitTextToSize(cell, maxWidth)[0] || '';
+          doc.setTextColor(...MINIMAL_COLORS.textSecondary);
+          doc.text(text, MARGIN + colPositions[colIdx] + 3, this.cursorY + 5.4);
+        });
+
+        doc.setDrawColor(...MINIMAL_COLORS.divider);
+        doc.setLineWidth(0.15);
+        doc.line(MARGIN, this.cursorY + rowHeight, MARGIN + CONTENT_WIDTH, this.cursorY + rowHeight);
+        this.cursorY += rowHeight;
+      });
+
+      this.cursorY += 5;
+      return;
+    }
+
     const rowHeight = 10;
     const headerHeight = 11;
     const totalNeeded = headerHeight + data.rows.length * rowHeight + (data.title ? 16 : 0);
@@ -368,6 +517,34 @@ export class ExportPdfService {
   // ── Chart Image ─────────────────────────────────────────────────────
 
   private renderChartImage(doc: jsPDF, data: PdfChartImageData): void {
+    if (this.isMinimalStyle) {
+      const maxWidth = CONTENT_WIDTH - 12;
+      const ratio = data.height / data.width;
+      const imgWidth = maxWidth;
+      const imgHeight = Math.min(maxWidth * ratio, 100);
+      const titleHeight = data.caption ? 10 : 0;
+      const cardHeight = imgHeight + titleHeight + 10;
+
+      this.checkPageBreak(doc, cardHeight + 6);
+      doc.setFillColor(...MINIMAL_COLORS.cardBg);
+      doc.setDrawColor(...MINIMAL_COLORS.border);
+      doc.setLineWidth(0.2);
+      doc.roundedRect(MARGIN, this.cursorY, CONTENT_WIDTH, cardHeight, 2, 2, 'FD');
+
+      let innerY = this.cursorY + 5;
+      if (data.caption) {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(...MINIMAL_COLORS.heading);
+        doc.text(data.caption, MARGIN + 4, innerY);
+        innerY += titleHeight;
+      }
+
+      doc.addImage(data.imageDataUrl, 'PNG', MARGIN + 3, innerY, imgWidth, imgHeight);
+      this.cursorY += cardHeight + 6;
+      return;
+    }
+
     const maxWidth = CONTENT_WIDTH - 16;
     const ratio = data.height / data.width;
     const imgWidth = maxWidth;
@@ -422,6 +599,27 @@ export class ExportPdfService {
   // ── Text Block ──────────────────────────────────────────────────────
 
   private renderTextBlock(doc: jsPDF, data: PdfTextBlockData): void {
+    if (this.isMinimalStyle) {
+      const sizes = { title: 14, subtitle: 11, body: 9 };
+      const fontSize = sizes[data.style];
+      this.checkPageBreak(doc, fontSize * 0.7 + 4);
+
+      doc.setFont('helvetica', data.style === 'body' ? 'normal' : 'bold');
+      doc.setFontSize(fontSize);
+      doc.setTextColor(
+        ...(data.style === 'title'
+          ? MINIMAL_COLORS.heading
+          : data.style === 'subtitle'
+            ? MINIMAL_COLORS.text
+            : MINIMAL_COLORS.textSecondary),
+      );
+
+      const lines = doc.splitTextToSize(data.text, CONTENT_WIDTH);
+      doc.text(lines, MARGIN, this.cursorY + fontSize * 0.35);
+      this.cursorY += lines.length * fontSize * 0.45 + 3;
+      return;
+    }
+
     const sizes = { title: 18, subtitle: 13, body: 10 };
     const fontSize = sizes[data.style];
 
@@ -468,6 +666,42 @@ export class ExportPdfService {
   // ── Summary Box ─────────────────────────────────────────────────────
 
   private renderSummaryBox(doc: jsPDF, data: PdfSummaryBoxData): void {
+    if (this.isMinimalStyle) {
+      const boxHeight = data.description ? 26 : 20;
+      this.checkPageBreak(doc, boxHeight + 5);
+
+      const variantColor = this.getVariantColor(data.variant);
+      doc.setFillColor(...MINIMAL_COLORS.cardBg);
+      doc.setDrawColor(...MINIMAL_COLORS.border);
+      doc.setLineWidth(0.2);
+      doc.roundedRect(MARGIN, this.cursorY, CONTENT_WIDTH, boxHeight, 2, 2, 'FD');
+
+      doc.setDrawColor(...variantColor);
+      doc.setLineWidth(0.7);
+      doc.line(MARGIN + 2.5, this.cursorY + 3, MARGIN + 2.5, this.cursorY + boxHeight - 3);
+
+      const textX = MARGIN + 5.5;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(...MINIMAL_COLORS.textSecondary);
+      doc.text(data.label, textX, this.cursorY + 8);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(...MINIMAL_COLORS.text);
+      doc.text(data.value, textX, this.cursorY + 15);
+
+      if (data.description) {
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.5);
+        doc.setTextColor(...MINIMAL_COLORS.textMuted);
+        doc.text(data.description, textX, this.cursorY + 21);
+      }
+
+      this.cursorY += boxHeight + 5;
+      return;
+    }
+
     const boxHeight = data.description ? 35 : 28;
     const borderRadius = 4;
     const accentWidth = 3;
@@ -555,6 +789,48 @@ export class ExportPdfService {
   // ── Progress Bar ────────────────────────────────────────────────────
 
   private renderProgressBar(doc: jsPDF, data: PdfProgressBarData): void {
+    if (this.isMinimalStyle) {
+      const totalHeight = 18;
+      const barHeight = 3.2;
+
+      this.checkPageBreak(doc, totalHeight + 5);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(...MINIMAL_COLORS.textSecondary);
+      doc.text(data.label, MARGIN, this.cursorY + 4.5);
+
+      const pct = Math.min(Math.round(data.progress), 999);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.setTextColor(...MINIMAL_COLORS.heading);
+      doc.text(`${pct}%`, PAGE_WIDTH - MARGIN, this.cursorY + 4.5, { align: 'right' });
+
+      const barY = this.cursorY + 8;
+      doc.setFillColor(...MINIMAL_COLORS.divider);
+      doc.roundedRect(MARGIN, barY, CONTENT_WIDTH, barHeight, 1.5, 1.5, 'F');
+
+      const fillWidth = Math.min((data.progress / 100) * CONTENT_WIDTH, CONTENT_WIDTH);
+      if (fillWidth > 0) {
+        doc.setFillColor(...MINIMAL_COLORS.cardAccent);
+        doc.roundedRect(MARGIN, barY, fillWidth, barHeight, 1.5, 1.5, 'F');
+      }
+
+      if (data.leftLabel || data.rightLabel) {
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7);
+        doc.setTextColor(...MINIMAL_COLORS.textMuted);
+        if (data.leftLabel) {
+          doc.text(data.leftLabel, MARGIN, barY + 5.2);
+        }
+        if (data.rightLabel) {
+          doc.text(data.rightLabel, PAGE_WIDTH - MARGIN, barY + 5.2, { align: 'right' });
+        }
+      }
+
+      this.cursorY += totalHeight + 5;
+      return;
+    }
+
     const totalHeight = 22;
     const barHeight = 4;
     const barRadius = 2;
@@ -614,6 +890,30 @@ export class ExportPdfService {
   // ── Divider ─────────────────────────────────────────────────────────
 
   private renderDivider(doc: jsPDF, data: PdfDividerData): void {
+    if (this.isMinimalStyle) {
+      const totalHeight = 8;
+      this.checkPageBreak(doc, totalHeight);
+
+      const lineY = this.cursorY + totalHeight / 2;
+      doc.setDrawColor(...MINIMAL_COLORS.divider);
+      doc.setLineWidth(0.2);
+      doc.line(MARGIN, lineY, PAGE_WIDTH - MARGIN, lineY);
+
+      if (data.label) {
+        const textWidth = doc.getTextWidth(data.label) + 5;
+        const centerX = PAGE_WIDTH / 2;
+        doc.setFillColor(...MINIMAL_COLORS.pageBg);
+        doc.rect(centerX - textWidth / 2, lineY - 2.5, textWidth, 5, 'F');
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.5);
+        doc.setTextColor(...MINIMAL_COLORS.textMuted);
+        doc.text(data.label, centerX, lineY + 1.2, { align: 'center' });
+      }
+
+      this.cursorY += totalHeight;
+      return;
+    }
+
     const totalHeight = 10;
     this.checkPageBreak(doc, totalHeight);
 
@@ -643,6 +943,45 @@ export class ExportPdfService {
   // ── Two Column KPI ──────────────────────────────────────────────────
 
   private renderTwoColumnKpi(doc: jsPDF, data: PdfTwoColumnKpiData): void {
+    if (this.isMinimalStyle) {
+      const gap = 5;
+      const colWidth = (CONTENT_WIDTH - gap) / 2;
+      const itemHeight = 8;
+      const maxItems = Math.max(data.left.items.length, data.right.items.length);
+      const cardHeight = 12 + maxItems * itemHeight + 4;
+
+      this.checkPageBreak(doc, cardHeight + 6);
+      [data.left, data.right].forEach((col, idx) => {
+        const x = MARGIN + idx * (colWidth + gap);
+        doc.setFillColor(...MINIMAL_COLORS.cardBg);
+        doc.setDrawColor(...MINIMAL_COLORS.border);
+        doc.setLineWidth(0.2);
+        doc.roundedRect(x, this.cursorY, colWidth, cardHeight, 2, 2, 'FD');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(...MINIMAL_COLORS.heading);
+        doc.text(col.title, x + 3, this.cursorY + 6);
+
+        let innerY = this.cursorY + 10;
+        col.items.forEach((item) => {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(7.5);
+          doc.setTextColor(...MINIMAL_COLORS.textMuted);
+          doc.text(item.label, x + 3, innerY);
+
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(7.8);
+          doc.setTextColor(...MINIMAL_COLORS.text);
+          doc.text(item.value, x + colWidth - 3, innerY, { align: 'right' });
+          innerY += itemHeight;
+        });
+      });
+
+      this.cursorY += cardHeight + 6;
+      return;
+    }
+
     const gap = 6;
     const colWidth = (CONTENT_WIDTH - gap) / 2;
     const itemHeight = 10;
@@ -715,6 +1054,27 @@ export class ExportPdfService {
   // ── Footer ──────────────────────────────────────────────────────────
 
   private renderFooter(doc: jsPDF): void {
+    if (this.isMinimalStyle) {
+      const totalPages = doc.getNumberOfPages();
+      for (let i = 1; i <= totalPages; i++) {
+        doc.setPage(i);
+        const footerY = PAGE_HEIGHT - FOOTER_HEIGHT;
+
+        doc.setDrawColor(...MINIMAL_COLORS.divider);
+        doc.setLineWidth(0.2);
+        doc.line(MARGIN, footerY, PAGE_WIDTH - MARGIN, footerY);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7);
+        doc.setTextColor(...MINIMAL_COLORS.textMuted);
+        doc.text('HoneyBalance · Resumen privado', MARGIN, footerY + 6.5);
+        doc.text(`Pagina ${i} de ${totalPages}`, PAGE_WIDTH - MARGIN, footerY + 6.5, {
+          align: 'right',
+        });
+      }
+      return;
+    }
+
     const totalPages = doc.getNumberOfPages();
     const logoMiniSize = 5;
 
@@ -748,7 +1108,7 @@ export class ExportPdfService {
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(6);
       doc.setTextColor(...COLORS.textMuted);
-      doc.text('Procesado localmente | Datos privados', MARGIN + logoMiniSize + 30, footerY + 7);
+      doc.text('Procesado de forma segura | Datos privados', MARGIN + logoMiniSize + 30, footerY + 7);
 
       // Page number
       doc.setFont('helvetica', 'bold');
@@ -770,16 +1130,25 @@ export class ExportPdfService {
 
       // Continuation indicator
       if (this.currentModuleName) {
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(8);
-        doc.setTextColor(...COLORS.goldDark);
-        doc.text(`${this.currentModuleName} (cont.)`, PAGE_WIDTH - MARGIN, MARGIN - 5, {
-          align: 'right',
-        });
+        if (this.isMinimalStyle) {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(7);
+          doc.setTextColor(...MINIMAL_COLORS.textMuted);
+          doc.text(`${this.currentModuleName} (continuacion)`, PAGE_WIDTH - MARGIN, MARGIN - 4, {
+            align: 'right',
+          });
+        } else {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8);
+          doc.setTextColor(...COLORS.goldDark);
+          doc.text(`${this.currentModuleName} (cont.)`, PAGE_WIDTH - MARGIN, MARGIN - 5, {
+            align: 'right',
+          });
 
-        doc.setDrawColor(...COLORS.goldDark);
-        doc.setLineWidth(0.3);
-        doc.line(MARGIN, MARGIN - 2, MARGIN + 20, MARGIN - 2);
+          doc.setDrawColor(...COLORS.goldDark);
+          doc.setLineWidth(0.3);
+          doc.line(MARGIN, MARGIN - 2, MARGIN + 20, MARGIN - 2);
+        }
       }
     }
   }
@@ -799,6 +1168,19 @@ export class ExportPdfService {
   }
 
   private getVariantColor(variant: string): RGB {
+    if (this.isMinimalStyle) {
+      switch (variant) {
+        case 'positive':
+          return [235, 169, 78];
+        case 'negative':
+          return [244, 190, 137];
+        case 'info':
+          return [255, 216, 169];
+        default:
+          return [214, 162, 108];
+      }
+    }
+
     switch (variant) {
       case 'positive':
         return COLORS.green;

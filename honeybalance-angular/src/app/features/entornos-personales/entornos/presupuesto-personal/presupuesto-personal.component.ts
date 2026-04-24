@@ -2,7 +2,6 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-import { EntornoStorageService } from '../../services/entorno-storage.service';
 import { RegistroGuardado } from '../../models/registro-guardado.model';
 import {
   SubcategoriaPresupuesto,
@@ -14,11 +13,11 @@ import {
 import { HistorialPanelComponent } from '../../components/historial-panel/historial-panel.component';
 import { InfoBannerComponent } from '../../components/info-banner/info-banner.component';
 import { CurrencyInputDirective } from '../../directives/currency-input.directive';
-import { UserPreferencesService } from '../../../../core/services/user-preferences.service';
 import { generarId, fechaHoy, formatearMoneda } from '../../utils/format.util';
 import { ExportPdfService } from '../../services/export-pdf.service';
 import { serializePresupuesto } from '../../services/pdf-serializers';
 import { fadeSlide, barGrow, staggerFade } from '../../animations/entornos-animations';
+import { PresupuestoRepositoryService } from '../../services/presupuesto-repository.service';
 
 @Component({
   selector: 'app-presupuesto-personal',
@@ -35,8 +34,7 @@ import { fadeSlide, barGrow, staggerFade } from '../../animations/entornos-anima
   animations: [fadeSlide, barGrow, staggerFade],
 })
 export class PresupuestoPersonalComponent {
-  private storage = inject(EntornoStorageService);
-  private prefs = inject(UserPreferencesService);
+  private presupuestoRepo = inject(PresupuestoRepositoryService);
   private exportPdf = inject(ExportPdfService);
 
   // --- Income inputs ---
@@ -107,8 +105,8 @@ export class PresupuestoPersonalComponent {
   registros = signal<RegistroGuardado[]>([]);
 
   constructor() {
-    this.registros.set(this.storage.obtenerRegistros('presupuesto'));
-    this.storage.obtenerRegistros$('presupuesto').subscribe((r) => this.registros.set(r));
+    this.registros.set(this.presupuestoRepo.obtenerRegistros());
+    this.presupuestoRepo.obtenerRegistros$().subscribe((r) => this.registros.set(r));
   }
 
   // --- Update a subcategory item ---
@@ -155,10 +153,10 @@ export class PresupuestoPersonalComponent {
     };
 
     if (this.editandoId()) {
-      this.storage.actualizar('presupuesto', this.editandoId()!, registro);
+      this.presupuestoRepo.actualizar(this.editandoId()!, registro);
       this.editandoId.set(null);
     } else {
-      this.storage.guardar('presupuesto', registro);
+      this.presupuestoRepo.guardar(registro);
     }
 
     this.guardado.set(true);
@@ -179,11 +177,11 @@ export class PresupuestoPersonalComponent {
   }
 
   onEliminar(id: string): void {
-    this.storage.eliminar('presupuesto', id);
+    this.presupuestoRepo.eliminar(id);
   }
 
   onLimpiar(): void {
-    this.storage.limpiar('presupuesto');
+    this.presupuestoRepo.limpiar();
   }
 
   async exportarPdf(datos?: Record<string, unknown>): Promise<void> {

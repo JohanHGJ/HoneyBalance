@@ -1,5 +1,5 @@
 import { PdfSection } from '../models/pdf.model';
-import { formatearMoneda, formatearPorcentaje } from '../utils/format.util';
+import { formatearMoneda, formatearNumero, formatearPorcentaje } from '../utils/format.util';
 
 type Datos = Record<string, unknown>;
 
@@ -431,6 +431,218 @@ export function serializeSuscripciones(datos: Datos): PdfSection[] {
   }
 
   return sections;
+}
+
+export interface SettingsPdfData {
+  nombreUsuario: string;
+  correo: string;
+  moneda: string;
+  tema: string;
+  backendDisponible: boolean;
+  sincronizado: boolean;
+  notificacionesActivas: number;
+  totalNotificaciones: number;
+  tieneAvatar: boolean;
+  totalIngresos: number;
+  totalGastos: number;
+  totalTransacciones: number;
+  metasTotales: number;
+  metasActivas: number;
+  metasCompletadas: number;
+  ahorroEnMetas: number;
+  objetivoMetas: number;
+  totalRegistrosEntornos: number;
+  modulosConRegistros: number;
+  transaccionesRecientes: {
+    fecha: string;
+    nombre: string;
+    tipo: 'ingreso' | 'gasto';
+    monto: number;
+    categoria?: string;
+  }[];
+  metasResumen: {
+    nombre: string;
+    montoActual: number;
+    montoObjetivo: number;
+    completada: boolean;
+  }[];
+  entornosResumen: {
+    nombre: string;
+    registros: number;
+    valorPrincipal: string;
+  }[];
+  fechaExportacion: string;
+}
+
+export function serializeSettingsData(datos: SettingsPdfData): PdfSection[] {
+  const balance = datos.totalIngresos - datos.totalGastos;
+  const progresoMetas = datos.objetivoMetas > 0 ? (datos.ahorroEnMetas / datos.objetivoMetas) * 100 : 0;
+
+  const transaccionesRows = datos.transaccionesRecientes
+    .slice(0, 6)
+    .map((item) => [
+      new Date(item.fecha).toLocaleDateString('es-CO'),
+      item.nombre,
+      item.tipo === 'ingreso' ? 'Ingreso' : 'Gasto',
+      `${item.tipo === 'ingreso' ? '+' : '-'}${formatearMoneda(item.monto)}`,
+    ]);
+
+  const metasRows = datos.metasResumen.slice(0, 6).map((meta) => {
+    const progreso = meta.montoObjetivo > 0 ? (meta.montoActual / meta.montoObjetivo) * 100 : 0;
+    return [
+      meta.nombre,
+      `${formatearMoneda(meta.montoActual)} / ${formatearMoneda(meta.montoObjetivo)}`,
+      `${Math.min(Math.round(progreso), 100)}%`,
+      meta.completada ? 'Completada' : 'Activa',
+    ];
+  });
+
+  const entornosRows = datos.entornosResumen
+    .slice(0, 8)
+    .map((entorno) => [
+      entorno.nombre,
+      formatearNumero(entorno.registros),
+      entorno.valorPrincipal || '—',
+    ]);
+
+  const perfilRows = [
+    ['Nombre', datos.nombreUsuario || 'Usuario HoneyBalance'],
+    ['Correo', datos.correo || '-'],
+    ['Moneda', datos.moneda],
+    ['Tema', datos.tema],
+    ['Avatar', datos.tieneAvatar ? 'Configurado' : 'No configurado'],
+    ['Estado de conexión', datos.backendDisponible ? 'Disponible' : 'Sin conexión'],
+    ['Sincronización', datos.sincronizado ? 'Al día' : 'Pendiente'],
+    [
+      'Notificaciones activas',
+      `${formatearNumero(datos.notificacionesActivas)} de ${formatearNumero(datos.totalNotificaciones)}`,
+    ],
+    ['Fecha de exportación', new Date(datos.fechaExportacion).toLocaleString('es-CO')],
+  ];
+
+  return [
+    header('Reporte de cuenta personal'),
+    {
+      type: 'text-block',
+      data: {
+        text: `Resumen consolidado para ${datos.nombreUsuario}`,
+        style: 'body',
+      },
+    },
+    spacer(1),
+    {
+      type: 'kpi-row',
+      data: {
+        items: [
+          { label: 'Balance total', value: formatearMoneda(balance), highlight: balance >= 0 },
+          { label: 'Ingresos', value: formatearMoneda(datos.totalIngresos) },
+          { label: 'Gastos', value: formatearMoneda(datos.totalGastos) },
+        ],
+      },
+    },
+    {
+      type: 'kpi-row',
+      data: {
+        items: [
+          { label: 'Transacciones', value: formatearNumero(datos.totalTransacciones) },
+          { label: 'Entornos activos', value: formatearNumero(datos.modulosConRegistros) },
+          { label: 'Metas activas', value: formatearNumero(datos.metasActivas) },
+        ],
+      },
+    },
+    {
+      type: 'kpi-row',
+      data: {
+        items: [
+          { label: 'Ahorro en metas', value: formatearMoneda(datos.ahorroEnMetas), highlight: true },
+          { label: 'Objetivo en metas', value: formatearMoneda(datos.objetivoMetas) },
+          { label: 'Metas completadas', value: formatearNumero(datos.metasCompletadas) },
+        ],
+      },
+    },
+    spacer(1),
+    {
+      type: 'text-block',
+      data: {
+        text: `Progreso general de metas: ${Math.round(Math.min(progresoMetas, 100))}%`,
+        style: 'body',
+      },
+    },
+    spacer(1),
+    { type: 'divider', data: { label: 'Actividad financiera' } },
+    ...(transaccionesRows.length > 0
+      ? ([
+          {
+            type: 'table',
+            data: {
+              title: 'Últimas transacciones',
+              headers: ['Fecha', 'Concepto', 'Tipo', 'Monto'],
+              rows: transaccionesRows,
+              columnWidths: [1, 2, 0.8, 1.1],
+            },
+          },
+        ] as PdfSection[])
+      : ([
+          {
+            type: 'text-block',
+            data: { text: 'No hay transacciones recientes para mostrar.', style: 'body' },
+          },
+        ] as PdfSection[])),
+    spacer(),
+    { type: 'divider', data: { label: 'Metas de ahorro' } },
+    ...(metasRows.length > 0
+      ? ([
+          {
+            type: 'table',
+            data: {
+              title: `${formatearNumero(datos.metasTotales)} metas registradas`,
+              headers: ['Meta', 'Avance monetario', 'Progreso', 'Estado'],
+              rows: metasRows,
+              columnWidths: [2, 1.5, 0.8, 0.9],
+            },
+          },
+        ] as PdfSection[])
+      : ([
+          {
+            type: 'text-block',
+            data: { text: 'No hay metas disponibles para resumir.', style: 'body' },
+          },
+        ] as PdfSection[])),
+    spacer(),
+    { type: 'divider', data: { label: 'Entornos personales' } },
+    ...(entornosRows.length > 0
+      ? ([
+          {
+            type: 'table',
+            data: {
+              title: `${formatearNumero(datos.totalRegistrosEntornos)} registros guardados`,
+              headers: ['Entorno', 'Registros', 'Último valor'],
+              rows: entornosRows,
+              columnWidths: [2, 1, 1.2],
+            },
+          },
+        ] as PdfSection[])
+      : ([
+          {
+            type: 'text-block',
+            data: {
+              text: 'Aún no tienes registros guardados en Entornos.',
+              style: 'body',
+            },
+          },
+        ] as PdfSection[])),
+    spacer(1),
+    { type: 'divider', data: { label: 'Perfil y configuración' } },
+    {
+      type: 'table',
+      data: {
+        title: 'Datos de cuenta',
+        headers: ['Campo', 'Valor'],
+        rows: perfilRows,
+        columnWidths: [1, 2],
+      },
+    },
+  ];
 }
 
 const SERIALIZERS: Record<string, (datos: Datos) => PdfSection[]> = {

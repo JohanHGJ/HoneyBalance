@@ -17,11 +17,12 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, catchError, firstValueFrom, of, takeUntil } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
 import { ToastService } from '../../core/services/toast.service';
 import { ConfiguracionLocal } from '../../core/models/configuracion-usuario.model';
+import { TransaccionResponseDto } from '../../core/models/api-models';
 import {
   DashboardSidebarComponent,
   SidebarItem,
@@ -29,7 +30,13 @@ import {
 import { fadeInUp } from '../../shared/animations';
 import { DashboardHeaderComponent } from '../../shared/components/dashboard-header/dashboard-header';
 import { LayoutStateService } from '../../core/services/layout-state.service';
-import { ProfileEditorComponent } from '../../shared/components/profile-editor/profile-editor.component';
+import { ExportPdfService } from '../entornos-personales/services/export-pdf.service';
+import { serializeSettingsData } from '../entornos-personales/services/pdf-serializers';
+import { EntornoStorageService } from '../entornos-personales/services/entorno-storage.service';
+import { ACTIVE_MODULO_CLAVES, MODULOS } from '../entornos-personales/constants/modulos.constants';
+import { MetasService } from '../metas/services/metas.service';
+import { Meta } from '../metas/models/meta.model';
+import { TransaccionesService } from '../transacciones/services/transacciones.service';
 
 // Interfaces para las secciones de configuración
 interface SettingsSection {
@@ -72,6 +79,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private configService = inject(ConfiguracionesUsuarioService);
   private toast = inject(ToastService);
+  private exportPdf = inject(ExportPdfService);
+  private entornoStorage = inject(EntornoStorageService);
+  private metasService = inject(MetasService);
+  private transaccionesService = inject(TransaccionesService);
   private destroy$ = new Subject<void>();
   private layoutState = inject(LayoutStateService);
 
@@ -175,7 +186,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
     moneda: ['COP'],
     idioma: ['es'],
     tema: ['dark'],
-    formatoFecha: ['DD/MM/YYYY'],
   });
 
   // Formulario de Notificaciones
@@ -293,7 +303,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
       moneda: config.monedaPreferida || 'COP',
       idioma: config.idioma || 'es',
       tema: config.tema || 'dark',
-      formatoFecha: config.formatoFecha || 'DD/MM/YYYY',
     });
 
     console.log('[SettingsComponent] ✅ Configuración aplicada desde backend');
@@ -310,7 +319,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
       moneda: configLocal.moneda,
       idioma: configLocal.idioma,
       tema: configLocal.tema,
-      formatoFecha: configLocal.formatoFecha,
     });
 
     // Aplicar perfil
@@ -432,7 +440,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
         moneda: prefsData.moneda || 'COP',
         idioma: prefsData.idioma || 'es',
         tema: prefsData.tema || 'dark',
-        formatoFecha: prefsData.formatoFecha || 'DD/MM/YYYY',
       })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
@@ -455,7 +462,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
       moneda: 'COP',
       idioma: 'es',
       tema: 'dark',
-      formatoFecha: 'DD/MM/YYYY',
     });
     this.preferencesForm.markAsPristine();
   }
@@ -520,8 +526,14 @@ export class SettingsComponent implements OnInit, OnDestroy {
    * Limpia datos locales y cierra sesión
    */
   private limpiarYCerrarSesion(): void {
-    this.configService.limpiarDatosLocales();
-    this.toast.success('Datos eliminados correctamente');
+    const limpio = this.configService.limpiarDatosLocales();
+    if (!limpio) {
+      this.toast.warning(
+        'No se pudieron eliminar todos los datos locales, pero la sesión se cerrará.',
+      );
+    } else {
+      this.toast.success('Datos eliminados correctamente');
+    }
     this.auth.logout();
     this.router.navigate(['/']);
   }
@@ -529,43 +541,196 @@ export class SettingsComponent implements OnInit, OnDestroy {
   /**
    * Exporta los datos del usuario
    */
-  exportData(): void {
+  async exportData(): Promise<void> {
+    const nowIso = new Date().toISOString();
+    const transacciones = await this.obtenerTransaccionesParaExportacion();
+    const metas = this.obtenerMetasParaExportacion();
+    const entornos = this.obtenerEntornosParaExportacion();
+
+    const notificaciones = this.notificationsForm.value;
+    const totalNotificaciones = Object.keys(notificaciones).length;
+    const notificacionesActivas = Object.values(notificaciones).filter(Boolean).length;
     const config = this.configService.obtenerConfiguracionCombinada();
-    const currentUser = this.auth.getCurrentUser();
-    const data = {
-      ...this.configService.exportarDatos(),
-      perfil: {
-        nombreCompleto: config.nombreCompleto || currentUser?.nombreCompleto || currentUser?.name || '',
-        email: currentUser?.correo || currentUser?.email || '',
-      },
-      preferencias: this.preferencesForm.value,
-      notificaciones: this.notificationsForm.value,
-    };
 
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `honeybalance-datos-${new Date().toISOString().split('T')[0]}.json`;
-    a.click();
-    window.URL.revokeObjectURL(url);
+    const totalIngresos = transacciones
+      .filter((item) => item.tipo === 'ingreso')
+      .reduce((sum, item) => sum + item.monto, 0);
+    const totalGastos = transacciones
+      .filter((item) => item.tipo === 'gasto')
+      .reduce((sum, item) => sum + item.monto, 0);
 
-    this.showNotification('Datos exportados correctamente');
+    const metasTotales = metas.length;
+    const metasActivas = metas.filter((meta) => !meta.completada && meta.activa !== false).length;
+    const metasCompletadas = metas.filter((meta) => meta.completada).length;
+    const ahorroEnMetas = metas.reduce((sum, meta) => sum + meta.montoActual, 0);
+    const objetivoMetas = metas.reduce((sum, meta) => sum + meta.montoObjetivo, 0);
+
+    const totalRegistrosEntornos = entornos.reduce((sum, entorno) => sum + entorno.registros, 0);
+    const modulosConRegistros = entornos.filter((entorno) => entorno.registros > 0).length;
+
+    const nombreUsuario =
+      this.profileForm.controls.nombreCompleto.value ||
+      this.user()?.nombreCompleto ||
+      this.user()?.name ||
+      'Usuario HoneyBalance';
+    const correo = this.profileForm.controls.email.value || this.userEmail();
+
+    const sections = serializeSettingsData({
+      nombreUsuario,
+      correo,
+      moneda: config.moneda,
+      tema: config.tema,
+      backendDisponible: this.backendDisponible(),
+      sincronizado: config.sincronizadoConBackend,
+      notificacionesActivas,
+      totalNotificaciones,
+      tieneAvatar: Boolean(this.userAvatar()),
+      totalIngresos,
+      totalGastos,
+      totalTransacciones: transacciones.length,
+      metasTotales,
+      metasActivas,
+      metasCompletadas,
+      ahorroEnMetas,
+      objetivoMetas,
+      totalRegistrosEntornos,
+      modulosConRegistros,
+      transaccionesRecientes: transacciones
+        .slice()
+        .sort((a, b) => {
+          const fechaA = new Date(a.fechaCreacion || a.fecha).getTime();
+          const fechaB = new Date(b.fechaCreacion || b.fecha).getTime();
+          return fechaB - fechaA;
+        })
+        .slice(0, 12)
+        .map((item) => ({
+          fecha: item.fechaCreacion || item.fecha,
+          nombre: item.nombre,
+          tipo: item.tipo,
+          monto: item.monto,
+          categoria: item.categoria,
+        })),
+      metasResumen: metas
+        .slice()
+        .sort((a, b) => b.montoActual - a.montoActual)
+        .slice(0, 12)
+        .map((meta) => ({
+          nombre: meta.nombre,
+          montoActual: meta.montoActual,
+          montoObjetivo: meta.montoObjetivo,
+          completada: Boolean(meta.completada),
+        })),
+      entornosResumen: entornos,
+      fechaExportacion: nowIso,
+    });
+
+    try {
+      await this.exportPdf.exportSnapshotToPdf('settings', sections);
+      this.showNotification('Datos exportados en PDF correctamente');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Error desconocido';
+      this.toast.error(`No fue posible exportar tus datos: ${message}`);
+    }
+  }
+
+  private async obtenerTransaccionesParaExportacion(): Promise<TransaccionResponseDto[]> {
+    return firstValueFrom(
+      this.transaccionesService.obtenerMisTransacciones().pipe(
+        catchError((error) => {
+          console.warn(
+            '[SettingsComponent] No se pudieron cargar transacciones para exportación.',
+            error,
+          );
+          return of<TransaccionResponseDto[]>([]);
+        }),
+      ),
+    );
+  }
+
+  private obtenerMetasParaExportacion(): Meta[] {
+    return this.metasService.metas().slice();
+  }
+
+  private obtenerEntornosParaExportacion(): {
+    nombre: string;
+    registros: number;
+    valorPrincipal: string;
+  }[] {
+    const nombreModulo = new Map(MODULOS.map((modulo) => [modulo.clave, modulo.nombre]));
+
+    return ACTIVE_MODULO_CLAVES.map((clave) => {
+      const registros = this.entornoStorage.obtenerRegistros(clave);
+      const ultimoRegistro = registros[0];
+
+      return {
+        nombre: nombreModulo.get(clave) ?? clave,
+        registros: registros.length,
+        valorPrincipal: this.formatearValorEntorno(ultimoRegistro?.valorPrincipal),
+      };
+    });
+  }
+
+  private formatearValorEntorno(valor: string | undefined): string {
+    if (!valor || !valor.trim()) {
+      return '—';
+    }
+
+    const contenido = valor.trim();
+    if (contenido === '[object Object]') {
+      return 'Dato estructurado';
+    }
+
+    const numerico = contenido.replace(/[^\d,.-]/g, '');
+    const tieneDigitos = /\d/.test(numerico);
+    const tieneTexto = /[a-zA-Z]/.test(contenido);
+
+    if (!tieneDigitos || (tieneTexto && !/\$|€|£|¥/.test(contenido))) {
+      return contenido;
+    }
+
+    const numero = this.parsearNumeroFlexible(numerico);
+    if (Number.isNaN(numero)) {
+      return contenido;
+    }
+
+    return new Intl.NumberFormat('es-CO', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(numero);
+  }
+
+  private parsearNumeroFlexible(valor: string): number {
+    if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(valor)) {
+      return Number(valor.replace(/\./g, '').replace(',', '.'));
+    }
+
+    if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(valor)) {
+      return Number(valor.replace(/,/g, ''));
+    }
+
+    return Number(valor.replace(/,/g, '.'));
   }
 
   /**
    * Limpia solo las configuraciones locales (sin eliminar cuenta)
    */
   clearLocalData(): void {
-    if (
-      confirm(
-        '¿Estás seguro de que deseas limpiar las configuraciones locales? Esto no afecta tus datos en el servidor.',
-      )
-    ) {
-      this.configService.limpiarDatosLocales();
-      this.cargarConfiguracionCompleta(); // Recargar desde backend si está disponible
-      this.showNotification('Configuraciones locales eliminadas');
+    const confirmar = confirm(
+      '¿Seguro que deseas limpiar los datos locales? Esta acción elimina preferencias guardadas en este navegador y no se puede deshacer.',
+    );
+    if (!confirmar) {
+      return;
     }
+
+    const limpio = this.configService.limpiarDatosLocales();
+    if (!limpio) {
+      const error = this.configService.ultimoError() ?? 'No fue posible limpiar los datos locales.';
+      this.toast.error(error, 'Error de validación');
+      return;
+    }
+
+    this.cargarConfiguracionCompleta(); // Recargar desde backend si está disponible
+    this.showNotification('Datos locales eliminados');
   }
 
   /**

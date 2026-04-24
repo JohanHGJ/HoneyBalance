@@ -12,6 +12,13 @@ import {
   EntornoPersonalResponseDto,
 } from '../../../core/models/api-models';
 
+const MODULO_ALIASES: Record<string, string[]> = {
+  presupuesto: ['presupuesto-personal', 'presupuesto_personal'],
+  'ahorro-meta': ['ahorro_meta', 'ahorrometa'],
+  'gastos-hormiga': ['gastos_hormiga', 'gastoshormiga'],
+  'fondo-emergencia': ['fondo_emergencia', 'fondoemergencia'],
+};
+
 @Injectable({ providedIn: 'root' })
 export class EntornoStorageService implements OnDestroy {
   private readonly MAX_REGISTROS = 50;
@@ -20,9 +27,13 @@ export class EntornoStorageService implements OnDestroy {
   private entornosApi = inject(EntornosApiService);
 
   private subjects = new Map<ModuloClave, BehaviorSubject<RegistroGuardado[]>>();
+  private syncStates = new Map<
+    ModuloClave,
+    BehaviorSubject<'idle' | 'syncing' | 'synced' | 'error'>
+  >();
   private storageListener: ((event: StorageEvent) => void) | null = null;
-  /** Tracks which modules have been synced from backend in this session */
-  private syncedModules = new Set<ModuloClave>();
+  private backendSnapshotLoaded = false;
+  private backendSnapshotLoading = false;
 
   constructor() {
     this.storageListener = (event: StorageEvent) => {
@@ -45,8 +56,10 @@ export class EntornoStorageService implements OnDestroy {
     // Clear sync cache and subjects when user logs out
     this.authService.state$.subscribe((state) => {
       if (!state.isAuthenticated) {
-        this.syncedModules.clear();
         this.subjects.clear();
+        this.syncStates.clear();
+        this.backendSnapshotLoaded = false;
+        this.backendSnapshotLoading = false;
       }
     });
   }
@@ -69,9 +82,20 @@ export class EntornoStorageService implements OnDestroy {
       this.subjects.set(clave, subject);
 
       // If authenticated and not yet synced, fetch from backend
-      if (this.authService.isAuthenticated() && !this.syncedModules.has(clave)) {
-        this.syncFromBackend(clave);
+      if (this.authService.isAuthenticated() && !this.backendSnapshotLoaded) {
+        this.syncFromBackend();
       }
+    }
+    return subject;
+  }
+
+  private getSyncStateSubject(
+    clave: ModuloClave,
+  ): BehaviorSubject<'idle' | 'syncing' | 'synced' | 'error'> {
+    let subject = this.syncStates.get(clave);
+    if (!subject) {
+      subject = new BehaviorSubject<'idle' | 'syncing' | 'synced' | 'error'>('idle');
+      this.syncStates.set(clave, subject);
     }
     return subject;
   }
@@ -93,16 +117,59 @@ export class EntornoStorageService implements OnDestroy {
   /**
    * Fetches data from backend and updates localStorage cache + subject.
    */
-  private syncFromBackend(clave: ModuloClave): void {
-    this.entornosApi.obtenerPorModulo(clave).subscribe({
+  private syncFromBackend(): void {
+    if (this.backendSnapshotLoading || this.backendSnapshotLoaded) {
+      return;
+    }
+
+    this.backendSnapshotLoading = true;
+    for (const modulo of ACTIVE_MODULO_CLAVES) {
+      this.getSyncStateSubject(modulo).next('syncing');
+    }
+
+    this.entornosApi.obtenerTodos().subscribe({
       next: (response) => {
-        this.syncedModules.add(clave);
-        const registros = response.map((dto) => this.dtoToRegistro(dto));
-        this.persistir(clave, registros);
+        const registrosPorModulo = new Map<ModuloClave, RegistroGuardado[]>();
+        for (const modulo of ACTIVE_MODULO_CLAVES) {
+          registrosPorModulo.set(modulo, []);
+        }
+
+        for (const dto of response) {
+          const moduloClave = this.resolveModuloClave(dto.moduloClave);
+          if (!moduloClave) {
+            continue;
+          }
+
+          const registro = this.dtoToRegistro(dto);
+          registrosPorModulo.get(moduloClave)?.push(registro);
+        }
+
+        for (const modulo of ACTIVE_MODULO_CLAVES) {
+          const registros = registrosPorModulo.get(modulo) ?? [];
+          this.persistir(modulo, registros);
+          this.getSyncStateSubject(modulo).next('synced');
+        }
+
+        this.backendSnapshotLoaded = true;
+        console.info(
+          `[EntornoStorage] Snapshot synced from backend (${response.length} registros total).`,
+        );
       },
       error: (err) => {
-        console.error(`[EntornoStorage] Error syncing ${clave} from backend:`, err);
+        for (const modulo of ACTIVE_MODULO_CLAVES) {
+          this.getSyncStateSubject(modulo).next('error');
+        }
+        const status = err?.status ?? 'unknown';
+        const details = err?.error?.message || err?.message || err;
+        console.error(
+          `[EntornoStorage] Error syncing entornos from backend (status ${status}):`,
+          details,
+        );
         // Keep localStorage data as fallback
+        this.backendSnapshotLoading = false;
+      },
+      complete: () => {
+        this.backendSnapshotLoading = false;
       },
     });
   }
@@ -112,21 +179,77 @@ export class EntornoStorageService implements OnDestroy {
   // ==========================================
 
   private dtoToRegistro(dto: EntornoPersonalResponseDto): RegistroGuardado {
-    let datos: Record<string, unknown> = {};
-    try {
-      datos = JSON.parse(dto.datosJson);
-    } catch {
-      // fallback to empty object if datosJson is malformed
-    }
+    const raw = dto as EntornoPersonalResponseDto & {
+      datosJSON?: unknown;
+      datos?: unknown;
+      id?: number;
+    };
+
+    const datos = this.parseDatosJson(raw.datosJson ?? raw.datosJSON ?? raw.datos);
+    const entornoId = raw.entornoId ?? raw.id ?? Date.now();
+
     return {
-      id: String(dto.entornoId),
-      fecha: dto.fechaCreacion,
-      titulo: dto.titulo,
+      id: String(entornoId),
+      fecha: dto.fechaCreacion ?? new Date().toISOString(),
+      titulo: dto.titulo ?? 'Registro',
       subtitulo: dto.subtitulo,
       valorPrincipal: dto.valorPrincipal ?? '',
       etiqueta: dto.etiqueta,
       datos,
     };
+  }
+
+  private parseDatosJson(rawDatos: unknown): Record<string, unknown> {
+    if (rawDatos === null || rawDatos === undefined) {
+      return {};
+    }
+
+    if (typeof rawDatos === 'object' && !Array.isArray(rawDatos)) {
+      return rawDatos as Record<string, unknown>;
+    }
+
+    if (typeof rawDatos !== 'string') {
+      return {};
+    }
+
+    const clean = rawDatos.trim();
+    if (!clean) {
+      return {};
+    }
+
+    try {
+      const parsed = JSON.parse(clean) as unknown;
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return parsed as Record<string, unknown>;
+      }
+      return { valor: parsed };
+    } catch (error) {
+      console.warn('[EntornoStorage] datosJson inválido recibido desde backend.', error);
+      return {};
+    }
+  }
+
+  private resolveModuloClave(rawModulo: string): ModuloClave | null {
+    const normalized = this.normalizeModuloClave(rawModulo);
+    for (const modulo of ACTIVE_MODULO_CLAVES) {
+      if (this.normalizeModuloClave(modulo) === normalized) {
+        return modulo;
+      }
+
+      const aliases = MODULO_ALIASES[modulo] ?? [];
+      if (aliases.some((alias) => this.normalizeModuloClave(alias) === normalized)) {
+        return modulo;
+      }
+    }
+
+    return null;
+  }
+
+  private normalizeModuloClave(value: string): string {
+    return value
+      .toLowerCase()
+      .trim()
+      .replace(/[\s_]+/g, '-');
   }
 
   private registroToCreateDto(
@@ -163,6 +286,10 @@ export class EntornoStorageService implements OnDestroy {
 
   obtenerRegistros(clave: ModuloClave): RegistroGuardado[] {
     return this.getSubject(clave).getValue();
+  }
+
+  obtenerEstadoSync$(clave: ModuloClave): Observable<'idle' | 'syncing' | 'synced' | 'error'> {
+    return this.getSyncStateSubject(clave).asObservable();
   }
 
   guardar(clave: ModuloClave, registro: RegistroGuardado): void {
@@ -241,16 +368,25 @@ export class EntornoStorageService implements OnDestroy {
   }
 
   limpiar(clave: ModuloClave): void {
+    const registrosActuales = this.obtenerRegistros(clave);
+
     // Optimistic update in localStorage
     this.persistir(clave, []);
 
     // Clear on backend if authenticated
     if (this.authService.isAuthenticated()) {
-      this.entornosApi.limpiarModulo(clave).subscribe({
-        error: (err) => {
-          console.error(`[EntornoStorage] Error clearing ${clave}:`, err);
-        },
-      });
+      for (const registro of registrosActuales) {
+        const entornoId = parseInt(registro.id, 10);
+        if (isNaN(entornoId)) {
+          continue;
+        }
+
+        this.entornosApi.eliminar(entornoId).subscribe({
+          error: (err) => {
+            console.error(`[EntornoStorage] Error clearing ${clave}/${registro.id}:`, err);
+          },
+        });
+      }
     }
   }
 }

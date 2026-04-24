@@ -60,8 +60,29 @@ export class AhorroMetaComponent {
   });
 
   aporteMensualNecesario = computed(() => {
-    if (this.plazoMeses() <= 0 || this.faltante() <= 0) return 0;
-    return Math.ceil(this.faltante() / this.plazoMeses());
+    const meses = this.plazoMeses();
+    const faltante = this.faltante();
+    if (meses <= 0 || faltante <= 0) return 0;
+
+    const aporteExtra = this.aporteExtra();
+    const tasaMensual = this.tasaRendimiento() / 100 / 12;
+
+    if (tasaMensual <= 0) {
+      return Math.max(Math.ceil(faltante / meses) - aporteExtra, 0);
+    }
+
+    const factorCrecimiento = Math.pow(1 + tasaMensual, meses);
+    const valorFuturoInicial = this.ahorroAcumulado() * factorCrecimiento;
+    const faltanteConRendimiento = this.montoMeta() - valorFuturoInicial;
+    if (faltanteConRendimiento <= 0) return 0;
+
+    const factorAnualidad = (factorCrecimiento - 1) / tasaMensual;
+    if (factorAnualidad <= 0) {
+      return Math.max(Math.ceil(faltante / meses) - aporteExtra, 0);
+    }
+
+    const aporteTotalRequerido = faltanteConRendimiento / factorAnualidad;
+    return Math.max(Math.ceil(aporteTotalRequerido - aporteExtra), 0);
   });
 
   aporteTotalMensual = computed(() => this.aporteMensualNecesario() + this.aporteExtra());
@@ -105,9 +126,10 @@ export class AhorroMetaComponent {
           borderColor: '#10B981',
           backgroundColor: 'rgba(16, 185, 129, 0.08)',
           fill: true,
-          tension: 0.3,
-          pointRadius: 0,
-          pointHoverRadius: 4,
+          tension: 0.15,
+          cubicInterpolationMode: 'monotone' as const,
+          pointRadius: 1.5,
+          pointHoverRadius: 5,
           pointHoverBackgroundColor: '#10B981',
           borderWidth: 2,
         },
@@ -117,11 +139,25 @@ export class AhorroMetaComponent {
           borderColor: '#FFD8A9',
           backgroundColor: 'transparent',
           borderDash: [5, 5],
-          tension: 0.3,
-          pointRadius: 0,
+          tension: 0.15,
+          cubicInterpolationMode: 'monotone' as const,
+          pointRadius: 1,
           pointHoverRadius: 4,
           pointHoverBackgroundColor: '#FFD8A9',
           borderWidth: 2,
+          fill: false,
+        },
+        {
+          label: 'Interés acumulado',
+          data: proy.map((p) => p.interes),
+          borderColor: '#38BDF8',
+          backgroundColor: 'transparent',
+          tension: 0.25,
+          cubicInterpolationMode: 'monotone' as const,
+          pointRadius: 1,
+          pointHoverRadius: 4,
+          pointHoverBackgroundColor: '#38BDF8',
+          borderWidth: 1.6,
           fill: false,
         },
       ],
@@ -189,11 +225,13 @@ export class AhorroMetaComponent {
           font: { size: 11 },
           maxRotation: 0,
           autoSkip: true,
-          maxTicksLimit: 12,
+          maxTicksLimit: 8,
         },
         grid: { color: 'rgba(255,255,255,0.04)' },
       },
       y: {
+        beginAtZero: false,
+        grace: '5%',
         ticks: {
           color: 'rgba(255,255,255,0.4)',
           font: { size: 11 },

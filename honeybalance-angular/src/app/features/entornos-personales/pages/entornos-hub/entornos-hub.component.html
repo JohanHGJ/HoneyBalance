@@ -20,14 +20,13 @@
     ></app-dashboard-header>
 
     <div class="dashboard-content">
-      @if (!moduloActivo()) {
+      @if (!moduloRutaActiva()) {
         <!-- Hub grid -->
         <div class="entornos-header">
           <div>
             <h1 class="entornos-titulo">Entornos Personales</h1>
             <p class="entornos-subtitulo">
-              Herramientas financieras para tomar decisiones con claridad &middot; Datos guardados
-              localmente
+              Herramientas financieras para tomar decisiones con claridad y seguimiento inteligente
             </p>
           </div>
         </div>
@@ -43,7 +42,8 @@
         </div>
 
         <p class="privacy-footer">
-          Toda la informaci&oacute;n se guarda en tu dispositivo. Nadie m&aacute;s puede verla.
+          Tu informaci&oacute;n est&aacute; protegida y sincronizada para mantener continuidad en tu
+          experiencia.
         </p>
       } @else {
         <!-- Active module view -->
@@ -64,31 +64,128 @@
             </svg>
             Ver todos los m&oacute;dulos
           </button>
+          <span class="module-active-title">{{ getModuloActivoNombre() }}</span>
         </div>
 
         <div class="modulo-content" [@fadeSlide]>
-          @switch (moduloActivo()) {
-            @case ('presupuesto') {
-              <app-presupuesto-personal />
-            }
-            @case ('ahorro-meta') {
-              <app-ahorro-meta />
-            }
-            @case ('deudas') {
-              <app-deudas-personales />
-            }
-            @case ('gastos-hormiga') {
-              <app-gastos-hormiga />
-            }
-            @case ('fondo-emergencia') {
-              <app-fondo-emergencia />
-            }
-            @case ('suscripciones') {
-              <app-suscripciones />
-            }
-          }
+          <router-outlet />
         </div>
       }
     </div>
+
+    <button
+      type="button"
+      class="recommend-fab"
+      (click)="abrirFormularioRecomendacion()"
+      aria-label="Recomendar entorno"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 3l1.9 3.8L18 8.2l-3 2.9.7 4.1-3.7-2-3.7 2 .7-4.1-3-2.9 4.1-.4L12 3z" />
+      </svg>
+      <span>Recomendar entorno</span>
+    </button>
   </div>
 </div>
+
+@if (mostrarRecomendacionModal()) {
+  <div class="recommend-modal-backdrop" (click)="cerrarFormularioRecomendacion()">
+    <div class="recommend-modal" (click)="$event.stopPropagation()">
+      <div class="recommend-modal-header">
+        <h3>Recomendar nuevo entorno</h3>
+        <button
+          type="button"
+          class="recommend-close"
+          (click)="cerrarFormularioRecomendacion()"
+          aria-label="Cerrar formulario de recomendación"
+        >
+          X
+        </button>
+      </div>
+
+      <p class="recommend-modal-subtitle">
+        Cuéntanos qué entorno te gustaría ver en HoneyBalance para uso personal.
+      </p>
+
+      <form [formGroup]="recomendacionForm" (ngSubmit)="enviarRecomendacion()" class="recommend-form">
+        <div class="recommend-field">
+          <label for="nombreEntorno">Nombre del entorno *</label>
+          <input
+            id="nombreEntorno"
+            type="text"
+            formControlName="nombreEntorno"
+            placeholder="Ej. Planificador de compras"
+            maxlength="60"
+          />
+          @if (errorCampo('nombreEntorno')) {
+            <p class="field-error">{{ errorCampo('nombreEntorno') }}</p>
+          }
+        </div>
+
+        <div class="recommend-field">
+          <label for="descripcionEntorno">Descripción *</label>
+          <textarea
+            id="descripcionEntorno"
+            formControlName="descripcion"
+            rows="4"
+            placeholder="Describe brevemente cómo te ayudaría este entorno en tus finanzas."
+            maxlength="400"
+          ></textarea>
+          <div class="field-meta">
+            @if (errorCampo('descripcion')) {
+              <p class="field-error">{{ errorCampo('descripcion') }}</p>
+            }
+            <span class="field-counter"
+              >{{ recomendacionForm.controls.descripcion.value.length || 0 }}/400</span
+            >
+          </div>
+        </div>
+
+        <div class="recommend-field">
+          <label for="categoriaEntorno">Categoría (opcional)</label>
+          <select id="categoriaEntorno" formControlName="categoria">
+            <option value="">Selecciona una categoría</option>
+            @for (categoria of categoriasSugeridas; track categoria) {
+              <option [value]="categoria">{{ categoria }}</option>
+            }
+          </select>
+        </div>
+
+        @if (estadoRecomendacion() === 'error') {
+          <div class="recommend-feedback feedback-error">{{ mensajeEstadoRecomendacion() }}</div>
+        }
+
+        @if (estadoRecomendacion() === 'success') {
+          <div class="recommend-feedback feedback-success">{{ mensajeEstadoRecomendacion() }}</div>
+        }
+
+        <div class="recommend-actions">
+          <button
+            type="button"
+            class="btn-modal-secondary"
+            [disabled]="enviandoRecomendacion()"
+            (click)="cerrarFormularioRecomendacion()"
+          >
+            Cerrar
+          </button>
+          <button type="submit" class="btn-modal-primary" [disabled]="enviandoRecomendacion()">
+            @if (enviandoRecomendacion()) {
+              Enviando...
+            } @else {
+              Enviar recomendación
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
