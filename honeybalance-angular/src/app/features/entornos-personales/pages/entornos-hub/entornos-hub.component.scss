@@ -20,6 +20,7 @@
 
 .dashboard-content {
   padding: 2rem;
+  padding-bottom: 6rem;
 }
 
 // ── Header del hub ────────────────────────────────────────────────
@@ -69,6 +70,8 @@
   align-items: center;
   margin-bottom: 1.5rem;
   gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 // ── Boton volver ──────────────────────────────────────────────────
@@ -101,6 +104,7 @@
 
 .modulo-content {
   min-height: 300px;
+  margin-top: 1rem;
 }
 
 .module-active-title {
@@ -119,6 +123,245 @@
   border-radius: 12px;
   color: rgba(255, 255, 255, 0.4);
   font-size: 0.875rem;
+}
+
+// ── Boton recomendar entorno ─────────────────────────────────────────
+
+.recommend-fab {
+  position: fixed;
+  right: 1.75rem;
+  bottom: 1.75rem;
+  z-index: 45;
+  border: 1px solid rgba(255, 216, 169, 0.4);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255, 216, 169, 0.95), rgba(235, 169, 78, 0.95));
+  color: #171717;
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(255, 216, 169, 0.25);
+  padding: 0.8rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.02);
+    box-shadow:
+      0 14px 30px rgba(0, 0, 0, 0.45),
+      0 0 0 1px rgba(255, 216, 169, 0.35);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+// ── Modal recomendar entorno ────────────────────────────────────────
+
+.recommend-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.recommend-modal {
+  width: min(100%, 560px);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 216, 169, 0.2);
+  background: #0f0f0f;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 216, 169, 0.12) inset;
+  padding: 1.5rem;
+}
+
+.recommend-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.35rem;
+
+  h3 {
+    margin: 0;
+    color: #ffd8a9;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+}
+
+.recommend-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 170ms ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+  }
+}
+
+.recommend-modal-subtitle {
+  margin: 0 0 1.25rem;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.recommend-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.recommend-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+
+  label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  input,
+  textarea,
+  select {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 216, 169, 0.2);
+    background: rgba(28, 28, 28, 0.85);
+    color: #f9f9f9;
+    font-size: 0.9rem;
+    font-family: inherit;
+    line-height: 1.45;
+    padding: 0.65rem 0.8rem;
+    transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+
+    &:focus {
+      outline: none;
+      border-color: rgba(255, 216, 169, 0.52);
+      box-shadow: 0 0 0 3px rgba(255, 216, 169, 0.16);
+      background: rgba(28, 28, 28, 1);
+    }
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 110px;
+    max-height: 220px;
+  }
+}
+
+.field-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.field-counter {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.field-error {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #fda4af;
+  line-height: 1.35;
+}
+
+.recommend-feedback {
+  border-radius: 10px;
+  padding: 0.65rem 0.8rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.feedback-success {
+  border: 1px solid rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.12);
+  color: #6ee7b7;
+}
+
+.feedback-error {
+  border: 1px solid rgba(244, 63, 94, 0.5);
+  background: rgba(244, 63, 94, 0.12);
+  color: #fda4af;
+}
+
+.recommend-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 0.35rem;
+}
+
+.btn-modal-secondary,
+.btn-modal-primary {
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 0.83rem;
+  font-weight: 600;
+  padding: 0.6rem 0.95rem;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.btn-modal-secondary {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+  }
+}
+
+.btn-modal-primary {
+  border-color: rgba(255, 216, 169, 0.45);
+  background: linear-gradient(135deg, rgba(255, 216, 169, 0.95), rgba(235, 169, 78, 0.95));
+  color: #131313;
+  min-width: 162px;
+
+  &:hover {
+    filter: brightness(1.02);
+  }
+}
+
+.btn-modal-secondary:disabled,
+.btn-modal-primary:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+  filter: none;
 }
 
 // ── Responsive ────────────────────────────────────────────────────
@@ -150,9 +393,41 @@
 
   .dashboard-content {
     padding: 1rem;
+    padding-bottom: 5.5rem;
   }
 
   .entornos-titulo {
     font-size: 1.5rem;
+  }
+
+  .recommend-fab {
+    right: 1rem;
+    bottom: 1rem;
+    padding: 0.72rem 0.88rem;
+    font-size: 0.8rem;
+  }
+
+  .recommend-fab span {
+    display: none;
+  }
+
+  .recommend-modal-backdrop {
+    align-items: flex-end;
+    padding: 0.75rem;
+  }
+
+  .recommend-modal {
+    width: 100%;
+    padding: 1rem;
+    border-radius: 14px;
+  }
+
+  .recommend-actions {
+    flex-direction: column-reverse;
+  }
+
+  .btn-modal-secondary,
+  .btn-modal-primary {
+    width: 100%;
   }
 }

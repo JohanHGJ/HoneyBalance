@@ -9,6 +9,12 @@ interface HistorialDetalle {
   key: string;
   label: string;
   value: string;
+  nested: HistorialDetalleAnidado[];
+}
+
+interface HistorialDetalleAnidado {
+  label: string;
+  value: string;
 }
 
 @Component({
@@ -81,14 +87,50 @@ export class HistorialPanelComponent {
     this.mostrarConfirmarLimpiar.set(false);
   }
 
+  formatearValorPrincipalRegistro(registro: RegistroGuardado): string {
+    const valor = registro.valorPrincipal?.trim();
+    if (!valor) {
+      return '—';
+    }
+
+    if (valor === '[object Object]') {
+      return 'Dato estructurado';
+    }
+
+    const coincidenciaConSufijo = valor.match(/^(.+?)\s*(\/\s*[a-zA-Z]+)$/);
+    const base = coincidenciaConSufijo ? coincidenciaConSufijo[1].trim() : valor;
+    const sufijo = coincidenciaConSufijo?.[2] ?? '';
+
+    const soloNumeros = base.replace(/[^\d,.-]/g, '');
+    const tieneDigitos = /\d/.test(soloNumeros);
+    const tieneLetras = /[a-zA-Z]/.test(base);
+
+    if (!tieneDigitos || (tieneLetras && !/\$|€|£|¥/.test(base))) {
+      return valor;
+    }
+
+    const numero = this.parsearNumeroTexto(soloNumeros);
+    if (Number.isNaN(numero)) {
+      return valor;
+    }
+
+    const contexto = `${registro.titulo} ${registro.subtitulo ?? ''} ${registro.etiqueta ?? ''}`;
+    const esMonetario = /\$|€|£|¥/.test(base) || this.esTextoMonetario(contexto);
+    const formateado = esMonetario ? formatearMoneda(numero) : formatearNumero(numero);
+
+    return sufijo ? `${formateado} ${sufijo.replace(/\s+/g, '')}` : formateado;
+  }
+
   obtenerDetalles(datos: Record<string, unknown>): HistorialDetalle[] {
     return Object.entries(datos)
-      .filter(([key]) => !key.startsWith('_'))
+      .filter(([key, value]) => this.esEntradaVisible(key, value))
       .map(([key, value]) => ({
         key,
         label: this.formatearClave(key),
         value: this.formatearValor(key, value),
-      }));
+        nested: this.obtenerDetalleAnidado(key, value),
+      }))
+      .filter((item) => item.value !== '—' || item.nested.length > 0);
   }
 
   tieneDatosVisibles(datos: Record<string, unknown>): boolean {
@@ -151,6 +193,10 @@ export class HistorialPanelComponent {
       return '—';
     }
 
+    if (texto === '[object Object]' || texto === '[object Array]') {
+      return 'Dato estructurado';
+    }
+
     const numero = this.parsearNumeroTexto(texto);
     const esNumeroTexto = /^-?(?:\d+|\d{1,3}(?:[.,]\d{3})+)(?:[.,]\d+)?$/.test(texto);
     if (!Number.isNaN(numero) && esNumeroTexto) {
@@ -180,7 +226,7 @@ export class HistorialPanelComponent {
           return this.resumirObjeto(parsed as Record<string, unknown>);
         }
       } catch {
-        // Si el backend envía texto parecido a JSON, se muestra truncado de forma legible.
+        return 'Dato estructurado no legible';
       }
     }
 
@@ -207,9 +253,11 @@ export class HistorialPanelComponent {
   }
 
   private resumirObjeto(value: Record<string, unknown>): string {
-    const entries = Object.entries(value).filter(([key]) => !key.startsWith('_'));
+    const entries = Object.entries(value).filter(([key, entryValue]) =>
+      this.esEntradaVisible(key, entryValue),
+    );
     if (entries.length === 0) {
-      return 'Sin datos';
+      return 'Dato resumido';
     }
 
     const preview = entries
@@ -217,11 +265,77 @@ export class HistorialPanelComponent {
       .map(([k, v]) => `${this.formatearClave(k)}: ${this.formatearValorSimple(k, v)}`)
       .join(' · ');
 
-    if (entries.length > 3) {
-      return `${preview} · +${formatearNumero(entries.length - 3)} campos`;
+    return preview;
+  }
+
+  private obtenerDetalleAnidado(key: string, value: unknown): HistorialDetalleAnidado[] {
+    if (Array.isArray(value)) {
+      return this.detalleDesdeArreglo(key, value);
     }
 
-    return preview;
+    if (value && typeof value === 'object') {
+      return this.detalleDesdeObjeto(value as Record<string, unknown>);
+    }
+
+    if (typeof value === 'string' && this.pareceJson(value.trim())) {
+      try {
+        const parsed = JSON.parse(value) as unknown;
+        if (Array.isArray(parsed)) {
+          return this.detalleDesdeArreglo(key, parsed);
+        }
+        if (parsed && typeof parsed === 'object') {
+          return this.detalleDesdeObjeto(parsed as Record<string, unknown>);
+        }
+      } catch {
+        return [];
+      }
+    }
+
+    return [];
+  }
+
+  private detalleDesdeArreglo(key: string, values: unknown[]): HistorialDetalleAnidado[] {
+    if (values.length === 0) {
+      return [];
+    }
+
+    const contieneEstructuras = values.some(
+      (item) => item !== null && typeof item === 'object',
+    );
+    if (contieneEstructuras) {
+      return [];
+    }
+
+    const detalle = values.slice(0, 4).map((item, index) => ({
+      label: `Elemento ${index + 1}`,
+      value: this.formatearValorSimple(key, item),
+    }));
+
+    if (values.length > 4) {
+      detalle.push({
+        label: 'Adicionales',
+        value: `${formatearNumero(values.length - 4)} más`,
+      });
+    }
+
+    return detalle.filter((item) => item.value !== '—');
+  }
+
+  private detalleDesdeObjeto(value: Record<string, unknown>): HistorialDetalleAnidado[] {
+    const entries = Object.entries(value).filter(([entryKey, entryValue]) =>
+      this.esEntradaVisible(entryKey, entryValue),
+    );
+    if (entries.length === 0) {
+      return [];
+    }
+
+    return entries
+      .slice(0, 4)
+      .map(([entryKey, entryValue]) => ({
+      label: this.formatearClave(entryKey),
+      value: this.formatearValorSimple(entryKey, entryValue),
+      }))
+      .filter((item) => item.value !== '—');
   }
 
   private formatearValorSimple(key: string, value: unknown): string {
@@ -239,6 +353,9 @@ export class HistorialPanelComponent {
 
     if (typeof value === 'string') {
       const texto = value.trim();
+      if (!texto || this.esValorTecnico(texto)) {
+        return '—';
+      }
       return texto.length > 24 ? `${texto.slice(0, 21)}...` : texto;
     }
 
@@ -247,7 +364,7 @@ export class HistorialPanelComponent {
     }
 
     if (typeof value === 'object') {
-      return 'Ver detalle';
+      return this.resumirObjeto(value as Record<string, unknown>);
     }
 
     return String(value);
@@ -256,6 +373,12 @@ export class HistorialPanelComponent {
   private esCampoMonetario(key: string): boolean {
     return /monto|total|saldo|pago|minimo|ingreso|aporte|ahorro|deuda|interes|costo|fondo|valor|meta/i.test(
       key,
+    );
+  }
+
+  private esTextoMonetario(texto: string): boolean {
+    return /monto|total|saldo|pago|ingreso|ahorro|deuda|fondo|gasto|suscripci|presupuesto|meta/i.test(
+      texto,
     );
   }
 
@@ -271,6 +394,50 @@ export class HistorialPanelComponent {
     return (
       (value.startsWith('{') && value.endsWith('}')) ||
       (value.startsWith('[') && value.endsWith(']'))
+    );
+  }
+
+  private esEntradaVisible(key: string, value: unknown): boolean {
+    if (this.esClaveTecnica(key) || value === null || value === undefined) {
+      return false;
+    }
+
+    if (typeof value === 'string') {
+      const texto = value.trim();
+      if (!texto || this.esValorTecnico(texto)) {
+        return false;
+      }
+      return true;
+    }
+
+    if (Array.isArray(value)) {
+      return value.length > 0;
+    }
+
+    if (typeof value === 'object') {
+      return Object.entries(value as Record<string, unknown>).some(([entryKey, entryValue]) =>
+        this.esEntradaVisible(entryKey, entryValue),
+      );
+    }
+
+    return true;
+  }
+
+  private esClaveTecnica(key: string): boolean {
+    return (
+      key.startsWith('_') ||
+      /(color|codigoColor|hex|metadata|metaData|json|estructura|raw|interno|debug|trace|campos?|fields?)/i.test(
+        key,
+      )
+    );
+  }
+
+  private esValorTecnico(value: string): boolean {
+    return (
+      value === '[object Object]' ||
+      value === '[object Array]' ||
+      /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value) ||
+      /^rgba?\(/i.test(value)
     );
   }
 

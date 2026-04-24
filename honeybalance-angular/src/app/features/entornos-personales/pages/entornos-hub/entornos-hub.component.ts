@@ -4,9 +4,18 @@
  * y permite navegar a cada herramienta individual.
  */
 
-import { Component, OnInit, inject, signal, computed, DestroyRef } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  inject,
+  signal,
+  computed,
+  DestroyRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ConfiguracionesUsuarioService } from '../../../../core/services/configuraciones-usuario.service';
 import { ToastService } from '../../../../core/services/toast.service';
@@ -30,6 +39,7 @@ import { staggerFade, fadeSlide } from '../../animations/entornos-animations';
   imports: [
     CommonModule,
     RouterOutlet,
+    ReactiveFormsModule,
     DashboardSidebarComponent,
     DashboardHeaderComponent,
     ModuloCardComponent,
@@ -38,7 +48,8 @@ import { staggerFade, fadeSlide } from '../../animations/entornos-animations';
   styleUrl: './entornos-hub.component.scss',
   animations: [staggerFade, fadeSlide],
 })
-export class EntornosHubComponent implements OnInit {
+export class EntornosHubComponent implements OnInit, OnDestroy {
+  private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -65,6 +76,19 @@ export class EntornosHubComponent implements OnInit {
   readonly MODULOS = MODULOS;
 
   moduloRutaActiva = signal<ModuloClave | null>(null);
+  mostrarRecomendacionModal = signal(false);
+  enviandoRecomendacion = signal(false);
+  estadoRecomendacion = signal<'idle' | 'success' | 'error'>('idle');
+  mensajeEstadoRecomendacion = signal('');
+  private envioTimeout: ReturnType<typeof setTimeout> | null = null;
+
+  categoriasSugeridas = ['Ahorro', 'Control de gastos', 'Inversion', 'Deudas', 'Planificacion'];
+
+  recomendacionForm = this.fb.nonNullable.group({
+    nombreEntorno: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(60)]],
+    descripcion: ['', [Validators.required, Validators.minLength(20), Validators.maxLength(400)]],
+    categoria: [''],
+  });
 
   modulosActivos = computed(() =>
     this.MODULOS.filter((m) => m.activo).sort((a, b) => a.orden - b.orden),
@@ -104,6 +128,13 @@ export class EntornosHubComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => this.actualizarModuloDesdeRuta());
+  }
+
+  ngOnDestroy(): void {
+    if (this.envioTimeout) {
+      clearTimeout(this.envioTimeout);
+      this.envioTimeout = null;
+    }
   }
 
   // -- Sidebar / sesion --
@@ -156,6 +187,94 @@ export class EntornosHubComponent implements OnInit {
     if (!clave) return '';
     const modulo = this.MODULOS.find((m) => m.clave === clave);
     return modulo?.nombre ?? 'Módulo';
+  }
+
+  abrirFormularioRecomendacion(): void {
+    this.recomendacionForm.reset({
+      nombreEntorno: '',
+      descripcion: '',
+      categoria: '',
+    });
+    this.recomendacionForm.markAsPristine();
+    this.recomendacionForm.markAsUntouched();
+    this.estadoRecomendacion.set('idle');
+    this.mensajeEstadoRecomendacion.set('');
+    this.mostrarRecomendacionModal.set(true);
+  }
+
+  cerrarFormularioRecomendacion(): void {
+    this.mostrarRecomendacionModal.set(false);
+    if (this.envioTimeout) {
+      clearTimeout(this.envioTimeout);
+      this.envioTimeout = null;
+    }
+    this.enviandoRecomendacion.set(false);
+  }
+
+  enviarRecomendacion(): void {
+    if (this.recomendacionForm.invalid) {
+      this.recomendacionForm.markAllAsTouched();
+      this.estadoRecomendacion.set('error');
+      this.mensajeEstadoRecomendacion.set(
+        'Revisa los campos obligatorios antes de enviar la recomendación.',
+      );
+      return;
+    }
+
+    if (this.enviandoRecomendacion()) {
+      return;
+    }
+
+    this.estadoRecomendacion.set('idle');
+    this.mensajeEstadoRecomendacion.set('');
+    this.enviandoRecomendacion.set(true);
+
+    const { nombreEntorno } = this.recomendacionForm.getRawValue();
+    const simularError = nombreEntorno.trim().toLowerCase() === 'error';
+
+    this.envioTimeout = setTimeout(() => {
+      this.enviandoRecomendacion.set(false);
+
+      if (simularError) {
+        this.estadoRecomendacion.set('error');
+        this.mensajeEstadoRecomendacion.set(
+          'No fue posible enviar tu recomendación en este momento. Intenta nuevamente.',
+        );
+        return;
+      }
+
+      this.estadoRecomendacion.set('success');
+      this.mensajeEstadoRecomendacion.set(
+        '¡Gracias! Tu recomendación fue recibida y será evaluada para próximos entornos.',
+      );
+
+      this.recomendacionForm.reset({
+        nombreEntorno: '',
+        descripcion: '',
+        categoria: '',
+      });
+      this.recomendacionForm.markAsPristine();
+      this.recomendacionForm.markAsUntouched();
+    }, 1100);
+  }
+
+  errorCampo(controlName: 'nombreEntorno' | 'descripcion' | 'categoria'): string {
+    const control = this.recomendacionForm.controls[controlName];
+    if (!control.touched || !control.errors) {
+      return '';
+    }
+
+    if (control.errors['required']) {
+      return 'Este campo es obligatorio.';
+    }
+    if (control.errors['minlength']) {
+      return `Debe tener al menos ${control.errors['minlength'].requiredLength} caracteres.`;
+    }
+    if (control.errors['maxlength']) {
+      return `No debe superar ${control.errors['maxlength'].requiredLength} caracteres.`;
+    }
+
+    return 'Campo inválido.';
   }
 
   private actualizarModuloDesdeRuta(): void {

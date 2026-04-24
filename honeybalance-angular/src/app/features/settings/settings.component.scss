@@ -343,6 +343,19 @@
   @apply text-xs text-[#F9F9F9]/50;
 }
 
+.preference-card.theme-card {
+  align-items: flex-start;
+}
+
+.preference-card.theme-card .preference-info {
+  flex: 1;
+  max-width: none;
+}
+
+.preference-card.theme-card .theme-selector {
+  justify-content: flex-end;
+}
+
 // ========================
 // Selector de Tema
 // ========================
@@ -692,6 +705,10 @@
 
   .theme-selector {
     @apply w-full mt-3;
+  }
+
+  .preference-card.theme-card .theme-selector {
+    justify-content: flex-start;
   }
 
   .security-card,
