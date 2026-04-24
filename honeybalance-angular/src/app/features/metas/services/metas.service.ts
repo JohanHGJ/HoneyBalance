@@ -341,6 +341,15 @@ export class MetasService {
     const meta = this.metasSubject.value.find((m) => m.id === id);
     if (!meta) return of(null);
 
+    // Reglas de negocio (Cambios 1–4):
+    // - Una meta se considera completada cuando montoActual >= montoObjetivo.
+    // - Si una meta completada recibe un retiro y baja del objetivo, vuelve a "en progreso".
+    // Nota (conservadora): NO forzamos activa=false al completar para permitir retiros desde Ahorro.
+    const objetivo = meta.montoObjetivo;
+    const wasCompleted = meta.completada === true || (objetivo > 0 && meta.montoActual >= objetivo);
+    const isCompletedNow = objetivo > 0 && nuevoMonto >= objetivo;
+    const shouldReopen = wasCompleted && !isCompletedNow;
+
     // Actualizar localmente primero
     const metaActualizada: Meta = {
       ...meta,
@@ -349,6 +358,13 @@ export class MetasService {
         meta.montoObjetivo > 0
           ? Math.round((nuevoMonto / meta.montoObjetivo) * 100 * 100) / 100
           : 0,
+      completada: isCompletedNow ? true : false,
+      activa: shouldReopen ? true : meta.activa,
+      fechaCompletada: isCompletedNow
+        ? meta.fechaCompletada ?? new Date().toISOString()
+        : shouldReopen
+          ? undefined
+          : meta.fechaCompletada,
       sincronizadoConBackend: false,
     };
 
@@ -363,9 +379,25 @@ export class MetasService {
         .patch<MetaAhorroResponseDto>(`${this.API_URL}/${meta.metaId}/monto`, nuevoMonto)
         .pipe(
           map(fromBackendResponse),
-          tap((metaBackend) => {
+          tap((metaBackendRaw) => {
             console.log('[MetasService] ✅ Monto actualizado en backend');
             this.backendDisponible.set(true);
+
+            const backendObjetivo = metaBackendRaw.montoObjetivo;
+            const backendIsCompletedNow =
+              backendObjetivo > 0 && metaBackendRaw.montoActual >= backendObjetivo;
+            const backendShouldReopen = wasCompleted && !backendIsCompletedNow;
+
+            const metaBackend: Meta = {
+              ...metaBackendRaw,
+              completada: backendIsCompletedNow,
+              activa: backendShouldReopen ? true : metaBackendRaw.activa,
+              fechaCompletada: backendIsCompletedNow
+                ? metaBackendRaw.fechaCompletada ?? new Date().toISOString()
+                : backendShouldReopen
+                  ? undefined
+                  : metaBackendRaw.fechaCompletada,
+            };
 
             const metas = this.metasSubject.value.map((m) => (m.id === id ? metaBackend : m));
             this.actualizarMetas(metas);

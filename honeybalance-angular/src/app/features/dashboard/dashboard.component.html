@@ -16,21 +16,15 @@
       (onThemeClick)="onThemeClick()"
       (onLanguageClick)="onLanguageClick()"
       (onNotificationsClick)="onNotificationsClick()"
-      (onUserClick)="onUserClick()"
     ></app-dashboard-header>
 
     <div class="dashboard-content" [@contentFade]="0">
-      <!-- Header de sección con FAB integrado -->
+      <!-- Header de sección -->
       <div class="dashboard-page-header" @fadeInUp>
         <div>
           <h1 class="dashboard-page-title">Dashboard</h1>
           <p class="dashboard-page-subtitle">Resumen de tus finanzas personales</p>
         </div>
-        <!-- Acciones rápidas: flecha/chevron inline -->
-        <app-fab
-          (navigate)="onFabNavigate($event)"
-          (fabStateChange)="fabMenuOpen.set($event)"
-        ></app-fab>
       </div>
 
       <!-- Mi Resumen -->

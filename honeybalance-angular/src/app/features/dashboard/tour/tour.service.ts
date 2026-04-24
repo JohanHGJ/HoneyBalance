@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
+import { TOUR_STEPS } from './tour-step.model';
 
 @Injectable({ providedIn: 'root' })
 export class TourService {
@@ -9,7 +10,7 @@ export class TourService {
   open$ = this.openSubject.asObservable();
 
   currentStep = signal(0);
-  readonly totalSteps = 4;
+  readonly totalSteps = TOUR_STEPS.length;
 
   checkFirstVisit(): void {
     if (!localStorage.getItem(this.STORAGE_KEY)) {

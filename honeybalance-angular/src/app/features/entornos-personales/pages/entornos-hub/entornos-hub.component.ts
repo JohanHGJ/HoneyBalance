@@ -129,7 +129,6 @@ export class EntornosHubComponent implements OnInit {
   onThemeClick(): void {}
   onLanguageClick(): void {}
   onNotificationsClick(): void {}
-  onUserClick(): void {}
 
   getInitials(name: string): string {
     if (!name) return 'U';

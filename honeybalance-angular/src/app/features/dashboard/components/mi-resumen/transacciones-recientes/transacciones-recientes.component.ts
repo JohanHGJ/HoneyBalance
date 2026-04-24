@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { Transaccion } from '../../../services/dashboard-personal.service';
 import { getCategoryIcon } from '../../../utils/category-icons';
@@ -7,7 +8,7 @@ import { getCategoryIcon } from '../../../utils/category-icons';
 @Component({
   selector: 'app-transacciones-recientes',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule],
+  imports: [CommonModule, RouterLink, LucideAngularModule],
   templateUrl: './transacciones-recientes.component.html',
   styleUrl: './transacciones-recientes.component.scss',
 })

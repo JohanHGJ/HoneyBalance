@@ -16,7 +16,7 @@ import { DashboardHeaderComponent } from '../../shared/components/dashboard-head
 import { LayoutStateService } from '../../core/services/layout-state.service';
 import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
 import { fadeInUp } from '../../shared/animations';
-import { TransaccionesService } from './services/transacciones.service';
+import { TransaccionesStoreService } from './services/transacciones-store.service';
 import {
   TransaccionResponseDto,
   TransaccionCreateDto,
@@ -97,7 +97,7 @@ export class TransaccionesComponent implements OnInit {
   private router = inject(Router);
   private layoutState = inject(LayoutStateService);
   private configService = inject(ConfiguracionesUsuarioService);
-  private transaccionesSvc = inject(TransaccionesService);
+  private transaccionesStore = inject(TransaccionesStoreService);
   private toast = inject(ToastService);
 
   user = signal<User | null>(null);
@@ -113,8 +113,8 @@ export class TransaccionesComponent implements OnInit {
   ];
 
   /* ── Data ── */
-  lista = signal<TransaccionResponseDto[]>([]);
-  loading = signal(false);
+  lista = this.transaccionesStore.transacciones;
+  loading = this.transaccionesStore.loading;
   saving = signal(false);
 
   /* ── Filters ── */
@@ -230,15 +230,12 @@ export class TransaccionesComponent implements OnInit {
   }
 
   private cargarTransacciones(): void {
-    this.loading.set(true);
-    this.transaccionesSvc.obtenerMisTransacciones().subscribe({
-      next: (data) => {
-        this.lista.set(data);
-        this.loading.set(false);
+    this.transaccionesStore.loadAll().subscribe({
+      next: () => {
+        // Las señales del store ya quedan actualizadas.
       },
       error: () => {
         this.toast.error('No se pudieron cargar las transacciones');
-        this.loading.set(false);
       },
     });
   }
@@ -250,9 +247,6 @@ export class TransaccionesComponent implements OnInit {
   onLogout(): void {
     this.authService.logout();
     this.router.navigate(['/']);
-  }
-  onUserClick(): void {
-    this.router.navigate(['/dashboard/settings']);
   }
   onThemeClick(): void {}
   onLanguageClick(): void {}
@@ -329,9 +323,8 @@ export class TransaccionesComponent implements OnInit {
     };
 
     this.saving.set(true);
-    this.transaccionesSvc.crear(dto).subscribe({
-      next: (created) => {
-        this.lista.update((l) => [created, ...l]);
+    this.transaccionesStore.create(dto).subscribe({
+      next: () => {
         this.page.set(1);
         this.closeAdd();
         this.saving.set(false);
@@ -375,9 +368,8 @@ export class TransaccionesComponent implements OnInit {
     };
 
     this.saving.set(true);
-    this.transaccionesSvc.actualizar(id, dto).subscribe({
-      next: (updated) => {
-        this.lista.update((l) => l.map((t) => (t.transaccionId !== id ? t : updated)));
+    this.transaccionesStore.update(id, dto).subscribe({
+      next: () => {
         this.closeEdit();
         this.saving.set(false);
         this.toast.success('Movimiento actualizado');
@@ -397,9 +389,8 @@ export class TransaccionesComponent implements OnInit {
     this.confirmDeleteId.set(null);
   }
   confirmDelete(id: number): void {
-    this.transaccionesSvc.eliminar(id).subscribe({
+    this.transaccionesStore.remove(id).subscribe({
       next: () => {
-        this.lista.update((l) => l.filter((t) => t.transaccionId !== id));
         this.confirmDeleteId.set(null);
         this.toast.success('Movimiento eliminado');
       },

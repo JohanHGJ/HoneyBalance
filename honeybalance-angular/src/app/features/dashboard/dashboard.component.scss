@@ -53,14 +53,18 @@
 }
 
 .dashboard-page-title {
-  @apply text-2xl font-normal text-[#E7E7F0];
+  color: #f5f5f5;
+  font-size: 26px;
+  font-weight: 700;
   font-family: 'Titulo';
+  margin: 0;
   letter-spacing: -0.02em;
 }
 
 .dashboard-page-subtitle {
-  @apply text-sm text-[#F9F9F9]/60 mt-1;
-  font-family: 'Textos';
+  color: #a1a1b5;
+  font-size: 14px;
+  margin-top: 4px;
 }
 
 .date-selector-btn {
@@ -213,20 +217,6 @@
   @apply text-lg font-semibold;
   color: #F9F9F9;
   font-family: 'Titulo';
-}
-
-/* Backdrop del FAB */
-.fab-backdrop {
-  @apply fixed inset-0 z-40;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(4px);
-  @apply transition-opacity duration-300;
-}
-
-/* Blur del contenido cuando FAB está abierto */
-.dashboard-content.fab-open {
-  filter: blur(6px);
-  pointer-events: none;
 }
 
 /* Responsive adjustments */

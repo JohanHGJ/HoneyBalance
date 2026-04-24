@@ -18,7 +18,6 @@
       (onThemeClick)="onThemeClick()"
       (onLanguageClick)="onLanguageClick()"
       (onNotificationsClick)="onNotificationsClick()"
-      (onUserClick)="onUserClick()"
     ></app-dashboard-header>
 
     <!-- Contenido de Configuración -->
@@ -63,99 +62,7 @@
                 Administra tu información personal y cómo te ven otros usuarios
               </p>
             </div>
-
-            <!-- Avatar/Foto de perfil -->
-            <div class="profile-avatar-section">
-              <div
-                class="avatar-container"
-                (mouseenter)="avatarHovered.set(true)"
-                (mouseleave)="avatarHovered.set(false)"
-                (click)="triggerAvatarUpload()"
-              >
-                <div class="avatar" [class.hovered]="avatarHovered()">
-                  @if (userAvatar()) {
-                    <img [src]="userAvatar()" alt="Avatar" class="avatar-img" />
-                  } @else {
-                    <div class="avatar-placeholder">
-                      <span>{{ getInitials() }}</span>
-                    </div>
-                  }
-                  <div class="avatar-overlay">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
-                      ></path>
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"
-                      ></path>
-                    </svg>
-                    <span>Cambiar foto</span>
-                  </div>
-                </div>
-                <input
-                  #avatarInput
-                  type="file"
-                  accept="image/*"
-                  class="hidden"
-                  (change)="onAvatarChange($event)"
-                />
-              </div>
-              <div class="avatar-info">
-                <h3 class="avatar-name">
-                  {{ profileForm.controls.nombreCompleto.value || 'Tu nombre' }}
-                </h3>
-                <p class="avatar-email">{{ userEmail() }}</p>
-                <button
-                  class="btn-remove-avatar"
-                  (click)="removeAvatar()"
-                  [disabled]="!userAvatar()"
-                >
-                  Eliminar foto
-                </button>
-              </div>
-            </div>
-
-            <!-- Formulario de perfil -->
-            <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="profile-form">
-              <div class="form-grid">
-                <div class="form-group">
-                  <label class="form-label">Nombre completo</label>
-                  <input
-                    type="text"
-                    formControlName="nombreCompleto"
-                    class="form-input"
-                    placeholder="Ingresa tu nombre completo"
-                  />
-                </div>
-
-                <div class="form-group">
-                  <label class="form-label">Correo electrónico</label>
-                  <input
-                    type="email"
-                    formControlName="email"
-                    class="form-input"
-                    placeholder="correo@ejemplo.com"
-                    [readonly]="true"
-                  />
-                  <span class="form-hint">El correo no se puede modificar</span>
-                </div>
-              </div>
-
-              <div class="form-actions">
-                <button type="button" class="btn-secondary" (click)="resetProfileForm()">
-                  Cancelar
-                </button>
-                <button type="submit" class="btn-primary" [disabled]="!profileForm.dirty">
-                  Guardar cambios
-                </button>
-              </div>
-            </form>
+            <app-profile-editor mode="settings"></app-profile-editor>
           </div>
         }
 

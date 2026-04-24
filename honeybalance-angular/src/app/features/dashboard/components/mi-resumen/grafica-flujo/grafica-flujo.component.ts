@@ -28,7 +28,7 @@ export interface PuntoFlujo {
   ahorro: number;
 }
 
-export type ChartType = 'area' | 'bars' | 'stacked';
+export type ChartType = 'area' | 'bars';
 export type TimeRange = '3M' | '6M' | '1A' | 'todo';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -87,51 +87,52 @@ function ymLabel(ym: number): string {
 
       <!-- Controls -->
       <div class="gf-controls-row">
-        <!-- Ranges -->
-        <div class="gf-pill-group">
-          @for (r of ranges; track r.val) {
-            <button
-              class="gf-pill"
-              [class.active]="activeRange() === r.val"
-              (click)="setRange(r.val)"
-            >
-              {{ r.label }}
-            </button>
-          }
+        <div class="gf-controls-left">
+          <div class="gf-pill-group">
+            @for (t of chartTypes; track t.val) {
+              <button
+                class="gf-type-btn"
+                [class.active]="activeChartType() === t.val"
+                (click)="setChartType(t.val)"
+                [title]="t.label"
+              >
+                <lucide-icon [name]="t.icon" [size]="15"></lucide-icon>
+                <span>{{ t.label }}</span>
+              </button>
+            }
+          </div>
         </div>
-        <!-- Chart types -->
-        <div class="gf-pill-group">
-          @for (t of chartTypes; track t.val) {
-            <button
-              class="gf-type-btn"
-              [class.active]="activeChartType() === t.val"
-              (click)="setChartType(t.val)"
-              [title]="t.label"
+
+        <div class="gf-controls-right">
+          <label class="gf-range-wrap" for="gf-range-select">
+            <span class="gf-range-label">Rango</span>
+            <select
+              id="gf-range-select"
+              class="ui-select gf-range-select"
+              [ngModel]="activeRange()"
+              (ngModelChange)="setRange($any($event))"
             >
-              <lucide-icon [name]="t.icon" [size]="15"></lucide-icon>
-              <span>{{ t.label }}</span>
+              @for (r of ranges; track r.val) {
+                <option [value]="r.val">{{ r.label }}</option>
+              }
+            </select>
+          </label>
+
+          <div class="gf-pill-group gf-actions-group">
+            <button
+              class="gf-exp-btn"
+              [class.active]="showGoalPanel()"
+              (click)="toggleGoalPanel()"
+              title="Definir meta de ahorro"
+            >
+              <lucide-icon name="target" [size]="14"></lucide-icon>
+              <span>Meta</span>
             </button>
-          }
-        </div>
-        <!-- Export buttons -->
-        <div class="gf-pill-group">
-          <button
-            class="gf-exp-btn"
-            [class.active]="showGoalPanel()"
-            (click)="toggleGoalPanel()"
-            title="Definir meta de ahorro"
-          >
-            <lucide-icon name="target" [size]="14"></lucide-icon>
-            <span>Meta</span>
-          </button>
-          <button class="gf-exp-btn" (click)="exportPNG()" title="Exportar PNG">
-            <lucide-icon name="image" [size]="14"></lucide-icon>
-            <span>PNG</span>
-          </button>
-          <button class="gf-exp-btn" (click)="exportExcel()" title="Exportar Excel">
-            <lucide-icon name="table-2" [size]="14"></lucide-icon>
-            <span>Excel</span>
-          </button>
+            <button class="gf-exp-btn" (click)="exportPNG()" title="Exportar PNG">
+              <lucide-icon name="image" [size]="14"></lucide-icon>
+              <span>PNG</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -339,14 +340,47 @@ function ymLabel(ym: number): string {
       .gf-controls-row {
         display: flex;
         align-items: center;
-        gap: 8px;
+        justify-content: space-between;
+        gap: 12px;
         padding: 14px 20px 0;
         flex-wrap: wrap;
+      }
+      .gf-controls-left {
+        display: flex;
+        align-items: center;
+      }
+      .gf-controls-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-left: auto;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .gf-range-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .gf-range-label {
+        font-size: 12px;
+        color: #a1a1b5;
+        white-space: nowrap;
+      }
+      .gf-range-select {
+        width: 215px;
+        min-width: 190px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        font-size: 12px;
       }
       .gf-pill-group {
         display: flex;
         gap: 4px;
         flex-wrap: wrap;
+      }
+      .gf-actions-group {
+        justify-content: flex-end;
       }
       .gf-pill {
         background: transparent;
@@ -411,6 +445,20 @@ function ymLabel(ym: number): string {
           background: rgba(255, 216, 169, 0.15);
           border-color: rgba(255, 216, 169, 0.5);
           color: #ffd8a9;
+        }
+      }
+      @media (max-width: 900px) {
+        .gf-controls-right {
+          width: 100%;
+          justify-content: space-between;
+          margin-left: 0;
+        }
+        .gf-range-wrap {
+          flex: 1;
+          min-width: 190px;
+        }
+        .gf-range-select {
+          width: 100%;
         }
       }
 
@@ -816,16 +864,15 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
 
   // ── Config ─────────────────────────────────────────────────────────────────
   readonly ranges: { val: TimeRange; label: string }[] = [
-    { val: '3M', label: '3M' },
-    { val: '6M', label: '6M' },
-    { val: '1A', label: '1 Año' },
-    { val: 'todo', label: 'Todo' },
+    { val: '3M', label: 'Últimos 3 meses' },
+    { val: '6M', label: 'Últimos 6 meses' },
+    { val: '1A', label: 'Últimos 12 meses' },
+    { val: 'todo', label: 'Todo el historial' },
   ];
 
   readonly chartTypes: { val: ChartType; label: string; icon: string }[] = [
     { val: 'area', label: 'Área', icon: 'area-chart' },
     { val: 'bars', label: 'Barras', icon: 'bar-chart-2' },
-    { val: 'stacked', label: 'Apilado', icon: 'layers' },
   ];
 
   readonly seriesDefs: { key: string; label: string; color: string }[] = [
@@ -1019,11 +1066,11 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
     // Render by chart type
     const selMonth = this.selectedMonth();
     let xCenters: number[];
-    if (this.activeChartType() === 'area')
+    if (this.activeChartType() === 'area') {
       xCenters = this.renderArea(g, data, W, H, yScale, selMonth);
-    else if (this.activeChartType() === 'bars')
+    } else {
       xCenters = this.renderBars(g, data, W, H, yScale, selMonth);
-    else xCenters = this.renderStacked(g, data, W, H, yScale, selMonth);
+    }
 
     // X axis labels (custom — works for all scale types)
     g.append('line')
@@ -1580,226 +1627,6 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
     }, 'image/png');
   }
 
-  // ── Export Excel (HTML) ─────────────────────────────────────────────────────
-  async exportExcel(): Promise<void> {
-    const data = this.chartData();
-    if (!data.length) return;
-
-    // 1. Render current chart SVG → base64 PNG
-    let chartBase64 = '';
-    const svgEl = this.svgRef?.nativeElement;
-    if (svgEl) {
-      const svgBlob = new Blob([new XMLSerializer().serializeToString(svgEl)], {
-        type: 'image/svg+xml',
-      });
-      const svgUrl = URL.createObjectURL(svgBlob);
-      const svgImg = new Image();
-      svgImg.src = svgUrl;
-      await new Promise<void>((res) => {
-        svgImg.onload = () => res();
-      });
-      const cc = document.createElement('canvas');
-      cc.width = 1120;
-      cc.height = 340;
-      const cctx = cc.getContext('2d')!;
-      cctx.fillStyle = '#0f0f0f';
-      cctx.fillRect(0, 0, 1120, 340);
-      cctx.drawImage(svgImg, 0, 0, 1120, 340);
-      chartBase64 = cc.toDataURL('image/png');
-      URL.revokeObjectURL(svgUrl);
-    }
-
-    // 2. Load logo → base64 PNG
-    let logoBase64 = '';
-    const lImg = new Image();
-    lImg.crossOrigin = 'anonymous';
-    await new Promise<void>((res) => {
-      lImg.onload = () => {
-        const lc = document.createElement('canvas');
-        lc.width = lImg.naturalWidth;
-        lc.height = lImg.naturalHeight;
-        lc.getContext('2d')!.drawImage(lImg, 0, 0);
-        logoBase64 = lc.toDataURL('image/png');
-        res();
-      };
-      lImg.onerror = () => res();
-      lImg.src = '/logo.webp';
-    });
-
-    // 3. Computed data
-    const txs = this.transacciones();
-    const now = new Date().toLocaleString('es-MX');
-    const mon = this.moneda();
-    const f = (v: number) => this.formatCurrency(v);
-    const totalIng = data.reduce((s, p) => s + p.ingresos, 0);
-    const totalGas = data.reduce((s, p) => s + p.gastos, 0);
-    const totalAho = data.reduce((s, p) => s + p.ahorro, 0);
-    const tasaAho = totalIng > 0 ? ((totalAho / totalIng) * 100).toFixed(1) : '0.0';
-    const mejorMes = data.reduce((b, p) => (p.ahorro > b.ahorro ? p : b), data[0]);
-    const peorMes = data.reduce((l, p) => (p.ahorro < l.ahorro ? p : l), data[0]);
-    const period = `${data[0]?.mes ?? ''} — ${data[data.length - 1]?.mes ?? ''}`;
-
-    // Styles
-    const TD =
-      'border-bottom:1px solid #1f1f1f;padding:9px 14px;font-family:Calibri,Arial,sans-serif;font-size:12px';
-    const TH = `${TD};font-weight:700;color:#FFD8A9;background:#0d0d0d;border-bottom:2px solid rgba(255,216,169,0.25)`;
-    const sec = (title: string, cols: number) =>
-      `<tr><td colspan="${cols}" style="background:#1a1a1a;color:#FFD8A9;font-size:14px;font-weight:700;` +
-      `padding:14px 16px;border-top:3px solid rgba(255,216,169,0.3);font-family:Calibri,Arial,sans-serif">${title}</td></tr>`;
-
-    // 4. Monthly rows
-    const monthRows = data
-      .map((p, i) => {
-        const tasa = p.ingresos > 0 ? ((p.ahorro / p.ingresos) * 100).toFixed(1) : '0.0';
-        const bg = i % 2 === 0 ? '#111111' : '#161616';
-        const ac = p.ahorro >= 0 ? '#10B981' : '#F43F5E';
-        const td = (color: string, val: string) =>
-          `<td style="${TD};background:${bg};color:${color}">${val}</td>`;
-        return (
-          `<tr>${td('#F5F5F5', p.mes)}${td('#10B981', f(p.ingresos))}${td('#F43F5E', f(p.gastos))}` +
-          `${td(ac, f(p.ahorro))}${td('#A1A1B5', tasa + '%')}${td(ac, p.ahorro >= 0 ? '✓ Superávit' : '✗ Déficit')}</tr>`
-        );
-      })
-      .join('');
-
-    const totBg = 'background:rgba(255,216,169,0.08);border-top:2px solid rgba(255,216,169,0.3)';
-    const totTD = `${TD};${totBg};font-weight:700`;
-    const totAc = totalAho >= 0 ? '#FFD8A9' : '#F43F5E';
-    const ttasa = totalIng > 0 ? ((totalAho / totalIng) * 100).toFixed(1) : '0.0';
-    const totalRow = `<tr>
-      <td style="${totTD};color:#FFD8A9">TOTAL</td>
-      <td style="${totTD};color:#10B981">${f(totalIng)}</td>
-      <td style="${totTD};color:#F43F5E">${f(totalGas)}</td>
-      <td style="${totTD};color:${totAc}">${f(totalAho)}</td>
-      <td style="${totTD};color:#FFD8A9">${ttasa}%</td>
-      <td style="${totTD}"></td></tr>`;
-
-    // 5. Transaction rows
-    const ymSet = new Set(data.map((p) => p.yearMonth));
-    const relTxs = txs
-      .filter((t) => ymSet.has(toYearMonth(parseLocalDate(t.fecha))))
-      .sort((a, b) => b.fecha.localeCompare(a.fecha));
-
-    const txRows = relTxs
-      .map((t, i) => {
-        const bg = i % 2 === 0 ? '#111111' : '#161616';
-        const color = t.monto >= 0 ? '#10B981' : '#F43F5E';
-        const tipo = t.monto >= 0 ? 'Ingreso' : 'Gasto';
-        const td = (c: string, v: string) =>
-          `<td style="${TD};background:${bg};color:${c}">${v}</td>`;
-        return (
-          `<tr>${td('#A1A1B5', t.fecha)}${td('#F5F5F5', t.descripcion)}` +
-          `${td(color, (t.monto >= 0 ? '+' : '') + f(t.monto))}${td('#A1A1B5', t.categoria)}${td(color, tipo)}</tr>`
-        );
-      })
-      .join('');
-
-    // 6. Build full HTML
-    const html = `<!DOCTYPE html>
-<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
-<head><meta charset="UTF-8"><meta name="ProgId" content="Excel.Sheet">
-<style>body{background:#0a0a0a;margin:0;padding:24px;font-family:Calibri,Arial,sans-serif}table{border-collapse:collapse;width:100%;margin-bottom:20px}</style>
-</head><body>
-
-<!-- ENCABEZADO -->
-<table><tr><td style="padding:20px 24px;background:#111111;border-left:4px solid #FFD8A9">
-  <table style="margin:0;width:100%"><tr>
-    ${
-      logoBase64
-        ? `<td style="width:1px;padding-right:16px;vertical-align:middle">
-      <img src="${logoBase64}" height="48" style="display:block"></td>`
-        : ''
-    }
-    <td style="vertical-align:middle">
-      <div style="font-size:22px;font-weight:700;color:#FFD8A9;font-family:Calibri">HoneyBalance — Reporte de Flujo Financiero</div>
-      <div style="font-size:12px;color:#A1A1B5;margin-top:4px">Generado: ${now} &nbsp;&middot;&nbsp; Moneda: ${mon} &nbsp;&middot;&nbsp; Per&iacute;odo: ${period}</div>
-    </td>
-  </tr></table>
-</td></tr></table>
-
-<!-- KPIs -->
-<table><tr>
-  <td style="width:25%;padding:18px 20px;background:#111111;border:1px solid #1f1f1f">
-    <div style="font-size:20px;font-weight:700;color:#10B981;font-family:Calibri">${f(totalIng)}</div>
-    <div style="font-size:11px;color:#A1A1B5;margin-top:5px">Ingresos Totales</div></td>
-  <td style="width:4px"></td>
-  <td style="width:25%;padding:18px 20px;background:#111111;border:1px solid #1f1f1f">
-    <div style="font-size:20px;font-weight:700;color:#F43F5E;font-family:Calibri">${f(totalGas)}</div>
-    <div style="font-size:11px;color:#A1A1B5;margin-top:5px">Gastos Totales</div></td>
-  <td style="width:4px"></td>
-  <td style="width:25%;padding:18px 20px;background:#111111;border:1px solid #1f1f1f">
-    <div style="font-size:20px;font-weight:700;color:#FFD8A9;font-family:Calibri">${f(totalAho)}</div>
-    <div style="font-size:11px;color:#A1A1B5;margin-top:5px">Ahorro Neto</div></td>
-  <td style="width:4px"></td>
-  <td style="width:25%;padding:18px 20px;background:#111111;border:1px solid #1f1f1f">
-    <div style="font-size:20px;font-weight:700;color:#A1A1B5;font-family:Calibri">${tasaAho}%</div>
-    <div style="font-size:11px;color:#A1A1B5;margin-top:5px">Tasa de Ahorro</div></td>
-</tr></table>
-
-<!-- GR&Aacute;FICA -->
-<table><tr><td style="background:#111111;padding:0;border:1px solid #1f1f1f">
-  <div style="background:#0d0d0d;padding:12px 16px;color:#FFD8A9;font-size:14px;font-weight:600;font-family:Calibri;border-bottom:1px solid #1f1f1f">
-    Gr&aacute;fica: Ingresos vs Gastos vs Ahorro
-  </div>
-  ${chartBase64 ? `<img src="${chartBase64}" style="display:block;width:100%;max-width:1120px">` : ''}
-</td></tr></table>
-
-<!-- DATOS MENSUALES -->
-<table>
-  ${sec('Datos Mensuales', 6)}
-  <tr><th style="${TH}">Mes</th><th style="${TH}">Ingresos</th><th style="${TH}">Gastos</th>
-      <th style="${TH}">Ahorro</th><th style="${TH}">Tasa</th><th style="${TH}">Estado</th></tr>
-  ${monthRows}${totalRow}
-</table>
-
-<!-- ESTAD&Iacute;STICAS -->
-<table>
-  ${sec('Estad&iacute;sticas del Per&iacute;odo', 2)}
-  ${[
-    ['Promedio Ingresos Mensuales', f(totalIng / data.length), '#10B981'],
-    ['Promedio Gastos Mensuales', f(totalGas / data.length), '#F43F5E'],
-    ['Promedio Ahorro Mensual', f(totalAho / data.length), '#FFD8A9'],
-    ['Mejor Mes (mayor ahorro)', mejorMes?.mes ?? '—', '#10B981'],
-    ['Peor Mes (menor ahorro)', peorMes?.mes ?? '—', '#F43F5E'],
-    ['Meses con Super&aacute;vit', String(data.filter((p) => p.ahorro >= 0).length), '#10B981'],
-    ['Meses con D&eacute;ficit', String(data.filter((p) => p.ahorro < 0).length), '#F43F5E'],
-  ]
-    .map(([lbl, val, col], i) => {
-      const bg = i % 2 === 0 ? '#111111' : '#161616';
-      return `<tr>
-      <td style="${TD};background:${bg};color:#A1A1B5">${lbl}</td>
-      <td style="${TD};background:${bg};color:${col};font-weight:600">${val}</td></tr>`;
-    })
-    .join('')}
-</table>
-
-${
-  relTxs.length
-    ? `<!-- TRANSACCIONES -->
-<table>
-  ${sec('Detalle de Transacciones', 5)}
-  <tr><th style="${TH}">Fecha</th><th style="${TH}">Descripci&oacute;n</th>
-      <th style="${TH}">Monto</th><th style="${TH}">Categor&iacute;a</th><th style="${TH}">Tipo</th></tr>
-  ${txRows}
-</table>`
-    : ''
-}
-
-<!-- PI&Eacute; -->
-<table><tr><td style="color:#4A4A4A;font-size:11px;text-align:center;padding:16px;font-family:Calibri">
-  Generado por HoneyBalance &nbsp;&middot;&nbsp; Solo para uso privado &nbsp;&middot;&nbsp; ${now}
-</td></tr></table>
-
-</body></html>`;
-
-    const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `HoneyBalance_${new Date().toISOString().slice(0, 10)}.xls`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
 }
 
 // ── Module-level helper (avoids `this` in D3 closures) ───────────────────────

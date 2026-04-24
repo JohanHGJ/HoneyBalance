@@ -28,6 +28,11 @@
   }
 }
 
+.kpi-card.tooltip-open {
+  overflow: visible;
+  z-index: 50;
+}
+
 @keyframes kpiEnter {
   from {
     opacity: 0;

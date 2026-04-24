@@ -1,6 +1,6 @@
-import { Injectable, inject, signal } from '@angular/core';
-import { TransaccionesService } from '../../transacciones/services/transacciones.service';
+import { Injectable, computed, inject } from '@angular/core';
 import { TransaccionResponseDto } from '../../../core/models/api-models';
+import { TransaccionesStoreService } from '../../transacciones/services/transacciones-store.service';
 
 /**
  * Interfaz legacy que consumen los subcomponentes del dashboard
@@ -17,29 +17,22 @@ export interface Transaccion {
 
 @Injectable({ providedIn: 'root' })
 export class DashboardPersonalService {
-  private txSvc = inject(TransaccionesService);
+  private txStore = inject(TransaccionesStoreService);
 
-  readonly transacciones = signal<Transaccion[]>([]);
-  readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
+  readonly transacciones = computed<Transaccion[]>(() =>
+    this.txStore.transacciones().map((tx) => this.mapToLegacy(tx)),
+  );
+  readonly loading = this.txStore.loading;
+  readonly error = this.txStore.error;
 
   /**
    * Carga transacciones del backend y las mapea al formato legacy.
    * Debe llamarse desde ngOnInit del componente que lo consume.
    */
   cargarTransacciones(): void {
-    this.loading.set(true);
-    this.error.set(null);
-
-    this.txSvc.obtenerMisTransacciones().subscribe({
-      next: (data) => {
-        this.transacciones.set(data.map(this.mapToLegacy));
-        this.loading.set(false);
-      },
-      error: (err) => {
-        console.error('Error cargando transacciones para dashboard:', err);
-        this.error.set('No se pudieron cargar las transacciones');
-        this.loading.set(false);
+    this.txStore.loadAll().subscribe({
+      error: () => {
+        // El store ya setea error para los consumidores.
       },
     });
   }

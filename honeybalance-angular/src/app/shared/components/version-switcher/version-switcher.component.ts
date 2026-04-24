@@ -49,7 +49,6 @@ import { TourService } from '../../../features/dashboard/tour/tour.service';
                 </div>
                 <div class="vs-option-text">
                   <span class="vs-option-name vs-option-name--inactive">Empresarial</span>
-                  <span class="vs-option-sub">Para negocios y empresas</span>
                 </div>
                 <span class="vs-badge vs-badge--inactive">V1</span>
               </button>
@@ -64,7 +63,6 @@ import { TourService } from '../../../features/dashboard/tour/tour.service';
                 </div>
                 <div class="vs-option-text">
                   <span class="vs-option-name vs-option-name--active">Personal</span>
-                  <span class="vs-option-sub">Para uso y finanzas personales</span>
                 </div>
                 <span class="vs-badge vs-badge--active">V2</span>
                 <span class="vs-dot"></span>
@@ -116,7 +114,7 @@ import { TourService } from '../../../features/dashboard/tour/tour.service';
         <!-- Toast empresarial -->
         @if (toastVisible()) {
           <div class="vs-toast" role="alert">
-            🏢 La versión Empresarial estará disponible próximamente.
+            La versión Empresarial estará disponible próximamente.
           </div>
         }
 

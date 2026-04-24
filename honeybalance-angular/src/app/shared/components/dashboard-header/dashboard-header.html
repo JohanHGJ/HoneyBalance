@@ -41,21 +41,58 @@
           </svg>
           <span class="notification-badge"></span>
         </button>
+
+        <button class="header-action-btn" (click)="openReportModal()" aria-label="Abrir reportes y bugs">
+          <lucide-icon name="bug" [size]="14"></lucide-icon>
+          <span>Reportes y bugs</span>
+        </button>
+
+        <button class="header-action-btn" (click)="openContactModal()" aria-label="Abrir contacto">
+          <lucide-icon name="mail" [size]="14"></lucide-icon>
+          <span>Contáctanos</span>
+        </button>
       </div>
 
       <!-- Sub-bloque usuario -->
-      <div class="user-section" (click)="onUserClick.emit()">
+      <div
+        class="user-section"
+        [class.user-section-open]="userMenuOpen()"
+        (click)="toggleUserMenu($event)"
+      >
         <div class="user-info">
-          <span class="user-name">{{ userName() }}</span>
+          <span class="user-name">{{ displayName() }}</span>
           <span class="user-role">{{ userRole() }}</span>
         </div>
         <div class="user-avatar">
-          @if (userAvatar()) {
-            <img [src]="userAvatar()" [alt]="userName()" class="avatar-image" />
+          @if (displayAvatar()) {
+            <img [src]="displayAvatar()" [alt]="displayName()" class="avatar-image" />
           } @else {
-            <span class="avatar-initials">{{ userInitials() }}</span>
+            <span class="avatar-initials">{{ displayInitials() }}</span>
           }
         </div>
+        <lucide-icon
+          class="user-chevron"
+          [class.user-chevron-open]="userMenuOpen()"
+          name="chevron-down"
+          [size]="14"
+        ></lucide-icon>
+
+        @if (userMenuOpen()) {
+          <div class="user-dropdown" (click)="$event.stopPropagation()">
+            <button class="dropdown-item" (click)="openEditProfile()">
+              <lucide-icon name="user-round" [size]="15"></lucide-icon>
+              Editar perfil
+            </button>
+            <button class="dropdown-item" (click)="goToSettings()">
+              <lucide-icon name="settings" [size]="15"></lucide-icon>
+              Configuración
+            </button>
+            <button class="dropdown-item dropdown-item-danger" (click)="logout()">
+              <lucide-icon name="log-out" [size]="15"></lucide-icon>
+              Cerrar sesión
+            </button>
+          </div>
+        }
       </div>
     </div>
   </div>

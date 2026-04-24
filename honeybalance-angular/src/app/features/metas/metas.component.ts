@@ -200,7 +200,6 @@ export class MetasComponent implements OnInit {
   onThemeClick(): void {}
   onLanguageClick(): void {}
   onNotificationsClick(): void {}
-  onUserClick(): void {}
 
   getInitials(name: string): string {
     if (!name) return 'U';
@@ -308,6 +307,34 @@ export class MetasComponent implements OnInit {
 
   // ── Inline Aportar/Retirar ─────────────────────────────────
 
+  canRetirar(meta: Meta): boolean {
+    return meta.montoActual > 0;
+  }
+
+  canSubmitAportar(meta: Meta): boolean {
+    const amount = this.inlineAmount;
+    const max = this.getRestante(meta);
+    return amount !== null && amount !== undefined && amount > 0 && amount <= max;
+  }
+
+  aporteExcedeMaximo(meta: Meta): boolean {
+    // Solo mostrar error cuando el usuario excede el máximo permitido.
+    const amount = this.inlineAmount;
+    if (amount === null || amount === undefined) return false;
+    return amount > this.getRestante(meta);
+  }
+
+  canSubmitRetirar(meta: Meta): boolean {
+    const amount = this.inlineAmount;
+    return amount !== null && amount !== undefined && amount > 0 && amount <= meta.montoActual;
+  }
+
+  retiroExcedeMaximo(meta: Meta): boolean {
+    const amount = this.inlineAmount;
+    if (amount === null || amount === undefined) return false;
+    return amount > meta.montoActual;
+  }
+
   openAportar(metaId: string): void {
     this.retirarActiveId.set(null);
     this.aportarActiveId.set(metaId);
@@ -320,16 +347,21 @@ export class MetasComponent implements OnInit {
   }
 
   submitAportar(meta: Meta): void {
-    const amount = this.inlineAmount;
-    if (!amount || amount <= 0) return;
-    const max = meta.montoObjetivo - meta.montoActual;
-    const clampedAmount = Math.min(amount, max);
-    const newAmount = meta.montoActual + clampedAmount;
+    if (!this.canSubmitAportar(meta)) return;
+
+    const amount = this.inlineAmount as number;
+    const newAmount = meta.montoActual + amount;
+
     this.metasService.actualizarMonto(meta.id, newAmount).subscribe();
     this.closeAportar();
   }
 
   openRetirar(metaId: string): void {
+    const meta = this.metasService.getMeta(metaId);
+    if (meta && !this.canRetirar(meta)) {
+      return;
+    }
+
     this.aportarActiveId.set(null);
     this.retirarActiveId.set(metaId);
     this.inlineAmount = null;
@@ -341,10 +373,11 @@ export class MetasComponent implements OnInit {
   }
 
   submitRetirar(meta: Meta): void {
-    const amount = this.inlineAmount;
-    if (!amount || amount <= 0) return;
-    const clampedAmount = Math.min(amount, meta.montoActual);
-    const newAmount = meta.montoActual - clampedAmount;
+    if (!this.canSubmitRetirar(meta)) return;
+
+    const amount = this.inlineAmount as number;
+    const newAmount = meta.montoActual - amount;
+
     this.metasService.actualizarMonto(meta.id, newAmount).subscribe();
     this.closeRetirar();
   }

@@ -23,7 +23,6 @@
       (onThemeClick)="onThemeClick()"
       (onLanguageClick)="onLanguageClick()"
       (onNotificationsClick)="onNotificationsClick()"
-      (onUserClick)="onUserClick()"
     ></app-dashboard-header>
 
     <!-- Contenido scrollable -->
@@ -435,8 +434,13 @@
                       (keydown.enter)="submitAportar(meta)"
                       min="1"
                       [max]="getRestante(meta)"
+                      [class.input-invalid]="aporteExcedeMaximo(meta)"
                     />
-                    <button class="btn-inline-aportar" (click)="submitAportar(meta)">
+                    <button
+                      class="btn-inline-aportar"
+                      [disabled]="!canSubmitAportar(meta)"
+                      (click)="submitAportar(meta)"
+                    >
                       Aportar
                     </button>
                     <button class="btn-inline-close" (click)="closeAportar()">
@@ -449,6 +453,12 @@
                         ></path>
                       </svg>
                     </button>
+
+                    @if (aporteExcedeMaximo(meta)) {
+                      <div class="inline-error">
+                        El aporte no puede superar el valor restante de tu meta
+                      </div>
+                    }
                   </div>
                 } @else if (retirarActiveId() === meta.id) {
                   <div class="inline-input retirar">
@@ -459,8 +469,13 @@
                       (keydown.enter)="submitRetirar(meta)"
                       min="1"
                       [max]="meta.montoActual"
+                      [class.input-invalid]="retiroExcedeMaximo(meta)"
                     />
-                    <button class="btn-inline-retirar" (click)="submitRetirar(meta)">
+                    <button
+                      class="btn-inline-retirar"
+                      [disabled]="!canSubmitRetirar(meta)"
+                      (click)="submitRetirar(meta)"
+                    >
                       Retirar
                     </button>
                     <button class="btn-inline-close" (click)="closeRetirar()">
@@ -473,11 +488,34 @@
                         ></path>
                       </svg>
                     </button>
+
+                    <div class="inline-hint">
+                      Saldo disponible: <span class="inline-hint-amount">{{ formatCurrency(meta.montoActual) }}</span>
+                    </div>
+
+                    @if (retiroExcedeMaximo(meta)) {
+                      <div class="inline-error">
+                        No puedes retirar más de lo que tienes ahorrado en esta meta
+                      </div>
+                    }
                   </div>
                 } @else {
                   <div class="meta-card-buttons">
                     <button class="btn-aportar" (click)="openAportar(meta.id)">+ Aportar</button>
-                    <button class="btn-retirar" (click)="openRetirar(meta.id)">− Retirar</button>
+
+                    <span
+                      class="tooltip-host"
+                      [attr.title]="!canRetirar(meta) ? 'Debes tener aportes registrados para poder retirar' : null"
+                    >
+                      <button
+                        class="btn-retirar"
+                        [class.btn-retirar--disabled]="!canRetirar(meta)"
+                        [disabled]="!canRetirar(meta)"
+                        (click)="openRetirar(meta.id)"
+                      >
+                        − Retirar
+                      </button>
+                    </span>
                   </div>
                 }
               </div>

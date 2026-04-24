@@ -1,0 +1,62 @@
+<div class="profile-editor-shell">
+  <div
+    class="profile-avatar-section"
+    (mouseenter)="avatarHovered.set(true)"
+    (mouseleave)="avatarHovered.set(false)"
+  >
+    <div class="avatar-container" (click)="triggerAvatarUpload(avatarInput)">
+      <div class="avatar" [class.hovered]="avatarHovered()">
+        @if (userAvatar()) {
+          <img [src]="userAvatar()" alt="Avatar" class="avatar-img" />
+        } @else {
+          <div class="avatar-placeholder">
+            <span>{{ getInitials() }}</span>
+          </div>
+        }
+        <div class="avatar-overlay">
+          Cambiar foto
+        </div>
+      </div>
+      <input #avatarInput type="file" accept="image/*" class="hidden" (change)="onAvatarChange($event)" />
+    </div>
+
+    <div class="avatar-info">
+      <h3 class="avatar-name">{{ profileForm.controls.nombreCompleto.value || 'Tu nombre' }}</h3>
+      <p class="avatar-email">{{ userEmail() }}</p>
+      <button class="btn-remove-avatar" type="button" (click)="removeAvatar()" [disabled]="!userAvatar()">
+        Eliminar foto
+      </button>
+    </div>
+  </div>
+
+  <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="profile-form">
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Nombre completo</label>
+        <input
+          type="text"
+          formControlName="nombreCompleto"
+          class="form-input"
+          placeholder="Ingresa tu nombre completo"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Correo electrónico</label>
+        <input
+          type="email"
+          formControlName="email"
+          class="form-input"
+          placeholder="correo@ejemplo.com"
+          [readonly]="true"
+        />
+        <span class="form-hint">El correo no se puede modificar</span>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" (click)="onCancel()">Cancelar</button>
+      <button type="submit" class="btn-primary" [disabled]="!profileForm.dirty">Guardar cambios</button>
+    </div>
+  </form>
+</div>

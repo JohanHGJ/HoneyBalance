@@ -1,4 +1,9 @@
-<div class="kpi-card" [style.--accent]="accentColor" [style.--dim]="dimColor">
+<div
+  class="kpi-card"
+  [class.tooltip-open]="tooltipVisible()"
+  [style.--accent]="accentColor"
+  [style.--dim]="dimColor"
+>
   <!-- Corner glow -->
   <div class="corner-glow" [style.background]="'radial-gradient(circle at top right, ' + accentColor + '26, transparent 70%)'"></div>
 

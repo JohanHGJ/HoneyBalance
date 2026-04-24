@@ -9,10 +9,8 @@ import {
 } from '../../shared/components/dashboard/dashboard-sidebar/dashboard-sidebar.component';
 import { DashboardHeaderComponent } from '../../shared/components/dashboard-header/dashboard-header';
 import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
-import { ToastService } from '../../core/services/toast.service';
 import { fadeInUp } from '../../shared/animations';
 import { LayoutStateService } from '../../core/services/layout-state.service';
-import { FabComponent } from '../../shared/components/ui/fab/fab.component';
 import { trigger, transition, style, animate } from '@angular/animations';
 import { MiResumenComponent } from './components/mi-resumen/mi-resumen.component';
 import { TourService } from './tour/tour.service';
@@ -39,7 +37,6 @@ const contentFade = trigger('contentFade', [
     RouterModule,
     DashboardSidebarComponent,
     DashboardHeaderComponent,
-    FabComponent,
     MiResumenComponent,
     TourOverlayComponent,
     VersionSwitcherComponent,
@@ -52,14 +49,12 @@ export class DashboardComponent implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
   private configService = inject(ConfiguracionesUsuarioService);
-  private toast = inject(ToastService);
   private layoutState = inject(LayoutStateService);
   private tourService = inject(TourService);
 
   user = signal<User | null>(null);
   sidebarCollapsed = this.layoutState.sidebarCollapsed;
   userAvatar = signal<string | null>(null);
-  fabMenuOpen = signal<boolean>(false);
 
   sidebarItems: SidebarItem[] = [
     { id: 'overview', label: 'Dashboard', icon: 'layout-dashboard', route: '/dashboard' },
@@ -94,12 +89,6 @@ export class DashboardComponent implements OnInit {
     this.router.navigate(['/']);
   }
 
-  onPhotoChanged(photoData: string): void {
-    this.userAvatar.set(photoData);
-    this.configService.guardarAvatar(photoData);
-    this.toast.success('Foto de perfil actualizada');
-  }
-
   getInitials(name: string): string {
     if (!name) return 'U';
     const parts = name.split(' ');
@@ -111,21 +100,4 @@ export class DashboardComponent implements OnInit {
   onThemeClick(): void {}
   onLanguageClick(): void {}
   onNotificationsClick(): void {}
-  onUserClick(): void {
-    this.router.navigate(['/dashboard/settings']);
-  }
-  toggleFabMenu(): void {
-    this.fabMenuOpen.set(!this.fabMenuOpen());
-  }
-
-  onFabNavigate(id: string): void {
-    switch (id) {
-      case 'transaction':
-        this.router.navigate(['/dashboard/transacciones']);
-        break;
-      case 'report':
-        this.toast.info('Función de reportes próximamente');
-        break;
-    }
-  }
 }

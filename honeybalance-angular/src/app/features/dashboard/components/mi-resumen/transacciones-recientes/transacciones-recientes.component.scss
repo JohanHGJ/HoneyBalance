@@ -7,6 +7,11 @@
 }
 
 .panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
   padding: 20px 24px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
@@ -23,6 +28,22 @@
   font-weight: 400;
   color: #A1A1B5;
   margin: 0;
+}
+
+.tx-ver-todas {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 216, 169, 0.65);
+  text-decoration: none;
+  transition: color 200ms ease;
+  white-space: nowrap;
+
+  &:hover {
+    color: #FFD8A9;
+  }
 }
 
 .tx-list {

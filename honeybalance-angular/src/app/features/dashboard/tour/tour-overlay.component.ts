@@ -3,6 +3,7 @@ import {
   OnInit, OnDestroy, ChangeDetectorRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LucideAngularModule } from 'lucide-angular';
 import { Subscription } from 'rxjs';
 import { TourService } from './tour.service';
 import { TOUR_STEPS, TourStep } from './tour-step.model';
@@ -10,7 +11,7 @@ import { TOUR_STEPS, TourStep } from './tour-step.model';
 @Component({
   selector: 'app-tour-overlay',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, LucideAngularModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (isOpen()) {
@@ -39,11 +40,7 @@ import { TOUR_STEPS, TourStep } from './tour-step.model';
 
               <!-- Ícono del paso -->
               <div class="step-icon">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
-                     stroke-linejoin="round"
-                     [innerHTML]="currentStep().icon">
-                </svg>
+                <lucide-icon [name]="currentStep().iconName" [size]="32"></lucide-icon>
               </div>
 
               <!-- Texto -->

@@ -98,13 +98,13 @@ export interface SidebarItem {
                     ></lottie-player>
                   } @else if (item.id === 'entornos' || item.icon === 'compass') {
                     <lottie-player
-                      src="/assets/animation/goals.json"
+                      src="/assets/animation/Loading.json"
                       background="transparent"
                       speed="0.5"
                       loop
                       autoplay
                       renderer="svg"
-                      style="width:20px;height:20px;display:block;"
+                      style="width:30px;height:30px;display:block;"
                     ></lottie-player>
                   } @else if (item.id === 'settings' || item.icon === 'settings') {
                     <lottie-player

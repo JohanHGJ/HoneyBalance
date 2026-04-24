@@ -29,6 +29,7 @@ import {
 import { fadeInUp } from '../../shared/animations';
 import { DashboardHeaderComponent } from '../../shared/components/dashboard-header/dashboard-header';
 import { LayoutStateService } from '../../core/services/layout-state.service';
+import { ProfileEditorComponent } from '../../shared/components/profile-editor/profile-editor.component';
 
 // Interfaces para las secciones de configuración
 interface SettingsSection {
@@ -56,6 +57,7 @@ interface Theme {
     ReactiveFormsModule,
     DashboardSidebarComponent,
     DashboardHeaderComponent,
+    ProfileEditorComponent,
     MatSelectModule,
   ],
   templateUrl: './settings.component.html',
@@ -528,9 +530,14 @@ export class SettingsComponent implements OnInit, OnDestroy {
    * Exporta los datos del usuario
    */
   exportData(): void {
+    const config = this.configService.obtenerConfiguracionCombinada();
+    const currentUser = this.auth.getCurrentUser();
     const data = {
       ...this.configService.exportarDatos(),
-      perfil: this.profileForm.value,
+      perfil: {
+        nombreCompleto: config.nombreCompleto || currentUser?.nombreCompleto || currentUser?.name || '',
+        email: currentUser?.correo || currentUser?.email || '',
+      },
       preferencias: this.preferencesForm.value,
       notificaciones: this.notificationsForm.value,
     };
@@ -598,7 +605,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
   onThemeClick(): void {}
   onLanguageClick(): void {}
   onNotificationsClick(): void {}
-  onUserClick(): void {}
 
   onLogout(): void {
     this.auth.logout();
