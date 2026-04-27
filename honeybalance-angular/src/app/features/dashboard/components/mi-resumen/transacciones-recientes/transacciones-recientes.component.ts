@@ -1,14 +1,14 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
 import { Transaccion } from '../../../services/dashboard-personal.service';
 import { getCategoryIcon } from '../../../utils/category-icons';
+import { HbIconComponent } from '../../../../../shared/components/icon/hb-icon.component';
 
 @Component({
   selector: 'app-transacciones-recientes',
   standalone: true,
-  imports: [CommonModule, RouterLink, LucideAngularModule],
+  imports: [CommonModule, RouterLink, HbIconComponent],
   templateUrl: './transacciones-recientes.component.html',
   styleUrl: './transacciones-recientes.component.scss',
 })

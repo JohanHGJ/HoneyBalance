@@ -31,7 +31,7 @@
           <span class="metas-header-subtitle">Tu progreso hacia tus objetivos</span>
           <a routerLink="/dashboard/ahorro" class="metas-ver-todas">
             Ver todas
-            <lucide-icon name="arrow-right" [size]="13" />
+            <hb-icon name="arrow-right" [size]="13"></hb-icon>
           </a>
         </div>
       </div>
@@ -40,7 +40,7 @@
       <div class="metas-lista">
         @if (metasSvc.metasActivas().length === 0) {
           <div class="metas-empty">
-            <lucide-icon name="piggy-bank" [size]="32" class="metas-empty-icon" />
+            <hb-icon name="piggy-bank" [size]="32" class="metas-empty-icon"></hb-icon>
             <p>Aún no tienes metas de ahorro.</p>
             <a routerLink="/dashboard/ahorro" class="metas-empty-link">Crear primera meta</a>
           </div>
@@ -55,7 +55,7 @@
                 [style.border-color]="meta.color + '40'"
                 [style.color]="meta.color"
               >
-                <lucide-icon [name]="meta.icono" [size]="18" />
+                <hb-icon [name]="meta.icono" [size]="18"></hb-icon>
               </div>
 
               <!-- Bloque de texto -->

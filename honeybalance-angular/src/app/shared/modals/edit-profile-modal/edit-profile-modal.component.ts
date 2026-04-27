@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { LucideAngularModule } from 'lucide-angular';
+import { HbIconComponent } from '../../components/icon/hb-icon.component';
 import {
   ProfileEditorComponent,
   ProfileEditorSavedEvent,
@@ -10,7 +10,7 @@ import {
 @Component({
   selector: 'app-edit-profile-modal',
   standalone: true,
-  imports: [CommonModule, MatDialogModule, LucideAngularModule, ProfileEditorComponent],
+  imports: [CommonModule, MatDialogModule, HbIconComponent, ProfileEditorComponent],
   template: `
     <div class="edit-profile-modal">
       <div class="modal-header">
@@ -19,7 +19,7 @@ import {
           <p class="modal-subtitle">Actualiza tu nombre y avatar</p>
         </div>
         <button class="close-btn" (click)="close()" aria-label="Cerrar">
-          <lucide-icon name="x" [size]="16"></lucide-icon>
+          <hb-icon name="x" [size]="16"></hb-icon>
         </button>
       </div>
 

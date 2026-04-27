@@ -1,4 +1,4 @@
-import { Component, input, output, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 
@@ -14,7 +14,6 @@ export interface SidebarItem {
   selector: 'app-dashboard-sidebar',
   standalone: true,
   imports: [CommonModule, RouterModule],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <div class="sidebar-host">
       <!-- Mobile overlay: visible solo cuando está expandido en pantallas pequeñas -->
@@ -66,67 +65,11 @@ export interface SidebarItem {
                 [attr.data-tour]="'nav-' + item.id"
               >
                 <div class="sidebar-item-icon">
-                  @if (item.id === 'overview' || item.icon === 'layout-dashboard') {
-                    <lottie-player
-                      src="/assets/animation/dashboard.json"
-                      background="transparent"
-                      speed="0.5"
-                      loop
-                      autoplay
-                      renderer="svg"
-                      style="width:20px;height:20px;display:block;"
-                    ></lottie-player>
-                  } @else if (item.id === 'transactions' || item.icon === 'receipt') {
-                    <lottie-player
-                      src="/assets/animation/transaction.json"
-                      background="transparent"
-                      speed="0.5"
-                      loop
-                      autoplay
-                      renderer="svg"
-                      style="width:20px;height:20px;display:block;"
-                    ></lottie-player>
-                  } @else if (item.id === 'goals' || item.icon === 'target') {
-                    <lottie-player
-                      src="/assets/animation/goals.json"
-                      background="transparent"
-                      speed="0.5"
-                      loop
-                      autoplay
-                      renderer="svg"
-                      style="width:20px;height:20px;display:block;"
-                    ></lottie-player>
-                  } @else if (item.id === 'entornos' || item.icon === 'compass') {
-                    <lottie-player
-                      src="/assets/animation/Loading.json"
-                      background="transparent"
-                      speed="0.5"
-                      loop
-                      autoplay
-                      renderer="svg"
-                      style="width:30px;height:30px;display:block;"
-                    ></lottie-player>
-                  } @else if (item.id === 'settings' || item.icon === 'settings') {
-                    <lottie-player
-                      src="/assets/animation/config.json"
-                      background="transparent"
-                      speed="0.5"
-                      loop
-                      autoplay
-                      renderer="svg"
-                      style="width:20px;height:20px;display:block;"
-                    ></lottie-player>
-                  } @else {
-                    <svg
-                      width="20"
-                      height="20"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <circle cx="12" cy="12" r="3"></circle>
-                    </svg>
-                  }
+                  <span
+                    class="hb-sidebar-icon"
+                    [style.--hb-mask]="getIconMask(item)"
+                    aria-hidden="true"
+                  ></span>
                 </div>
 
                 @if (!collapsed()) {
@@ -167,6 +110,24 @@ export interface SidebarItem {
     </div>
   `,
   styleUrl: './dashboard-sidebar.component.scss',
+  styles: [
+    `
+      .hb-sidebar-icon {
+        width: 20px;
+        height: 20px;
+        display: block;
+        background-color: currentColor;
+        -webkit-mask-image: var(--hb-mask);
+        mask-image: var(--hb-mask);
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+      }
+    `,
+  ],
 })
 export class DashboardSidebarComponent {
   collapsed = input<boolean>(false);
@@ -174,6 +135,18 @@ export class DashboardSidebarComponent {
 
   onToggle = output<boolean>();
   onLogout = output<void>();
+
+  getIconMask(item: SidebarItem): string {
+    if (item.id === 'settings' || item.icon === 'settings') return "url('/assets/icons/settings.svg')";
+    if (item.id === 'goals' || item.icon === 'target') return "url('/assets/icons/piggy-bank.svg')";
+    if (item.id === 'overview' || item.icon === 'layout-dashboard')
+      return "url('/assets/icons/dashboard.svg')";
+    if (item.id === 'transactions' || item.icon === 'receipt') return "url('/assets/icons/bills.svg')";
+    if (item.id === 'entornos' || item.icon === 'compass') return "url('/assets/icons/environments.svg')";
+
+    // Fallback visual consistente (mismo tamaño/color)
+    return "radial-gradient(circle at center, #000 0 35%, transparent 36% 100%)";
+  }
 
   // El ÚNICO método que modifica el estado del sidebar
   toggleCollapse(): void {

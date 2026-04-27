@@ -8,12 +8,12 @@ import {
   OnDestroy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LucideAngularModule } from 'lucide-angular';
+import { HbIconComponent } from '../../../../../shared/components/icon/hb-icon.component';
 
 @Component({
   selector: 'app-kpi-card',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule],
+  imports: [CommonModule, HbIconComponent],
   templateUrl: './kpi-card.component.html',
   styleUrl: './kpi-card.component.scss',
 })

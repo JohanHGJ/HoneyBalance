@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { LucideAngularModule } from 'lucide-angular';
+import { HbIconComponent } from '../../../../../shared/components/icon/hb-icon.component';
 import { trigger, transition, style, animate } from '@angular/animations';
 import * as d3 from 'd3';
 import { Transaccion } from '../../../services/dashboard-personal.service';
@@ -62,7 +62,7 @@ function ymLabel(ym: number): string {
 @Component({
   selector: 'app-grafica-flujo',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideAngularModule],
+  imports: [CommonModule, FormsModule, HbIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [
     trigger('detailAnim', [
@@ -96,7 +96,7 @@ function ymLabel(ym: number): string {
                 (click)="setChartType(t.val)"
                 [title]="t.label"
               >
-                <lucide-icon [name]="t.icon" [size]="15"></lucide-icon>
+                <hb-icon [name]="t.icon" [size]="15"></hb-icon>
                 <span>{{ t.label }}</span>
               </button>
             }
@@ -125,11 +125,11 @@ function ymLabel(ym: number): string {
               (click)="toggleGoalPanel()"
               title="Definir meta de ahorro"
             >
-              <lucide-icon name="target" [size]="14"></lucide-icon>
+              <hb-icon name="target" [size]="14"></hb-icon>
               <span>Meta</span>
             </button>
             <button class="gf-exp-btn" (click)="exportPNG()" title="Exportar PNG">
-              <lucide-icon name="image" [size]="14"></lucide-icon>
+              <hb-icon name="image" [size]="14"></hb-icon>
               <span>PNG</span>
             </button>
           </div>
@@ -140,11 +140,11 @@ function ymLabel(ym: number): string {
       @if (showGoalPanel()) {
         <div class="gf-goal-panel">
           <div class="gf-goal-row">
-            <lucide-icon
+            <hb-icon
               name="target"
               [size]="16"
               style="color:#FFD8A9;flex-shrink:0"
-            ></lucide-icon>
+            ></hb-icon>
             <span class="gf-goal-label">Meta mensual de ahorro</span>
             @if (goalAmount() > 0) {
               <span class="gf-goal-chip">{{ formatCurrency(goalAmount()) }}</span>
@@ -161,7 +161,7 @@ function ymLabel(ym: number): string {
             <button class="gf-goal-apply" (click)="applyGoal()">Aplicar</button>
             @if (goalAmount() > 0) {
               <button class="gf-goal-clear" (click)="clearGoal()">
-                <lucide-icon name="x" [size]="13"></lucide-icon>
+                <hb-icon name="x" [size]="13"></hb-icon>
               </button>
             }
           </div>
@@ -185,7 +185,7 @@ function ymLabel(ym: number): string {
           <span class="gf-hint">&#11015; clic en un mes para ver detalles</span>
         } @else {
           <button class="gf-close-detail" (click)="selectMonth(null)">
-            <lucide-icon name="x" [size]="12"></lucide-icon> Cerrar detalle
+            <hb-icon name="x" [size]="12"></hb-icon> Cerrar detalle
           </button>
         }
       </div>
@@ -193,7 +193,7 @@ function ymLabel(ym: number): string {
       <!-- Chart -->
       @if (chartData().length === 0) {
         <div class="gf-empty">
-          <lucide-icon name="bar-chart-2" [size]="36" style="color:#4A4A4A"></lucide-icon>
+          <hb-icon name="bar-chart-2" [size]="36" style="color:#4A4A4A"></hb-icon>
           <p class="gf-empty-text">Sin datos para mostrar</p>
           <span class="gf-empty-sub">Registra transacciones para ver tu flujo financiero</span>
         </div>
@@ -249,7 +249,7 @@ function ymLabel(ym: number): string {
               }
             </div>
             <button class="gf-detail-close" (click)="selectMonth(null)">
-              <lucide-icon name="x" [size]="15"></lucide-icon>
+              <hb-icon name="x" [size]="15"></hb-icon>
             </button>
           </div>
 
@@ -276,11 +276,11 @@ function ymLabel(ym: number): string {
           <!-- Transactions -->
           @if (isHistoricalMonth()) {
             <p class="gf-hist-note">
-              <lucide-icon
+              <hb-icon
                 name="info"
                 [size]="13"
                 style="color:#A1A1B5;vertical-align:-2px"
-              ></lucide-icon>
+              ></hb-icon>
               Datos históricos estimados — sin transacciones detalladas.
             </p>
           } @else if (selectedMonthTransactions().length === 0) {

@@ -43,12 +43,12 @@
         </button>
 
         <button class="header-action-btn" (click)="openReportModal()" aria-label="Abrir reportes y bugs">
-          <lucide-icon name="bug" [size]="14"></lucide-icon>
+          <hb-icon name="bug" [size]="14"></hb-icon>
           <span>Reportes y bugs</span>
         </button>
 
         <button class="header-action-btn" (click)="openContactModal()" aria-label="Abrir contacto">
-          <lucide-icon name="mail" [size]="14"></lucide-icon>
+          <hb-icon name="mail" [size]="14"></hb-icon>
           <span>Contáctanos</span>
         </button>
       </div>
@@ -70,25 +70,25 @@
             <span class="avatar-initials">{{ displayInitials() }}</span>
           }
         </div>
-        <lucide-icon
+        <hb-icon
           class="user-chevron"
           [class.user-chevron-open]="userMenuOpen()"
           name="chevron-down"
           [size]="14"
-        ></lucide-icon>
+        ></hb-icon>
 
         @if (userMenuOpen()) {
           <div class="user-dropdown" (click)="$event.stopPropagation()">
             <button class="dropdown-item" (click)="openEditProfile()">
-              <lucide-icon name="user-round" [size]="15"></lucide-icon>
+              <hb-icon name="user-round" [size]="15"></hb-icon>
               Editar perfil
             </button>
             <button class="dropdown-item" (click)="goToSettings()">
-              <lucide-icon name="settings" [size]="15"></lucide-icon>
+              <hb-icon name="settings" [size]="15"></hb-icon>
               Configuración
             </button>
             <button class="dropdown-item dropdown-item-danger" (click)="logout()">
-              <lucide-icon name="log-out" [size]="15"></lucide-icon>
+              <hb-icon name="log-out" [size]="15"></hb-icon>
               Cerrar sesión
             </button>
           </div>

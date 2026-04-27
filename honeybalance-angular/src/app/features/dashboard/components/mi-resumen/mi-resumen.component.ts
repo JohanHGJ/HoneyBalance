@@ -9,8 +9,8 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
 import { DashboardPersonalService, Transaccion } from '../../services/dashboard-personal.service';
+import { HbIconComponent } from '../../../../shared/components/icon/hb-icon.component';
 import { MetasService } from '../../../metas/services/metas.service';
 import { Meta } from '../../../metas/models/meta.model';
 import { KpiCardComponent } from './kpi-card/kpi-card.component';
@@ -37,7 +37,7 @@ export interface KpiCardData {
   imports: [
     CommonModule,
     RouterLink,
-    LucideAngularModule,
+    HbIconComponent,
     KpiCardComponent,
     GraficaFlujoComponent,
     TransaccionesRecientesComponent,

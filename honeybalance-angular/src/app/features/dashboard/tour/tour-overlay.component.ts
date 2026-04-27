@@ -3,15 +3,15 @@ import {
   OnInit, OnDestroy, ChangeDetectorRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LucideAngularModule } from 'lucide-angular';
 import { Subscription } from 'rxjs';
 import { TourService } from './tour.service';
 import { TOUR_STEPS, TourStep } from './tour-step.model';
+import { HbIconComponent } from '../../../shared/components/icon/hb-icon.component';
 
 @Component({
   selector: 'app-tour-overlay',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule],
+  imports: [CommonModule, HbIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (isOpen()) {
@@ -40,7 +40,7 @@ import { TOUR_STEPS, TourStep } from './tour-step.model';
 
               <!-- Ícono del paso -->
               <div class="step-icon">
-                <lucide-icon [name]="currentStep().iconName" [size]="32"></lucide-icon>
+                <hb-icon [name]="currentStep().iconName" [size]="32"></hb-icon>
               </div>
 
               <!-- Texto -->

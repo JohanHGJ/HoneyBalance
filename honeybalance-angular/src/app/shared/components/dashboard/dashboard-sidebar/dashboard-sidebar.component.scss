@@ -144,13 +144,6 @@ $dur:             200ms; // duración única para coherencia
   white-space: nowrap;
   overflow: hidden;
 
-  lottie-player {
-    filter: brightness(0) invert(1);
-    opacity: 0.45;
-    transition: filter $dur ease, opacity $dur ease;
-    flex-shrink: 0;
-  }
-
   svg {
     flex-shrink: 0;
   }
@@ -159,12 +152,6 @@ $dur:             200ms; // duración única para coherencia
     background: rgba(255, 216, 169, 0.15);
     color: $honey;
     border-color: rgba(255, 216, 169, 0.40);
-
-    lottie-player {
-      filter: brightness(0) saturate(100%) invert(88%) sepia(18%) saturate(1077%)
-              hue-rotate(324deg) brightness(101%) contrast(101%);
-      opacity: 1;
-    }
 
     svg {
       color: $honey;
@@ -176,9 +163,6 @@ $dur:             200ms; // duración única para coherencia
     background: rgba(39, 39, 42, 0.50);
     border-color: rgba(255, 216, 169, 0.20);
 
-    lottie-player {
-      opacity: 0.70;
-    }
   }
 
   // Variante colapsada: cuadrado centrado

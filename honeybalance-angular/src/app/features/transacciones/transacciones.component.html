@@ -29,7 +29,7 @@
           <p class="mg-page-subtitle">Registro de todos tus movimientos personales</p>
         </div>
         <button class="mg-btn-add" (click)="openAdd()">
-          <lucide-icon name="plus" [size]="15"></lucide-icon>
+          <hb-icon name="plus" [size]="15"></hb-icon>
           Agregar movimiento
         </button>
       </div>
@@ -39,7 +39,7 @@
         <!-- Gastos -->
         <div class="mg-summary-card">
           <div class="msc-icon" style="background: rgba(244, 63, 94, 0.15); color: #f43f5e">
-            <lucide-icon name="trending-down" [size]="16"></lucide-icon>
+            <hb-icon name="trending-down" [size]="16"></hb-icon>
           </div>
           <div>
             <span class="msc-label">Total gastos</span>
@@ -52,7 +52,7 @@
         <!-- Ingresos -->
         <div class="mg-summary-card">
           <div class="msc-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981">
-            <lucide-icon name="trending-up" [size]="16"></lucide-icon>
+            <hb-icon name="trending-up" [size]="16"></hb-icon>
           </div>
           <div>
             <span class="msc-label">Total ingresos</span>
@@ -71,7 +71,7 @@
             "
             [style.color]="diferencia() >= 0 ? '#10B981' : '#F43F5E'"
           >
-            <lucide-icon name="arrow-left-right" [size]="16"></lucide-icon>
+            <hb-icon name="arrow-left-right" [size]="16"></hb-icon>
           </div>
           <div>
             <span class="msc-label">Diferencia</span>
@@ -84,7 +84,7 @@
         <!-- Movimientos -->
         <div class="mg-summary-card">
           <div class="msc-icon" style="background: rgba(255, 216, 169, 0.15); color: #ffd8a9">
-            <lucide-icon name="receipt" [size]="16"></lucide-icon>
+            <hb-icon name="receipt" [size]="16"></hb-icon>
           </div>
           <div>
             <span class="msc-label">Movimientos</span>
@@ -97,7 +97,7 @@
       <div class="mg-filters">
         <!-- Búsqueda -->
         <div class="mg-search-wrap">
-          <lucide-icon name="search" [size]="14" class="mg-search-icon"></lucide-icon>
+          <hb-icon name="search" [size]="14" class="mg-search-icon"></hb-icon>
           <input
             class="mg-input mg-input-search"
             type="text"
@@ -141,7 +141,7 @@
         <!-- Loading -->
         @if (loading()) {
           <div class="mg-empty">
-            <lucide-icon name="loader-2" [size]="40" class="mg-empty-icon mg-spinner"></lucide-icon>
+            <hb-icon name="loader-2" [size]="40" class="mg-empty-icon mg-spinner"></hb-icon>
             <p class="mg-empty-title">Cargando movimientos...</p>
           </div>
         }
@@ -149,7 +149,7 @@
         <!-- Estado vacío -->
         @if (!loading() && filtered().length === 0) {
           <div class="mg-empty">
-            <lucide-icon name="receipt" [size]="40" class="mg-empty-icon"></lucide-icon>
+            <hb-icon name="receipt" [size]="40" class="mg-empty-icon"></hb-icon>
             <p class="mg-empty-title">Sin movimientos</p>
             <p class="mg-empty-sub">No se encontraron movimientos con ese filtro</p>
           </div>
@@ -168,7 +168,7 @@
                   "
                   [style.color]="t.tipo === 'gasto' ? '#F43F5E' : '#10B981'"
                 >
-                  <lucide-icon [name]="getCatIcon(t.categoria)" [size]="16"></lucide-icon>
+                  <hb-icon [name]="getCatIcon(t.categoria)" [size]="16"></hb-icon>
                 </div>
 
                 <!-- B) Info -->
@@ -204,14 +204,14 @@
                       title="Editar movimiento"
                       (click)="openEdit(t)"
                     >
-                      <lucide-icon name="pencil" [size]="13"></lucide-icon>
+                      <hb-icon name="pencil" [size]="13"></hb-icon>
                     </button>
                     <button
                       class="mg-action-btn mg-action-btn--delete"
                       title="Eliminar movimiento"
                       (click)="startDelete(t.transaccionId)"
                     >
-                      <lucide-icon name="trash-2" [size]="13"></lucide-icon>
+                      <hb-icon name="trash-2" [size]="13"></hb-icon>
                     </button>
                   } @else {
                     <!-- Estado confirmación eliminar -->
@@ -246,7 +246,7 @@
                 [class.pg-btn--disabled]="safePage() === 1"
                 (click)="prevPage()"
               >
-                <lucide-icon name="chevron-left" [size]="15"></lucide-icon>
+                <hb-icon name="chevron-left" [size]="15"></hb-icon>
               </button>
 
               <!-- Números -->
@@ -271,7 +271,7 @@
                 [class.pg-btn--disabled]="safePage() === totalPages()"
                 (click)="nextPage()"
               >
-                <lucide-icon name="chevron-right" [size]="15"></lucide-icon>
+                <hb-icon name="chevron-right" [size]="15"></hb-icon>
               </button>
             </div>
           </div>
@@ -309,7 +309,7 @@
           />
           @if (addErrors['nombre']) {
             <span class="mg-error">
-              <lucide-icon name="alert-triangle" [size]="11"></lucide-icon>
+              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
               {{ addErrors['nombre'] }}
             </span>
           }
@@ -351,7 +351,7 @@
           />
           @if (addErrors['monto']) {
             <span class="mg-error">
-              <lucide-icon name="alert-triangle" [size]="11"></lucide-icon>
+              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
               {{ addErrors['monto'] }}
             </span>
           }
@@ -371,7 +371,7 @@
           </select>
           @if (addErrors['categoria']) {
             <span class="mg-error">
-              <lucide-icon name="alert-triangle" [size]="11"></lucide-icon>
+              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
               {{ addErrors['categoria'] }}
             </span>
           }
@@ -383,7 +383,7 @@
           <input class="mg-input" type="date" [(ngModel)]="addFormData.fecha" name="add-fecha" />
           @if (addErrors['fecha']) {
             <span class="mg-error">
-              <lucide-icon name="alert-triangle" [size]="11"></lucide-icon>
+              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
               {{ addErrors['fecha'] }}
             </span>
           }
@@ -429,7 +429,7 @@
           />
           @if (editErrors['nombre']) {
             <span class="mg-error">
-              <lucide-icon name="alert-triangle" [size]="11"></lucide-icon>
+              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
               {{ editErrors['nombre'] }}
             </span>
           }
@@ -471,7 +471,7 @@
           />
           @if (editErrors['monto']) {
             <span class="mg-error">
-              <lucide-icon name="alert-triangle" [size]="11"></lucide-icon>
+              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
               {{ editErrors['monto'] }}
             </span>
           }
@@ -491,7 +491,7 @@
           </select>
           @if (editErrors['categoria']) {
             <span class="mg-error">
-              <lucide-icon name="alert-triangle" [size]="11"></lucide-icon>
+              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
               {{ editErrors['categoria'] }}
             </span>
           }
@@ -503,7 +503,7 @@
           <input class="mg-input" type="date" [(ngModel)]="editFormData.fecha" name="edit-fecha" />
           @if (editErrors['fecha']) {
             <span class="mg-error">
-              <lucide-icon name="alert-triangle" [size]="11"></lucide-icon>
+              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
               {{ editErrors['fecha'] }}
             </span>
           }

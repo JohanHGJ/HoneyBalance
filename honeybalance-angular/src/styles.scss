@@ -1,11 +1,9 @@
 @use 'utilities.scss';
+@use 'ngx-toastr/toastr' as *;
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-/* Estilos de ngx-toastr para las notificaciones */
-@import 'ngx-toastr/toastr';
 
 /* Google Fonts no utilizado: eliminado para reducir carga */
 

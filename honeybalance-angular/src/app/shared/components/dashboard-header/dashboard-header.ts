@@ -10,7 +10,6 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
 import { MatDialog } from '@angular/material/dialog';
 import { Overlay } from '@angular/cdk/overlay';
 import { ConfiguracionesUsuarioService } from '../../../core/services/configuraciones-usuario.service';
@@ -20,12 +19,13 @@ import { ContactModalComponent } from '../../../layout/modals/contact-modal/cont
 import { ReportModalComponent } from '../../../layout/modals/report-modal/report-modal.component';
 import { LogoComponent } from '../logo/logo.component';
 import { EditProfileModalComponent } from '../../modals/edit-profile-modal/edit-profile-modal.component';
+import { HbIconComponent } from '../icon/hb-icon.component';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-dashboard-header',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, LogoComponent],
+  imports: [CommonModule, HbIconComponent, LogoComponent],
   templateUrl: './dashboard-header.html',
   styleUrl: './dashboard-header.scss',
 })

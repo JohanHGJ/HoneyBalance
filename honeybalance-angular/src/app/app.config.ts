@@ -9,7 +9,6 @@ import { provideToastr } from 'ngx-toastr';
 import { provideHttpClient, withInterceptorsFromDi, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthInterceptor } from './core/interceptors/auth.interceptor';
 import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
-import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 
 import { routes } from './app.routes';
 
@@ -36,7 +35,5 @@ export const appConfig: ApplicationConfig = {
     }),
     // Interceptor para adjuntar token Bearer
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
-    // Registro global de iconos Lucide para todos los componentes
-    { provide: LUCIDE_ICONS, multi: true, useValue: new LucideIconProvider(icons) },
   ],
 };

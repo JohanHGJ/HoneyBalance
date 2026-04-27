@@ -7,7 +7,7 @@
     </div>
     <a routerLink="/dashboard/transacciones" class="tx-ver-todas">
       Ver todas
-      <lucide-icon name="arrow-right" [size]="13"></lucide-icon>
+      <hb-icon name="arrow-right" [size]="13"></hb-icon>
     </a>
   </div>
 
@@ -17,7 +17,7 @@
       <div class="tx-row" [class.no-border]="last">
         <!-- Icon -->
         <div class="tx-icon" [style.background]="iconBg(t)" [style.color]="iconColor(t)">
-          <lucide-icon [name]="getCategoryIcon(t.categoria)" [size]="16"></lucide-icon>
+          <hb-icon [name]="getCategoryIcon(t.categoria)" [size]="16"></hb-icon>
         </div>
 
         <!-- Description -->

@@ -3,9 +3,9 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { trigger, transition, style, animate } from '@angular/animations';
-import { LucideAngularModule } from 'lucide-angular';
 
 import { AuthService } from '../../core/services/auth.service';
+import { HbIconComponent } from '../../shared/components/icon/hb-icon.component';
 import { ToastService } from '../../core/services/toast.service';
 import { User } from '../../core/models/auth.models';
 import {
@@ -85,7 +85,7 @@ const modalAnim = trigger('modalAnim', [
     RouterModule,
     DashboardSidebarComponent,
     DashboardHeaderComponent,
-    LucideAngularModule,
+    HbIconComponent,
   ],
   templateUrl: './transacciones.component.html',
   styleUrl: './transacciones.component.scss',
