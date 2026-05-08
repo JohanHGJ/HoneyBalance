@@ -1,7 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { trigger, transition, style, animate } from '@angular/animations';
-import { BackgroundParticlesComponent } from '../../features/features-content/background-particles.component';
 
 type FilterType = 'all' | 'income' | 'expense';
 
@@ -27,7 +26,7 @@ const listAnimation = trigger('listAnimation', [
 @Component({
   selector: 'app-why-use-content',
   standalone: true,
-  imports: [CommonModule, BackgroundParticlesComponent],
+  imports: [CommonModule],
   animations: [listAnimation],
   templateUrl: './why-use-content.component.html',
   styleUrls: ['./why-use-content.component.scss'],

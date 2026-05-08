@@ -1,8 +1,7 @@
-import { Component, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { trigger, transition, style, animate } from '@angular/animations';
-import { BackgroundParticlesComponent } from '../features/features-content/background-particles.component';
 import { InViewportDirective } from '../../../../shared/directives/in-viewport.directive';
 import { RecordDetailModalComponent } from './record-detail-modal.component';
 import { CreateRecordFormComponent } from './create-record-form.component';
@@ -51,7 +50,6 @@ const toastAnimation = trigger('toastAnimation', [
   imports: [
     CommonModule,
     FormsModule,
-    BackgroundParticlesComponent,
     InViewportDirective,
     RecordDetailModalComponent,
     CreateRecordFormComponent,
@@ -59,6 +57,7 @@ const toastAnimation = trigger('toastAnimation', [
   animations: [containerEntry, viewSwitch, recordAnimation, toastAnimation],
   templateUrl: './templates-feature.component.html',
   styleUrls: ['./templates-feature.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TemplatesFeatureComponent implements OnDestroy {
   readonly templates = TEMPLATES;
@@ -70,45 +69,27 @@ export class TemplatesFeatureComponent implements OnDestroy {
   showCreate = false;
   editNotice = false;
 
+  template: TemplateData = TEMPLATES[0];
+  currentRecords: RecordItem[] = [];
+  filteredRecords: RecordItem[] = [];
+  recentRecords: RecordItem[] = [];
+  stats = {
+    total: 0,
+    income: 0,
+    expense: 0,
+  };
+
   recordsByTemplate: Record<string, RecordItem[]> = {};
 
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
 
-  constructor() {
+  constructor(private cd: ChangeDetectorRef) {
     this.initRecords();
+    this.recomputeDerivedState();
   }
 
   ngOnDestroy(): void {
     if (this.toastTimer) clearTimeout(this.toastTimer);
-  }
-
-  get template(): TemplateData {
-    return TEMPLATES.find((t) => t.id === this.activeTemplate)!;
-  }
-
-  get currentRecords(): RecordItem[] {
-    return this.recordsByTemplate[this.activeTemplate] || [];
-  }
-
-  get filteredRecords(): RecordItem[] {
-    let result = this.currentRecords;
-    if (this.filterTab === 'ingresos') result = result.filter((r) => r.type === 'income');
-    if (this.filterTab === 'gastos') result = result.filter((r) => r.type === 'expense');
-    if (this.searchQuery) {
-      const q = this.searchQuery.toLowerCase();
-      result = result.filter(
-        (r) => r.name.toLowerCase().includes(q) || r.subtitle.toLowerCase().includes(q),
-      );
-    }
-    return result;
-  }
-
-  get stats() {
-    return {
-      total: this.currentRecords.length,
-      income: this.currentRecords.filter((r) => r.type === 'income').length,
-      expense: this.currentRecords.filter((r) => r.type === 'expense').length,
-    };
   }
 
   handleTemplateChange(id: string): void {
@@ -116,6 +97,23 @@ export class TemplatesFeatureComponent implements OnDestroy {
     this.filterTab = 'todos';
     this.searchQuery = '';
     this.viewMode = 'list';
+    this.recomputeDerivedState();
+  }
+
+  setViewMode(mode: ViewMode): void {
+    this.viewMode = mode;
+  }
+
+  setFilterTab(tab: FilterTab): void {
+    if (this.filterTab === tab) return;
+    this.filterTab = tab;
+    this.recomputeFilteredState();
+  }
+
+  setSearchQuery(value: string): void {
+    if (this.searchQuery === value) return;
+    this.searchQuery = value;
+    this.recomputeFilteredState();
   }
 
   handleCreate(data: {
@@ -146,12 +144,14 @@ export class TemplatesFeatureComponent implements OnDestroy {
     const prev = this.recordsByTemplate[this.activeTemplate] || [];
     this.recordsByTemplate[this.activeTemplate] = [newRecord, ...prev];
     this.showCreate = false;
+    this.recomputeDerivedState();
   }
 
   handleDelete(id: number): void {
     this.recordsByTemplate[this.activeTemplate] = (
       this.recordsByTemplate[this.activeTemplate] || []
     ).filter((r) => r.id !== id);
+    this.recomputeDerivedState();
   }
 
   handleReset(): void {
@@ -161,13 +161,16 @@ export class TemplatesFeatureComponent implements OnDestroy {
     }
     this.filterTab = 'todos';
     this.searchQuery = '';
+    this.recomputeDerivedState();
   }
 
   handleEdit(): void {
     this.editNotice = true;
+    this.cd.markForCheck();
     if (this.toastTimer) clearTimeout(this.toastTimer);
     this.toastTimer = setTimeout(() => {
       this.editNotice = false;
+      this.cd.markForCheck();
     }, 2500);
   }
 
@@ -183,5 +186,36 @@ export class TemplatesFeatureComponent implements OnDestroy {
       }),
       {} as Record<string, RecordItem[]>,
     );
+  }
+
+  private recomputeDerivedState(): void {
+    this.template =
+      TEMPLATES.find((t) => t.id === this.activeTemplate) ??
+      TEMPLATES[0];
+    this.currentRecords = this.recordsByTemplate[this.activeTemplate] || [];
+    this.stats = this.buildStats(this.currentRecords);
+    this.recentRecords = this.currentRecords.slice(0, 4);
+    this.recomputeFilteredState();
+  }
+
+  private recomputeFilteredState(): void {
+    let result = this.currentRecords;
+    if (this.filterTab === 'ingresos') result = result.filter((r) => r.type === 'income');
+    if (this.filterTab === 'gastos') result = result.filter((r) => r.type === 'expense');
+    if (this.searchQuery) {
+      const q = this.searchQuery.toLowerCase();
+      result = result.filter(
+        (r) => r.name.toLowerCase().includes(q) || r.subtitle.toLowerCase().includes(q),
+      );
+    }
+    this.filteredRecords = result;
+  }
+
+  private buildStats(records: RecordItem[]) {
+    return {
+      total: records.length,
+      income: records.filter((r) => r.type === 'income').length,
+      expense: records.filter((r) => r.type === 'expense').length,
+    };
   }
 }

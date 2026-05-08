@@ -3,8 +3,6 @@
   class="relative min-h-screen flex flex-col items-center py-24 section-bg overflow-hidden"
   style="border-top: 1px solid rgba(255, 255, 255, 0.05)"
 >
-  <app-background-particles />
-
   <div class="relative z-10 w-full max-w-5xl mx-auto px-7">
     <!-- ===== SECTION HEADER ===== -->
     <div class="text-center mb-12">
@@ -131,7 +129,7 @@
             class="flex bg-[#1a1a1a] border border-white/10 rounded-lg overflow-hidden flex-shrink-0"
           >
             <button
-              (click)="viewMode = 'list'"
+              (click)="setViewMode('list')"
               class="flex items-center gap-1.5 px-4 py-2 text-sm transition-colors"
               [ngClass]="
                 viewMode === 'list' ? 'bg-white text-black' : 'text-gray-400 hover:text-white'
@@ -150,7 +148,7 @@
               Lista
             </button>
             <button
-              (click)="viewMode = 'balance'"
+              (click)="setViewMode('balance')"
               class="flex items-center gap-1.5 px-4 py-2 text-sm transition-colors"
               [ngClass]="
                 viewMode === 'balance' ? 'bg-white text-black' : 'text-gray-400 hover:text-white'
@@ -239,7 +237,8 @@
                 </svg>
                 <input
                   type="text"
-                  [(ngModel)]="searchQuery"
+                  [ngModel]="searchQuery"
+                  (ngModelChange)="setSearchQuery($event)"
                   placeholder="Buscar por nombre, descripción..."
                   class="bg-transparent outline-none text-white text-sm placeholder-gray-600 w-full"
                   aria-label="Buscar registros"
@@ -248,7 +247,7 @@
               <!-- Filter Tabs -->
               <div class="flex items-center gap-1">
                 <button
-                  (click)="filterTab = 'todos'"
+                  (click)="setFilterTab('todos')"
                   class="px-3 py-2 rounded-lg text-xs font-medium transition-colors"
                   [ngClass]="
                     filterTab === 'todos'
@@ -260,7 +259,7 @@
                   Todos
                 </button>
                 <button
-                  (click)="filterTab = 'ingresos'"
+                  (click)="setFilterTab('ingresos')"
                   class="px-3 py-2 rounded-lg text-xs font-medium transition-colors"
                   [ngClass]="
                     filterTab === 'ingresos'
@@ -272,7 +271,7 @@
                   Ingresos
                 </button>
                 <button
-                  (click)="filterTab = 'gastos'"
+                  (click)="setFilterTab('gastos')"
                   class="px-3 py-2 rounded-lg text-xs font-medium transition-colors"
                   [ngClass]="
                     filterTab === 'gastos'
@@ -591,7 +590,7 @@
                   <h4 class="text-white text-sm font-semibold">Actividad Reciente</h4>
                 </div>
                 <div class="space-y-3">
-                  @for (record of currentRecords.slice(0, 4); track record.id) {
+                  @for (record of recentRecords; track record.id) {
                     <button
                       (click)="setSelectedRecord(record)"
                       class="w-full flex items-center justify-between p-3 bg-[#0a0a0a] border border-white/5 rounded-lg hover:border-[#f6c667]/20 transition-colors text-left"

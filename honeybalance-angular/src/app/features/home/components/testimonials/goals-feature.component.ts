@@ -10,7 +10,6 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { trigger, transition, style, animate } from '@angular/animations';
-import { BackgroundParticlesComponent } from '../features/features-content/background-particles.component';
 
 export interface Goal {
   id: string;
@@ -34,7 +33,7 @@ const toastAnimation = trigger('toastAnimation', [
 @Component({
   selector: 'app-goals-feature',
   standalone: true,
-  imports: [CommonModule, BackgroundParticlesComponent],
+  imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [toastAnimation],
   templateUrl: './goals-feature.component.html',
