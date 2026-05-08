@@ -1,4 +1,5 @@
-import { Component, signal, computed, inject } from '@angular/core';
+import { Component, signal, computed, inject, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { EntornoStorageService } from '../../services/entorno-storage.service';
@@ -33,6 +34,7 @@ import { serializeFondo } from '../../services/pdf-serializers';
   templateUrl: './fondo-emergencia.component.html',
   styleUrl: './fondo-emergencia.component.scss',
   animations: [fadeSlide, staggerFade, barGrow, collapse],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FondoEmergenciaComponent {
   private storage = inject(EntornoStorageService);
@@ -129,7 +131,7 @@ export class FondoEmergenciaComponent {
 
   constructor() {
     this.registros.set(this.storage.obtenerRegistros('fondo-emergencia'));
-    this.storage.obtenerRegistros$('fondo-emergencia').subscribe((r) => this.registros.set(r));
+    this.storage.obtenerRegistros$('fondo-emergencia').pipe(takeUntilDestroyed()).subscribe((r) => this.registros.set(r));
   }
 
   // Stepper navigation

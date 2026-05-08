@@ -32,41 +32,7 @@
           class="w-14 h-14 md:w-16 md:h-16 rounded-xl mb-5 flex items-center justify-center icon-container"
           [style.background-color]="feature.color + '30'"
         >
-          <!-- Trending Up con Lottie -->
-          <dotlottie-player
-            *ngIf="feature.icon === 'trending-up'"
-            src="/assets/animation/Money.lottie"
-            background="transparent"
-            speed="1"
-            loop
-            autoplay
-            class="w-12 h-12"
-            style="width: 3rem; height: 3rem"
-          ></dotlottie-player>
-
-          <!-- Receipt Icon (wallet animation) -->
-          <dotlottie-player
-            *ngIf="feature.icon === 'receipt'"
-            src="/assets/animation/wallet.lottie"
-            background="transparent"
-            speed="1"
-            loop
-            autoplay
-            class="w-12 h-12"
-            style="width: 3rem; height: 3rem"
-          ></dotlottie-player>
-
-          <!-- Package Icon (inventory animation) -->
-          <dotlottie-player
-            *ngIf="feature.icon === 'package'"
-            src="/assets/animation/inventory.lottie"
-            background="transparent"
-            speed="1"
-            loop
-            autoplay
-            class="w-12 h-12"
-            style="width: 3rem; height: 3rem"
-          ></dotlottie-player>
+          <hb-icon [name]="feature.icon" [size]="36" [color]="feature.color"></hb-icon>
         </div>
 
         <!-- Título -->

@@ -15,6 +15,7 @@ export interface LoginRequest {
 export interface LoginResponse {
   token: string;
   expiresAt: string;
+  refreshToken?: string;
   usuario: {
     usuarioId: number;
     nombreCompleto: string;

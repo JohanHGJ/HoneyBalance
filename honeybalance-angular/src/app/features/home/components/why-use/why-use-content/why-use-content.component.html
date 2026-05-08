@@ -27,56 +27,10 @@
       >
         <!-- Icono -->
         <div
-          class="rounded-xl mb-4 flex items-center justify-center icon-container w-20 h-20 md:w-24 md:h-24 overflow-hidden p-0"
+          class="rounded-xl mb-4 flex items-center justify-center icon-container w-20 h-20 md:w-24 md:h-24"
           style="background-color: transparent"
         >
-          <!-- Zap Icon (easy to use animation) -->
-          <dotlottie-player
-            *ngIf="reason.icon === 'zap'"
-            src="/assets/animation/easy%20to%20use.lottie"
-            background="transparent"
-            speed="1"
-            loop
-            autoplay
-            class="w-24 h-24"
-            style="width: 6rem; height: 6rem; transform: scale(1.25); transform-origin: center"
-          ></dotlottie-player>
-
-          <!-- Dollar Sign Icon (free animation) -->
-          <dotlottie-player
-            *ngIf="reason.icon === 'dollar-sign'"
-            src="/assets/animation/free.lottie"
-            background="transparent"
-            speed="1"
-            loop
-            autoplay
-            class="w-24 h-24"
-            style="width: 6rem; height: 6rem; transform: scale(1.25); transform-origin: center"
-          ></dotlottie-player>
-
-          <!-- Smartphone Icon (view animation) -->
-          <dotlottie-player
-            *ngIf="reason.icon === 'smartphone'"
-            src="/assets/animation/view.lottie"
-            background="transparent"
-            speed="1"
-            loop
-            autoplay
-            class="w-24 h-24"
-            style="width: 6rem; height: 6rem; transform: scale(1.25); transform-origin: center"
-          ></dotlottie-player>
-
-          <!-- Heart Icon (intuitive design animation, enlarged, no container bg) -->
-          <dotlottie-player
-            *ngIf="reason.icon === 'heart'"
-            src="/assets/animation/intuitive%20design.lottie"
-            background="transparent"
-            speed="1"
-            loop
-            autoplay
-            class="w-24 h-24"
-            style="width: 6rem; height: 6rem; transform: scale(1.25); transform-origin: center"
-          ></dotlottie-player>
+          <hb-icon [name]="reason.icon" [size]="52" [color]="reason.color"></hb-icon>
         </div>
 
         <!-- Título -->

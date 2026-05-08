@@ -1,7 +1,7 @@
 import { Injectable, Injector } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { BehaviorSubject, Observable, throwError } from 'rxjs';
-import { tap, catchError } from 'rxjs/operators';
+import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
+import { tap, catchError, map } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { TokenService } from './token.service';
 import { UserStorageService } from './user-storage.service';
@@ -80,6 +80,9 @@ export class AuthService {
       tap((response) => {
         // Guardar token y usuario (el backend ya validó la contraseña con BCrypt)
         this.tokenService.setToken(response.token, response.expiresAt, response.usuario);
+        if (response.refreshToken) {
+          this.tokenService.setRefreshToken(response.refreshToken);
+        }
 
         // Actualizar estado
         this.isAuthenticatedSubject.next(true);
@@ -138,6 +141,33 @@ export class AuthService {
     // Mostrar toast visible
     this.toast.info('Sesión cerrada correctamente', 'Hasta pronto');
     this.router.navigate(['/']);
+  }
+
+  /**
+   * Refresca el access token usando el refresh token almacenado.
+   * Retorna true si el refresh fue exitoso, false si falló (y hace logout).
+   */
+  refreshAccessToken(): Observable<boolean> {
+    const refreshToken = this.tokenService.getRefreshToken();
+    if (!refreshToken) return of(false);
+
+    return this.http
+      .post<{ accessToken: string; expiresAt: string; refreshToken: string }>(
+        `${this.API_URL}/refresh`,
+        { RefreshToken: refreshToken },
+      )
+      .pipe(
+        tap((res) => {
+          const userInfo = this.tokenService.getUserInfo();
+          this.tokenService.setToken(res.accessToken, res.expiresAt, userInfo ?? {});
+          this.tokenService.setRefreshToken(res.refreshToken);
+        }),
+        map(() => true),
+        catchError(() => {
+          this.logout();
+          return of(false);
+        }),
+      );
   }
 
   /**

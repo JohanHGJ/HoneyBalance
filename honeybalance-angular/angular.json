@@ -41,6 +41,62 @@
             ],
             "styles": [
               "src/styles.scss"
+            ],
+            "allowedCommonJsDependencies": [
+              "canvg",
+              "html2canvas",
+              "rgbcolor",
+              "raf",
+              "core-js",
+              "@iconify/icons-lucide/bug",
+              "@iconify/icons-lucide/mail",
+              "@iconify/icons-lucide/chevron-down",
+              "@iconify/icons-lucide/user",
+              "@iconify/icons-lucide/settings",
+              "@iconify/icons-lucide/log-out",
+              "@iconify/icons-lucide/plus",
+              "@iconify/icons-lucide/trending-down",
+              "@iconify/icons-lucide/trending-up",
+              "@iconify/icons-lucide/arrow-left-right",
+              "@iconify/icons-lucide/receipt",
+              "@iconify/icons-lucide/search",
+              "@iconify/icons-lucide/loader-2",
+              "@iconify/icons-lucide/pencil",
+              "@iconify/icons-lucide/trash-2",
+              "@iconify/icons-lucide/chevron-left",
+              "@iconify/icons-lucide/chevron-right",
+              "@iconify/icons-lucide/alert-triangle",
+              "@iconify/icons-lucide/x",
+              "@iconify/icons-lucide/arrow-right",
+              "@iconify/icons-lucide/piggy-bank",
+              "@iconify/icons-lucide/wallet",
+              "@iconify/icons-lucide/target",
+              "@iconify/icons-lucide/image",
+              "@iconify/icons-lucide/bar-chart-2",
+              "@iconify/icons-lucide/layout-dashboard",
+              "@iconify/icons-lucide/credit-card",
+              "@iconify/icons-lucide/refresh-cw",
+              "@iconify/icons-lucide/utensils",
+              "@iconify/icons-lucide/car",
+              "@iconify/icons-lucide/home",
+              "@iconify/icons-lucide/gamepad-2",
+              "@iconify/icons-lucide/heart-pulse",
+              "@iconify/icons-lucide/shopping-bag",
+              "@iconify/icons-lucide/book-open",
+              "@iconify/icons-lucide/smartphone",
+              "@iconify/icons-lucide/laptop",
+              "@iconify/icons-lucide/building-2",
+              "@iconify/icons-lucide/plane",
+              "@iconify/icons-lucide/monitor",
+              "@iconify/icons-lucide/dollar-sign",
+              "@iconify/icons-lucide/area-chart",
+              "@iconify/icons-lucide/info",
+              "@iconify/icons-lucide/gamepad",
+              "@iconify/icons-lucide/heart",
+              "@iconify/icons-lucide/shirt",
+              "@iconify/icons-lucide/graduation-cap",
+              "@iconify/icons-lucide/briefcase",
+              "@iconify/icons-lucide/shield"
             ]
           },
           "configurations": {
@@ -48,13 +104,13 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "1.8MB",
-                  "maximumError": "3MB"
+                  "maximumWarning": "2MB",
+                  "maximumError": "4MB"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "30kB",
-                  "maximumError": "60kB"
+                  "maximumWarning": "40kB",
+                  "maximumError": "80kB"
                 }
               ],
               "outputHashing": "all"

@@ -1,4 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -32,6 +33,7 @@ import { PresupuestoRepositoryService } from '../../services/presupuesto-reposit
   templateUrl: './presupuesto-personal.component.html',
   styleUrl: './presupuesto-personal.component.scss',
   animations: [fadeSlide, barGrow, staggerFade],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PresupuestoPersonalComponent {
   private presupuestoRepo = inject(PresupuestoRepositoryService);
@@ -106,7 +108,7 @@ export class PresupuestoPersonalComponent {
 
   constructor() {
     this.registros.set(this.presupuestoRepo.obtenerRegistros());
-    this.presupuestoRepo.obtenerRegistros$().subscribe((r) => this.registros.set(r));
+    this.presupuestoRepo.obtenerRegistros$().pipe(takeUntilDestroyed()).subscribe((r) => this.registros.set(r));
   }
 
   // --- Update a subcategory item ---

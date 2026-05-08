@@ -6,7 +6,12 @@ export type ModuloClave =
   | 'fondo-emergencia'
   | 'suscripciones'
   | 'hipotecaria'
-  | 'pension';
+  | 'pension'
+  | 'emp-nomina'
+  | 'emp-liquidacion'
+  | 'emp-credito'
+  | 'emp-cotizacion'
+  | 'emp-flujo-caja';
 
 export interface ModuloDef {
   clave: ModuloClave;

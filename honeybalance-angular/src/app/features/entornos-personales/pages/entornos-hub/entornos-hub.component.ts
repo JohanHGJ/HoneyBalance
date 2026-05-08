@@ -12,6 +12,7 @@ import {
   signal,
   computed,
   DestroyRef,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
@@ -47,6 +48,7 @@ import { staggerFade, fadeSlide } from '../../animations/entornos-animations';
   templateUrl: './entornos-hub.component.html',
   styleUrl: './entornos-hub.component.scss',
   animations: [staggerFade, fadeSlide],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EntornosHubComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
@@ -103,7 +105,7 @@ export class EntornosHubComponent implements OnInit, OnDestroy {
   // -- Lifecycle --
 
   ngOnInit(): void {
-    this.authService.getUser().subscribe({
+    this.authService.getUser().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (user: any) => {
         if (!user) {
           this.router.navigate(['/']);

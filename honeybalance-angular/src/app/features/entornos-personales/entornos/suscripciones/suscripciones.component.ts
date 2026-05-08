@@ -1,4 +1,5 @@
-import { Component, signal, computed, inject } from '@angular/core';
+import { Component, signal, computed, inject, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { EntornoStorageService } from '../../services/entorno-storage.service';
@@ -20,6 +21,7 @@ import { fadeSlide, staggerFade, collapse } from '../../animations/entornos-anim
   templateUrl: './suscripciones.component.html',
   styleUrl: './suscripciones.component.scss',
   animations: [fadeSlide, staggerFade, collapse],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SuscripcionesComponent {
   private storage = inject(EntornoStorageService);
@@ -71,7 +73,7 @@ export class SuscripcionesComponent {
 
   constructor() {
     this.registros.set(this.storage.obtenerRegistros('suscripciones'));
-    this.storage.obtenerRegistros$('suscripciones').subscribe((r) => this.registros.set(r));
+    this.storage.obtenerRegistros$('suscripciones').pipe(takeUntilDestroyed()).subscribe((r) => this.registros.set(r));
   }
 
   toggleFormAgregar(): void {

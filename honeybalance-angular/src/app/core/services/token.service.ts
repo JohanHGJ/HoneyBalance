@@ -16,11 +16,13 @@ export class TokenService {
   private readonly TOKEN_KEY = 'honeybalance_token';
   private readonly EXPIRATION_KEY = 'honeybalance_token_exp';
   private readonly USER_KEY = 'honeybalance_user';
+  private readonly REFRESH_TOKEN_KEY = 'honeybalance_refresh_token';
 
   // Caché en memoria (reduce accesos a localStorage)
   private cachedUser?: StoredUser | null;
   private cachedToken?: string | null;
   private cachedExpiration?: string | null;
+  private cachedRefreshToken?: string | null;
 
   constructor() {}
 
@@ -56,6 +58,28 @@ export class TokenService {
     this.cachedToken = null;
     this.cachedExpiration = null;
     this.cachedUser = null;
+    this.removeRefreshToken();
+  }
+
+  setRefreshToken(token: string): void {
+    try {
+      localStorage.setItem(this.REFRESH_TOKEN_KEY, token);
+    } catch {}
+    this.cachedRefreshToken = token;
+  }
+
+  getRefreshToken(): string | null {
+    if (this.cachedRefreshToken !== undefined) return this.cachedRefreshToken;
+    const t = typeof localStorage !== 'undefined' ? localStorage.getItem(this.REFRESH_TOKEN_KEY) : null;
+    this.cachedRefreshToken = t;
+    return t;
+  }
+
+  removeRefreshToken(): void {
+    try {
+      localStorage.removeItem(this.REFRESH_TOKEN_KEY);
+    } catch {}
+    this.cachedRefreshToken = null;
   }
 
   // Verificar si el token existe

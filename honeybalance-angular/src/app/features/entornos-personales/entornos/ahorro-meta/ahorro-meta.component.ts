@@ -1,4 +1,5 @@
-import { Component, computed, inject, signal, ViewChild, ElementRef } from '@angular/core';
+import { Component, computed, inject, signal, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { BaseChartDirective } from 'ng2-charts';
@@ -31,6 +32,7 @@ import { fadeSlide, staggerFade } from '../../animations/entornos-animations';
   templateUrl: './ahorro-meta.component.html',
   styleUrl: './ahorro-meta.component.scss',
   animations: [fadeSlide, staggerFade],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AhorroMetaComponent {
   private storage = inject(EntornoStorageService);
@@ -247,7 +249,7 @@ export class AhorroMetaComponent {
 
   constructor() {
     this.registros.set(this.storage.obtenerRegistros('ahorro-meta'));
-    this.storage.obtenerRegistros$('ahorro-meta').subscribe((r) => this.registros.set(r));
+    this.storage.obtenerRegistros$('ahorro-meta').pipe(takeUntilDestroyed()).subscribe((r) => this.registros.set(r));
   }
 
   // --- Calculate projection ---

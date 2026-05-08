@@ -23,7 +23,8 @@
 }
 
 .goal-card-name {
-  @apply font-semibold text-sm text-white;
+  @apply font-semibold text-sm;
+  color: var(--hb-text, #f5f5f5);
 }
 
 .goal-card-body {
@@ -39,13 +40,14 @@
 }
 
 .goal-card-target {
-  @apply text-xs text-gray-500;
+  @apply text-xs;
+  color: var(--hb-text-secondary, #A1A1B5);
 }
 
 .goal-card-track {
   @apply w-full rounded-full relative overflow-hidden;
   height: 6px;
-  background: #1A1A1A;
+  background: var(--hb-border, rgba(255, 255, 255, 0.08));
 }
 
 .goal-card-fill {

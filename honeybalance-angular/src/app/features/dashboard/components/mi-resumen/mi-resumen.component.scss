@@ -20,17 +20,19 @@
   }
 }
 
-// ── Panel Metas de Ahorro (spec) ───────────────────────────────────────────
+/* ── Panel Metas de Ahorro ─────────────────────────────────────────────────── */
 
 .metas-card {
-  background: transparent;
-  border: 1px solid rgba(255, 216, 169, 0.18);
+  background: var(--hb-surface, #000000);
+  border: 1px solid var(--hb-input-border, rgba(255, 216, 169, 0.18));
   border-radius: 20px;
-  box-shadow: inset 0 1px 0 rgba(255, 216, 169, 0.12);
+  box-shadow: inset 0 1px 0 rgba(var(--hb-primary-rgb, 255 216 169), 0.12);
   overflow: hidden;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
 }
 
-// SectionHeader — título izquierda, subtítulo + link derecha
 .metas-header {
   display: flex;
   align-items: baseline;
@@ -43,7 +45,7 @@
 .metas-header-title {
   font-size: 16px;
   font-weight: 700;
-  color: #F5F5F5;
+  color: var(--hb-text, #f5f5f5);
   margin: 0;
   flex-shrink: 0;
 }
@@ -56,7 +58,7 @@
 
 .metas-header-subtitle {
   font-size: 13px;
-  color: #A1A1B5;
+  color: var(--hb-text-secondary, #a1a1b5);
 }
 
 .metas-ver-todas {
@@ -65,15 +67,16 @@
   gap: 3px;
   font-size: 12px;
   font-weight: 500;
-  color: rgba(255, 216, 169, 0.65);
+  color: rgba(var(--hb-primary-rgb, 255 216 169), 0.65);
   text-decoration: none;
   transition: color 200ms ease;
   white-space: nowrap;
 
-  &:hover { color: #FFD8A9; }
+  &:hover {
+    color: var(--hb-primary, #ffd8a9);
+  }
 }
 
-// Lista de metas — contenedor con flex-col
 .metas-lista {
   display: flex;
   flex-direction: column;
@@ -81,45 +84,46 @@
   padding: 16px 20px;
 }
 
-// Estado vacío
+/* Estado vacío */
 .metas-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
   padding: 24px 0;
-  color: rgba(249, 249, 249, 0.35);
+  color: var(--hb-text-faint, rgba(249, 249, 249, 0.35));
   font-size: 0.85rem;
   text-align: center;
 }
 
-.metas-empty-icon { opacity: 0.4; }
+.metas-empty-icon {
+  opacity: 0.4;
+}
 
 .metas-empty-link {
-  color: #FFD8A9;
+  color: var(--hb-primary, #ffd8a9);
   font-size: 0.8rem;
   font-weight: 500;
   text-decoration: none;
-  border: 1px solid rgba(255, 216, 169, 0.25);
+  border: 1px solid var(--hb-input-border, rgba(255, 216, 169, 0.25));
   padding: 4px 12px;
   border-radius: 6px;
   transition: all 200ms ease;
   margin-top: 4px;
 
   &:hover {
-    background: rgba(255, 216, 169, 0.08);
-    border-color: rgba(255, 216, 169, 0.5);
+    background: var(--hb-primary-subtle, rgba(255, 216, 169, 0.08));
+    border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.5);
   }
 }
 
-// Fila individual de meta
+/* Fila individual de meta */
 .meta-fila {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-// Icono 40×40
 .meta-icono {
   width: 40px;
   height: 40px;
@@ -131,7 +135,6 @@
   flex-shrink: 0;
 }
 
-// Bloque de texto (flex:1)
 .meta-contenido {
   flex: 1;
   display: flex;
@@ -140,7 +143,6 @@
   min-width: 0;
 }
 
-// Fila nombre + porcentaje
 .meta-top {
   display: flex;
   justify-content: space-between;
@@ -151,7 +153,7 @@
 .meta-nombre {
   font-size: 13px;
   font-weight: 500;
-  color: #F5F5F5;
+  color: var(--hb-text, #f5f5f5);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -163,24 +165,23 @@
   flex-shrink: 0;
 }
 
-// Barra de progreso (spec: height 5px)
+/* Barra de progreso */
 .meta-barra-track {
   width: 100%;
   height: 5px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--hb-border, rgba(255, 255, 255, 0.06));
   overflow: hidden;
 }
 
 .meta-barra-fill {
   height: 100%;
   border-radius: 3px;
-  transition: width 0.8s ease-out;  // animación al entrar
+  transition: width 0.8s ease-out;
 }
 
-// Texto de pie
 .meta-pie {
   font-size: 11px;
-  color: #A1A1B5;
+  color: var(--hb-text-secondary, #a1a1b5);
   margin-top: 4px;
 }

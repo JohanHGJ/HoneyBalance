@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, DestroyRef } from '@angular/core';
+import { devLog } from '../../core/utils/logger.util';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -12,6 +13,7 @@ import {
   animateChild,
 } from '@angular/animations';
 import { AuthService } from '../../core/services/auth.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   DashboardSidebarComponent,
   SidebarItem,
@@ -101,6 +103,7 @@ export class MetasComponent implements OnInit {
   private configService = inject(ConfiguracionesUsuarioService);
   private toast = inject(ToastService);
   private layoutState = inject(LayoutStateService);
+  private destroyRef = inject(DestroyRef);
 
   user = signal<any>(null);
   userAvatar = signal<string | null>(null);
@@ -163,7 +166,7 @@ export class MetasComponent implements OnInit {
   pageNumbers = computed(() => this.getPageNumbers(this.currentPage(), this.totalPages()));
 
   ngOnInit(): void {
-    this.authService.getUser().subscribe({
+    this.authService.getUser().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (user: any) => {
         if (!user) {
           this.router.navigate(['/']);
@@ -269,7 +272,7 @@ export class MetasComponent implements OnInit {
   }
 
   onMetaCreated(meta: Meta): void {
-    console.log('Meta creada:', meta);
+    devLog('Meta creada:', meta);
   }
 
   openEditModal(meta: Meta): void {

@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
@@ -44,6 +45,7 @@ const contentFade = trigger('contentFade', [
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
   animations: [fadeInUp, contentFade],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardComponent implements OnInit {
   private authService = inject(AuthService);
@@ -51,6 +53,7 @@ export class DashboardComponent implements OnInit {
   private configService = inject(ConfiguracionesUsuarioService);
   private layoutState = inject(LayoutStateService);
   private tourService = inject(TourService);
+  private destroyRef = inject(DestroyRef);
 
   user = signal<User | null>(null);
   sidebarCollapsed = this.layoutState.sidebarCollapsed;
@@ -65,7 +68,7 @@ export class DashboardComponent implements OnInit {
   ];
 
   ngOnInit(): void {
-    this.authService.getUser().subscribe({
+    this.authService.getUser().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (user: any) => {
         this.user.set(user);
         if (!user) this.router.navigate(['/']);

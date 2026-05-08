@@ -1,6 +1,8 @@
 .kpi-card {
-  @apply p-4 rounded-2xl bg-black;
+  @apply p-4 rounded-2xl;
   @apply transition-all duration-200;
+  background: var(--hb-card-bg, #000);
+  box-shadow: var(--hb-card-shadow);
 }
 
 .kpi-card-inner {
@@ -15,9 +17,10 @@
 
 .kpi-card-label {
   @apply text-xs;
-  color: #9CA3AF;
+  color: var(--hb-text-secondary, #9CA3AF);
 }
 
 .kpi-card-value {
   @apply text-2xl font-bold;
+  color: var(--hb-text, #F5F5F5);
 }

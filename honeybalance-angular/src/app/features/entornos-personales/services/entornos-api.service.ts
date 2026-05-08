@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { Observable, map, shareReplay } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
   EntornoPersonalCreateDto,
@@ -16,12 +16,21 @@ type EntornosListResponse =
 export class EntornosApiService {
   private baseUrl = `${environment.apiBase}/entornospersonales`;
 
+  // Cache de obtenerTodos() — se invalida tras mutaciones
+  private todosCache$: Observable<EntornoPersonalResponseDto[]> | null = null;
+
   constructor(private http: HttpClient) {}
 
   obtenerTodos(): Observable<EntornoPersonalResponseDto[]> {
-    return this.http
-      .get<EntornosListResponse>(this.baseUrl)
-      .pipe(map((response) => this.normalizeListResponse(response)));
+    if (!this.todosCache$) {
+      this.todosCache$ = this.http
+        .get<EntornosListResponse>(this.baseUrl)
+        .pipe(
+          map((response) => this.normalizeListResponse(response)),
+          shareReplay({ bufferSize: 1, refCount: true }),
+        );
+    }
+    return this.todosCache$;
   }
 
   obtenerPorModulo(moduloClave: string): Observable<EntornoPersonalResponseDto[]> {
@@ -33,15 +42,34 @@ export class EntornosApiService {
   }
 
   crear(dto: EntornoPersonalCreateDto): Observable<EntornoPersonalResponseDto> {
-    return this.http.post<EntornoPersonalResponseDto>(this.baseUrl, dto);
+    return this.http.post<EntornoPersonalResponseDto>(this.baseUrl, dto).pipe(
+      map((result) => {
+        this.invalidateCache();
+        return result;
+      }),
+    );
   }
 
   actualizar(id: number, dto: EntornoPersonalUpdateDto): Observable<EntornoPersonalResponseDto> {
-    return this.http.put<EntornoPersonalResponseDto>(`${this.baseUrl}/${id}`, dto);
+    return this.http.put<EntornoPersonalResponseDto>(`${this.baseUrl}/${id}`, dto).pipe(
+      map((result) => {
+        this.invalidateCache();
+        return result;
+      }),
+    );
   }
 
   eliminar(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+    return this.http.delete<void>(`${this.baseUrl}/${id}`).pipe(
+      map((result) => {
+        this.invalidateCache();
+        return result;
+      }),
+    );
+  }
+
+  invalidateCache(): void {
+    this.todosCache$ = null;
   }
 
   private normalizeListResponse(response: EntornosListResponse): EntornoPersonalResponseDto[] {

@@ -6,45 +6,91 @@ import {
   HttpInterceptor,
   HttpRequest,
 } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { BehaviorSubject, Observable, throwError } from 'rxjs';
+import { catchError, filter, switchMap, take } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { TokenService } from '../services/token.service';
+import { AuthService } from '../services/auth.service';
+import { ToastService } from '../services/toast.service';
 import { environment } from '../../../environments/environment';
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
   private readonly apiBase = environment.apiBase;
+  private isRefreshing = false;
+  private refreshDone$ = new BehaviorSubject<boolean>(false);
 
   constructor(
     private tokenService: TokenService,
+    private authService: AuthService,
+    private toastService: ToastService,
     private router: Router,
   ) {}
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    // Obtener token
     const token = this.tokenService.getToken();
-
-    // Si existe token y la petición es a la API, agregarlo
     if (token && req.url.startsWith(this.apiBase)) {
-      req = req.clone({
-        setHeaders: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      req = req.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
     }
 
     return next.handle(req).pipe(
       catchError((err: HttpErrorResponse) => {
-        // Solo cerrar sesión automáticamente si el error 401 viene de un endpoint de autenticación
-        // o si el error 403 indica que el token es inválido
-        if ((err.status === 401 && req.url.includes('/auth/')) || err.status === 403) {
-          // Token inválido o expirado, limpiar y redirigir
-          console.warn('Token inválido o expirado. Cerrando sesión...');
+        if (err.status === 429) {
+          this.toastService.warning('Demasiadas solicitudes. Espera un momento.', 'Límite alcanzado');
+          return throwError(() => err);
+        }
+
+        if (err.status === 401 && !req.url.includes('/auth/refresh')) {
+          return this.handle401(req, next);
+        }
+
+        if (err.status === 403) {
           this.tokenService.removeToken();
           this.router.navigate(['/']);
         }
-        // Para otros 401 (como reportes sin autenticación), simplemente propagar el error
+
+        return throwError(() => err);
+      }),
+    );
+  }
+
+  private handle401(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    if (this.isRefreshing) {
+      // Otra petición ya está refrescando; esperar a que termine y reintentar
+      return this.refreshDone$.pipe(
+        filter((done) => done),
+        take(1),
+        switchMap(() => {
+          const token = this.tokenService.getToken();
+          return next.handle(
+            token
+              ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+              : req,
+          );
+        }),
+      );
+    }
+
+    this.isRefreshing = true;
+    this.refreshDone$.next(false);
+
+    return this.authService.refreshAccessToken().pipe(
+      switchMap((success) => {
+        this.isRefreshing = false;
+        this.refreshDone$.next(true);
+        if (!success) {
+          return throwError(() => new Error('Session expired'));
+        }
+        const token = this.tokenService.getToken();
+        return next.handle(
+          token
+            ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+            : req,
+        );
+      }),
+      catchError((err) => {
+        this.isRefreshing = false;
+        this.refreshDone$.next(false);
         return throwError(() => err);
       }),
     );

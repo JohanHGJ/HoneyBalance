@@ -1,34 +1,11 @@
-/**
- * Estilos del componente Metas de Ahorro
- * Rediseño: panel resumen 4 columnas, grid 3 columnas,
- * tarjetas con barra simple y botones aportar/retirar inline.
- */
-
-// ── Design tokens ──────────────────────────────────────────
-$honey: #ffd8a9;
-$honey-10: rgba(255, 216, 169, 0.1);
-$honey-15: rgba(255, 216, 169, 0.15);
-$honey-20: rgba(255, 216, 169, 0.2);
-$honey-30: rgba(255, 216, 169, 0.3);
-$honey-50: rgba(255, 216, 169, 0.5);
-
-$text-primary: #e8e8f0;
-$text-muted: #a1a1b5;
-$text-disabled: #6b6b7b;
-
-$card-bg: rgba(15, 15, 15, 0.6);
-$card-border: rgba(255, 216, 169, 0.14);
-
-$transition-fast: 150ms ease;
-$transition-medium: 200ms ease;
-
 // ── Layout base ────────────────────────────────────────────
 
 .dashboard-layout {
   min-height: 100vh;
   background:
-    radial-gradient(circle at 20% 30%, rgba(255, 216, 169, 0.03) 0%, transparent 50%),
-    radial-gradient(circle at 80% 70%, rgba(235, 169, 78, 0.02) 0%, transparent 50%), #000000;
+    radial-gradient(circle at 20% 30%, rgba(var(--hb-primary-rgb, 255 216 169), 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(235, 169, 78, 0.02) 0%, transparent 50%),
+    var(--hb-bg, #000000);
 }
 
 .dashboard-main {
@@ -44,6 +21,9 @@ $transition-medium: 200ms ease;
 
 .dashboard-content {
   padding: 24px 32px;
+  max-width: 1440px;
+  margin: 0 auto;
+  width: 100%;
 }
 
 // ── Cabecera de página ─────────────────────────────────────
@@ -64,16 +44,16 @@ $transition-medium: 200ms ease;
 
 .metas-page-title {
   font-family: 'Titulo', sans-serif;
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--hb-text, #e8e8f0);
   line-height: 1.1;
   margin: 0;
 }
 
 .metas-page-subtitle {
   font-size: 13px;
-  color: $text-muted;
+  color: var(--hb-text-secondary, #a1a1b5);
   margin: 0;
 }
 
@@ -84,18 +64,18 @@ $transition-medium: 200ms ease;
   padding: 10px 18px;
   border-radius: 10px;
   background: transparent;
-  border: 1px solid $honey-30;
-  color: $honey;
+  border: 1px solid rgba(var(--hb-primary-rgb, 255 216 169), 0.3);
+  color: var(--hb-primary, #ffd8a9);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: all $transition-medium;
+  transition: all 200ms ease;
   white-space: nowrap;
   flex-shrink: 0;
 
   &:hover {
-    background: $honey-15;
-    border-color: $honey-50;
+    background: var(--hb-primary-dim, rgba(255, 216, 169, 0.15));
+    border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.5);
   }
 
   &:active {
@@ -106,8 +86,8 @@ $transition-medium: 200ms ease;
 // ── Panel Resumen Global ─────────────────────────────────────
 
 .summary-panel {
-  background: $card-bg;
-  border: 1px solid $card-border;
+  background: var(--hb-card-bg, rgba(15, 15, 15, 0.6));
+  border: 1px solid var(--hb-input-border, rgba(255, 216, 169, 0.14));
   border-radius: 14px;
   padding: 24px 28px;
   margin-bottom: 24px;
@@ -120,7 +100,7 @@ $transition-medium: 200ms ease;
     left: 20%;
     right: 20%;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255, 216, 169, 0.2), transparent);
+    background: linear-gradient(90deg, transparent, rgba(var(--hb-primary-rgb, 255 216 169), 0.2), transparent);
     border-radius: 14px 14px 0 0;
   }
 }
@@ -140,23 +120,17 @@ $transition-medium: 200ms ease;
 
 .stat-label {
   font-size: 13px;
-  color: $text-muted;
+  color: var(--hb-text-secondary, #a1a1b5);
 }
 
 .stat-value {
   font-size: 24px;
   font-weight: 700;
-  color: $text-primary;
+  color: var(--hb-text, #e8e8f0);
 
-  &.green {
-    color: #4ade80;
-  }
-  &.amber {
-    color: $honey;
-  }
-  &.cyan {
-    color: #22d3ee;
-  }
+  &.green { color: #4ade80; }
+  &.amber { color: var(--hb-primary, #ffd8a9); }
+  &.cyan  { color: #22d3ee; }
 }
 
 // ── Progreso Global ──────────────────────────────────────────
@@ -169,7 +143,7 @@ $transition-medium: 200ms ease;
 
 .summary-progress-label {
   font-size: 13px;
-  color: $text-muted;
+  color: var(--hb-text-secondary, #a1a1b5);
   white-space: nowrap;
 }
 
@@ -177,7 +151,7 @@ $transition-medium: 200ms ease;
   flex: 1;
   height: 8px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--hb-border, rgba(255, 255, 255, 0.06));
   overflow: hidden;
 }
 
@@ -191,7 +165,7 @@ $transition-medium: 200ms ease;
 .summary-progress-pct {
   font-size: 14px;
   font-weight: 600;
-  color: $honey;
+  color: var(--hb-primary, #ffd8a9);
   white-space: nowrap;
 }
 
@@ -208,13 +182,13 @@ $transition-medium: 200ms ease;
 .grid-section-title {
   font-size: 16px;
   font-weight: 600;
-  color: $text-primary;
+  color: var(--hb-text, #e8e8f0);
   margin: 0;
 }
 
 .grid-section-page {
   font-size: 13px;
-  color: $text-muted;
+  color: var(--hb-text-secondary, #a1a1b5);
 }
 
 // ── Grid de metas ────────────────────────────────────────────
@@ -228,15 +202,15 @@ $transition-medium: 200ms ease;
 // ── Tarjeta de meta individual ─────────────────────────────────
 
 .meta-card {
-  background: $card-bg;
-  border: 1px solid $card-border;
+  background: var(--hb-card-bg, rgba(15, 15, 15, 0.6));
+  border: 1px solid var(--hb-input-border, rgba(255, 216, 169, 0.14));
   border-radius: 14px;
   padding: 20px;
   transition:
-    background $transition-medium,
-    border-color $transition-medium,
-    box-shadow $transition-medium,
-    transform $transition-medium;
+    background 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    transform 200ms ease;
   position: relative;
 
   &::before {
@@ -246,16 +220,15 @@ $transition-medium: 200ms ease;
     left: 0;
     right: 0;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255, 216, 169, 0.15), transparent);
+    background: linear-gradient(90deg, transparent, rgba(var(--hb-primary-rgb, 255 216 169), 0.15), transparent);
     border-radius: 14px 14px 0 0;
   }
 
   &:hover {
-    background: rgba(20, 20, 20, 0.75);
-    border-color: rgba(255, 216, 169, 0.25);
+    border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.25);
     box-shadow:
-      0 0 20px rgba(255, 216, 169, 0.05),
-      inset 0 1px 0 rgba(255, 216, 169, 0.1);
+      0 0 20px rgba(var(--hb-primary-rgb, 255 216 169), 0.05),
+      inset 0 1px 0 rgba(var(--hb-primary-rgb, 255 216 169), 0.1);
     transform: translateY(-2px);
   }
 }
@@ -286,7 +259,7 @@ $transition-medium: 200ms ease;
 }
 
 .meta-nombre {
-  color: $text-primary;
+  color: var(--hb-text, #e8e8f0);
   font-weight: 600;
   font-size: 15px;
   margin: 0 0 2px;
@@ -297,7 +270,7 @@ $transition-medium: 200ms ease;
 
 .meta-descripcion {
   font-size: 12px;
-  color: $text-muted;
+  color: var(--hb-text-secondary, #a1a1b5);
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -320,18 +293,18 @@ $transition-medium: 200ms ease;
   border-radius: 6px;
   background: transparent;
   border: none;
-  color: $text-muted;
+  color: var(--hb-text-secondary, #a1a1b5);
   cursor: pointer;
-  transition: all $transition-fast;
+  transition: all 150ms ease;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.05);
-    color: $text-primary;
+    background: var(--hb-border, rgba(255, 255, 255, 0.05));
+    color: var(--hb-text, #e8e8f0);
   }
 
   &.delete:hover {
-    color: #ef4444;
-    background: rgba(239, 68, 68, 0.1);
+    color: var(--hb-danger, #ef4444);
+    background: var(--hb-danger-dim, rgba(239, 68, 68, 0.1));
   }
 }
 
@@ -342,7 +315,7 @@ $transition-medium: 200ms ease;
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: $text-muted;
+  color: var(--hb-text-secondary, #a1a1b5);
   margin-bottom: 14px;
 
   svg {
@@ -373,7 +346,7 @@ $transition-medium: 200ms ease;
 
 .amount-label {
   font-size: 11px;
-  color: $text-muted;
+  color: var(--hb-text-secondary, #a1a1b5);
 }
 
 .amount-value {
@@ -381,7 +354,7 @@ $transition-medium: 200ms ease;
   font-weight: 700;
 
   &.objetivo {
-    color: $text-primary;
+    color: var(--hb-text, #e8e8f0);
   }
 }
 
@@ -391,7 +364,7 @@ $transition-medium: 200ms ease;
   width: 100%;
   height: 4px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--hb-border, rgba(255, 255, 255, 0.08));
   overflow: hidden;
   margin-bottom: 8px;
 }
@@ -411,7 +384,7 @@ $transition-medium: 200ms ease;
   margin-bottom: 14px;
 
   .restante {
-    color: $text-muted;
+    color: var(--hb-text-secondary, #a1a1b5);
   }
 }
 
@@ -426,52 +399,48 @@ $transition-medium: 200ms ease;
 .btn-aportar {
   padding: 9px 12px;
   border-radius: 8px;
-  background: $honey-15;
-  border: 1px solid $honey-30;
-  color: $honey;
+  background: var(--hb-primary-dim, rgba(255, 216, 169, 0.15));
+  border: 1px solid rgba(var(--hb-primary-rgb, 255 216 169), 0.3);
+  color: var(--hb-primary, #ffd8a9);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: all $transition-medium;
+  transition: all 200ms ease;
   text-align: center;
 
   &:hover {
-    background: $honey-20;
-    border-color: $honey-50;
+    background: var(--hb-primary-glow, rgba(255, 216, 169, 0.2));
+    border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.5);
   }
 
-  &:active {
-    transform: scale(0.97);
-  }
+  &:active { transform: scale(0.97); }
 }
 
 .btn-retirar {
   padding: 9px 12px;
   border-radius: 8px;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  color: #ef4444;
+  background: var(--hb-danger-dim, rgba(239, 68, 68, 0.1));
+  border: 1px solid var(--hb-danger-border, rgba(239, 68, 68, 0.3));
+  color: var(--hb-danger, #ef4444);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: all $transition-medium;
+  transition: all 200ms ease;
   text-align: center;
 
   &:hover {
-    background: rgba(239, 68, 68, 0.18);
+    background: var(--hb-danger-dim-hover, rgba(239, 68, 68, 0.18));
     border-color: rgba(239, 68, 68, 0.5);
   }
 
-  &:active {
-    transform: scale(0.97);
-  }
+  &:active { transform: scale(0.97); }
 
   &.btn-retirar--disabled,
   &:disabled {
     opacity: 0.55;
     cursor: not-allowed;
-    background: rgba(239, 68, 68, 0.06);
-    border-color: rgba(239, 68, 68, 0.18);
+    background: var(--hb-danger-dim, rgba(239, 68, 68, 0.06));
+    border-color: var(--hb-danger-border, rgba(239, 68, 68, 0.18));
   }
 }
 
@@ -487,18 +456,18 @@ $transition-medium: 200ms ease;
   gap: 8px;
   padding: 6px;
   border-radius: 10px;
-  background: rgba(10, 10, 10, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--hb-card-bg, rgba(10, 10, 10, 0.8));
+  border: 1px solid var(--hb-border, rgba(255, 255, 255, 0.1));
   flex-wrap: wrap;
 
   input {
     flex: 1;
     min-width: 0;
-    background: rgba(0, 0, 0, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: var(--hb-form-bg, rgba(0, 0, 0, 0.5));
+    border: 1px solid var(--hb-border, rgba(255, 255, 255, 0.12));
     border-radius: 6px;
     padding: 7px 10px;
-    color: $text-primary;
+    color: var(--hb-text, #e8e8f0);
     font-size: 13px;
     outline: none;
     -moz-appearance: textfield;
@@ -510,11 +479,11 @@ $transition-medium: 200ms ease;
     }
 
     &::placeholder {
-      color: $text-disabled;
+      color: var(--hb-text-muted, #6b6b7b);
     }
 
     &:focus {
-      border-color: $honey-30;
+      border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.3);
     }
 
     &.input-invalid {
@@ -525,11 +494,11 @@ $transition-medium: 200ms ease;
   .inline-hint {
     flex-basis: 100%;
     font-size: 12px;
-    color: $text-muted;
+    color: var(--hb-text-secondary, #a1a1b5);
     margin-top: 2px;
 
     .inline-hint-amount {
-      color: $text-primary;
+      color: var(--hb-text, #e8e8f0);
       font-weight: 600;
     }
   }
@@ -537,7 +506,7 @@ $transition-medium: 200ms ease;
   .inline-error {
     flex-basis: 100%;
     font-size: 12px;
-    color: #ef4444;
+    color: var(--hb-danger, #ef4444);
     margin-top: 2px;
   }
 
@@ -549,62 +518,48 @@ $transition-medium: 200ms ease;
     height: 28px;
     background: transparent;
     border: none;
-    color: $text-muted;
+    color: var(--hb-text-secondary, #a1a1b5);
     cursor: pointer;
     border-radius: 4px;
     flex-shrink: 0;
-    transition: color $transition-fast;
+    transition: color 150ms ease;
 
-    &:hover {
-      color: $text-primary;
-    }
+    &:hover { color: var(--hb-text, #e8e8f0); }
   }
 }
 
 .btn-inline-aportar {
   padding: 7px 14px;
   border-radius: 6px;
-  background: $honey-15;
-  border: 1px solid $honey-30;
-  color: $honey;
+  background: var(--hb-primary-dim, rgba(255, 216, 169, 0.15));
+  border: 1px solid rgba(var(--hb-primary-rgb, 255 216 169), 0.3);
+  color: var(--hb-primary, #ffd8a9);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: all $transition-fast;
+  transition: all 150ms ease;
 
-  &:hover {
-    background: $honey-20;
-  }
-
-  &:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
+  &:hover { background: var(--hb-primary-glow, rgba(255, 216, 169, 0.2)); }
+  &:disabled { opacity: 0.55; cursor: not-allowed; }
 }
 
 .btn-inline-retirar {
   padding: 7px 14px;
   border-radius: 6px;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  color: #ef4444;
+  background: var(--hb-danger-dim, rgba(239, 68, 68, 0.1));
+  border: 1px solid var(--hb-danger-border, rgba(239, 68, 68, 0.3));
+  color: var(--hb-danger, #ef4444);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: all $transition-fast;
+  transition: all 150ms ease;
 
-  &:hover {
-    background: rgba(239, 68, 68, 0.18);
-  }
-
-  &:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
+  &:hover { background: var(--hb-danger-dim-hover, rgba(239, 68, 68, 0.18)); }
+  &:disabled { opacity: 0.55; cursor: not-allowed; }
 }
 
 // ── Estado vacío ──────────────────────────────────────────
@@ -624,13 +579,13 @@ $transition-medium: 200ms ease;
   height: 72px;
   margin: 0 auto 20px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  color: $text-disabled;
+  background: var(--hb-card-bg, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--hb-border, rgba(255, 255, 255, 0.05));
+  color: var(--hb-text-muted, #6b6b7b);
 }
 
 .empty-state-title {
-  color: $text-primary;
+  color: var(--hb-text, #e8e8f0);
   font-size: 16px;
   font-weight: normal;
   font-family: 'Titulo';
@@ -639,7 +594,7 @@ $transition-medium: 200ms ease;
 }
 
 .empty-state-desc {
-  color: $text-muted;
+  color: var(--hb-text-secondary, #a1a1b5);
   font-size: 14px;
   line-height: 1.5;
   margin: 0 0 24px;
@@ -648,16 +603,16 @@ $transition-medium: 200ms ease;
 .btn-crear-primera {
   padding: 10px 20px;
   border-radius: 10px;
-  background: $honey-15;
-  border: 1px solid $honey-20;
-  color: $honey;
+  background: var(--hb-primary-dim, rgba(255, 216, 169, 0.15));
+  border: 1px solid var(--hb-primary-glow, rgba(255, 216, 169, 0.2));
+  color: var(--hb-primary, #ffd8a9);
   font-size: 14px;
   cursor: pointer;
-  transition: all $transition-medium;
+  transition: all 200ms ease;
 
   &:hover {
-    background: rgba(255, 216, 169, 0.22);
-    border-color: $honey-30;
+    background: rgba(var(--hb-primary-rgb, 255 216 169), 0.22);
+    border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.3);
   }
 }
 
@@ -666,7 +621,7 @@ $transition-medium: 200ms ease;
 .pagination-wrapper {
   margin-top: 1.5rem;
   padding-top: 1.5rem;
-  border-top: 1px solid rgba(255, 216, 169, 0.2);
+  border-top: 1px solid var(--hb-input-border, rgba(255, 216, 169, 0.2));
 }
 
 .pagination-inner {
@@ -677,12 +632,12 @@ $transition-medium: 200ms ease;
 
 .pagination-info {
   font-size: 0.875rem;
-  color: #a1a1b5;
+  color: var(--hb-text-secondary, #a1a1b5);
 }
 
 .pagination-number {
   font-weight: 500;
-  color: #e8e8f0;
+  color: var(--hb-text, #e8e8f0);
 }
 
 .pagination-controls {
@@ -694,9 +649,9 @@ $transition-medium: 200ms ease;
 .pagination-arrow {
   padding: 0.5rem;
   border-radius: 0.5rem;
-  border: 1px solid rgba(255, 216, 169, 0.25);
-  background: #000000;
-  color: #a1a1b5;
+  border: 1px solid var(--hb-input-border, rgba(255, 216, 169, 0.25));
+  background: var(--hb-bg, #000000);
+  color: var(--hb-text-secondary, #a1a1b5);
   cursor: pointer;
   transition:
     background-color 150ms ease,
@@ -712,21 +667,21 @@ $transition-medium: 200ms ease;
   }
 
   &:hover {
-    background: rgba(255, 216, 169, 0.08);
-    color: #e8e8f0;
+    background: var(--hb-primary-subtle, rgba(255, 216, 169, 0.08));
+    color: var(--hb-text, #e8e8f0);
   }
 
   &--disabled,
   &:disabled {
-    background: rgba(0, 0, 0, 0.3);
-    border-color: rgba(255, 216, 169, 0.15);
-    color: #6b6b7b;
+    background: var(--hb-bg, rgba(0, 0, 0, 0.3));
+    border-color: var(--hb-border, rgba(255, 216, 169, 0.15));
+    color: var(--hb-text-muted, #6b6b7b);
     cursor: not-allowed;
     pointer-events: none;
 
     &:hover {
-      background: rgba(0, 0, 0, 0.3);
-      color: #6b6b7b;
+      background: var(--hb-bg, rgba(0, 0, 0, 0.3));
+      color: var(--hb-text-muted, #6b6b7b);
     }
   }
 }
@@ -741,9 +696,9 @@ $transition-medium: 200ms ease;
   min-width: 2.5rem;
   padding: 0.5rem 0.75rem;
   border-radius: 0.5rem;
-  border: 1px solid rgba(255, 216, 169, 0.25);
-  background: #000000;
-  color: #a1a1b5;
+  border: 1px solid var(--hb-input-border, rgba(255, 216, 169, 0.25));
+  background: var(--hb-bg, #000000);
+  color: var(--hb-text-secondary, #a1a1b5);
   font-weight: 500;
   text-align: center;
   cursor: pointer;
@@ -753,27 +708,27 @@ $transition-medium: 200ms ease;
     color 150ms ease;
 
   &:hover {
-    background: rgba(255, 216, 169, 0.1);
-    border-color: rgba(255, 216, 169, 0.4);
-    color: #e8e8f0;
+    background: var(--hb-primary-subtle, rgba(255, 216, 169, 0.1));
+    border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.4);
+    color: var(--hb-text, #e8e8f0);
   }
 
   &--active {
-    background: rgba(255, 216, 169, 0.1);
-    border-color: rgba(255, 216, 169, 0.4);
-    color: #e8e8f0;
+    background: var(--hb-primary-subtle, rgba(255, 216, 169, 0.1));
+    border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.4);
+    color: var(--hb-text, #e8e8f0);
 
     &:hover {
-      background: rgba(255, 216, 169, 0.1);
-      border-color: rgba(255, 216, 169, 0.4);
-      color: #e8e8f0;
+      background: var(--hb-primary-subtle, rgba(255, 216, 169, 0.1));
+      border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.4);
+      color: var(--hb-text, #e8e8f0);
     }
   }
 }
 
 .pagination-ellipsis {
   padding: 0.5rem 0.75rem;
-  color: #6b6b7b;
+  color: var(--hb-text-muted, #6b6b7b);
   user-select: none;
 }
 
@@ -820,7 +775,6 @@ $transition-medium: 200ms ease;
   }
 }
 
-// Prevenir scroll horizontal
 .dashboard-layout,
 .dashboard-main,
 .dashboard-content {

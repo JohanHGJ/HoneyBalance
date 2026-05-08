@@ -17,24 +17,41 @@ export class TransaccionesStoreService {
 
   private readonly syncStorageKey = 'hb-transacciones-sync-ts';
   private readonly syncChannelName = 'hb-transacciones-sync-channel';
-  private syncChannel: BroadcastChannel | null =
-    typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(this.syncChannelName) : null;
+  private syncChannel: BroadcastChannel | null = null;
 
   constructor() {
-    this.syncChannel?.addEventListener('message', (event: MessageEvent<string>) => {
-      if (event.data === 'reload') {
-        this.loadAll().subscribe({
-          error: () => {
-            // Mantener estado actual si falla una recarga remota.
-          },
-        });
-      }
-    });
+    this.openChannel();
 
     if (typeof window !== 'undefined') {
       window.addEventListener('storage', this.onStorageSync);
+      // Cerrar el BroadcastChannel al salir para permitir bfcache
+      window.addEventListener('pagehide', this.onPageHide);
+      window.addEventListener('pageshow', this.onPageShow);
     }
   }
+
+  private openChannel(): void {
+    if (typeof BroadcastChannel === 'undefined') return;
+    this.syncChannel = new BroadcastChannel(this.syncChannelName);
+    this.syncChannel.addEventListener('message', (event: MessageEvent<string>) => {
+      if (event.data === 'reload') {
+        this.loadAll().subscribe({ error: () => {} });
+      }
+    });
+  }
+
+  private onPageHide = (): void => {
+    this.syncChannel?.close();
+    this.syncChannel = null;
+  };
+
+  private onPageShow = (event: PageTransitionEvent): void => {
+    // Si la página viene de bfcache, reabrir el canal y refrescar datos
+    if (!this.syncChannel) this.openChannel();
+    if (event.persisted) {
+      this.loadAll().subscribe({ error: () => {} });
+    }
+  };
 
   loadAll(): Observable<TransaccionResponseDto[]> {
     this.loading.set(true);

@@ -1,4 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -42,6 +43,7 @@ interface GastoActivo {
   templateUrl: './gastos-hormiga.component.html',
   styleUrl: './gastos-hormiga.component.scss',
   animations: [fadeSlide, staggerFade, barGrow],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GastosHormigaComponent {
   private storage = inject(EntornoStorageService);
@@ -135,7 +137,7 @@ export class GastosHormigaComponent {
 
   constructor() {
     this.registros.set(this.storage.obtenerRegistros('gastos-hormiga'));
-    this.storage.obtenerRegistros$('gastos-hormiga').subscribe((r) => this.registros.set(r));
+    this.storage.obtenerRegistros$('gastos-hormiga').pipe(takeUntilDestroyed()).subscribe((r) => this.registros.set(r));
   }
 
   // --- Preset management ---

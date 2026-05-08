@@ -13,6 +13,7 @@ import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { Overlay } from '@angular/cdk/overlay';
 import { ConfiguracionesUsuarioService } from '../../../core/services/configuraciones-usuario.service';
+import { ThemeService } from '../../../core/services/theme.service';
 import { ModalService } from '../../../core/services/modal.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ContactModalComponent } from '../../../layout/modals/contact-modal/contact-modal.component';
@@ -37,14 +38,17 @@ export class DashboardHeaderComponent {
   private overlay = inject(Overlay);
   private hostRef = inject(ElementRef<HTMLElement>);
   private configService = inject(ConfiguracionesUsuarioService);
+  readonly themeService = inject(ThemeService);
 
   // Inputs
   userName = input<string>('Usuario HoneyBalance');
   userRole = input<string>('Administrador');
   userAvatar = input<string | null>(null);
   userInitials = input<string>('UH');
+  /** Etiqueta del módulo activo mostrada bajo el logo: 'Personal' | 'Empresarial' */
+  moduleLabel = input<string>('Personal');
 
-  // Outputs
+  // Outputs (mantenidos para compatibilidad)
   onThemeClick = output<void>();
   onLanguageClick = output<void>();
   onNotificationsClick = output<void>();
@@ -87,6 +91,11 @@ export class DashboardHeaderComponent {
   toggleUserMenu(event: MouseEvent): void {
     event.stopPropagation();
     this.userMenuOpen.update((open) => !open);
+  }
+
+  handleThemeToggle(): void {
+    this.themeService.toggle();
+    this.onThemeClick.emit();
   }
 
   openReportModal(): void {

@@ -1,66 +1,60 @@
-/**
- * @fileoverview Pipe de formateo de moneda global
- * @description Formatea valores monetarios según las preferencias del usuario
- *
- * USO EN TEMPLATES:
- * {{ amount | appCurrency }}              → Formato normal
- * {{ amount | appCurrency:'withSign':'ingreso' }} → Con signo +/-
- * {{ amount | appCurrency:'noDecimals' }} → Sin decimales
- *
- * EJEMPLO:
- * COP: $1.500.000
- * USD: $1,500.00
- */
-
 import { Pipe, PipeTransform, inject } from '@angular/core';
 import { UserPreferencesService } from '../../core/services/user-preferences.service';
 
 @Pipe({
   name: 'appCurrency',
   standalone: true,
-  pure: false, // Impuro para reaccionar a cambios de preferencias
+  // pure: false requerido para reaccionar a cambios de preferencias del usuario.
+  // Se mitiga el costo con memoización interna: O(1) en calls repetidos.
+  pure: false,
 })
 export class AppCurrencyPipe implements PipeTransform {
   private prefs = inject(UserPreferencesService);
 
-  /**
-   * Transforma un valor numérico a formato de moneda
-   * @param value - Valor a formatear
-   * @param mode - Modo de formateo: 'default' | 'withSign' | 'noDecimals'
-   * @param tipo - Tipo de transacción (solo si mode='withSign'): 'ingreso' | 'gasto'
-   */
+  private cache = new Map<string, string>();
+  private lastCurrencyCode = '';
+
   transform(
     value: number | string | null | undefined,
     mode: 'default' | 'withSign' | 'noDecimals' = 'default',
     tipo?: 'ingreso' | 'gasto',
   ): string {
-    // Manejar valores nulos o indefinidos
+    const currentCode = this.prefs.currency();
+    if (currentCode !== this.lastCurrencyCode) {
+      this.cache.clear();
+      this.lastCurrencyCode = currentCode;
+    }
+
     if (value === null || value === undefined) {
       return this.prefs.formatCurrency(0);
     }
 
-    // Convertir string a número si es necesario
     const numValue = typeof value === 'string' ? parseFloat(value) : value;
-
-    // Manejar NaN
     if (isNaN(numValue)) {
       return this.prefs.formatCurrency(0);
     }
 
-    // Aplicar formato según modo
+    const cacheKey = `${numValue}|${mode}|${tipo ?? ''}`;
+    const cached = this.cache.get(cacheKey);
+    if (cached !== undefined) return cached;
+
+    let result: string;
     switch (mode) {
       case 'withSign':
         if (!tipo) {
-          console.warn('[AppCurrencyPipe] withSign mode requiere parámetro tipo');
-          return this.prefs.formatCurrency(numValue);
+          result = this.prefs.formatCurrency(numValue);
+        } else {
+          result = this.prefs.formatCurrencyWithSign(numValue, tipo);
         }
-        return this.prefs.formatCurrencyWithSign(numValue, tipo);
-
+        break;
       case 'noDecimals':
-        return this.prefs.formatCurrency(numValue, 0);
-
+        result = this.prefs.formatCurrency(numValue, 0);
+        break;
       default:
-        return this.prefs.formatCurrency(numValue);
+        result = this.prefs.formatCurrency(numValue);
     }
+
+    this.cache.set(cacheKey, result);
+    return result;
   }
 }

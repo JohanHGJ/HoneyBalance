@@ -1,4 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -28,6 +29,7 @@ interface DeudaFormItem {
   templateUrl: './deudas-personales.component.html',
   styleUrl: './deudas-personales.component.scss',
   animations: [fadeSlide, staggerFade],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DeudasPersonalesComponent {
   private storage = inject(EntornoStorageService);
@@ -59,7 +61,7 @@ export class DeudasPersonalesComponent {
 
   constructor() {
     this.registros.set(this.storage.obtenerRegistros('deudas'));
-    this.storage.obtenerRegistros$('deudas').subscribe((r) => this.registros.set(r));
+    this.storage.obtenerRegistros$('deudas').pipe(takeUntilDestroyed()).subscribe((r) => this.registros.set(r));
   }
 
   // --- Debt list management ---

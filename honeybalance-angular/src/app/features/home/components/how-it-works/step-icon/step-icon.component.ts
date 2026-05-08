@@ -1,17 +1,22 @@
 import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { HbIconComponent } from '../../../../../shared/components/icon/hb-icon.component';
+
+const ICON_MAP: Record<string, string> = {
+  user: 'user-circle',
+  register: 'clipboard-list',
+  view: 'bar-chart-2',
+};
 
 @Component({
   selector: 'app-step-icon',
   standalone: true,
-  imports: [CommonModule],
-  template: `
-    <!-- Nuevos íconos SVG externos -->
-    <img *ngIf="name === 'user'" src="/assets/icons/user.svg" width="64" height="64" alt="Usuario" />
-    <img *ngIf="name === 'register'" src="/assets/icons/register.svg" width="64" height="64" alt="Registro" />
-    <img *ngIf="name === 'view'" src="/assets/icons/view.svg" width="64" height="64" alt="Visualización" />
-  `
+  imports: [HbIconComponent],
+  template: `<hb-icon [name]="resolvedIcon" [size]="64"></hb-icon>`,
 })
 export class StepIconComponent {
   @Input() name!: string;
+
+  get resolvedIcon(): string {
+    return ICON_MAP[this.name] ?? this.name;
+  }
 }

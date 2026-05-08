@@ -88,6 +88,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
+    path: 'empresa',
+    loadChildren: () =>
+      import('./features/empresa/empresa.routes').then(m => m.EMPRESA_ROUTES),
+  },
+  {
     path: '**',
     redirectTo: '',
   },

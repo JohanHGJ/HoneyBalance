@@ -16,7 +16,21 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HbIconComponent } from '../../../../../shared/components/icon/hb-icon.component';
 import { trigger, transition, style, animate } from '@angular/animations';
-import * as d3 from 'd3';
+import {
+  select,
+  pointer,
+  type Selection,
+  min,
+  max,
+  scaleLinear,
+  type ScaleLinear,
+  scalePoint,
+  scaleBand,
+  area,
+  line,
+  curveCatmullRom,
+  axisLeft,
+} from 'd3';
 import { Transaccion } from '../../../services/dashboard-personal.service';
 
 // ── Public interfaces ─────────────────────────────────────────────────────────
@@ -143,7 +157,7 @@ function ymLabel(ym: number): string {
             <hb-icon
               name="target"
               [size]="16"
-              style="color:#FFD8A9;flex-shrink:0"
+              style="color:var(--hb-primary);flex-shrink:0"
             ></hb-icon>
             <span class="gf-goal-label">Meta mensual de ahorro</span>
             @if (goalAmount() > 0) {
@@ -193,7 +207,7 @@ function ymLabel(ym: number): string {
       <!-- Chart -->
       @if (chartData().length === 0) {
         <div class="gf-empty">
-          <hb-icon name="bar-chart-2" [size]="36" style="color:#4A4A4A"></hb-icon>
+          <hb-icon name="bar-chart-2" [size]="36" style="color:var(--hb-text-muted)"></hb-icon>
           <p class="gf-empty-text">Sin datos para mostrar</p>
           <span class="gf-empty-sub">Registra transacciones para ver tu flujo financiero</span>
         </div>
@@ -279,7 +293,7 @@ function ymLabel(ym: number): string {
               <hb-icon
                 name="info"
                 [size]="13"
-                style="color:#A1A1B5;vertical-align:-2px"
+                style="color:var(--hb-text-secondary);vertical-align:-2px"
               ></hb-icon>
               Datos históricos estimados — sin transacciones detalladas.
             </p>
@@ -307,10 +321,10 @@ function ymLabel(ym: number): string {
   styles: [
     `
       .gf-card {
-        border: 1px solid rgba(255, 216, 169, 0.18);
+        border: 1px solid var(--hb-input-border, rgba(255, 216, 169, 0.18));
         border-radius: 20px;
-        background: transparent;
-        box-shadow: inset 0 1px 0 rgba(255, 216, 169, 0.15);
+        background: var(--hb-surface, #000000);
+        box-shadow: inset 0 1px 0 rgba(var(--hb-primary-rgb, 255 216 169), 0.15);
         overflow: hidden;
         display: flex;
         flex-direction: column;
@@ -327,12 +341,12 @@ function ymLabel(ym: number): string {
       .gf-title {
         font-size: 16px;
         font-weight: 700;
-        color: #f5f5f5;
+        color: var(--hb-text, #f5f5f5);
         margin: 0 0 2px;
       }
       .gf-sub {
         font-size: 13px;
-        color: #a1a1b5;
+        color: var(--hb-text-secondary, #a1a1b5);
         margin: 0;
       }
 
@@ -364,7 +378,7 @@ function ymLabel(ym: number): string {
       }
       .gf-range-label {
         font-size: 12px;
-        color: #a1a1b5;
+        color: var(--hb-text-secondary, #a1a1b5);
         white-space: nowrap;
       }
       .gf-range-select {
@@ -465,8 +479,8 @@ function ymLabel(ym: number): string {
       /* Goal panel */
       .gf-goal-panel {
         margin: 8px 20px 0;
-        background: rgba(255, 216, 169, 0.05);
-        border: 1px solid rgba(255, 216, 169, 0.2);
+        background: var(--hb-primary-subtle, rgba(255, 216, 169, 0.05));
+        border: 1px solid var(--hb-input-border, rgba(255, 216, 169, 0.2));
         border-radius: 12px;
         padding: 12px 16px;
         display: flex;
@@ -480,13 +494,13 @@ function ymLabel(ym: number): string {
       }
       .gf-goal-label {
         font-size: 13px;
-        color: #f5f5f5;
+        color: var(--hb-text, #f5f5f5);
         flex: 1;
       }
       .gf-goal-chip {
         font-size: 12px;
-        color: #ffd8a9;
-        background: rgba(255, 216, 169, 0.12);
+        color: var(--hb-primary, #ffd8a9);
+        background: var(--hb-primary-dim, rgba(255, 216, 169, 0.12));
         border-radius: 6px;
         padding: 2px 8px;
       }
@@ -497,27 +511,27 @@ function ymLabel(ym: number): string {
       }
       .gf-goal-input {
         flex: 1;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: var(--hb-input-bg, rgba(255, 255, 255, 0.05));
+        border: 1px solid var(--hb-input-border, rgba(255, 255, 255, 0.12));
         border-radius: 8px;
-        color: #f5f5f5;
+        color: var(--hb-text, #f5f5f5);
         font-size: 13px;
         padding: 6px 10px;
         outline: none;
         &:focus {
-          border-color: rgba(255, 216, 169, 0.4);
+          border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.4);
         }
       }
       .gf-goal-apply {
-        background: rgba(255, 216, 169, 0.15);
-        border: 1px solid rgba(255, 216, 169, 0.35);
+        background: var(--hb-primary-dim, rgba(255, 216, 169, 0.15));
+        border: 1px solid rgba(var(--hb-primary-rgb, 255 216 169), 0.35);
         border-radius: 8px;
-        color: #ffd8a9;
+        color: var(--hb-primary, #ffd8a9);
         font-size: 12px;
         padding: 6px 14px;
         cursor: pointer;
         &:hover {
-          background: rgba(255, 216, 169, 0.22);
+          background: var(--hb-primary-glow, rgba(255, 216, 169, 0.22));
         }
       }
       .gf-goal-clear {
@@ -610,8 +624,8 @@ function ymLabel(ym: number): string {
       /* Tooltip */
       .gf-tooltip {
         position: absolute;
-        background: #0d0d0d;
-        border: 1px solid rgba(255, 216, 169, 0.28);
+        background: var(--hb-dropdown-bg, #0d0d0d);
+        border: 1px solid var(--hb-input-border, rgba(255, 216, 169, 0.28));
         border-radius: 11px;
         padding: 10px 14px;
         pointer-events: none;
@@ -626,7 +640,7 @@ function ymLabel(ym: number): string {
       }
       .gf-tt-mes {
         font-size: 11px;
-        color: #a1a1b5;
+        color: var(--hb-text-secondary, #a1a1b5);
         margin: 0 0 8px;
         text-transform: uppercase;
         letter-spacing: 0.05em;
@@ -648,11 +662,11 @@ function ymLabel(ym: number): string {
         flex-shrink: 0;
       }
       .gf-tt-lbl {
-        color: #a1a1b5;
+        color: var(--hb-text-secondary, #a1a1b5);
         flex: 1;
       }
       .gf-tt-val {
-        color: #f5f5f5;
+        color: var(--hb-text, #f5f5f5);
         font-variant-numeric: tabular-nums;
         font-weight: 600;
       }
@@ -673,21 +687,21 @@ function ymLabel(ym: number): string {
         text-align: center;
       }
       .gf-empty-text {
-        color: #a1a1b5;
+        color: var(--hb-text-secondary, #a1a1b5);
         margin: 0;
         font-size: 14px;
       }
       .gf-empty-sub {
-        color: #4a4a4a;
+        color: var(--hb-text-muted, #4a4a4a);
         font-size: 12px;
       }
 
       /* Detail panel */
       .gf-detail-panel {
         margin: 8px 16px 16px;
-        border: 1px solid rgba(255, 216, 169, 0.18);
+        border: 1px solid var(--hb-input-border, rgba(255, 216, 169, 0.18));
         border-radius: 16px;
-        background: #000;
+        background: var(--hb-surface-active, #000);
         overflow: hidden;
       }
       .gf-detail-header {
@@ -708,11 +722,11 @@ function ymLabel(ym: number): string {
       .gf-detail-title {
         font-size: 15px;
         font-weight: 700;
-        color: #f5f5f5;
+        color: var(--hb-text, #f5f5f5);
       }
       .gf-hist-badge {
         font-size: 11px;
-        color: #a1a1b5;
+        color: var(--hb-text-secondary, #a1a1b5);
         background: rgba(255, 255, 255, 0.06);
         border-radius: 6px;
         padding: 2px 7px;
@@ -752,12 +766,12 @@ function ymLabel(ym: number): string {
       }
       .gf-kpi-lbl {
         font-size: 11px;
-        color: #a1a1b5;
+        color: var(--hb-text-secondary, #a1a1b5);
         margin-top: 2px;
       }
       .gf-hist-note {
         font-size: 12px;
-        color: #a1a1b5;
+        color: var(--hb-text-secondary, #a1a1b5);
         padding: 12px 16px;
         margin: 0;
       }
@@ -783,7 +797,7 @@ function ymLabel(ym: number): string {
       }
       .gf-tx-desc {
         font-size: 13px;
-        color: #f5f5f5;
+        color: var(--hb-text, #f5f5f5);
         display: block;
         white-space: nowrap;
         overflow: hidden;
@@ -791,7 +805,7 @@ function ymLabel(ym: number): string {
       }
       .gf-tx-cat {
         font-size: 11px;
-        color: #a1a1b5;
+        color: var(--hb-text-secondary, #a1a1b5);
       }
       .gf-tx-monto {
         font-size: 13px;
@@ -999,7 +1013,7 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
     const data = this.chartData();
     if (!data.length) return;
 
-    d3.select(svgEl).selectAll('*').remove();
+    select(svgEl).selectAll('*').remove();
 
     const totalW = containerEl.clientWidth || 600;
     const totalH = this.altura();
@@ -1008,7 +1022,7 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
     const H = totalH - M.top - M.bottom;
     if (W <= 0 || H <= 0) return;
 
-    const svg = d3.select(svgEl).attr('width', totalW).attr('height', totalH);
+    const svg = select(svgEl).attr('width', totalW).attr('height', totalH);
 
     const defs = svg.append('defs');
     const g = svg.append('g').attr('transform', `translate(${M.left},${M.top})`);
@@ -1043,10 +1057,9 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
     const activeSer = this.activeSeries();
     const allVals = data.flatMap((p) => activeSer.map((k) => p[k as keyof PuntoFlujo] as number));
     const goal = this.goalAmount();
-    const yMin = Math.min(0, d3.min(allVals) ?? 0);
-    const yMax = Math.max(d3.max(allVals) ?? 0, goal > 0 ? goal : 0);
-    const yScale = d3
-      .scaleLinear()
+    const yMin = Math.min(0, min(allVals) ?? 0);
+    const yMax = Math.max(max(allVals) ?? 0, goal > 0 ? goal : 0);
+    const yScale = scaleLinear()
       .domain([yMin * (yMin < 0 ? 1.2 : 1), yMax * 1.18])
       .range([H, 0])
       .nice();
@@ -1092,8 +1105,7 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
     // Y axis
     g.append('g')
       .call(
-        d3
-          .axisLeft(yScale)
+        axisLeft(yScale)
           .ticks(5)
           .tickSize(0)
           .tickFormat((v) => {
@@ -1159,15 +1171,14 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
   }
 
   private renderArea(
-    g: d3.Selection<SVGGElement, unknown, null, undefined>,
+    g: Selection<SVGGElement, unknown, null, undefined>,
     data: PuntoFlujo[],
     W: number,
     H: number,
-    yScale: d3.ScaleLinear<number, number>,
+    yScale: ScaleLinear<number, number>,
     selMonth: number | null,
   ): number[] {
-    const xScale = d3
-      .scalePoint<string>()
+    const xScale = scalePoint<string>()
       .domain(data.map((d) => d.mes))
       .range([0, W])
       .padding(0.3);
@@ -1179,17 +1190,15 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
       if (!series.includes(key)) continue;
       const color = COLORS[key];
 
-      const areaGen = d3
-        .area<PuntoFlujo>()
+      const areaGen = area<PuntoFlujo>()
         .x((d) => xScale(d.mes)!)
         .y0(yScale(0))
         .y1((d) => yScale(d[key]))
-        .curve(d3.curveCatmullRom.alpha(0.5));
-      const lineGen = d3
-        .line<PuntoFlujo>()
+        .curve(curveCatmullRom.alpha(0.5));
+      const lineGen = line<PuntoFlujo>()
         .x((d) => xScale(d.mes)!)
         .y((d) => yScale(d[key]))
-        .curve(d3.curveCatmullRom.alpha(0.5));
+        .curve(curveCatmullRom.alpha(0.5));
 
       const clipG = g.append('g').attr('clip-path', `url(#${this.uid}-clip)`);
       clipG
@@ -1224,24 +1233,19 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
   }
 
   private renderBars(
-    g: d3.Selection<SVGGElement, unknown, null, undefined>,
+    g: Selection<SVGGElement, unknown, null, undefined>,
     data: PuntoFlujo[],
     W: number,
     H: number,
-    yScale: d3.ScaleLinear<number, number>,
+    yScale: ScaleLinear<number, number>,
     selMonth: number | null,
   ): number[] {
     const series = this.activeSeries();
-    const xOuter = d3
-      .scaleBand<string>()
+    const xOuter = scaleBand<string>()
       .domain(data.map((d) => d.mes))
       .range([0, W])
       .padding(0.25);
-    const xInner = d3
-      .scaleBand<string>()
-      .domain(series)
-      .range([0, xOuter.bandwidth()])
-      .padding(0.1);
+    const xInner = scaleBand<string>().domain(series).range([0, xOuter.bandwidth()]).padding(0.1);
 
     const xCenters = data.map((d) => (xOuter(d.mes) ?? 0) + xOuter.bandwidth() / 2);
 
@@ -1267,15 +1271,14 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
   }
 
   private renderStacked(
-    g: d3.Selection<SVGGElement, unknown, null, undefined>,
+    g: Selection<SVGGElement, unknown, null, undefined>,
     data: PuntoFlujo[],
     W: number,
     H: number,
-    yScale: d3.ScaleLinear<number, number>,
+    yScale: ScaleLinear<number, number>,
     selMonth: number | null,
   ): number[] {
-    const xScale = d3
-      .scaleBand<string>()
+    const xScale = scaleBand<string>()
       .domain(data.map((d) => d.mes))
       .range([0, W])
       .padding(0.25);
@@ -1361,7 +1364,7 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
   }
 
   private addOverlay(
-    g: d3.Selection<SVGGElement, unknown, null, undefined>,
+    g: Selection<SVGGElement, unknown, null, undefined>,
     data: PuntoFlujo[],
     xCenters: number[],
     W: number,
@@ -1384,7 +1387,7 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
       .attr('fill', 'transparent')
       .style('cursor', 'pointer')
       .on('mousemove', (event: MouseEvent) => {
-        const [mx] = d3.pointer(event);
+        const [mx] = pointer(event);
         let idx = 0,
           minDist = Infinity;
         xCenters.forEach((cx, i) => {
@@ -1416,7 +1419,7 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
         this.cdr.markForCheck();
       })
       .on('click', (event: MouseEvent) => {
-        const [mx] = d3.pointer(event);
+        const [mx] = pointer(event);
         let idx = 0,
           minDist = Infinity;
         xCenters.forEach((cx, i) => {
@@ -1626,12 +1629,11 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
       URL.revokeObjectURL(url);
     }, 'image/png');
   }
-
 }
 
 // ── Module-level helper (avoids `this` in D3 closures) ───────────────────────
 function defs_append(
-  g: d3.Selection<SVGGElement, unknown, null, undefined>,
+  g: Selection<SVGGElement, unknown, null, undefined>,
   clipId: string,
   x: number,
   y: number,
@@ -1641,7 +1643,7 @@ function defs_append(
   // We need access to the parent <defs> — append a local clipPath to the parent SVG
   const svgNode = g.node()?.ownerSVGElement;
   if (!svgNode) return;
-  const svgSel = d3.select<SVGSVGElement, unknown>(svgNode);
+  const svgSel = select<SVGSVGElement, unknown>(svgNode);
   let defsEl = svgSel.select<SVGDefsElement>('defs');
   if (defsEl.empty()) defsEl = svgSel.insert('defs', ':first-child');
   defsEl

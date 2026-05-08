@@ -51,6 +51,9 @@ export interface SidebarItem {
 
         <!-- Navegación — los clicks SOLO cambian la sección, nunca el sidebar -->
         <nav class="sidebar-nav">
+          @if (!collapsed()) {
+            <span class="sidebar-section-label">Mi vida financiera</span>
+          }
           <div
             [class]="collapsed() ? 'items-container items-container--collapsed' : 'items-container'"
           >
@@ -77,6 +80,9 @@ export interface SidebarItem {
                 }
                 @if (!collapsed() && item.badge) {
                   <span class="sidebar-item-badge">{{ item.badge }}</span>
+                }
+                @if (!collapsed()) {
+                  <span class="sidebar-item-dot" aria-hidden="true"></span>
                 }
               </a>
             }

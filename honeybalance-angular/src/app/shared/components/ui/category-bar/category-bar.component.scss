@@ -19,7 +19,8 @@
 }
 
 .category-bar-name {
-  @apply text-sm font-medium text-white;
+  @apply text-sm font-medium;
+  color: var(--hb-text, #f5f5f5);
 }
 
 .category-bar-values {
@@ -27,17 +28,19 @@
 }
 
 .category-bar-percentage {
-  @apply text-xs font-medium text-gray-400;
+  @apply text-xs font-medium;
+  color: var(--hb-text-muted, #707085);
 }
 
 .category-bar-amount {
-  @apply font-bold text-sm text-white;
+  @apply font-bold text-sm;
+  color: var(--hb-text, #f5f5f5);
 }
 
 .category-bar-track {
   @apply w-full rounded-full relative overflow-hidden;
   height: 6px;
-  background: #1A1A1A;
+  background: var(--hb-border, rgba(255, 255, 255, 0.08));
 }
 
 .category-bar-fill {

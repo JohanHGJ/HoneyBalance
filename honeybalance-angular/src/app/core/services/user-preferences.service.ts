@@ -13,6 +13,7 @@
  */
 
 import { Injectable, inject, signal, computed } from '@angular/core';
+import { devLog, devWarn } from '../utils/logger.util';
 import { ConfiguracionesUsuarioService } from './configuraciones-usuario.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -172,7 +173,7 @@ export class UserPreferencesService {
         this._dateFormat.set(config.formatoFecha || 'DD/MM/YYYY');
         this._language.set(config.idioma || 'es');
         this._loaded.set(true);
-        console.log('[UserPreferences] ✅ Preferencias actualizadas:', {
+        devLog('[UserPreferences] ✅ Preferencias actualizadas:', {
           currency: this._currency(),
           dateFormat: this._dateFormat(),
           language: this._language(),
@@ -223,7 +224,7 @@ export class UserPreferencesService {
     const dateObj = date instanceof Date ? date : new Date(date);
 
     if (isNaN(dateObj.getTime())) {
-      console.warn('[UserPreferences] Fecha inválida:', date);
+      devWarn('[UserPreferences] Fecha inválida:', date);
       return 'Fecha inválida';
     }
 
@@ -298,9 +299,9 @@ export class UserPreferencesService {
   setCurrency(code: string): void {
     if (CURRENCY_CONFIGS[code]) {
       this._currency.set(code);
-      console.log('[UserPreferences] Moneda actualizada a:', code);
+      devLog('[UserPreferences] Moneda actualizada a:', code);
     } else {
-      console.warn('[UserPreferences] Código de moneda no soportado:', code);
+      devWarn('[UserPreferences] Código de moneda no soportado:', code);
     }
   }
 
@@ -310,9 +311,9 @@ export class UserPreferencesService {
   setDateFormat(format: string): void {
     if (DATE_FORMAT_CONFIGS[format]) {
       this._dateFormat.set(format);
-      console.log('[UserPreferences] Formato de fecha actualizado a:', format);
+      devLog('[UserPreferences] Formato de fecha actualizado a:', format);
     } else {
-      console.warn('[UserPreferences] Formato de fecha no soportado:', format);
+      devWarn('[UserPreferences] Formato de fecha no soportado:', format);
     }
   }
 
@@ -321,7 +322,7 @@ export class UserPreferencesService {
    */
   setLanguage(lang: string): void {
     this._language.set(lang);
-    console.log('[UserPreferences] Idioma actualizado a:', lang);
+    devLog('[UserPreferences] Idioma actualizado a:', lang);
   }
 
   /**

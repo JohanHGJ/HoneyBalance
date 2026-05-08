@@ -4,6 +4,7 @@ import { Observable, of, BehaviorSubject } from 'rxjs';
 import { tap, catchError, finalize, map } from 'rxjs/operators';
 
 import { environment } from '../../../../environments/environment';
+import { devLog, devWarn } from '../../../core/utils/logger.util';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { UserStorageService, StorageKey } from '../../../core/services/user-storage.service';
@@ -111,15 +112,15 @@ export class MetasService {
     this.auth.getUser().subscribe({
       next: (user) => {
         if (user && !this.cargaInicial()) {
-          console.log('[MetasService] 🔄 Usuario detectado, cargando metas del backend...');
+          devLog('[MetasService] 🔄 Usuario detectado, cargando metas del backend...');
           this.cargarMetasDelBackend().subscribe({
             next: () => {
               this.cargaInicial.set(true);
-              console.log('[MetasService] ✅ Metas sincronizadas desde backend');
+              devLog('[MetasService] ✅ Metas sincronizadas desde backend');
             },
             error: () => {
               this.cargaInicial.set(true);
-              console.log('[MetasService] ⚠️ Usando metas locales (backend no disponible)');
+              devLog('[MetasService] ⚠️ Usando metas locales (backend no disponible)');
             },
           });
         }
@@ -133,7 +134,7 @@ export class MetasService {
   cargarMetasDelBackend(): Observable<Meta[]> {
     const usuarioId = this.obtenerUsuarioId();
     if (!usuarioId) {
-      console.warn('[MetasService] No hay usuario autenticado');
+      devWarn('[MetasService] No hay usuario autenticado');
       return of(this.metasSubject.value);
     }
 
@@ -143,7 +144,7 @@ export class MetasService {
     return this.http.get<MetaAhorroResponseDto[]>(`${this.API_URL}/usuario/${usuarioId}`).pipe(
       map((response) => response.map(fromBackendResponse)),
       tap((metas) => {
-        console.log('[MetasService] ✅ Metas obtenidas del backend:', metas.length);
+        devLog('[MetasService] ✅ Metas obtenidas del backend:', metas.length);
         this.backendDisponible.set(true);
 
         // Mergear con metas locales no sincronizadas
@@ -155,7 +156,7 @@ export class MetasService {
         this.actualizarMetas(metasCombinadas);
       }),
       catchError((error: HttpErrorResponse) => {
-        console.warn('[MetasService] ⚠️ Error al obtener metas:', error.status, error.message);
+        devWarn('[MetasService] ⚠️ Error al obtener metas:', error.status, error.message);
         this.backendDisponible.set(false);
 
         if (error.status === 404) {
@@ -244,7 +245,7 @@ export class MetasService {
     return this.http.post<MetaAhorroResponseDto>(this.API_URL, dto).pipe(
       map(fromBackendResponse),
       tap((metaBackend) => {
-        console.log('[MetasService] ✅ Meta creada en backend:', metaBackend.metaId);
+        devLog('[MetasService] ✅ Meta creada en backend:', metaBackend.metaId);
         this.backendDisponible.set(true);
 
         // Reemplazar meta local con la del backend
@@ -313,7 +314,7 @@ export class MetasService {
       return this.http.put<MetaAhorroResponseDto>(`${this.API_URL}/${metaActual.metaId}`, dto).pipe(
         map(fromBackendResponse),
         tap((metaBackend) => {
-          console.log('[MetasService] ✅ Meta actualizada en backend');
+          devLog('[MetasService] ✅ Meta actualizada en backend');
           this.backendDisponible.set(true);
 
           const metas = this.metasSubject.value.map((m) => (m.id === id ? metaBackend : m));
@@ -380,7 +381,7 @@ export class MetasService {
         .pipe(
           map(fromBackendResponse),
           tap((metaBackendRaw) => {
-            console.log('[MetasService] ✅ Monto actualizado en backend');
+            devLog('[MetasService] ✅ Monto actualizado en backend');
             this.backendDisponible.set(true);
 
             const backendObjetivo = metaBackendRaw.montoObjetivo;
@@ -440,7 +441,7 @@ export class MetasService {
         .post<{ mensaje: string }>(`${this.API_URL}/${meta.metaId}/completar`, {})
         .pipe(
           tap(() => {
-            console.log('[MetasService] ✅ Meta marcada como completada en backend');
+            devLog('[MetasService] ✅ Meta marcada como completada en backend');
             this.backendDisponible.set(true);
 
             // Actualizar como sincronizada
@@ -479,7 +480,7 @@ export class MetasService {
     if (meta.metaId) {
       return this.http.delete<{ mensaje: string }>(`${this.API_URL}/${meta.metaId}`).pipe(
         tap(() => {
-          console.log('[MetasService] ✅ Meta eliminada del backend');
+          devLog('[MetasService] ✅ Meta eliminada del backend');
           this.backendDisponible.set(true);
           this.toast.success('Meta eliminada');
         }),
@@ -562,7 +563,7 @@ export class MetasService {
       return of(undefined);
     }
 
-    console.log('[MetasService] 🔄 Sincronizando', pendientes.length, 'metas pendientes...');
+    devLog('[MetasService] 🔄 Sincronizando', pendientes.length, 'metas pendientes...');
 
     // Crear cada meta pendiente en el backend
     const observables = pendientes.map((meta) =>
@@ -581,7 +582,7 @@ export class MetasService {
     return new Observable((subscriber) => {
       Promise.all(observables.map((obs) => obs.toPromise()))
         .then(() => {
-          console.log('[MetasService] ✅ Sincronización completada');
+          devLog('[MetasService] ✅ Sincronización completada');
           subscriber.next();
           subscriber.complete();
         })
@@ -635,7 +636,7 @@ export class MetasService {
       const metas = this.userStorage.getItem<Meta[]>(StorageKey.METAS);
       if (metas) {
         this.metasSubject.next(metas);
-        console.log(
+        devLog(
           `[MetasService] 📂 Metas cargadas desde localStorage para usuario ${this.loadedUserId}:`,
           metas.length,
         );

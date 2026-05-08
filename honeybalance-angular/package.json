@@ -5,7 +5,9 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "build:stats": "ng build --stats-json",
     "watch": "ng build --watch --configuration development",
+    "serve:prod": "ng build && npx serve dist/honeybalance-angular/browser",
     "test": "ng test --watch=false"
   },
   "prettier": {

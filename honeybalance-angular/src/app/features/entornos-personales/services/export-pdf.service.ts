@@ -17,7 +17,7 @@ import {
 import { LOGO_BASE64 } from '../constants/logo-base64';
 
 type RGB = [number, number, number];
-type PdfExportClave = ModuloClave | 'settings';
+type PdfExportClave = ModuloClave | 'settings' | string;
 
 const PAGE_WIDTH = 210;
 const PAGE_HEIGHT = 297;

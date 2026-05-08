@@ -1,6 +1,7 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { InViewportDirective } from '../../../../../shared/directives/in-viewport.directive';
+import { HbIconComponent } from '../../../../../shared/components/icon/hb-icon.component';
 
 export interface Reason {
   icon: string;
@@ -12,8 +13,7 @@ export interface Reason {
 @Component({
   selector: 'app-why-use-content',
   standalone: true,
-  imports: [CommonModule, InViewportDirective],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [CommonModule, InViewportDirective, HbIconComponent],
   templateUrl: './why-use-content.component.html',
   styleUrls: ['./why-use-content.component.scss'],
 })

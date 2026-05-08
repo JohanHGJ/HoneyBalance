@@ -6,6 +6,7 @@ import {
   inject,
   signal,
   computed,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -45,6 +46,7 @@ export interface KpiCardData {
   ],
   templateUrl: './mi-resumen.component.html',
   styleUrl: './mi-resumen.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MiResumenComponent implements OnInit, AfterViewInit, OnDestroy {
   private svc = inject(DashboardPersonalService);
