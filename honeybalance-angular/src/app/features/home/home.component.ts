@@ -2,11 +2,9 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   HeroComponent,
-  FeaturesComponent,
   WhyUseComponent,
   HowItWorksComponent,
   TestimonialsComponent,
-  CtaSectionComponent,
 } from './components';
 
 @Component({
@@ -15,7 +13,6 @@ import {
   imports: [
     CommonModule,
     HeroComponent,
-    FeaturesComponent,
     WhyUseComponent,
     HowItWorksComponent,
     TestimonialsComponent,

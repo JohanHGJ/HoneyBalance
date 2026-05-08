@@ -1,0 +1,191 @@
+<section
+  class="relative min-h-screen flex items-center py-24 section-bg overflow-hidden"
+  style="border-top: 1px solid rgba(255, 255, 255, 0.05)"
+>
+  <div
+    class="container mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center relative z-10"
+  >
+    <!-- ===== DEMO PANEL (left on desktop, bottom on mobile) ===== -->
+    <div class="order-2 lg:order-1">
+      <div class="bg-[#0a0a0a] rounded-xl border border-white/10 p-6 shadow-2xl">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-2.5">
+            <!-- Target icon -->
+            <svg
+              class="w-5 h-5 text-[#f6c667]"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <circle cx="12" cy="12" r="6" />
+              <circle cx="12" cy="12" r="2" />
+            </svg>
+            <h3 class="text-white font-semibold text-sm">Metas de Ahorro</h3>
+          </div>
+          <button
+            (click)="handleEdit()"
+            class="text-xs text-[#f6c667] border border-[#f6c667]/30 px-3 py-1 rounded-sm hover:bg-[#f6c667]/10 transition"
+            aria-label="Crear nueva meta"
+            role="button"
+          >
+            + Nueva meta
+          </button>
+        </div>
+
+        <!-- Overall Progress -->
+        <div #progressArea class="bg-[#111] p-5 rounded-md border border-white/5 mb-6">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <!-- TrendingUp icon -->
+              <svg
+                class="w-4 h-4 text-[#f6c667]"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
+                />
+              </svg>
+              <div>
+                <p class="text-white text-sm font-medium">Progreso General</p>
+                <p class="text-gray-500 text-xs">
+                  ${{ totalSaved | number: '1.0-0' }} ahorrado (Total)
+                </p>
+              </div>
+            </div>
+            <span class="text-[#f6c667] text-xl font-bold"> {{ totalProgress.toFixed(1) }}% </span>
+          </div>
+          <!-- Progress bar -->
+          <div class="h-2 bg-[#222] rounded-full overflow-hidden">
+            <div
+              class="progress-fill h-full rounded-full bg-gradient-to-r from-[#c49332] to-[#f6c667]"
+              [class.animate]="animateProgressBars"
+              [style.--progress]="totalProgress.toFixed(1) + '%'"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Goals List -->
+        <div class="space-y-3">
+          @for (goal of goals; track goal.id) {
+            <div
+              class="bg-[#111] p-4 rounded-md border border-white/5 hover:border-white/10 cursor-pointer transition-colors"
+              (mouseenter)="hovered = goal.id"
+              (mouseleave)="hovered = null"
+            >
+              <!-- Card header -->
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-3">
+                  <!-- Avatar with initial -->
+                  <div
+                    class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold"
+                    [style.background]="goal.color + '20'"
+                    [style.color]="goal.color"
+                  >
+                    {{ goalInitial(goal) }}
+                  </div>
+                  <div>
+                    <p class="text-white text-sm font-medium">{{ goal.name }}</p>
+                    <p class="text-gray-500 text-xs">
+                      ${{ goal.current | number: '1.0-0' }} de ${{ goal.target | number: '1.0-0' }}
+                    </p>
+                  </div>
+                </div>
+                <span class="text-white text-sm font-semibold"> {{ goalPercent(goal) }}% </span>
+              </div>
+
+              <!-- Individual progress bar -->
+              <div class="h-1.5 bg-[#222] rounded-full overflow-hidden">
+                <div
+                  class="goal-progress-fill h-full rounded-full"
+                  [class.animate]="animateProgressBars"
+                  [style.--progress]="goalPercent(goal) + '%'"
+                  [style.background]="goal.color"
+                ></div>
+              </div>
+
+              <!-- Warning badge -->
+              @if (goal.warning) {
+                <div
+                  class="mt-2 inline-flex items-center gap-1 bg-red-500/10 text-red-400 border border-red-500/20 text-[10px] px-2 py-0.5 rounded-sm"
+                >
+                  <!-- AlertCircle icon -->
+                  <svg
+                    class="w-3 h-3"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                  Fecha vencida
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MARKETING TEXT (right on desktop, top on mobile) ===== -->
+    <div class="order-1 lg:order-2">
+      <h2 class="text-3xl md:text-5xl font-bold text-white mb-4">Metas</h2>
+      <p class="text-base md:text-lg text-gray-400 leading-relaxed mb-8">
+        La visualización es el primer paso para el cumplimiento. HoneyBalance te permite crear
+        alcancías virtuales para cada sueño.
+      </p>
+
+      <!-- Feature cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div class="border-l-2 border-[#f6c667] pl-4">
+          <h4 class="text-white font-semibold text-sm mb-1">Proyección Automática</h4>
+          <p class="text-gray-400 text-sm leading-relaxed">
+            Te decimos exactamente cuándo alcanzarás tu meta basándonos en tu ritmo actual.
+          </p>
+        </div>
+        <div class="border-l-2 border-[#3b82f6] pl-4">
+          <h4 class="text-white font-semibold text-sm mb-1">Aportes Flexibles</h4>
+          <p class="text-gray-400 text-sm leading-relaxed">
+            Configura transferencias automáticas o aporta manualmente cuando tengas excedentes.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TOAST ===== -->
+  @if (editNotice) {
+    <div
+      @toastAnimation
+      class="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 bg-[#1a1a1a] border border-white/10 rounded-xl shadow-2xl"
+      role="status"
+      aria-live="polite"
+    >
+      <svg
+        class="w-5 h-5 text-[#f6c667] flex-shrink-0"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+        />
+      </svg>
+      <p class="text-gray-300 text-sm">Función disponible en la aplicación completa</p>
+    </div>
+  }
+</section>

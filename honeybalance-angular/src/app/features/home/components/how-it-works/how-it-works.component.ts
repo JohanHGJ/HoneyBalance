@@ -1,18 +1,10 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { fadeInUp } from '../../../../shared/animations';
-import { HowItWorksContentComponent } from './how-it-works-content/how-it-works-content.component';
+import { TemplatesFeatureComponent } from './templates-feature.component';
 
 @Component({
   selector: 'app-how-it-works',
   standalone: true,
-  imports: [CommonModule, HowItWorksContentComponent],
-  animations: [fadeInUp],
-  template: `
-    <!-- Uso del hijo presentacional -->
-    <section id="how-it-works" class="relative py-16 md:py-20 section-bg overflow-hidden">
-      <app-how-it-works-content></app-how-it-works-content>
-    </section>
-  `,
+  imports: [TemplatesFeatureComponent],
+  template: `<app-templates-feature />`,
 })
 export class HowItWorksComponent {}
