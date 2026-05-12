@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 export type BadgeVariant = 'success' | 'danger' | 'warning' | 'primary' | 'muted' | 'purple';
@@ -6,6 +6,7 @@ export type BadgeVariant = 'success' | 'danger' | 'warning' | 'primary' | 'muted
 @Component({
   selector: 'app-empresa-badge',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
   template: `
     <span class="ebadge" [class]="'ebadge--' + variant">

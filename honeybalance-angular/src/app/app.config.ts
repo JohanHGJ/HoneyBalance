@@ -3,24 +3,39 @@ import {
   provideBrowserGlobalErrorListeners,
   provideZoneChangeDetection,
 } from '@angular/core';
-import { provideRouter } from '@angular/router';
-import { provideAnimations } from '@angular/platform-browser/animations';
+import { provideRouter, withPreloading, PreloadAllModules } from '@angular/router';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideToastr } from 'ngx-toastr';
-import { provideHttpClient, withInterceptorsFromDi, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withFetch, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthInterceptor } from './core/interceptors/auth.interceptor';
-import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
+import { CacheInterceptor } from './core/interceptors/cache.interceptor';
+import { provideCharts } from 'ng2-charts';
+import {
+  LineController, LineElement, PointElement,
+  BarController, BarElement,
+  DoughnutController, ArcElement,
+  CategoryScale, LinearScale,
+  Tooltip, Legend, Filler,
+} from 'chart.js';
 
 import { routes } from './app.routes';
+import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(routes),
-    provideAnimations(),
-    provideCharts(withDefaultRegisterables()),
+    provideRouter(routes, withPreloading(PreloadAllModules)),
+    provideAnimationsAsync(),
+    provideCharts({ registerables: [
+      LineController, LineElement, PointElement,
+      BarController, BarElement,
+      DoughnutController, ArcElement,
+      CategoryScale, LinearScale,
+      Tooltip, Legend, Filler,
+    ] }),
     // HTTP Client para llamadas a API
-    provideHttpClient(withInterceptorsFromDi()),
+    provideHttpClient(withInterceptorsFromDi(), withFetch()),
     provideToastr({
       timeOut: 2800,
       positionClass: 'toast-top-right',
@@ -35,5 +50,7 @@ export const appConfig: ApplicationConfig = {
     }),
     // Interceptor para adjuntar token Bearer
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
+    // Caché TTL de 2 min para GET requests
+    { provide: HTTP_INTERCEPTORS, useClass: CacheInterceptor, multi: true }, provideClientHydration(withEventReplay()),
   ],
 };

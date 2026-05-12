@@ -1,10 +1,11 @@
-import { Component, input, signal } from '@angular/core';
+import { Component, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { COLORS, SHADOWS } from '../../../../core/constants/design-tokens';
 
 @Component({
   selector: 'ui-kpi-card',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
   templateUrl: './kpi-card.component.html',
   styleUrl: './kpi-card.component.scss',

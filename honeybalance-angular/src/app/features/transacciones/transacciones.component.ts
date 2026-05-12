@@ -1,8 +1,9 @@
-import { Component, OnInit, signal, computed, inject } from '@angular/core';
+import { Component, OnInit, signal, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { trigger, transition, style, animate } from '@angular/animations';
+import { ScrollingModule } from '@angular/cdk/scrolling';
 
 import { AuthService } from '../../core/services/auth.service';
 import { HbIconComponent } from '../../shared/components/icon/hb-icon.component';
@@ -58,13 +59,6 @@ const CAT_ICON: Record<string, string> = {
 };
 
 /* ─── Animations ─── */
-const pageChangeTrigger = trigger('pageChange', [
-  transition('* => *', [
-    style({ opacity: 0, transform: 'translateY(6px)' }),
-    animate('180ms ease-out', style({ opacity: 1, transform: 'translateY(0)' })),
-  ]),
-]);
-
 const modalAnim = trigger('modalAnim', [
   transition(':enter', [
     style({ opacity: 0, transform: 'scale(0.92) translateY(20px)' }),
@@ -79,17 +73,19 @@ const modalAnim = trigger('modalAnim', [
 @Component({
   selector: 'app-transacciones',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     FormsModule,
     RouterModule,
+    ScrollingModule,
     DashboardSidebarComponent,
     DashboardHeaderComponent,
     HbIconComponent,
   ],
   templateUrl: './transacciones.component.html',
   styleUrl: './transacciones.component.scss',
-  animations: [fadeInUp, pageChangeTrigger, modalAnim],
+  animations: [fadeInUp, modalAnim],
 })
 export class TransaccionesComponent implements OnInit {
   /* ── Services ── */
@@ -121,8 +117,6 @@ export class TransaccionesComponent implements OnInit {
   search = signal('');
   catFiltro = signal('Todos');
   tipoFiltro = signal<'todos' | 'gasto' | 'ingreso'>('todos');
-  page = signal(1);
-  readonly PAGE_SIZE = 10;
 
   /* ── Modal state ── */
   showAdd = signal(false);
@@ -175,14 +169,6 @@ export class TransaccionesComponent implements OnInit {
       .filter((t) => (tipo === 'todos' ? true : t.tipo === tipo));
   });
 
-  totalPages = computed(() => Math.max(1, Math.ceil(this.filtered().length / this.PAGE_SIZE)));
-  safePage = computed(() => Math.min(this.page(), this.totalPages()));
-
-  paginated = computed(() => {
-    const start = (this.safePage() - 1) * this.PAGE_SIZE;
-    return this.filtered().slice(start, start + this.PAGE_SIZE);
-  });
-
   totalGastos = computed(() =>
     this.filtered()
       .filter((t) => t.tipo === 'gasto')
@@ -194,23 +180,6 @@ export class TransaccionesComponent implements OnInit {
       .reduce((a, t) => a + t.monto, 0),
   );
   diferencia = computed(() => this.totalIngresos() - this.totalGastos());
-
-  paginationFrom = computed(() => (this.safePage() - 1) * this.PAGE_SIZE + 1);
-  paginationTo = computed(() => Math.min(this.safePage() * this.PAGE_SIZE, this.filtered().length));
-
-  pageNumbers = computed<(number | string)[]>(() => {
-    const total = this.totalPages();
-    const current = this.safePage();
-    if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1);
-    const result: (number | string)[] = [1];
-    if (current > 3) result.push('...');
-    const start = Math.max(2, current - 1);
-    const end = Math.min(total - 1, current + 1);
-    for (let i = start; i <= end; i++) result.push(i);
-    if (current < total - 2) result.push('...');
-    result.push(total);
-    return result;
-  });
 
   /* ── Lifecycle ── */
   ngOnInit(): void {
@@ -266,24 +235,16 @@ export class TransaccionesComponent implements OnInit {
   /* ── Filter actions ── */
   setSearch(v: string): void {
     this.search.set(v);
-    this.page.set(1);
   }
   setCatFiltro(cat: string): void {
     this.catFiltro.set(cat);
-    this.page.set(1);
   }
   setTipoFiltro(t: 'todos' | 'gasto' | 'ingreso'): void {
     this.tipoFiltro.set(t);
-    this.page.set(1);
   }
-  goToPage(p: number): void {
-    if (p >= 1 && p <= this.totalPages()) this.page.set(p);
-  }
-  prevPage(): void {
-    this.goToPage(this.safePage() - 1);
-  }
-  nextPage(): void {
-    this.goToPage(this.safePage() + 1);
+
+  trackById(_: number, t: TransaccionResponseDto): number {
+    return t.transaccionId;
   }
 
   /* ── Add ── */
@@ -325,7 +286,6 @@ export class TransaccionesComponent implements OnInit {
     this.saving.set(true);
     this.transaccionesStore.create(dto).subscribe({
       next: () => {
-        this.page.set(1);
         this.closeAdd();
         this.saving.set(false);
         this.toast.success('Movimiento registrado');

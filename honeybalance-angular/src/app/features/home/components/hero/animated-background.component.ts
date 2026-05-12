@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild, AfterViewInit, OnDestroy, NgZone } from '@angular/core';
+import { Component, ElementRef, ViewChild, AfterViewInit, OnDestroy, NgZone, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 interface Particle {
@@ -27,6 +27,7 @@ interface DataLine {
 @Component({
   selector: 'app-animated-background',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
   template: `
     <canvas
@@ -61,11 +62,11 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
   private isTabVisible = document.visibilityState === 'visible';
   constructor(private ngZone: NgZone) {}
 
-  // Configuración estandarizada (colores/intensidad/velocidad)
+  // Configuración adaptativa según capacidad del dispositivo
   private readonly COLORS = ['#F6C667', '#FFD8A9', '#EBA94E', '#FFF0DC'];
-  private readonly PARTICLE_COUNT = 70;
-  private readonly LINE_COUNT = 6;
-  private readonly MAX_DPR = 1.5;
+  private readonly PARTICLE_COUNT = navigator.hardwareConcurrency <= 4 ? 30 : 70;
+  private readonly LINE_COUNT = navigator.hardwareConcurrency <= 4 ? 3 : 6;
+  private readonly MAX_DPR = window.innerWidth < 768 ? 1 : 1.5;
   private frameToggle = false;
   private gridCache: Map<string, Particle[]> = new Map();
 

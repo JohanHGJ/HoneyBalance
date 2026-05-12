@@ -1,4 +1,5 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 export type Theme = 'dark' | 'light';
 
@@ -6,12 +7,15 @@ const STORAGE_KEY = 'hb_theme';
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+
   private _theme = signal<Theme>('dark');
 
   readonly theme = this._theme.asReadonly();
   readonly isDark = computed(() => this._theme() === 'dark');
 
   init(): void {
+    if (!this.isBrowser) return;
     const saved = localStorage.getItem(STORAGE_KEY) as Theme | null;
     const systemPrefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? true;
     const initial: Theme = saved ?? (systemPrefersDark ? 'dark' : 'light');
@@ -25,7 +29,9 @@ export class ThemeService {
 
   private apply(theme: Theme): void {
     this._theme.set(theme);
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem(STORAGE_KEY, theme);
+    if (this.isBrowser) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem(STORAGE_KEY, theme);
+    }
   }
 }

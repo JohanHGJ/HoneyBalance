@@ -1,4 +1,4 @@
-import { Component, input, output, signal, computed, OnInit } from '@angular/core';
+import { Component, input, output, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { COLORS, BG_RGBA, BORDER_RGBA } from '../../../../core/constants/design-tokens';
 
@@ -35,6 +35,7 @@ const COLOR_SCHEMES: Record<ColorScheme, SchemeColors> = {
 @Component({
   selector: 'ui-goal-card',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
   templateUrl: './goal-card.component.html',
   styleUrl: './goal-card.component.scss',

@@ -1,11 +1,13 @@
-﻿<div class="min-h-screen flex flex-col" style="background-color: var(--hb-bg)">
-  <!-- Header público (solo en landing) -->
-  <app-header *ngIf="showPublicLayout"></app-header>
+<div class="min-h-screen flex flex-col" style="background-color: var(--hb-bg)">
+  @if (showPublicLayout()) {
+    <app-header></app-header>
+  }
 
   <main class="flex-grow">
     <router-outlet></router-outlet>
   </main>
 
-  <!-- Footer público (solo en landing) -->
-  <app-footer *ngIf="showPublicLayout" class="mt-auto"></app-footer>
+  @if (showPublicLayout()) {
+    <app-footer class="mt-auto"></app-footer>
+  }
 </div>

@@ -1,13 +1,31 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es" data-theme="dark">
   <head>
     <meta charset="utf-8" />
-    <title>HoneyBalance</title>
+    <title>HoneyBalance — Finanzas simples, decisiones inteligentes</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/x-icon" href="logo.webp"/>
-    <!-- Preload de fuente crítica del body para evitar FOUT/CLS -->
-    <link rel="preload" href="/Fonts/Sublime-Regular.ttf" as="font" type="font/truetype" crossorigin="anonymous">
+    <meta name="description" content="HoneyBalance organiza tus ingresos, gastos e inventario con facilidad. Finanzas personales y empresariales en un solo lugar." />
+    <meta name="theme-color" content="#0F0F0F" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F5F4EF" media="(prefers-color-scheme: light)" />
+
+    <!-- Open Graph / Social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="HoneyBalance — Finanzas simples, decisiones inteligentes" />
+    <meta property="og:description" content="Organiza tus ingresos, gastos e inventario con facilidad." />
+    <meta property="og:image" content="/logo.webp" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/webp" href="/logo.webp" />
+
+    <!-- Fuente crítica (display: swap para no bloquear render) -->
+    <link
+      rel="preload"
+      href="/Fonts/Sublime-Regular.ttf"
+      as="font"
+      type="font/truetype"
+      crossorigin="anonymous"
+    />
   </head>
   <body>
     <app-root></app-root>

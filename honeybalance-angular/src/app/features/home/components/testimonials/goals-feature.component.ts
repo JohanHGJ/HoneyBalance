@@ -9,7 +9,6 @@ import {
   NgZone,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { trigger, transition, style, animate } from '@angular/animations';
 
 export interface Goal {
   id: string;
@@ -20,22 +19,11 @@ export interface Goal {
   warning: boolean;
 }
 
-const toastAnimation = trigger('toastAnimation', [
-  transition(':enter', [
-    style({ opacity: 0, transform: 'translateY(20px)' }),
-    animate('300ms ease-out', style({ opacity: 1, transform: 'translateY(0)' })),
-  ]),
-  transition(':leave', [
-    animate('300ms ease-in', style({ opacity: 0, transform: 'translateY(20px)' })),
-  ]),
-]);
-
 @Component({
   selector: 'app-goals-feature',
   standalone: true,
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  animations: [toastAnimation],
   templateUrl: './goals-feature.component.html',
   styles: [
     `
@@ -56,6 +44,11 @@ const toastAnimation = trigger('toastAnimation', [
       .goal-progress-fill.animate {
         width: var(--progress, 0%);
       }
+      @keyframes hb-fade-up {
+        from { opacity: 0; transform: translateY(20px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+      .anim-fade-up { animation: hb-fade-up 300ms ease-out both; }
     `,
   ],
 })

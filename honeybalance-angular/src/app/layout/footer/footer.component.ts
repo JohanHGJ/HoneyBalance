@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LogoComponent } from '../../shared/components/logo/logo.component';
 import { ContactModalComponent } from '../modals/contact-modal/contact-modal.component';
@@ -8,6 +8,7 @@ import { ModalService } from '../../core/services/modal.service';
 @Component({
   selector: 'app-footer',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, LogoComponent],
   templateUrl: './footer.component.html',
   styleUrl: './footer.component.scss',

@@ -1,10 +1,11 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { COLORS, SHADOWS } from '../../../../core/constants/design-tokens';
 
 @Component({
   selector: 'ui-stat-card',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
   templateUrl: './stat-card.component.html',
   styleUrl: './stat-card.component.scss',

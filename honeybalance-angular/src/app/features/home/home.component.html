@@ -1,6 +1,23 @@
 <div class="relative z-10">
+  <!-- Hero: renderiza inmediatamente (above-the-fold, LCP crítico) -->
   <app-hero></app-hero>
-  <app-why-use></app-why-use>
-  <app-how-it-works></app-how-it-works>
-  <app-testimonials></app-testimonials>
+
+  <!-- Secciones below-the-fold: se descargan y renderizan solo cuando el usuario scrollea -->
+  @defer (on viewport) {
+    <app-why-use></app-why-use>
+  } @placeholder {
+    <div class="h-64"></div>
+  }
+
+  @defer (on viewport) {
+    <app-how-it-works></app-how-it-works>
+  } @placeholder {
+    <div class="h-64"></div>
+  }
+
+  @defer (on viewport) {
+    <app-testimonials></app-testimonials>
+  } @placeholder {
+    <div class="h-64"></div>
+  }
 </div>

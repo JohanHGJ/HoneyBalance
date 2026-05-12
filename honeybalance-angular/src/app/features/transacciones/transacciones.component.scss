@@ -282,10 +282,9 @@
   margin: 0;
 }
 
-/* List */
-.mg-list {
-  display: flex;
-  flex-direction: column;
+/* Virtual scroll viewport */
+.mg-virtual-scroll {
+  height: min(600px, 65vh);
 }
 
 .mg-row {
@@ -293,12 +292,12 @@
   align-items: center;
   gap: 14px;
   padding: 13px 20px;
+  height: 68px;
+  box-sizing: border-box;
   border-bottom: 1px solid var(--hb-border, rgba(255, 255, 255, 0.06));
   transition: background 0.15s;
+  overflow: hidden;
 
-  &.mg-row--last {
-    border-bottom: none;
-  }
   &:hover {
     background: var(--hb-primary-subtle, rgba(255, 216, 169, 0.04));
   }
@@ -438,74 +437,6 @@
   }
 }
 
-/* ─── Pagination ─── */
-.mg-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 20px;
-  border-top: 1px solid var(--hb-border, rgba(255, 255, 255, 0.06));
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.pg-info {
-  color: var(--hb-text-muted, #4a4a4a);
-  font-size: 13px;
-}
-
-.pg-hl {
-  color: var(--hb-text-secondary, #a1a1b5);
-  font-weight: 600;
-}
-
-.pg-controls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.pg-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  border: 1px solid var(--hb-border, rgba(255, 255, 255, 0.06));
-  background: transparent;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--hb-text-secondary, #a1a1b5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.15s;
-
-  &:hover:not([disabled]):not(.pg-btn--disabled) {
-    border-color: var(--hb-input-border, rgba(255, 216, 169, 0.3));
-    color: var(--hb-primary, #ffd8a9);
-    background: var(--hb-primary-subtle, rgba(255, 216, 169, 0.06));
-  }
-
-  &.pg-btn--active {
-    background: var(--hb-primary-glow, rgba(255, 216, 169, 0.15));
-    color: var(--hb-primary, #ffd8a9);
-    border-color: var(--hb-input-border, rgba(255, 216, 169, 0.3));
-  }
-
-  &.pg-btn--disabled,
-  &[disabled] {
-    color: var(--hb-text-muted, #4a4a4a);
-    opacity: 0.4;
-    cursor: default;
-  }
-}
-
-.pg-ellipsis {
-  color: var(--hb-text-muted, #4a4a4a);
-  font-size: 13px;
-  padding: 0 4px;
-  user-select: none;
-}
 
 /* ─── Modals ─── */
 .mg-modal-overlay {

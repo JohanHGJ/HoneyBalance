@@ -12,7 +12,7 @@
  * @see ConfiguracionesUsuarioService para detalles de integración
  */
 
-import { Component, OnInit, OnDestroy, inject, signal, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
@@ -68,6 +68,7 @@ interface Theme {
     ProfileEditorComponent,
     MatSelectModule,
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss',
   animations: [fadeInUp],

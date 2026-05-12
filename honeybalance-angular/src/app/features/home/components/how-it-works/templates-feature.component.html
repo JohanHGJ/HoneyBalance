@@ -106,7 +106,7 @@
 
     <!-- ===== DEMO CONTAINER (remounts on template change) ===== -->
     @for (key of [activeTemplate]; track key) {
-      <div @containerEntry class="bg-[#0a0a0a] border border-white/10 rounded-2xl p-6 md:p-8">
+      <div class="anim-fade-up bg-[#0a0a0a] border border-white/10 rounded-2xl p-6 md:p-8">
         <!-- Demo Header -->
         <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-6">
           <div>
@@ -215,7 +215,7 @@
 
         <!-- ===== LIST VIEW ===== -->
         @if (viewMode === 'list') {
-          <div @viewSwitch>
+          <div class="anim-scale-in">
             <!-- Toolbar -->
             <div class="flex flex-col sm:flex-row gap-3 mb-4">
               <!-- Search -->
@@ -305,8 +305,7 @@
             <div class="space-y-2">
               @for (record of filteredRecords; track record.id) {
                 <div
-                  @recordAnimation
-                  class="group flex items-center justify-between p-4 bg-[#111] border border-white/5 rounded-xl hover:border-[#f6c667]/20 transition-colors"
+                  class="anim-slide-in group flex items-center justify-between p-4 bg-[#111] border border-white/5 rounded-xl hover:border-[#f6c667]/20 transition-colors"
                 >
                   <!-- Left -->
                   <div class="flex items-center gap-3 min-w-0 flex-1">
@@ -465,7 +464,7 @@
 
         <!-- ===== BALANCE VIEW ===== -->
         @if (viewMode === 'balance') {
-          <div @viewSwitch>
+          <div class="anim-scale-in">
             <!-- Balance Cards -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 mb-6">
               <div class="bg-[#111] border border-[#22c55e]/20 rounded-xl p-4">
@@ -665,8 +664,7 @@
   <!-- ===== TOAST ===== -->
   @if (editNotice) {
     <div
-      @toastAnimation
-      class="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 bg-[#1a1a1a] border border-white/10 rounded-xl shadow-2xl"
+      class="anim-fade-up fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 bg-[#1a1a1a] border border-white/10 rounded-xl shadow-2xl"
     >
       <svg
         class="w-5 h-5 text-[#f6c667] flex-shrink-0"

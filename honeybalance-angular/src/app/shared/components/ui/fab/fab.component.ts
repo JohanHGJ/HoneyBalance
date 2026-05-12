@@ -1,4 +1,4 @@
-import { Component, output, signal } from '@angular/core';
+import { Component, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   trigger,
@@ -66,6 +66,7 @@ export interface FabAction {
 @Component({
   selector: 'app-fab',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
   templateUrl: './fab.component.html',
   styleUrl: './fab.component.scss',

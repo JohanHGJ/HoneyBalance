@@ -2,6 +2,25 @@
   display: block;
 }
 
+/* ===== CSS ENTER ANIMATIONS (reemplazan Angular animations) ===== */
+
+@keyframes hb-fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes hb-scale-in {
+  from { opacity: 0; transform: scale(0.98); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes hb-slide-in {
+  from { opacity: 0; transform: translateX(-15px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.anim-fade-up  { animation: hb-fade-up  400ms ease-out both; }
+.anim-scale-in { animation: hb-scale-in 300ms ease-out both; }
+.anim-slide-in { animation: hb-slide-in 250ms ease-out both; }
+
 /* ===== CHART BAR ANIMATION ===== */
 
 .chart-bar {

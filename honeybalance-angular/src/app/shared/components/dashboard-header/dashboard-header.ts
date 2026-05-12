@@ -1,6 +1,7 @@
 import {
   Component,
   HostListener,
+  ChangeDetectionStrategy,
   computed,
   ElementRef,
   inject,
@@ -26,6 +27,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 @Component({
   selector: 'app-dashboard-header',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, HbIconComponent, LogoComponent],
   templateUrl: './dashboard-header.html',
   styleUrl: './dashboard-header.scss',

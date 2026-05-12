@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { trigger, transition, style, animate } from '@angular/animations';
 import { InViewportDirective } from '../../../../shared/directives/in-viewport.directive';
 import { RecordDetailModalComponent } from './record-detail-modal.component';
 import { CreateRecordFormComponent } from './create-record-form.component';
@@ -9,40 +8,6 @@ import { TEMPLATES, RecordItem, TemplateData } from './templates.mock';
 
 type FilterTab = 'todos' | 'ingresos' | 'gastos';
 type ViewMode = 'list' | 'balance';
-
-const containerEntry = trigger('containerEntry', [
-  transition(':enter', [
-    style({ opacity: 0, transform: 'translateY(20px)' }),
-    animate('400ms ease-out', style({ opacity: 1, transform: 'translateY(0)' })),
-  ]),
-]);
-
-const viewSwitch = trigger('viewSwitch', [
-  transition(':enter', [
-    style({ opacity: 0, transform: 'scale(0.98)' }),
-    animate('300ms ease-out', style({ opacity: 1, transform: 'scale(1)' })),
-  ]),
-]);
-
-const recordAnimation = trigger('recordAnimation', [
-  transition(':enter', [
-    style({ opacity: 0, transform: 'translateX(-15px)' }),
-    animate('250ms ease-out', style({ opacity: 1, transform: 'translateX(0)' })),
-  ]),
-  transition(':leave', [
-    animate('200ms ease-in', style({ opacity: 0, transform: 'translateX(15px)' })),
-  ]),
-]);
-
-const toastAnimation = trigger('toastAnimation', [
-  transition(':enter', [
-    style({ opacity: 0, transform: 'translateY(20px)' }),
-    animate('300ms ease-out', style({ opacity: 1, transform: 'translateY(0)' })),
-  ]),
-  transition(':leave', [
-    animate('300ms ease-in', style({ opacity: 0, transform: 'translateY(20px)' })),
-  ]),
-]);
 
 @Component({
   selector: 'app-templates-feature',
@@ -54,7 +19,6 @@ const toastAnimation = trigger('toastAnimation', [
     RecordDetailModalComponent,
     CreateRecordFormComponent,
   ],
-  animations: [containerEntry, viewSwitch, recordAnimation, toastAnimation],
   templateUrl: './templates-feature.component.html',
   styleUrls: ['./templates-feature.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
