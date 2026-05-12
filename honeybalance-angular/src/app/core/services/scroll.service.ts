@@ -1,66 +1,66 @@
-import { Injectable } from '@angular/core';
-import { fromEvent, Observable } from 'rxjs';
+import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser, DOCUMENT } from '@angular/common';
+import { fromEvent, Observable, EMPTY } from 'rxjs';
 import { map, throttleTime, startWith, shareReplay } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ScrollService {
-  /** Emits current window.scrollY, throttled */
-  readonly scrollY$: Observable<number> = fromEvent(window, 'scroll').pipe(
-    throttleTime(50, undefined, { leading: true, trailing: true }),
-    map(() => window.scrollY || window.pageYOffset || 0),
-    startWith(typeof window !== 'undefined' ? window.scrollY || 0 : 0),
-    shareReplay({ bufferSize: 1, refCount: true })
-  );
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly doc = inject(DOCUMENT);
 
-  /** Emits true if scrolled past threshold */
+  readonly scrollY$: Observable<number> = isPlatformBrowser(this.platformId)
+    ? fromEvent(window, 'scroll').pipe(
+        throttleTime(50, undefined, { leading: true, trailing: true }),
+        map(() => window.scrollY || window.pageYOffset || 0),
+        startWith(window.scrollY || 0),
+        shareReplay({ bufferSize: 1, refCount: true })
+      )
+    : EMPTY;
+
   readonly scrolled$ = this.scrollY$.pipe(map((y) => y > 20));
 
-  /** Smoothly scrolls to an element or top if not found */
   scrollToElement(id: string, options: ScrollIntoViewOptions = { behavior: 'smooth', block: 'start' }): void {
-    const el = document.getElementById(id);
+    if (!isPlatformBrowser(this.platformId)) return;
+    const el = this.doc.getElementById(id);
     if (el) {
       el.scrollIntoView(options);
     }
   }
 
-  /** Smoothly scroll to a vertical offset */
   scrollToY(y: number, behavior: ScrollBehavior = 'smooth'): void {
+    if (!isPlatformBrowser(this.platformId)) return;
     window.scrollTo({ top: y, behavior });
   }
 
   scrollToTop(behavior: ScrollBehavior = 'smooth'): void {
+    if (!isPlatformBrowser(this.platformId)) return;
     window.scrollTo({ top: 0, behavior });
   }
 
-  /** Compute the current sticky header height if present */
   private headerOffset(): number {
-    const header = document.querySelector('header');
+    if (!isPlatformBrowser(this.platformId)) return 80;
+    const header = this.doc.querySelector('header');
     const h = header ? (header as HTMLElement).getBoundingClientRect().height : 0;
-    // Fallback sensible if not found
     return h || 80;
   }
 
-  /**
-   * Robust smooth scroll to an element by id with header offset and retries.
-   * Handles late layout shifts by reapplying target scroll a few times.
-   */
   scrollToElementId(
     id: string,
     opts: { behavior?: ScrollBehavior; offset?: number; retries?: number; retryDelay?: number } = {}
   ): void {
+    if (!isPlatformBrowser(this.platformId)) return;
     const behavior = opts.behavior ?? 'smooth';
     const offset = opts.offset ?? this.headerOffset();
     const retries = opts.retries ?? 2;
     const retryDelay = opts.retryDelay ?? 250;
 
-    const el = document.getElementById(id);
-    const doc = document.scrollingElement || document.documentElement;
-    const maxY = (doc?.scrollHeight || document.body.scrollHeight) - window.innerHeight;
+    const el = this.doc.getElementById(id);
+    const scrollEl = this.doc.scrollingElement || this.doc.documentElement;
+    const maxY = (scrollEl?.scrollHeight || this.doc.body.scrollHeight) - window.innerHeight;
 
     if (!el) {
-      // Fallback: go to bottom if anchor not found
       this.scrollToY(maxY, behavior);
       return;
     }

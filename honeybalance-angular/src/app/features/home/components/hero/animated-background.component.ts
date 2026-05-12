@@ -58,7 +58,7 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
   private ctx?: CanvasRenderingContext2D | null;
   private dpr = 1;
   private isInViewport = true;
-  private isTabVisible = document.visibilityState === 'visible';
+  private isTabVisible = typeof document !== 'undefined' ? document.visibilityState === 'visible' : false;
   constructor(private ngZone: NgZone) {}
 
   // Configuración estandarizada (colores/intensidad/velocidad)
