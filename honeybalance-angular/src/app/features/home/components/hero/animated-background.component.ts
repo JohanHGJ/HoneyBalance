@@ -7,6 +7,9 @@ interface Particle {
   size: number;
   speedX: number;
   speedY: number;
+  /** Transient cursor-repulsion velocity — decays to zero when cursor moves away */
+  vx: number;
+  vy: number;
   opacity: number;
   color: string;
   pulseSpeed: number;
@@ -32,14 +35,14 @@ interface DataLine {
     <canvas
       #canvas
       class="absolute inset-0 w-full h-full pointer-events-none"
-      style="opacity: 0.6; z-index: 0;"
+      style="z-index: 0;"
     ></canvas>
   `,
   styles: [
     `
       :host {
         display: block;
-        position: absolute;
+        position: fixed;
         inset: 0;
         z-index: 0;
         pointer-events: none;
@@ -57,12 +60,28 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
   private time = 0;
   private ctx?: CanvasRenderingContext2D | null;
   private dpr = 1;
-  private isInViewport = true;
+  private vpWidth = 0;
+  private vpHeight = 0;
   private isTabVisible = typeof document !== 'undefined' ? document.visibilityState === 'visible' : false;
+  // Detectado en ngAfterViewInit — pointer: coarse + hover: none = dispositivo táctil
+  private isMobile = false;
+
+  private mouseX = -9999;
+  private mouseY = -9999;
+  private readonly CURSOR_RADIUS = 130;
+  private readonly CURSOR_RADIUS_SQ = this.CURSOR_RADIUS * this.CURSOR_RADIUS;
+  private readonly CURSOR_FORCE = 0.38;
+  private readonly CURSOR_DECAY = 0.92;
+  private readonly MAX_CURSOR_SPEED = 0.9;
+  private readonly MAX_TOTAL_SPEED = 2.0;
+  private readonly MAX_TOTAL_SPEED_SQ = this.MAX_TOTAL_SPEED * this.MAX_TOTAL_SPEED;
+  private readonly CURSOR_EPS = 0.001;
+
   constructor(private ngZone: NgZone) {}
 
-  // Configuración estandarizada (colores/intensidad/velocidad)
   private readonly COLORS = ['#F6C667', '#FFD8A9', '#EBA94E', '#FFF0DC'];
+  // Fondo oscuro propio — cubre el fondo blanco del body
+  private readonly BG_COLOR = 'rgb(14, 14, 14)';
   private readonly PARTICLE_COUNT = 70;
   private readonly LINE_COUNT = 6;
   private readonly MAX_DPR = 1.5;
@@ -75,19 +94,32 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
 
     if (!this.ctx) return;
 
+    // Detectar antes de resizeCanvas e initParticles para que usen los valores correctos
+    this.isMobile = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+
     this.resizeCanvas();
-    window.addEventListener('resize', this.handleResize);
+
+    this.ngZone.runOutsideAngular(() => {
+      window.addEventListener('resize', this.handleResize);
+      if (!this.isMobile) {
+        window.addEventListener('mousemove', this.handleMouseMove);
+      }
+    });
 
     this.initParticles();
     this.initDataLines();
-    this.setupVisibilityObserver();
+
+    document.addEventListener('visibilitychange', this.handleVisibilityChange);
+    this.isTabVisible = document.visibilityState === 'visible';
     this.updateAnimationState();
   }
 
   ngOnDestroy(): void {
     window.removeEventListener('resize', this.handleResize);
+    if (!this.isMobile) {
+      window.removeEventListener('mousemove', this.handleMouseMove);
+    }
     document.removeEventListener('visibilitychange', this.handleVisibilityChange);
-    this.observer?.disconnect();
     this.stopAnimation();
   }
 
@@ -95,29 +127,30 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
     this.resizeCanvas();
   };
 
+  private handleMouseMove = (e: MouseEvent): void => {
+    this.mouseX = e.clientX;
+    this.mouseY = e.clientY;
+  };
+
   private resizeCanvas(): void {
     const canvas = this.canvasRef.nativeElement;
-    const rect = canvas.getBoundingClientRect();
-    this.dpr = Math.min(window.devicePixelRatio || 1, this.MAX_DPR);
-    canvas.width = Math.max(1, Math.floor(rect.width * this.dpr));
-    canvas.height = Math.max(1, Math.floor(rect.height * this.dpr));
+    // Mobile: limitar DPR a 1.0 — en pantallas Retina táctiles el DPR 2x dobla el trabajo del canvas
+    this.dpr = Math.min(window.devicePixelRatio || 1, this.isMobile ? 1.0 : this.MAX_DPR);
+    this.vpWidth = window.innerWidth;
+    this.vpHeight = window.innerHeight;
+    canvas.width = Math.max(1, Math.floor(this.vpWidth * this.dpr));
+    canvas.height = Math.max(1, Math.floor(this.vpHeight * this.dpr));
     if (this.ctx) {
       this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     }
   }
 
-  private getViewportSize(): { width: number; height: number } {
-    const canvas = this.canvasRef.nativeElement;
-    return {
-      width: canvas.width / this.dpr,
-      height: canvas.height / this.dpr,
-    };
-  }
-
   private initParticles(): void {
-    const { width, height } = this.getViewportSize();
+    const { vpWidth: width, vpHeight: height } = this;
     const colors = this.COLORS;
     const clusterCount = 4;
+    // Mobile: 40 partículas en lugar de 70 — misma densidad visual en pantalla pequeña
+    const particleCount = this.isMobile ? 40 : this.PARTICLE_COUNT;
     const clusterCenters: { x: number; y: number }[] = [];
     for (let c = 0; c < clusterCount; c++) {
       clusterCenters.push({
@@ -125,7 +158,7 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
         y: Math.random() * height * 0.6 + height * 0.2,
       });
     }
-    for (let i = 0; i < this.PARTICLE_COUNT; i++) {
+    for (let i = 0; i < particleCount; i++) {
       let clusterId: number | undefined;
       let x = Math.random() * width;
       let y = Math.random() * height;
@@ -138,6 +171,8 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
       this.particles.push({
         x,
         y,
+        vx: 0,
+        vy: 0,
         size: Math.random() * 4.2 + 1.5,
         speedX: (Math.random() - 0.5) * 1.6,
         speedY: (Math.random() - 0.5) * 1.6,
@@ -151,9 +186,9 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
   }
 
   private initDataLines(): void {
-    const { width, height } = this.getViewportSize();
-    const lineCount = this.LINE_COUNT;
-
+    const { vpWidth: width, vpHeight: height } = this;
+    // Mobile: 3 líneas en lugar de 6 — el efecto se mantiene con menos costo de gradiente
+    const lineCount = this.isMobile ? 3 : this.LINE_COUNT;
     for (let i = 0; i < lineCount; i++) {
       this.dataLines.push({
         x: Math.random() * width,
@@ -167,54 +202,32 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  // Calidad adaptativa
   private frameCounter = 0;
-  private observer?: IntersectionObserver;
   private lastFrameTime = performance.now();
   private avgFrameMs = 16.6;
-  private quality = {
-    maxLinks: 8,
-    lineGradient: true,
-  };
-  private adjustQuality() {
-    // Si el promedio de frameMs sube, reducimos detalles; si baja, los recuperamos
+  private quality = { maxLinks: 8, lineGradient: true };
+
+  private adjustQuality(): void {
     if (this.avgFrameMs > 26) {
       this.quality.maxLinks = Math.max(4, this.quality.maxLinks - 1);
-      if (this.avgFrameMs > 40) {
-        this.quality.lineGradient = false;
-      }
+      if (this.avgFrameMs > 40) this.quality.lineGradient = false;
     } else if (this.avgFrameMs < 18) {
-      // Mejoramos gradualmente
       this.quality.maxLinks = Math.min(10, this.quality.maxLinks + 1);
       this.quality.lineGradient = true;
     }
   }
 
-  private setupVisibilityObserver() {
-    const host = this.canvasRef.nativeElement.parentElement;
-    if (!host || typeof IntersectionObserver === 'undefined') return;
-    this.observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          this.isInViewport = entry.isIntersecting;
-          this.updateAnimationState();
-        });
-      },
-      { threshold: 0.1 },
-    );
-    this.observer.observe(host);
-    document.addEventListener('visibilitychange', this.handleVisibilityChange);
-  }
-  private handleVisibilityChange = () => {
+  private handleVisibilityChange = (): void => {
     this.isTabVisible = document.visibilityState === 'visible';
     this.updateAnimationState();
   };
-  private updateAnimationState = () => {
-    if (this.isInViewport && this.isTabVisible) {
+
+  private updateAnimationState = (): void => {
+    if (this.isTabVisible) {
       this.startAnimation();
-      return;
+    } else {
+      this.stopAnimation();
     }
-    this.stopAnimation();
   };
 
   private startAnimation(): void {
@@ -237,28 +250,27 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
   private animate = (): void => {
     const canvas = this.canvasRef.nativeElement;
     if (!canvas || !this.ctx || !this.isAnimating) return;
-    const { width, height } = this.getViewportSize();
+    const width = this.vpWidth;
+    const height = this.vpHeight;
 
     const now = performance.now();
     const dt = now - this.lastFrameTime;
     this.lastFrameTime = now;
-    // Exponencial simple para promedio
     this.avgFrameMs = this.avgFrameMs * 0.9 + dt * 0.1;
     this.adjustQuality();
     this.time += 0.016;
-    this.ctx.clearRect(0, 0, width, height);
 
-    // Posible frame skipping para conexiones pesado
+    this.ctx.fillStyle = this.BG_COLOR;
+    this.ctx.fillRect(0, 0, width, height);
+
     this.frameCounter++;
     const skipHeavy = this.frameCounter % 2 === 0;
 
-    // Render data lines (menos frecuencia si lowPower)
     if (!skipHeavy) {
       this.dataLines.forEach((line) => {
         line.x += Math.cos(line.angle) * line.speed;
         line.y += Math.sin(line.angle) * line.speed;
 
-        // Wrap around screen
         if (line.x > width + line.length) line.x = -line.length;
         if (line.x < -line.length) line.x = width + line.length;
         if (line.y > height + line.length) line.y = -line.length;
@@ -291,7 +303,7 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
       });
     }
 
-    // Grid espacial
+    // Spatial grid rebuild (alternating frames)
     const cellSize = 200;
     if (this.frameToggle) {
       this.gridCache = new Map();
@@ -305,27 +317,77 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
     }
     this.frameToggle = !this.frameToggle;
 
-    // Render particles sin interacción cursor
-    this.particles.forEach((particle) => {
-      particle.x += particle.speedX;
-      particle.y += particle.speedY;
+    const isMobile = this.isMobile;
 
-      // Wrap around screen
+    // Cursor constants: solo se usan en desktop
+    const mx = isMobile ? 0 : this.mouseX;
+    const my = isMobile ? 0 : this.mouseY;
+    const rSq = this.CURSOR_RADIUS_SQ;
+    const force = this.CURSOR_FORCE;
+    const decay = this.CURSOR_DECAY;
+    const maxSpd = this.MAX_CURSOR_SPEED;
+    const maxTotalSq = this.MAX_TOTAL_SPEED_SQ;
+    const maxTotal = this.MAX_TOTAL_SPEED;
+    const eps = this.CURSOR_EPS;
+
+    this.particles.forEach((particle) => {
+      if (!isMobile) {
+        // Cursor repulsion — solo desktop
+        const cdx = particle.x - mx;
+        const cdy = particle.y - my;
+        const cDist2 = cdx * cdx + cdy * cdy;
+        if (cDist2 < rSq && cDist2 > 0) {
+          const cDist = Math.sqrt(cDist2);
+          const f = (1 - cDist / this.CURSOR_RADIUS) * force;
+          particle.vx += (cdx / cDist) * f;
+          particle.vy += (cdy / cDist) * f;
+        }
+
+        // Decay and clamp cursor influence only when non-negligible
+        if (Math.abs(particle.vx) > eps || Math.abs(particle.vy) > eps) {
+          particle.vx *= decay;
+          particle.vy *= decay;
+          if (Math.abs(particle.vx) < eps) particle.vx = 0;
+          if (Math.abs(particle.vy) < eps) particle.vy = 0;
+          if (particle.vx > maxSpd) particle.vx = maxSpd;
+          else if (particle.vx < -maxSpd) particle.vx = -maxSpd;
+          if (particle.vy > maxSpd) particle.vy = maxSpd;
+          else if (particle.vy < -maxSpd) particle.vy = -maxSpd;
+        }
+
+        // Move: base autonomous speed + cursor influence
+        const totalDx = particle.speedX + particle.vx;
+        const totalDy = particle.speedY + particle.vy;
+        const totalSpd2 = totalDx * totalDx + totalDy * totalDy;
+        if (totalSpd2 > maxTotalSq) {
+          const scale = maxTotal / Math.sqrt(totalSpd2);
+          particle.x += totalDx * scale;
+          particle.y += totalDy * scale;
+        } else {
+          particle.x += totalDx;
+          particle.y += totalDy;
+        }
+      } else {
+        // Mobile: movimiento autónomo directo, sin cursor ni cap de velocidad total
+        particle.x += particle.speedX;
+        particle.y += particle.speedY;
+      }
+
+      // Wrap around viewport
       if (particle.x > width) particle.x = 0;
       if (particle.x < 0) particle.x = width;
       if (particle.y > height) particle.y = 0;
       if (particle.y < 0) particle.y = height;
 
-      // Sin interacción de cursor: partículas autónomas
-
       const pulseOpacity =
         particle.opacity + Math.sin(this.time * particle.pulseSpeed + particle.pulseOffset) * 0.2;
 
-      // Render glow effect for specific colors
+      // Radial glow: solo en desktop — createRadialGradient es costoso en GPUs móviles
       if (
-        particle.color === '#F6C667' ||
-        particle.color === '#FFD8A9' ||
-        particle.color === '#EBA94E'
+        !isMobile &&
+        (particle.color === '#F6C667' ||
+          particle.color === '#FFD8A9' ||
+          particle.color === '#EBA94E')
       ) {
         const gradient = this.ctx!.createRadialGradient(
           particle.x,
@@ -348,14 +410,12 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
         this.ctx!.fill();
       }
 
-      // Render particle
       this.ctx!.beginPath();
       this.ctx!.arc(particle.x, particle.y, particle.size * 1.05, 0, Math.PI * 2);
       this.ctx!.fillStyle = particle.color;
       this.ctx!.globalAlpha = pulseOpacity;
       this.ctx!.fill();
 
-      // Draw connections entre partículas (optimizado)
       if (!skipHeavy) {
         const cx = Math.floor(particle.x / cellSize);
         const cy = Math.floor(particle.y / cellSize);
@@ -392,7 +452,6 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
           }
         }
       }
-
     });
 
     this.ctx!.globalAlpha = 1;

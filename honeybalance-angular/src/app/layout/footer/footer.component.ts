@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LogoComponent } from '../../shared/components/logo/logo.component';
 import { ContactModalComponent } from '../modals/contact-modal/contact-modal.component';
@@ -11,10 +11,11 @@ import { ModalService } from '../../core/services/modal.service';
   imports: [CommonModule, LogoComponent],
   templateUrl: './footer.component.html',
   styleUrl: './footer.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FooterComponent {
   private modalService = inject(ModalService);
-  currentYear = new Date().getFullYear();
+  readonly currentYear = new Date().getFullYear();
 
   onContactClick(): void {
     this.modalService.openContact(ContactModalComponent);

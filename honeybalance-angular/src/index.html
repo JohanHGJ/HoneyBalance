@@ -6,6 +6,12 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/x-icon" href="logo.webp"/>
+    <!--
+      Preload de la fuente principal — elimina el FOIT en el primer render.
+      crossorigin es obligatorio aunque sea same-origin para que el browser no duplique la petición.
+    -->
+    <link rel="preload" href="/Fonts/Sublime-Regular.ttf" as="font" type="font/ttf" crossorigin="anonymous">
+    <link rel="preload" href="/Fonts/Agenor.otf" as="font" type="font/otf" crossorigin="anonymous">
   </head>
   <body>
     <!-- Placeholder de reserva para evitar CLS antes del bootstrap de Angular.

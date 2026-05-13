@@ -1,11 +1,15 @@
-﻿<div class="min-h-screen flex flex-col bg-[#0F0F0F]">
-  <!-- Header público (solo en landing) -->
+<!-- Canvas fijo al viewport: z:0 en ROOT, detrás de todo el contenido -->
+<app-animated-background *ngIf="showPublicLayout"></app-animated-background>
+
+<!-- Contenido de la app: no crea stacking context para no encapsular el canvas -->
+<div class="min-h-screen flex flex-col bg-[#0F0F0F]">
+  <!-- Header público (solo en landing): fixed z-50 propio en ROOT -->
   <app-header *ngIf="showPublicLayout"></app-header>
 
   <main class="flex-grow">
     <router-outlet></router-outlet>
   </main>
 
-  <!-- Footer público (solo en landing) -->
+  <!-- Footer público (solo en landing): z:1 en ROOT desde :host del componente -->
   <app-footer *ngIf="showPublicLayout" class="mt-auto"></app-footer>
 </div>
