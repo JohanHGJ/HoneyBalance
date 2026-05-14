@@ -19,22 +19,22 @@
 // ── Shared input styles ──────────────────────
 .entorno-input {
   width: 100%;
-  background: var(--hb-form-bg, rgba(255, 255, 255, 0.04));
-  border: 1px solid var(--hb-border, rgba(255, 255, 255, 0.1));
+  background: var(--hb-form-bg);
+  border: 1px solid var(--hb-border);
   border-radius: 10px;
   padding: 12px 16px;
-  color: var(--hb-text, #f5f5f5);
+  color: var(--hb-text);
   font-size: 14px;
   outline: none;
   transition: border-color 200ms ease;
   box-sizing: border-box;
 
   &:focus {
-    border-color: var(--hb-input-border-focus, rgba(255, 216, 169, 0.4));
+    border-color: var(--hb-input-border-focus);
   }
 
   &::placeholder {
-    color: var(--hb-text-faint, rgba(255, 255, 255, 0.3));
+    color: var(--hb-text-faint);
   }
 
   &[type='number'] {
@@ -55,7 +55,7 @@
 .entorno-label {
   display: block;
   font-size: 13px;
-  color: var(--hb-text-secondary, rgba(255, 255, 255, 0.5));
+  color: var(--hb-text-secondary);
   margin-bottom: 6px;
 }
 
@@ -82,13 +82,13 @@
     h2 {
       font-size: 22px;
       font-weight: 700;
-      color: var(--hb-text, #f5f5f5);
+      color: var(--hb-text);
       margin: 0 0 4px;
     }
 
     p {
       font-size: 14px;
-      color: var(--hb-text-secondary, rgba(255, 255, 255, 0.5));
+      color: var(--hb-text-secondary);
       margin: 0;
       line-height: 1.5;
     }
@@ -97,8 +97,8 @@
 
 // ── Stepper container (wraps stepper + step content) ──
 .stepper-container {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--hb-surface-active);
+  border: 1px solid var(--hb-border);
   border-radius: 14px;
   padding: 24px;
 }
@@ -114,7 +114,7 @@
 .step-titulo {
   font-size: 14px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--hb-text-secondary);
   margin: 16px 0 8px;
 
   &:first-child {
@@ -141,10 +141,10 @@
 .toggle-btn {
   flex: 1;
   padding: 10px 16px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--hb-surface-active);
+  border: 1px solid var(--hb-border);
   border-radius: 10px;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--hb-text-secondary);
   cursor: pointer;
   transition: all 200ms ease;
   font-size: 14px;
@@ -159,8 +159,8 @@
   }
 
   &:hover:not(.active) {
-    border-color: rgba(255, 255, 255, 0.2);
-    color: rgba(255, 255, 255, 0.8);
+    border-color: var(--hb-border-strong);
+    color: var(--hb-text-secondary);
   }
 }
 
@@ -177,7 +177,7 @@
 
   .recomendacion-label {
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--hb-text-secondary);
   }
 
   .recomendacion-meses {
@@ -189,7 +189,7 @@
 
   .recomendacion-detalle {
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.45);
+    color: var(--hb-text-muted);
   }
 }
 
@@ -206,7 +206,7 @@
 
   .fondo-ideal-label {
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--hb-text-secondary);
   }
 
   .fondo-ideal-valor {
@@ -218,7 +218,7 @@
 
   .fondo-ideal-detalle {
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.45);
+    color: var(--hb-text-muted);
   }
 }
 
@@ -251,7 +251,7 @@
 
   .progress-label {
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--hb-text-secondary);
   }
 
   .progress-pct {
@@ -264,7 +264,7 @@
 .progress-bar {
   width: 100%;
   height: 6px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--hb-border);
   border-radius: 3px;
   overflow: hidden;
 
@@ -294,8 +294,8 @@
 }
 
 .hito-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--hb-card-bg);
+  border: 1px solid var(--hb-border);
   border-radius: 12px;
   padding: 16px;
   text-align: center;
@@ -323,19 +323,19 @@
 
 .hito-meses {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--hb-text-secondary);
   text-transform: capitalize;
 }
 
 .hito-monto {
   font-size: 15px;
   font-weight: 700;
-  color: #f5f5f5;
+  color: var(--hb-text);
 }
 
 .hito-estado {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--hb-text-muted);
   display: flex;
   align-items: center;
   gap: 4px;
@@ -356,7 +356,7 @@
   border-radius: 12px;
   padding: 14px 18px;
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--hb-text-secondary);
   margin-top: 20px;
   display: flex;
   align-items: flex-start;
@@ -376,8 +376,8 @@
 
 // ── Distribution section ─────────────────────
 .distribucion-section {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--hb-surface-active);
+  border: 1px solid var(--hb-border);
   border-radius: 12px;
   padding: 18px 20px;
   margin-top: 20px;
@@ -386,7 +386,7 @@
 .distribucion-titulo {
   font-size: 14px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--hb-text-secondary);
   margin: 0 0 16px;
 }
 
@@ -406,7 +406,7 @@
 
   .distribucion-nombre {
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--hb-text-secondary);
   }
 
   .distribucion-monto {
@@ -418,7 +418,7 @@
 .distribucion-bar-bg {
   width: 100%;
   height: 4px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--hb-surface-active);
   border-radius: 2px;
   overflow: hidden;
 }
@@ -481,8 +481,8 @@
 
 .btn-secondary {
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--hb-border-strong);
+  color: var(--hb-text-secondary);
   padding: 12px 20px;
   border-radius: 10px;
   font-size: 14px;
@@ -495,8 +495,8 @@
   font-family: inherit;
 
   &:hover {
-    border-color: rgba(255, 255, 255, 0.25);
-    color: rgba(255, 255, 255, 0.8);
+    border-color: var(--hb-border-strong);
+    color: var(--hb-text-secondary);
   }
 }
 
@@ -538,17 +538,17 @@
   gap: 6px;
   padding: 12px 20px;
   border-radius: 10px;
-  border: 1px solid rgba(#ffd8a9, 0.3);
-  background: rgba(#ffd8a9, 0.08);
-  color: #ffd8a9;
+  border: 1px solid rgba(var(--hb-primary-rgb), 0.3);
+  background: rgba(var(--hb-primary-rgb), 0.08);
+  color: var(--hb-primary);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   transition: all 200ms ease;
 
   &:hover {
-    background: rgba(#ffd8a9, 0.15);
-    border-color: rgba(#ffd8a9, 0.5);
+    background: rgba(var(--hb-primary-rgb), 0.15);
+    border-color: rgba(var(--hb-primary-rgb), 0.5);
   }
 }
 
@@ -582,7 +582,7 @@
 
   .resultado-label {
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.55);
+    color: var(--hb-text-secondary);
   }
 
   .resultado-monto {
@@ -594,7 +594,7 @@
 
   .resultado-detalle {
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--hb-text-muted);
   }
 }
 
@@ -610,13 +610,13 @@
 
   .resultado-progreso-label {
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.45);
+    color: var(--hb-text-muted);
   }
 
   .resultado-progreso-valor {
     font-size: 28px;
     font-weight: 700;
-    color: #f5f5f5;
+    color: var(--hb-text);
     line-height: 1.2;
   }
 
@@ -634,8 +634,8 @@
 
 // ── Reglas de oro card ───────────────────────
 .reglas-card {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--hb-surface-active);
+  border: 1px solid var(--hb-border);
   border-left: 3px solid rgba(255, 216, 169, 0.4);
   border-radius: 12px;
   padding: 20px 24px;
@@ -644,7 +644,7 @@
 .reglas-titulo {
   font-size: 14px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--hb-text-secondary);
   margin: 0 0 14px;
   display: flex;
   align-items: center;
@@ -666,7 +666,7 @@
 
   li {
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.55);
+    color: var(--hb-text-secondary);
     line-height: 1.5;
     padding-left: 14px;
     position: relative;

@@ -93,6 +93,11 @@ export const routes: Routes = [
       import('./features/empresa/empresa.routes').then(m => m.EMPRESA_ROUTES),
   },
   {
+    path: 'admin',
+    loadChildren: () =>
+      import('./features/admin/admin.routes').then(m => m.ADMIN_ROUTES),
+  },
+  {
     path: '**',
     redirectTo: '',
   },

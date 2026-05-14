@@ -65,6 +65,7 @@ export class DashboardComponent implements OnInit {
     { id: 'goals', label: 'Ahorro', icon: 'target', route: '/dashboard/ahorro' },
     { id: 'entornos', label: 'Entornos', icon: 'compass', route: '/dashboard/entornos' },
     { id: 'settings', label: 'Configuración', icon: 'settings', route: '/dashboard/settings' },
+    { id: 'admin', label: 'Admin', icon: 'shield', route: '/admin' },
   ];
 
   ngOnInit(): void {

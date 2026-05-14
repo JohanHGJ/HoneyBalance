@@ -1,0 +1,313 @@
+.adm-roles {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  font-family: 'Inter', sans-serif;
+}
+
+// ─── Header ─────────────────────────────────────────────────────────────────
+
+.adm-roles__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.adm-page-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--hb-text);
+  margin: 0 0 4px;
+  letter-spacing: -0.02em;
+}
+
+.adm-page-subtitle {
+  font-size: 13px;
+  color: var(--hb-text-muted);
+  margin: 0;
+}
+
+// ─── Role Cards ─────────────────────────────────────────────────────────────
+
+.adm-role-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.adm-role-card {
+  background: var(--hb-card-bg);
+  border: 1px solid var(--hb-border);
+  border-radius: 16px;
+  box-shadow: var(--hb-card-shadow);
+  padding: 20px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  }
+}
+
+.adm-role-card__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.adm-role-card__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.adm-role-card__name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.adm-role-card__name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--hb-text);
+  margin: 0;
+}
+
+.adm-role-card__count {
+  font-size: 11px;
+  color: var(--hb-text-muted);
+  background: var(--hb-surface-active);
+  padding: 2px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.adm-role-card__desc {
+  font-size: 12px;
+  color: var(--hb-text-muted);
+  margin: 0 0 12px;
+  line-height: 1.4;
+}
+
+.adm-role-card__perms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.adm-perm-chip {
+  font-size: 0.6rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 2px 7px;
+  border-radius: 5px;
+
+  &--more {
+    background: var(--hb-surface-active) !important;
+    color: var(--hb-text-muted) !important;
+  }
+}
+
+// ─── Base Card ──────────────────────────────────────────────────────────────
+
+.adm-card {
+  background: var(--hb-card-bg);
+  border: 1px solid var(--hb-border);
+  border-radius: 16px;
+  box-shadow: var(--hb-card-shadow);
+  padding: 20px 24px;
+  overflow: hidden;
+}
+
+.adm-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.adm-card__title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--hb-text);
+  margin: 0 0 4px;
+}
+
+.adm-card__subtitle-text {
+  font-size: 12px;
+  color: var(--hb-text-muted);
+  margin: 0;
+}
+
+// ─── Permission Matrix ───────────────────────────────────────────────────────
+
+.adm-matrix-wrapper {
+  overflow-x: auto;
+}
+
+.adm-matrix {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Inter', sans-serif;
+  min-width: 600px;
+
+  thead tr {
+    background: var(--hb-surface-active);
+  }
+
+  th {
+    padding: 10px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    text-align: center;
+    border-bottom: 1px solid var(--hb-border);
+    white-space: nowrap;
+  }
+
+  .adm-matrix__perm-col {
+    text-align: left;
+    color: var(--hb-text-muted);
+    min-width: 220px;
+  }
+
+  .adm-matrix__role-col {
+    min-width: 110px;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--hb-border);
+    transition: background 0.15s ease;
+
+    &:last-child { border-bottom: none; }
+    &:hover { background: var(--hb-primary-subtle); }
+  }
+
+  td {
+    padding: 12px 16px;
+    vertical-align: middle;
+  }
+}
+
+.adm-matrix__perm-cell {
+  text-align: left !important;
+}
+
+.adm-matrix__perm-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hb-text);
+  margin: 0 0 2px;
+}
+
+.adm-matrix__perm-desc {
+  font-size: 11px;
+  color: var(--hb-text-muted);
+  margin: 0;
+}
+
+.adm-matrix__check-cell {
+  text-align: center !important;
+}
+
+.adm-check {
+  color: var(--hb-success);
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.adm-dash {
+  color: var(--hb-text-faint);
+  font-size: 16px;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+// ─── User Role Assignment ────────────────────────────────────────────────────
+
+.adm-user-roles-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.adm-user-role-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--hb-border);
+  flex-wrap: wrap;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.adm-user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.adm-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.adm-user-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hb-text);
+  margin: 0 0 2px;
+}
+
+.adm-user-email {
+  font-size: 11px;
+  color: var(--hb-text-muted);
+  margin: 0;
+}
+
+.adm-role-selector {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.adm-role-badge {
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 9px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.adm-role-select {
+  min-width: 150px;
+  max-width: 160px;
+}

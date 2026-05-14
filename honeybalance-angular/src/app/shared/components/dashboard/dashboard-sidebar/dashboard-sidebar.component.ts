@@ -150,6 +150,8 @@ export class DashboardSidebarComponent {
       return "url('/assets/icons/dashboard.svg')";
     if (item.id === 'transactions' || item.icon === 'receipt') return "url('/assets/icons/bills.svg')";
     if (item.id === 'entornos' || item.icon === 'compass') return "url('/assets/icons/environments.svg')";
+    if (item.id === 'admin' || item.icon === 'shield')
+      return "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3C/svg%3E\")";
 
     // Fallback visual consistente (mismo tamaño/color)
     return "radial-gradient(circle at center, #000 0 35%, transparent 36% 100%)";

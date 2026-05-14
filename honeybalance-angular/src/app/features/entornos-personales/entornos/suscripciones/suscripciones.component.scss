@@ -34,13 +34,13 @@
     h2 {
       font-size: 22px;
       font-weight: 700;
-      color: var(--hb-text, #f5f5f5);
+      color: var(--hb-text);
       margin: 0 0 4px;
     }
 
     p {
       font-size: 14px;
-      color: var(--hb-text-secondary, rgba(255, 255, 255, 0.5));
+      color: var(--hb-text-secondary);
       margin: 0;
       line-height: 1.5;
     }
@@ -55,8 +55,8 @@
 }
 
 .kpi-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--hb-card-bg);
+  border: 1px solid var(--hb-border);
   border-radius: 12px;
   padding: 16px 20px;
   display: flex;
@@ -64,14 +64,14 @@
 
   .kpi-label {
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--hb-text-secondary);
     margin-bottom: 4px;
   }
 
   .kpi-value {
     font-size: 22px;
     font-weight: 700;
-    color: #f5f5f5;
+    color: var(--hb-text);
   }
 
   &.warning .kpi-value {
@@ -82,35 +82,35 @@
 // Input styling
 .entorno-input {
   width: 100%;
-  background: var(--hb-form-bg, rgba(255, 255, 255, 0.04));
-  border: 1px solid var(--hb-border, rgba(255, 255, 255, 0.1));
+  background: var(--hb-form-bg);
+  border: 1px solid var(--hb-border);
   border-radius: 10px;
   padding: 12px 16px;
-  color: var(--hb-text, #f5f5f5);
+  color: var(--hb-text);
   font-size: 14px;
   outline: none;
   transition: border-color 200ms ease;
   box-sizing: border-box;
 
   &:focus {
-    border-color: var(--hb-input-border-focus, rgba(255, 216, 169, 0.4));
+    border-color: var(--hb-input-border-focus);
   }
 
   &::placeholder {
-    color: var(--hb-text-faint, rgba(255, 255, 255, 0.3));
+    color: var(--hb-text-faint);
   }
 
   // Select element
   option {
-    background: var(--hb-dropdown-bg, #1a1a2e);
-    color: var(--hb-text, #f5f5f5);
+    background: var(--hb-dropdown-bg);
+    color: var(--hb-text);
   }
 }
 
 .entorno-label {
   display: block;
   font-size: 13px;
-  color: var(--hb-text-secondary, rgba(255, 255, 255, 0.5));
+  color: var(--hb-text-secondary);
   margin-bottom: 6px;
 }
 
@@ -143,10 +143,10 @@
   display: flex;
   gap: 0;
   margin-bottom: 16px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--hb-surface-active);
   border-radius: 10px;
   padding: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--hb-border);
 
   button {
     flex: 1;
@@ -154,7 +154,7 @@
     border: none;
     border-radius: 8px;
     background: transparent;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--hb-text-secondary);
     font-size: 14px;
     cursor: pointer;
     transition: all 200ms ease;
@@ -178,8 +178,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--hb-card-bg);
+  border: 1px solid var(--hb-border);
   border-radius: 10px;
   padding: 12px 16px;
   transition: all 200ms ease;
@@ -196,13 +196,13 @@
 
   .preset-nombre {
     font-size: 14px;
-    color: #f5f5f5;
+    color: var(--hb-text);
     display: block;
   }
 
   .preset-precio {
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--hb-text-muted);
   }
 
   .preset-btn-add {
@@ -236,10 +236,10 @@
   button {
     flex: 1;
     padding: 8px 16px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--hb-surface-active);
+    border: 1px solid var(--hb-border);
     border-radius: 8px;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--hb-text-secondary);
     cursor: pointer;
     transition: all 200ms ease;
     font-size: 13px;
@@ -269,7 +269,7 @@
 .table-container {
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--hb-border);
 }
 
 .suscripciones-table {
@@ -283,16 +283,16 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: rgba(255, 255, 255, 0.4);
-    background: rgba(255, 255, 255, 0.02);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--hb-text-muted);
+    background: var(--hb-surface-active);
+    border-bottom: 1px solid var(--hb-border);
   }
 
   td {
     padding: 12px 16px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--hb-border);
     font-size: 14px;
-    color: #f5f5f5;
+    color: var(--hb-text);
   }
 
   tr:last-child td {
@@ -300,7 +300,7 @@
   }
 
   tr:hover td {
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--hb-surface-active);
   }
 }
 
@@ -314,7 +314,7 @@
 
   .servicio-categoria {
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--hb-text-muted);
   }
 }
 
@@ -326,8 +326,8 @@
   font-size: 12px;
   padding: 4px 10px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.6);
+  background: var(--hb-surface-active);
+  color: var(--hb-text-secondary);
 }
 
 .estado-badge {
@@ -346,7 +346,7 @@
   border: none;
   cursor: pointer;
   padding: 6px;
-  color: rgba(255, 255, 255, 0.3);
+  color: var(--hb-text-faint);
   border-radius: 6px;
   transition: all 200ms ease;
 
@@ -360,7 +360,7 @@
 .empty-state {
   text-align: center;
   padding: 40px 20px;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--hb-text-muted);
   font-size: 14px;
 }
 
@@ -403,17 +403,17 @@
   gap: 6px;
   padding: 12px 20px;
   border-radius: 10px;
-  border: 1px solid rgba(#ffd8a9, 0.3);
-  background: rgba(#ffd8a9, 0.08);
-  color: #ffd8a9;
+  border: 1px solid rgba(var(--hb-primary-rgb), 0.3);
+  background: rgba(var(--hb-primary-rgb), 0.08);
+  color: var(--hb-primary);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   transition: all 200ms ease;
 
   &:hover {
-    background: rgba(#ffd8a9, 0.15);
-    border-color: rgba(#ffd8a9, 0.5);
+    background: rgba(var(--hb-primary-rgb), 0.15);
+    border-color: rgba(var(--hb-primary-rgb), 0.5);
   }
 }
 
@@ -435,8 +435,8 @@
 
 // Aggregate panel
 .agregar-panel {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--hb-surface-active);
+  border: 1px solid var(--hb-border);
   border-radius: 12px;
   padding: 20px;
   margin-bottom: 16px;

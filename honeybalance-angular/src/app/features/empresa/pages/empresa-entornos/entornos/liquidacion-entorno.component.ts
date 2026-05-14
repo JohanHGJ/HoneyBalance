@@ -367,17 +367,17 @@ interface LiqResultado {
         gap: 10px;
         padding: 12px 16px;
         border-radius: 10px;
-        background: rgba(255, 216, 169, 0.05);
-        border: 1px solid rgba(255, 216, 169, 0.15);
+        background: rgba(var(--hb-primary-rgb), 0.05);
+        border: 1px solid rgba(var(--hb-primary-rgb), 0.15);
         font-size: 13px;
-        color: rgba(255, 255, 255, 0.7);
+        color: var(--hb-e-text-sec);
         line-height: 1.5;
         strong {
-          color: #f5f5f5;
+          color: var(--hb-e-text);
         }
       }
       .liq-banner-icon {
-        color: #ffd8a9;
+        color: var(--hb-primary);
         flex-shrink: 0;
         margin-top: 1px;
       }
@@ -422,8 +422,8 @@ interface LiqResultado {
       .liq-input {
         padding: 12px 16px;
         border-radius: 10px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--hb-e-border);
+        background: var(--hb-e-surface-active);
         color: var(--hb-e-text);
         font-size: 14px;
         font-family: 'Inter', sans-serif;
@@ -436,7 +436,7 @@ interface LiqResultado {
           box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.08);
         }
         &::placeholder {
-          color: rgba(255, 255, 255, 0.35);
+          color: var(--hb-e-text-muted);
         }
         option {
           background: var(--hb-e-surface);
@@ -594,16 +594,16 @@ interface LiqResultado {
         gap: 7px;
         padding: 10px 16px;
         border-radius: 9px;
-        border: 1px solid rgba(255, 216, 169, 0.25);
-        background: rgba(255, 216, 169, 0.07);
-        color: #ffd8a9;
+        border: 1px solid rgba(var(--hb-primary-rgb), 0.25);
+        background: rgba(var(--hb-primary-rgb), 0.07);
+        color: var(--hb-primary);
         font-size: 13px;
         font-weight: 600;
         font-family: 'Inter', sans-serif;
         cursor: pointer;
         transition: background 0.15s;
         &:hover {
-          background: rgba(255, 216, 169, 0.13);
+          background: rgba(var(--hb-primary-rgb), 0.13);
         }
       }
 

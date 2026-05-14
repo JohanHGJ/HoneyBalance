@@ -1,0 +1,326 @@
+@use 'sass:math';
+
+.adm-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  font-family: 'Inter', sans-serif;
+}
+
+// ─── Page Header ────────────────────────────────────────────────────────────
+
+.adm-overview__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.adm-overview__title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--hb-text);
+  margin: 0 0 4px;
+  letter-spacing: -0.02em;
+}
+
+.adm-overview__subtitle {
+  font-size: 13px;
+  color: var(--hb-text-muted);
+  margin: 0;
+  text-transform: capitalize;
+}
+
+.adm-overview__header-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+
+  &--success {
+    background: var(--hb-success-dim);
+    color: var(--hb-success);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+  }
+}
+
+.adm-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: adm-pulse 2s infinite;
+}
+
+@keyframes adm-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+// ─── Metric Cards ───────────────────────────────────────────────────────────
+
+.adm-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.adm-metric-card {
+  background: var(--hb-card-bg);
+  border: 1px solid var(--hb-border);
+  border-radius: 16px;
+  box-shadow: var(--hb-card-shadow);
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  }
+}
+
+.adm-metric-card__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.adm-metric-card__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.adm-metric-card__label {
+  font-size: 12px;
+  color: var(--hb-text-muted);
+  margin: 0 0 4px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.adm-metric-card__value {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--hb-text);
+  margin: 0;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.adm-trend-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  &--positive {
+    background: var(--hb-success-dim);
+    color: var(--hb-success);
+  }
+
+  &--negative {
+    background: var(--hb-danger-dim);
+    color: var(--hb-danger);
+  }
+}
+
+// ─── Charts Row ─────────────────────────────────────────────────────────────
+
+.adm-charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ─── Base Card ──────────────────────────────────────────────────────────────
+
+.adm-card {
+  background: var(--hb-card-bg);
+  border: 1px solid var(--hb-border);
+  border-radius: 16px;
+  box-shadow: var(--hb-card-shadow);
+  padding: 20px 24px;
+  overflow: hidden;
+}
+
+.adm-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.adm-card__title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--hb-text);
+  margin: 0;
+}
+
+.adm-card__subtitle {
+  font-size: 12px;
+  color: var(--hb-text-muted);
+}
+
+.adm-card__link {
+  font-size: 12px;
+  color: var(--hb-primary);
+  text-decoration: none;
+  font-weight: 500;
+  transition: opacity 0.15s;
+
+  &:hover {
+    opacity: 0.8;
+  }
+}
+
+.adm-chart-container {
+  height: 220px;
+  position: relative;
+}
+
+// ─── Bottom Row ─────────────────────────────────────────────────────────────
+
+.adm-bottom-row {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 16px;
+  align-items: start;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ─── Activity Feed ──────────────────────────────────────────────────────────
+
+.adm-card--feed {
+  padding-bottom: 8px;
+}
+
+.adm-feed {
+  display: flex;
+  flex-direction: column;
+}
+
+.adm-feed__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--hb-border);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.adm-feed__avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.adm-feed__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.adm-feed__name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hb-text);
+  margin: 0 0 2px;
+}
+
+.adm-feed__action {
+  font-size: 12px;
+  color: var(--hb-text-muted);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.adm-feed__time {
+  font-size: 11px;
+  color: var(--hb-text-faint);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+// ─── Shortcuts ──────────────────────────────────────────────────────────────
+
+.adm-shortcuts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.adm-shortcut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--hb-border);
+  background: var(--hb-surface-active);
+  text-decoration: none;
+  transition: all 0.15s ease;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--hb-border-strong);
+    background: var(--hb-glass-bg);
+    transform: translateY(-2px);
+  }
+}
+
+.adm-shortcut__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.adm-shortcut__label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--hb-text-secondary);
+  text-align: center;
+  line-height: 1.3;
+}

@@ -1,0 +1,106 @@
+<div class="adm-overview">
+
+  <!-- Page header -->
+  <div class="adm-overview__header">
+    <div>
+      <h1 class="adm-overview__title">Panel de Administración</h1>
+      <p class="adm-overview__subtitle">{{ today }}</p>
+    </div>
+    <div class="adm-overview__header-badges">
+      <span class="adm-status-badge adm-status-badge--success">
+        <span class="adm-status-dot"></span>
+        Sistema Operativo
+      </span>
+    </div>
+  </div>
+
+  <!-- Metric cards -->
+  <div class="adm-metrics-grid">
+    @for (card of metricCards; track card.label) {
+      <div class="adm-metric-card">
+        <div class="adm-metric-card__icon" [style.background]="card.colorDim" [style.color]="card.color">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="20" height="20">
+            <path [attr.d]="card.iconPath" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="adm-metric-card__body">
+          <p class="adm-metric-card__label">{{ card.label }}</p>
+          <p class="adm-metric-card__value">{{ card.value }}</p>
+        </div>
+        <span
+          class="adm-trend-badge"
+          [class.adm-trend-badge--positive]="card.positive"
+          [class.adm-trend-badge--negative]="!card.positive"
+        >{{ card.trend }}</span>
+      </div>
+    }
+  </div>
+
+  <!-- Charts row -->
+  <div class="adm-charts-row">
+    <div class="adm-card">
+      <div class="adm-card__header">
+        <h3 class="adm-card__title">Crecimiento de Usuarios</h3>
+        <span class="adm-card__subtitle">Últimos 6 meses</span>
+      </div>
+      <div class="adm-chart-container">
+        <canvas #usersChartRef></canvas>
+      </div>
+    </div>
+    <div class="adm-card">
+      <div class="adm-card__header">
+        <h3 class="adm-card__title">Actividad del Sistema</h3>
+        <span class="adm-card__subtitle">Últimos 7 días</span>
+      </div>
+      <div class="adm-chart-container">
+        <canvas #activityChartRef></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom row: activity feed + shortcuts -->
+  <div class="adm-bottom-row">
+
+    <!-- Recent activity -->
+    <div class="adm-card adm-card--feed">
+      <div class="adm-card__header">
+        <h3 class="adm-card__title">Actividad Reciente</h3>
+        <a routerLink="/admin/analiticas" class="adm-card__link">Ver todos</a>
+      </div>
+      <div class="adm-feed">
+        @for (item of recentActivity; track item.name) {
+          <div class="adm-feed__item">
+            <div class="adm-feed__avatar" [style.background]="item.color + '22'" [style.color]="item.color">
+              {{ item.initials }}
+            </div>
+            <div class="adm-feed__content">
+              <p class="adm-feed__name">{{ item.name }}</p>
+              <p class="adm-feed__action">{{ item.action }}</p>
+            </div>
+            <span class="adm-feed__time">{{ item.time }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Shortcuts -->
+    <div class="adm-card adm-card--shortcuts">
+      <div class="adm-card__header">
+        <h3 class="adm-card__title">Accesos Rápidos</h3>
+      </div>
+      <div class="adm-shortcuts-grid">
+        @for (sc of shortcuts; track sc.label) {
+          <a [routerLink]="sc.route" class="adm-shortcut">
+            <div class="adm-shortcut__icon" [style.background]="sc.colorDim" [style.color]="sc.color">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="22" height="22">
+                <path [attr.d]="sc.iconPath" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <span class="adm-shortcut__label">{{ sc.label }}</span>
+          </a>
+        }
+      </div>
+    </div>
+
+  </div>
+</div>

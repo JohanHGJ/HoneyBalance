@@ -19,22 +19,22 @@
 // --- Shared input styles ---
 .entorno-input {
   width: 100%;
-  background: var(--hb-form-bg, rgba(255, 255, 255, 0.04));
-  border: 1px solid var(--hb-border, rgba(255, 255, 255, 0.1));
+  background: var(--hb-form-bg);
+  border: 1px solid var(--hb-border);
   border-radius: 10px;
   padding: 12px 16px;
-  color: var(--hb-text, #f5f5f5);
+  color: var(--hb-text);
   font-size: 14px;
   outline: none;
   transition: border-color 200ms ease;
   box-sizing: border-box;
 
   &:focus {
-    border-color: var(--hb-input-border-focus, rgba(255, 216, 169, 0.4));
+    border-color: var(--hb-input-border-focus);
   }
 
   &::placeholder {
-    color: var(--hb-text-faint, rgba(255, 255, 255, 0.3));
+    color: var(--hb-text-faint);
   }
 
   // Hide number input arrows
@@ -51,7 +51,7 @@
 .entorno-label {
   display: block;
   font-size: 13px;
-  color: var(--hb-text-secondary, rgba(255, 255, 255, 0.5));
+  color: var(--hb-text-secondary);
   margin-bottom: 6px;
 }
 
@@ -78,13 +78,13 @@
     h2 {
       font-size: 22px;
       font-weight: 700;
-      color: #f5f5f5;
+      color: var(--hb-text);
       margin: 0 0 4px;
     }
 
     p {
       font-size: 14px;
-      color: rgba(255, 255, 255, 0.5);
+      color: var(--hb-text-secondary);
       margin: 0;
       line-height: 1.5;
     }
@@ -93,8 +93,8 @@
 
 // --- Sections ---
 .section {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--hb-surface-active);
+  border: 1px solid var(--hb-border);
   border-radius: 14px;
   padding: 20px 24px;
 }
@@ -104,7 +104,7 @@
   font-weight: 600;
   letter-spacing: 0.5px;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--hb-text-secondary);
   margin: 0 0 16px;
 }
 
@@ -125,17 +125,17 @@
   align-items: center;
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--hb-border);
 
   .income-total-label {
     font-size: 14px;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--hb-text-secondary);
   }
 
   .income-total-value {
     font-size: 20px;
     font-weight: 700;
-    color: #f5f5f5;
+    color: var(--hb-text);
   }
 }
 
@@ -152,10 +152,10 @@
   }
 
   &.deseos {
-    border-left: 4px solid #ffd8a9;
+    border-left: 4px solid var(--hb-primary);
 
     .section-title {
-      color: #ffd8a9;
+      color: var(--hb-primary);
     }
   }
 
@@ -183,7 +183,7 @@
 
     .section-subtitle {
       font-size: 13px;
-      color: rgba(255, 255, 255, 0.4);
+      color: var(--hb-text-muted);
     }
   }
 }
@@ -208,7 +208,7 @@
   width: 100%;
   height: 6px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--hb-border);
   margin-bottom: 20px;
   overflow: hidden;
 }
@@ -318,8 +318,8 @@
 
 .btn-reset {
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--hb-border-strong);
+  color: var(--hb-text-secondary);
   padding: 12px 20px;
   border-radius: 10px;
   font-size: 14px;
@@ -331,8 +331,8 @@
   gap: 8px;
 
   &:hover {
-    border-color: rgba(255, 255, 255, 0.25);
-    color: rgba(255, 255, 255, 0.8);
+    border-color: var(--hb-border-strong);
+    color: var(--hb-text-secondary);
   }
 }
 
@@ -342,17 +342,17 @@
   gap: 6px;
   padding: 12px 20px;
   border-radius: 10px;
-  border: 1px solid rgba(#ffd8a9, 0.3);
-  background: rgba(#ffd8a9, 0.08);
-  color: #ffd8a9;
+  border: 1px solid rgba(var(--hb-primary-rgb), 0.3);
+  background: rgba(var(--hb-primary-rgb), 0.08);
+  color: var(--hb-primary);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   transition: all 200ms ease;
 
   &:hover {
-    background: rgba(#ffd8a9, 0.15);
-    border-color: rgba(#ffd8a9, 0.5);
+    background: rgba(var(--hb-primary-rgb), 0.15);
+    border-color: rgba(var(--hb-primary-rgb), 0.5);
   }
 }
 
@@ -366,7 +366,7 @@
 .resumen-title {
   font-size: 18px;
   font-weight: 700;
-  color: #f5f5f5;
+  color: var(--hb-text);
   margin: 0;
 }
 
@@ -381,8 +381,8 @@
 }
 
 .summary-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--hb-card-bg);
+  border: 1px solid var(--hb-border);
   border-radius: 12px;
   padding: 16px 18px;
   border-top: 3px solid transparent;
@@ -392,7 +392,7 @@
   }
 
   &.deseos-card {
-    border-top-color: #ffd8a9;
+    border-top-color: var(--hb-primary);
   }
 
   &.ahorro-card {
@@ -417,7 +417,7 @@
   }
 
   &.deseos-dot {
-    background: #ffd8a9;
+    background: var(--hb-primary);
   }
 
   &.ahorro-dot {
@@ -428,7 +428,7 @@
 .card-name {
   font-size: 13px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--hb-text-secondary);
 }
 
 .card-row {
@@ -439,19 +439,19 @@
 
   .card-label {
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.45);
+    color: var(--hb-text-muted);
   }
 
   .card-value {
     font-size: 14px;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.8);
+    color: var(--hb-text-secondary);
   }
 
   &.card-row-main {
     margin-top: 6px;
     padding-top: 10px;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid var(--hb-border);
 
     .card-value {
       color: #10b981;
@@ -491,7 +491,7 @@
   .sobrante-label {
     font-size: 15px;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--hb-text-secondary);
   }
 
   .sobrante-value {
