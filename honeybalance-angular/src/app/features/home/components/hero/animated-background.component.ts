@@ -176,7 +176,7 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
         size: Math.random() * 4.2 + 1.5,
         speedX: (Math.random() - 0.5) * 1.6,
         speedY: (Math.random() - 0.5) * 1.6,
-        opacity: Math.random() * 0.45 + 0.28,
+        opacity: Math.random() * 0.28 + 0.14,
         color: colors[Math.floor(Math.random() * colors.length)],
         pulseSpeed: Math.random() * 0.02 + 0.01,
         pulseOffset: Math.random() * Math.PI * 2,
@@ -380,7 +380,7 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
       if (particle.y < 0) particle.y = height;
 
       const pulseOpacity =
-        particle.opacity + Math.sin(this.time * particle.pulseSpeed + particle.pulseOffset) * 0.2;
+        particle.opacity + Math.sin(this.time * particle.pulseSpeed + particle.pulseOffset) * 0.1;
 
       // Radial glow: solo en desktop — createRadialGradient es costoso en GPUs móviles
       if (
@@ -395,17 +395,17 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
           0,
           particle.x,
           particle.y,
-          particle.size * 4.2,
+          particle.size * 2.8,
         );
         gradient.addColorStop(
           0,
-          `${particle.color}${Math.floor(pulseOpacity * 255)
+          `${particle.color}${Math.floor(pulseOpacity * 180)
             .toString(16)
             .padStart(2, '0')}`,
         );
         gradient.addColorStop(1, 'rgba(246, 198, 103, 0)');
         this.ctx!.beginPath();
-        this.ctx!.arc(particle.x, particle.y, particle.size * 4.2, 0, Math.PI * 2);
+        this.ctx!.arc(particle.x, particle.y, particle.size * 2.8, 0, Math.PI * 2);
         this.ctx!.fillStyle = gradient;
         this.ctx!.fill();
       }
@@ -442,8 +442,8 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
                 this.ctx!.beginPath();
                 this.ctx!.moveTo(particle.x, particle.y);
                 this.ctx!.lineTo(other.x, other.y);
-                this.ctx!.lineWidth = 0.55 + strength * 0.95;
-                this.ctx!.globalAlpha = 0.23 + strength * 0.32;
+                this.ctx!.lineWidth = 0.4 + strength * 0.6;
+                this.ctx!.globalAlpha = 0.1 + strength * 0.18;
                 this.ctx!.stroke();
                 links++;
                 if (links >= maxLinks) break outerCells;

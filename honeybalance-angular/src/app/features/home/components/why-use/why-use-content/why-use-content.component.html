@@ -9,12 +9,12 @@
     <!-- ===== LEFT COLUMN — Marketing ===== -->
     <div>
       <h1 class="text-3xl md:text-5xl font-bold text-white mb-4">
-        Transacciones <span class="text-[#f6c667]">Inteligentes</span>
+        Mis <span class="text-[#f6c667]">Gastos</span>
       </h1>
 
       <p class="text-gray-400 text-base md:text-lg leading-relaxed mb-8">
-        Gestiona cada movimiento con precisión quirúrgica. Filtra, busca y organiza tus
-        transacciones de forma automática para que siempre tengas el control total.
+        Registro de todos tus movimientos personales. Lleva el control total de tus ingresos y
+        gastos con filtros, búsqueda instantánea y estadísticas en tiempo real.
       </p>
 
       <div class="space-y-6">
@@ -57,11 +57,11 @@
         <!-- Header -->
         <div class="flex items-center justify-between mb-5">
           <div>
-            <h3 class="text-white font-semibold text-sm">Transacciones Recientes</h3>
-            <p class="text-gray-500 text-xs mt-0.5">Últimos movimientos</p>
+            <h3 class="text-white font-semibold text-lg">Mis Gastos</h3>
+            <p class="text-gray-500 text-xs mt-0.5">Registro de todos tus movimientos personales</p>
           </div>
           <button
-            class="flex items-center gap-1.5 px-3 py-1.5 bg-[#1a1a1a] border border-white/10 rounded-lg text-gray-400 text-xs transition-colors duration-200 hover:border-[#f6c667]"
+            class="flex items-center gap-1.5 px-3 py-1.5 bg-[#1a1a1a] border border-white/10 rounded-lg text-gray-300 text-xs transition-colors duration-200 hover:border-[#f6c667]"
             aria-hidden="true"
             tabindex="-1"
           >
@@ -74,18 +74,72 @@
             >
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
             </svg>
-            Agregar
+            Agregar movimiento
           </button>
         </div>
 
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 gap-2 mb-4">
+          <!-- Total gastos -->
+          <div class="bg-[#111] border border-white/5 rounded-lg p-3 flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-red-500/15 flex items-center justify-center flex-shrink-0">
+              <svg class="w-4 h-4 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0v-8m0 8l-8-8-4 4-6-6" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <p class="text-gray-500 text-[10px] leading-none mb-1">Total gastos</p>
+              <p class="text-red-400 font-bold text-sm truncate">${{ kpiStats.totalGastos | number }}</p>
+            </div>
+          </div>
+          <!-- Total ingresos -->
+          <div class="bg-[#111] border border-white/5 rounded-lg p-3 flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-[#22c55e]/15 flex items-center justify-center flex-shrink-0">
+              <svg class="w-4 h-4 text-[#22c55e]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <p class="text-gray-500 text-[10px] leading-none mb-1">Total ingresos</p>
+              <p class="text-[#22c55e] font-bold text-sm truncate">${{ kpiStats.totalIngresos | number }}</p>
+            </div>
+          </div>
+          <!-- Diferencia -->
+          <div class="bg-[#111] border border-white/5 rounded-lg p-3 flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-[#f6c667]/15 flex items-center justify-center flex-shrink-0">
+              <svg class="w-4 h-4 text-[#f6c667]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <p class="text-gray-500 text-[10px] leading-none mb-1">Diferencia</p>
+              <p class="text-white font-bold text-sm truncate">${{ kpiStats.diferencia | number }}</p>
+            </div>
+          </div>
+          <!-- Movimientos -->
+          <div class="bg-[#111] border border-white/5 rounded-lg p-3 flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-gray-500/15 flex items-center justify-center flex-shrink-0">
+              <svg class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                <line x1="8" y1="21" x2="16" y2="21"/>
+                <line x1="12" y1="17" x2="12" y2="21"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <p class="text-gray-500 text-[10px] leading-none mb-1">Movimientos</p>
+              <p class="text-white font-bold text-sm">{{ kpiStats.movimientos }}</p>
+            </div>
+          </div>
+        </div>
+
         <!-- Toolbar -->
-        <div class="flex flex-col sm:flex-row gap-3 mb-4">
-          <!-- Search Input (decorativo, sin binding) -->
+        <div class="flex flex-col sm:flex-row gap-2 mb-4">
+          <!-- Search Input -->
           <div
             class="flex-1 flex items-center gap-2 px-3 py-2 bg-transparent border border-white/10 rounded-lg transition-colors duration-200 focus-within:border-[#f6c667]"
           >
             <svg
-              class="w-4 h-4 text-gray-600 flex-shrink-0"
+              class="w-3.5 h-3.5 text-gray-600 flex-shrink-0"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -97,12 +151,7 @@
                 d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
               />
             </svg>
-            <input
-              type="text"
-              placeholder="Buscar transacción..."
-              class="bg-transparent outline-none text-white text-sm placeholder-gray-600 w-full"
-              aria-label="Buscar transacción"
-            />
+            <span class="text-gray-600 text-xs">Buscar movimiento...</span>
           </div>
 
           <!-- Filter Tabs -->
@@ -112,7 +161,7 @@
                 role="button"
                 [attr.aria-pressed]="filter === f.value"
                 (click)="setFilter(f.value)"
-                class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-200"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors duration-200"
                 [ngClass]="
                   filter === f.value ? 'bg-[#f6c667] text-black' : 'text-gray-500 hover:text-white'
                 "
@@ -124,77 +173,52 @@
         </div>
 
         <!-- Transaction List -->
-        <div class="space-y-2">
+        <div class="space-y-1.5">
           @for (t of filtered; track t.id) {
             <div
               @listAnimation
-              class="group flex items-center justify-between p-3.5 bg-[#111] border border-white/5 rounded-lg transition-colors duration-200 hover:border-[#f6c667]/30"
+              class="group flex items-center justify-between px-3 py-2.5 bg-[#111] border border-white/5 rounded-lg transition-colors duration-200 hover:border-[#f6c667]/30"
             >
               <!-- Left side -->
-              <div class="flex items-center gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
                 <div
-                  class="flex-shrink-0 w-9 h-9 rounded-lg flex items-center justify-center"
+                  class="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center"
                   [ngClass]="t.type === 'income' ? 'bg-[#22c55e]/10' : 'bg-red-500/10'"
                 >
                   @if (t.type === 'income') {
-                    <svg
-                      class="w-4 h-4 text-[#22c55e]"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
-                      />
+                    <svg class="w-3.5 h-3.5 text-[#22c55e]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                     </svg>
                   }
                   @if (t.type === 'expense') {
-                    <svg
-                      class="w-4 h-4 text-red-500"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M13 17h8m0 0v-8m0 8l-8-8-4 4-6-6"
-                      />
+                    <svg class="w-3.5 h-3.5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0v-8m0 8l-8-8-4 4-6-6" />
                     </svg>
                   }
                 </div>
-                <div>
-                  <p class="text-white text-sm font-medium">{{ t.name }}</p>
-                  <p class="text-gray-500 text-xs">{{ t.date }} · {{ t.cat }}</p>
+                <div class="min-w-0">
+                  <p class="text-white text-xs font-medium truncate">{{ t.name }}</p>
+                  <p class="text-gray-500 text-[10px] truncate">{{ t.date }} · {{ t.cat }}</p>
                 </div>
               </div>
 
               <!-- Right side -->
-              <div class="flex items-center gap-3">
+              <div class="flex items-center gap-2 flex-shrink-0 ml-2">
                 <span
-                  class="text-sm font-semibold"
-                  [ngClass]="t.type === 'income' ? 'text-[#22c55e]' : 'text-white'"
+                  class="text-xs font-semibold"
+                  [ngClass]="t.type === 'income' ? 'text-[#22c55e]' : 'text-red-400'"
                 >
-                  {{ t.type === 'income' ? '+' : '' }}{{ formatCurrency(t.amount) }}
+                  {{ t.type === 'income' ? '+' : '-' }}{{ formatCurrency(t.amount) }}
                 </span>
-                <svg
-                  class="w-4 h-4 text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  aria-hidden="true"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M12 5v.01M12 12v.01M12 19v.01"
-                  />
-                </svg>
+                <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                  <svg class="w-3.5 h-3.5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                  </svg>
+                  <svg class="w-3.5 h-3.5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
+                  </svg>
+                </div>
               </div>
             </div>
           }
