@@ -494,18 +494,19 @@ export class AuthService {
       errorMessage = `Error: ${error.error.message}`;
     } else {
       // Error del lado del servidor
+      const msg = (e: any) => e?.message || e?.mensaje;
       if (error.status === 401) {
         errorMessage = 'Credenciales inválidas';
       } else if (error.status === 400) {
-        errorMessage = error.error?.mensaje || 'Datos inválidos';
+        errorMessage = msg(error.error) || 'Datos inválidos';
       } else if (error.status === 404) {
-        errorMessage = error.error?.mensaje || 'Usuario no encontrado';
+        errorMessage = msg(error.error) || 'Usuario no encontrado';
       } else if (error.status === 409) {
-        errorMessage = error.error?.mensaje || 'El email ya está registrado';
+        errorMessage = msg(error.error) || 'El email ya está registrado';
       } else if (error.status === 500) {
         errorMessage = 'Error en el servidor. Intente más tarde';
       } else {
-        errorMessage = error.error?.mensaje || `Error ${error.status}`;
+        errorMessage = msg(error.error) || `Error ${error.status}`;
       }
     }
 
