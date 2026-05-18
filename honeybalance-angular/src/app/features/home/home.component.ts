@@ -6,6 +6,7 @@ import {
   HowItWorksComponent,
   TestimonialsComponent,
 } from './components';
+import { AnimatedBackgroundComponent } from './components/hero/animated-background.component';
 
 @Component({
   selector: 'app-home',
@@ -13,6 +14,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
+    AnimatedBackgroundComponent,
     HeroComponent,
     WhyUseComponent,
     HowItWorksComponent,

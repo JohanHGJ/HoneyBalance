@@ -1,8 +1,8 @@
+<app-animated-background></app-animated-background>
+
 <div class="relative z-10">
-  <!-- Hero: renderiza inmediatamente (above-the-fold, LCP crítico) -->
   <app-hero></app-hero>
 
-  <!-- Secciones below-the-fold: se descargan y renderizan solo cuando el usuario scrollea -->
   @defer (on viewport) {
     <app-why-use></app-why-use>
   } @placeholder {

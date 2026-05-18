@@ -51,7 +51,7 @@ interface DataLine {
     `
       :host {
         display: block;
-        position: absolute;
+        position: fixed;
         inset: 0;
         z-index: 0;
         pointer-events: none;
@@ -71,9 +71,9 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
   private dpr = 1;
   private vpWidth = 0;
   private vpHeight = 0;
-  private isInViewport = true;
   private isTabVisible = typeof document !== 'undefined' ? document.visibilityState === 'visible' : false;
   private isMobile = false;
+  private readonly BG_COLOR = 'rgb(10, 10, 10)';
 
   // ── Cursor repulsion ────────────────────────────────────────────────────────
   private mouseX = -9999;
@@ -93,8 +93,6 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
   private readonly MAX_DPR = 1.5;
   private frameToggle = false;
   private gridCache: Map<string, Particle[]> = new Map();
-  private observer?: IntersectionObserver;
-
   // Adaptive counts — mobile check happens before init
   private PARTICLE_COUNT = 70;
   private LINE_COUNT = 6;
@@ -130,7 +128,6 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
       window.removeEventListener('mousemove', this.handleMouseMove);
     }
     document.removeEventListener('visibilitychange', this.handleVisibilityChange);
-    this.observer?.disconnect();
     this.stopAnimation();
   }
 
@@ -145,10 +142,9 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
 
   private resizeCanvas(): void {
     const canvas = this.canvasRef.nativeElement;
-    const rect = canvas.getBoundingClientRect();
     this.dpr = Math.min(window.devicePixelRatio || 1, this.isMobile ? 1.0 : this.MAX_DPR);
-    this.vpWidth = rect.width || window.innerWidth;
-    this.vpHeight = rect.height || window.innerHeight;
+    this.vpWidth = window.innerWidth;
+    this.vpHeight = window.innerHeight;
     canvas.width = Math.max(1, Math.floor(this.vpWidth * this.dpr));
     canvas.height = Math.max(1, Math.floor(this.vpHeight * this.dpr));
     if (this.ctx) {
@@ -225,20 +221,8 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  // ── Visibility (IntersectionObserver + tab) ─────────────────────────────────
+  // ── Visibility (tab only — fixed element is always in viewport) ────────────
   private setupVisibilityObserver(): void {
-    const host = this.canvasRef.nativeElement.parentElement;
-    if (!host || typeof IntersectionObserver === 'undefined') return;
-    this.observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          this.isInViewport = entry.isIntersecting;
-          this.updateAnimationState();
-        });
-      },
-      { threshold: 0.1 },
-    );
-    this.observer.observe(host);
     document.addEventListener('visibilitychange', this.handleVisibilityChange);
   }
 
@@ -248,7 +232,7 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
   };
 
   private updateAnimationState = (): void => {
-    if (this.isInViewport && this.isTabVisible) {
+    if (this.isTabVisible) {
       this.startAnimation();
     } else {
       this.stopAnimation();
@@ -285,7 +269,8 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
     this.adjustQuality();
     this.time += 0.016;
 
-    this.ctx.clearRect(0, 0, width, height);
+    this.ctx.fillStyle = this.BG_COLOR;
+    this.ctx.fillRect(0, 0, width, height);
 
     this.frameCounter++;
     const skipHeavy = this.frameCounter % 2 === 0;
