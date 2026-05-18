@@ -124,8 +124,8 @@ export class AdminOverviewComponent implements AfterViewInit, OnDestroy {
     day: 'numeric',
   });
 
-  private usersChart: Chart | null = null;
-  private activityChart: Chart | null = null;
+  private usersChart: Chart<'line', number[], string> | null = null;
+  private activityChart: Chart<'bar', number[], string> | null = null;
 
   ngAfterViewInit(): void {
     this.buildUsersChart();
