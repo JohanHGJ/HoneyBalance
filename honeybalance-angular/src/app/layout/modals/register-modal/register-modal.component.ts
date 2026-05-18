@@ -96,7 +96,7 @@ import { finalize } from 'rxjs/operators';
                 [type]="showPassword ? 'text' : 'password'"
                 formControlName="password"
                 class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] placeholder-[#F9F9F9]/30 border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm pr-12"
-                placeholder="Mínimo 6 caracteres"
+                placeholder="Mín. 8 chars, mayúscula, número y símbolo"
               />
               <button
                 type="button"
@@ -112,7 +112,7 @@ import { finalize } from 'rxjs/operators';
               class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1"
             >
               <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
-              Mínimo 6 caracteres
+              Mínimo 8 caracteres, una mayúscula, un número y un símbolo
             </p>
           </div>
 
@@ -183,8 +183,8 @@ export class RegisterModalComponent {
   registerForm = this.fb.group({
     name: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]],
-    confirm: ['', [Validators.required, Validators.minLength(6)]],
+    password: ['', [Validators.required, Validators.minLength(8)]],
+    confirm: ['', [Validators.required, Validators.minLength(8)]],
   });
 
   loading = false;
