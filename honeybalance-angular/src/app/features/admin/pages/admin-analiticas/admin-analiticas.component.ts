@@ -87,8 +87,8 @@ export class AdminAnaliticasComponent implements AfterViewInit, OnDestroy {
   logFilterAction = 'todas';
   logFilterDate = '';
 
-  private retentionChart: Chart | null = null;
-  private usageChart: Chart | null = null;
+  private retentionChart: Chart<'line', number[], string> | null = null;
+  private usageChart: Chart<'doughnut', number[], string> | null = null;
 
   ngAfterViewInit(): void {
     this.buildMetricCharts();

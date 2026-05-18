@@ -2,42 +2,247 @@
   display: block;
 }
 
-/* ===== CSS ENTER ANIMATIONS (reemplazan Angular animations) ===== */
+// ── Tool sidebar button ──────────────────────────────────────────────────────
+.tool-btn {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.06);
+  color: inherit;
 
-@keyframes hb-fade-up {
-  from { opacity: 0; transform: translateY(20px); }
+  &:hover {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  &--active {
+    background: rgba(246, 198, 103, 0.06) !important;
+    border-color: rgba(246, 198, 103, 0.3) !important;
+  }
+}
+
+// ── Right panel container ────────────────────────────────────────────────────
+.tool-panel {
+  background: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  animation: panel-enter 250ms ease-out both;
+}
+
+@keyframes panel-enter {
+  from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-@keyframes hb-scale-in {
-  from { opacity: 0; transform: scale(0.98); }
-  to   { opacity: 1; transform: scale(1); }
-}
-@keyframes hb-slide-in {
-  from { opacity: 0; transform: translateX(-15px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
 
-.anim-fade-up  { animation: hb-fade-up  400ms ease-out both; }
-.anim-scale-in { animation: hb-scale-in 300ms ease-out both; }
-.anim-slide-in { animation: hb-slide-in 250ms ease-out both; }
-
-/* ===== CHART BAR ANIMATION ===== */
-
-.chart-bar {
-  height: 0;
-  transition: height 600ms ease-out;
-  transition-delay: var(--bar-delay, 0ms);
+.panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
 }
 
-.in-view .chart-bar {
-  height: var(--bar-height, 0%);
+// ── Generic input field ──────────────────────────────────────────────────────
+.input-field {
+  width: 100%;
+  background: #111;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  color: white;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 200ms;
+
+  &:focus {
+    border-color: rgba(246, 198, 103, 0.4);
+  }
+
+  /* remove number spinners */
+  &[type='number']::-webkit-inner-spin-button,
+  &[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
 }
 
-/* ===== ACCESSIBILITY ===== */
+// ── Presupuesto pillars ──────────────────────────────────────────────────────
+.pillar-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.75rem 0.5rem;
+  background: #111;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition: all 200ms;
 
-@media (prefers-reduced-motion: reduce) {
-  .chart-bar {
-    transition: none;
-    height: var(--bar-height, 0%);
+  &:hover {
+    border-color: rgba(255, 255, 255, 0.15);
+    background: #161616;
+  }
+
+  &--active {
+    border-color: rgba(246, 198, 103, 0.35) !important;
+    background: rgba(246, 198, 103, 0.05) !important;
+  }
+}
+
+// ── Hormiga chips ────────────────────────────────────────────────────────────
+.hormiga-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.75rem 0.5rem;
+  background: #111;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition: all 200ms;
+
+  &:hover:not(.hormiga-chip--disabled) {
+    border-color: rgba(246, 198, 103, 0.2);
+  }
+
+  &--active {
+    border-color: rgba(246, 198, 103, 0.35) !important;
+    background: rgba(246, 198, 103, 0.06) !important;
+  }
+
+  &--disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+// ── Option chips (fondo de emergencia) ──────────────────────────────────────
+.option-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.625rem 0.25rem;
+  background: #111;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 0.625rem;
+  cursor: pointer;
+  transition: all 200ms;
+
+  &:hover {
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  &--active {
+    border-color: rgba(59, 130, 246, 0.35) !important;
+    background: rgba(59, 130, 246, 0.06) !important;
+  }
+}
+
+// ── Subscription rows ────────────────────────────────────────────────────────
+.susc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  background: #111;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition: all 200ms;
+  gap: 0.75rem;
+
+  &:hover:not(.susc-row--disabled) {
+    border-color: rgba(168, 85, 247, 0.25);
+    background: rgba(168, 85, 247, 0.04);
+  }
+
+  &--active {
+    border-color: rgba(168, 85, 247, 0.3) !important;
+    background: rgba(168, 85, 247, 0.06) !important;
+  }
+
+  &--disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+// ── Lock overlay ─────────────────────────────────────────────────────────────
+.lock-overlay {
+  position: relative;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  margin-top: auto;
+}
+
+.lock-blur-content {
+  filter: blur(5px);
+  pointer-events: none;
+  user-select: none;
+  background: #0f0f0f;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+}
+
+.lock-cta {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    to bottom,
+    rgba(10, 10, 10, 0.5) 0%,
+    rgba(10, 10, 10, 0.88) 40%,
+    rgba(10, 10, 10, 0.96) 100%
+  );
+  backdrop-filter: blur(3px);
+  border-radius: 0.75rem;
+  padding: 1.5rem 2rem;
+  text-align: center;
+}
+
+.lock-icon-svg {
+  width: 2.25rem;
+  height: 2.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(246, 198, 103, 0.08);
+  border: 1px solid rgba(246, 198, 103, 0.2);
+  border-radius: 0.625rem;
+  margin-bottom: 0.875rem;
+  color: #f6c667;
+
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+}
+
+.cta-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5625rem 1.5rem;
+  background: #f6c667;
+  color: #000;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  border-radius: 9999px;
+  border: none;
+  cursor: pointer;
+  transition: background 200ms;
+  letter-spacing: 0.01em;
+
+  &:hover {
+    background: #eba94e;
   }
 }

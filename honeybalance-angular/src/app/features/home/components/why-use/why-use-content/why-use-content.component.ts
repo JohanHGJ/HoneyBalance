@@ -37,54 +37,28 @@ export class WhyUseContentComponent {
   filter: FilterType = 'all';
 
   readonly transactions: Transaction[] = [
-    {
-      id: 1,
-      name: 'Spotify Premium',
-      cat: 'Entretenimiento',
-      date: '22/01/2026',
-      amount: -29.0,
-      type: 'expense',
-    },
-    {
-      id: 2,
-      name: 'Diseño Freelance',
-      cat: 'Ingresos',
-      date: '21/01/2026',
-      amount: 1250.0,
-      type: 'income',
-    },
-    {
-      id: 3,
-      name: 'Supermercado',
-      cat: 'Hogar',
-      date: '20/01/2026',
-      amount: -145.2,
-      type: 'expense',
-    },
-    {
-      id: 4,
-      name: 'Cafetería',
-      cat: 'Alimentación',
-      date: '20/01/2026',
-      amount: -12.5,
-      type: 'expense',
-    },
+    { id: 1, name: 'dfgh', cat: 'Alimentación', date: '2026-04-24', amount: 2345, type: 'expense' },
+    { id: 2, name: 'Jorman', cat: 'Alimentación', date: '2026-03-14', amount: 4657678, type: 'income' },
+    { id: 3, name: 'sdfgh', cat: 'Ropa', date: '2026-03-14', amount: 5467, type: 'expense' },
+    { id: 4, name: 'Super Walmart', cat: 'Alimentación', date: '2026-02-22', amount: 820, type: 'expense' },
+    { id: 5, name: 'Nómina Empresa XYZ', cat: 'Nómina', date: '2026-02-21', amount: 18500, type: 'income' },
   ];
 
+  readonly kpiStats = {
+    totalGastos: 41752,
+    totalIngresos: 4705078,
+    diferencia: 4663326,
+    movimientos: 33,
+  };
+
   readonly features = [
-    {
-      title: 'Búsqueda Instantánea',
-      desc: 'Encuentra cualquier gasto por nombre, categoría o fecha.',
-    },
-    {
-      title: 'Categorización Automática',
-      desc: 'El sistema aprende de tus hábitos para organizar por ti.',
-    },
-    { title: 'Acciones en Lote', desc: 'Edita o elimina múltiples registros a la vez.' },
+    { title: 'Búsqueda Instantánea', desc: 'Encuentra cualquier movimiento por nombre, fecha o categoría al instante.' },
+    { title: 'Filtros por Categoría', desc: 'Clasifica en Alimentación, Nómina, Ropa y más para un control total.' },
+    { title: 'KPIs en Tiempo Real', desc: 'Visualiza totales de gastos, ingresos y diferencia de un solo vistazo.' },
   ];
 
   readonly filters: { value: FilterType; label: string }[] = [
-    { value: 'all', label: 'Todo' },
+    { value: 'all', label: 'Todos' },
     { value: 'income', label: 'Ingresos' },
     { value: 'expense', label: 'Gastos' },
   ];
@@ -100,6 +74,6 @@ export class WhyUseContentComponent {
   }
 
   formatCurrency(amount: number): string {
-    return Math.abs(amount).toLocaleString('es-CO', { style: 'currency', currency: 'COP' });
+    return '$' + Math.abs(amount).toLocaleString('en-US');
   }
 }

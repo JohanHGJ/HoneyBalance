@@ -57,28 +57,12 @@ export class GoalsFeatureComponent implements AfterViewInit, OnDestroy {
 
   readonly goals: Goal[] = [
     {
-      id: 'emergency',
-      name: 'Fondo Emergencia',
-      current: 78,
-      target: 312,
-      color: '#3b82f6',
-      warning: false,
-    },
-    {
-      id: 'vacation',
-      name: 'Viaje a Japón',
-      current: 1250,
-      target: 5000,
+      id: 'ghj',
+      name: 'ghj',
+      current: 10000,
+      target: 435456,
       color: '#f6c667',
       warning: false,
-    },
-    {
-      id: 'car',
-      name: 'Auto Nuevo',
-      current: 450,
-      target: 15000,
-      color: '#22c55e',
-      warning: true,
     },
   ];
 
