@@ -72,6 +72,7 @@ export class TransaccionesStoreService {
         this.lastFetchedAt = Date.now();
       }),
       catchError((err) => {
+        console.error('[TransaccionesStore] Error al cargar transacciones:', err?.status ?? err);
         this.error.set('No se pudieron cargar las transacciones');
         return throwError(() => err);
       }),
@@ -97,6 +98,7 @@ export class TransaccionesStoreService {
         this.notifyExternalSync();
       }),
       catchError((err) => {
+        console.error('[TransaccionesStore] Error al crear transacción:', err?.status ?? err);
         this.error.set('No se pudo crear la transacción');
         return throwError(() => err);
       }),
@@ -114,6 +116,7 @@ export class TransaccionesStoreService {
         this.notifyExternalSync();
       }),
       catchError((err) => {
+        console.error('[TransaccionesStore] Error al actualizar transacción id=%d:', id, err?.status ?? err);
         this.error.set('No se pudo actualizar la transacción');
         return throwError(() => err);
       }),
@@ -129,6 +132,7 @@ export class TransaccionesStoreService {
         this.notifyExternalSync();
       }),
       catchError((err) => {
+        console.error('[TransaccionesStore] Error al eliminar transacción id=%d:', id, err?.status ?? err);
         this.error.set('No se pudo eliminar la transacción');
         return throwError(() => err);
       }),

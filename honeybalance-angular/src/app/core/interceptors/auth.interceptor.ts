@@ -45,6 +45,7 @@ export class AuthInterceptor implements HttpInterceptor {
         }
 
         if (err.status === 403) {
+          console.warn('[AuthInterceptor] 403 Forbidden — eliminando token y redirigiendo a inicio. URL:', req.url);
           this.tokenService.removeToken();
           this.router.navigate(['/']);
         }

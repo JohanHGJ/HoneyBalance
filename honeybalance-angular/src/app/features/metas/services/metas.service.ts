@@ -156,15 +156,14 @@ export class MetasService {
         this.actualizarMetas(metasCombinadas);
       }),
       catchError((error: HttpErrorResponse) => {
-        devWarn('[MetasService] ⚠️ Error al obtener metas:', error.status, error.message);
         this.backendDisponible.set(false);
 
         if (error.status === 404) {
-          // Usuario sin metas - es normal
           this.ultimoError.set(null);
           return of([]);
         }
 
+        console.error('[MetasService] Error al obtener metas del backend:', error.status, error.message);
         this.ultimoError.set('No se pudo conectar con el servidor');
         return of(this.metasSubject.value);
       }),

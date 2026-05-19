@@ -21,8 +21,9 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { ConfiguracionesUsuarioService } from '../../../../core/services/configuraciones-usuario.service';
 import { ToastService } from '../../../../core/services/toast.service';
 import { LayoutStateService } from '../../../../core/services/layout-state.service';
+import { MensajesContactoService } from '../../../../core/services/mensajes-contacto.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter } from 'rxjs/operators';
+import { filter, finalize } from 'rxjs/operators';
 import {
   DashboardSidebarComponent,
   SidebarItem,
@@ -59,6 +60,7 @@ export class EntornosHubComponent implements OnInit, OnDestroy {
   private toast = inject(ToastService);
   private layoutState = inject(LayoutStateService);
   private entornoStorage = inject(EntornoStorageService);
+  private mensajesContactoService = inject(MensajesContactoService);
   private destroyRef = inject(DestroyRef);
 
   user = signal<any>(null);
@@ -82,7 +84,6 @@ export class EntornosHubComponent implements OnInit, OnDestroy {
   enviandoRecomendacion = signal(false);
   estadoRecomendacion = signal<'idle' | 'success' | 'error'>('idle');
   mensajeEstadoRecomendacion = signal('');
-  private envioTimeout: ReturnType<typeof setTimeout> | null = null;
 
   categoriasSugeridas = ['Ahorro', 'Control de gastos', 'Inversion', 'Deudas', 'Planificacion'];
 
@@ -132,12 +133,7 @@ export class EntornosHubComponent implements OnInit, OnDestroy {
       .subscribe(() => this.actualizarModuloDesdeRuta());
   }
 
-  ngOnDestroy(): void {
-    if (this.envioTimeout) {
-      clearTimeout(this.envioTimeout);
-      this.envioTimeout = null;
-    }
-  }
+  ngOnDestroy(): void {}
 
   // -- Sidebar / sesion --
 
@@ -205,10 +201,6 @@ export class EntornosHubComponent implements OnInit, OnDestroy {
 
   cerrarFormularioRecomendacion(): void {
     this.mostrarRecomendacionModal.set(false);
-    if (this.envioTimeout) {
-      clearTimeout(this.envioTimeout);
-      this.envioTimeout = null;
-    }
     this.enviandoRecomendacion.set(false);
   }
 
@@ -230,33 +222,42 @@ export class EntornosHubComponent implements OnInit, OnDestroy {
     this.mensajeEstadoRecomendacion.set('');
     this.enviandoRecomendacion.set(true);
 
-    const { nombreEntorno } = this.recomendacionForm.getRawValue();
-    const simularError = nombreEntorno.trim().toLowerCase() === 'error';
+    const { nombreEntorno, descripcion, categoria } = this.recomendacionForm.getRawValue();
+    const currentUser = this.user();
 
-    this.envioTimeout = setTimeout(() => {
-      this.enviandoRecomendacion.set(false);
+    const mensajeTexto = [
+      `[RECOMENDACIÓN DE ENTORNO]`,
+      `Nombre del entorno: ${nombreEntorno.trim()}`,
+      `Descripción: ${descripcion.trim()}`,
+      categoria?.trim() ? `Categoría: ${categoria.trim()}` : null,
+    ]
+      .filter(Boolean)
+      .join('\n');
 
-      if (simularError) {
-        this.estadoRecomendacion.set('error');
-        this.mensajeEstadoRecomendacion.set(
-          'No fue posible enviar tu recomendación en este momento. Intenta nuevamente.',
-        );
-        return;
-      }
-
-      this.estadoRecomendacion.set('success');
-      this.mensajeEstadoRecomendacion.set(
-        '¡Gracias! Tu recomendación fue recibida y será evaluada para próximos entornos.',
-      );
-
-      this.recomendacionForm.reset({
-        nombreEntorno: '',
-        descripcion: '',
-        categoria: '',
+    this.mensajesContactoService
+      .crear({
+        nombre: currentUser?.nombreCompleto ?? currentUser?.nombre ?? 'Usuario HoneyBalance',
+        email: currentUser?.email ?? 'sin-email@honeybalance.online',
+        mensaje: mensajeTexto,
+      })
+      .pipe(finalize(() => this.enviandoRecomendacion.set(false)))
+      .subscribe({
+        next: () => {
+          this.estadoRecomendacion.set('success');
+          this.mensajeEstadoRecomendacion.set(
+            '¡Gracias! Tu recomendación fue recibida y será evaluada para próximos entornos.',
+          );
+          this.recomendacionForm.reset({ nombreEntorno: '', descripcion: '', categoria: '' });
+          this.recomendacionForm.markAsPristine();
+          this.recomendacionForm.markAsUntouched();
+        },
+        error: () => {
+          this.estadoRecomendacion.set('error');
+          this.mensajeEstadoRecomendacion.set(
+            'No fue posible enviar tu recomendación en este momento. Intenta nuevamente.',
+          );
+        },
       });
-      this.recomendacionForm.markAsPristine();
-      this.recomendacionForm.markAsUntouched();
-    }, 1100);
   }
 
   errorCampo(controlName: 'nombreEntorno' | 'descripcion' | 'categoria'): string {

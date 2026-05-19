@@ -9,6 +9,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { RegisterModalComponent } from '../register-modal/register-modal.component';
 import { ForgotPasswordModalComponent } from '../forgot-password-modal/forgot-password-modal.component';
 import { finalize } from 'rxjs/operators';
+import { emailValidator, getEmailError } from '../../../shared/validators/email.validator';
 
 @Component({
   selector: 'app-login-modal',
@@ -72,7 +73,7 @@ import { finalize } from 'rxjs/operators';
               class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1"
             >
               <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
-              Ingresa un email válido
+              {{ getEmailError(email!) }}
             </p>
           </div>
 
@@ -147,9 +148,11 @@ export class LoginModalComponent {
   private router = inject(Router);
 
   loginForm = this.fb.group({
-    email: ['', [Validators.required, Validators.email]],
+    email: ['', [Validators.required, emailValidator()]],
     password: ['', Validators.required],
   });
+
+  readonly getEmailError = getEmailError;
 
   loading = false;
   showPassword = false;

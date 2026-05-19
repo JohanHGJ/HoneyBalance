@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { DashboardHeaderComponent } from '../../shared/components/dashboard-header/dashboard-header';
 import { AdminSidebarComponent } from './components/admin-sidebar/admin-sidebar.component';
@@ -10,8 +10,11 @@ import { AdminSidebarComponent } from './components/admin-sidebar/admin-sidebar.
   template: `
     <div class="admin-layout">
       <app-dashboard-header moduleLabel="Administración" />
-      <app-admin-sidebar />
-      <main class="admin-main">
+      <app-admin-sidebar
+        [collapsed]="sidebarCollapsed()"
+        (onToggle)="onSidebarToggle($event)"
+      />
+      <main class="admin-main" [class.collapsed]="sidebarCollapsed()">
         <div class="admin-content">
           <router-outlet />
         </div>
@@ -27,9 +30,14 @@ import { AdminSidebarComponent } from './components/admin-sidebar/admin-sidebar.
       }
 
       .admin-main {
-        margin-left: 240px;
+        margin-left: 15rem;
         padding-top: 64px;
         min-height: 100vh;
+        transition: margin-left 320ms cubic-bezier(0.4, 0, 0.2, 1);
+
+        &.collapsed {
+          margin-left: 4.5rem;
+        }
       }
 
       .admin-content {
@@ -52,4 +60,10 @@ import { AdminSidebarComponent } from './components/admin-sidebar/admin-sidebar.
     `,
   ],
 })
-export class AdminComponent {}
+export class AdminComponent {
+  sidebarCollapsed = signal(false);
+
+  onSidebarToggle(collapsed: boolean): void {
+    this.sidebarCollapsed.set(collapsed);
+  }
+}

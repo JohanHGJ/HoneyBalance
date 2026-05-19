@@ -137,6 +137,7 @@ export class EntornoStorageService implements OnDestroy {
         for (const dto of response) {
           const moduloClave = this.resolveModuloClave(dto.moduloClave);
           if (!moduloClave) {
+            console.warn(`[EntornoStorage] Módulo desconocido descartado: "${dto.moduloClave}" (entornoId=${dto.entornoId})`);
             continue;
           }
 

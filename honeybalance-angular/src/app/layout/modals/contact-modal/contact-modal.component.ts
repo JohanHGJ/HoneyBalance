@@ -7,6 +7,7 @@ import { TextFieldModule } from '@angular/cdk/text-field';
 import { ToastService } from '../../../core/services/toast.service';
 import { MensajesContactoService } from '../../../core/services/mensajes-contacto.service';
 import { finalize } from 'rxjs/operators';
+import { emailValidator, getEmailError } from '../../../shared/validators/email.validator';
 
 @Component({
   selector: 'app-contact-modal',
@@ -84,7 +85,7 @@ import { finalize } from 'rxjs/operators';
               class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1"
             >
               <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
-              Ingresa un email válido
+              {{ getEmailError(email!) }}
             </p>
           </div>
 
@@ -131,10 +132,12 @@ export class ContactModalComponent {
   private mensajesContactoService = inject(MensajesContactoService);
 
   contactForm = this.fb.group({
-    name: ['', Validators.required],
-    email: ['', [Validators.required, Validators.email]],
+    name: ['', [Validators.required, Validators.minLength(2)]],
+    email: ['', [Validators.required, emailValidator()]],
     message: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(500)]],
   });
+
+  readonly getEmailError = getEmailError;
 
   loading = false;
 
@@ -154,11 +157,7 @@ export class ContactModalComponent {
       if (this.name?.invalid) {
         this.toastService.error('Por favor ingresa tu nombre');
       } else if (this.email?.invalid) {
-        if (this.email.errors?.['required']) {
-          this.toastService.error('Por favor ingresa tu email');
-        } else if (this.email.errors?.['email']) {
-          this.toastService.error('Por favor ingresa un email válido');
-        }
+        this.toastService.error(getEmailError(this.email));
       } else if (this.message?.invalid) {
         if (this.message.errors?.['minlength']) {
           this.toastService.error('El mensaje debe tener al menos 10 caracteres');

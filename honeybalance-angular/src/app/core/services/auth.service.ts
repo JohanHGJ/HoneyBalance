@@ -163,7 +163,8 @@ export class AuthService {
           this.tokenService.setRefreshToken(res.refreshToken);
         }),
         map(() => true),
-        catchError(() => {
+        catchError((err) => {
+          console.warn('[AuthService] refreshAccessToken falló — forzando logout:', err?.status ?? err);
           this.logout();
           return of(false);
         }),

@@ -35,8 +35,8 @@ export class TokenService {
       this.cachedToken = token;
       this.cachedExpiration = expiresAt;
       this.cachedUser = user;
-    } catch {
-      // Silencioso; en modo privado puede fallar localStorage
+    } catch (err) {
+      console.warn('[TokenService] No se pudo escribir en localStorage (¿modo privado?):', err);
     }
   }
 
@@ -97,7 +97,8 @@ export class TokenService {
       const payload = parts[1];
       const json = this.base64UrlDecode(payload);
       return JSON.parse(json) as JwtPayload;
-    } catch {
+    } catch (err) {
+      console.warn('[TokenService] JWT malformado — no se pudo decodificar:', err);
       return null;
     }
   }
@@ -167,7 +168,8 @@ export class TokenService {
       const parsed = JSON.parse(userStr) as StoredUser;
       this.cachedUser = parsed;
       return parsed;
-    } catch {
+    } catch (err) {
+      console.warn('[TokenService] JSON de usuario corrupto en localStorage:', err);
       this.cachedUser = null;
       return null;
     }

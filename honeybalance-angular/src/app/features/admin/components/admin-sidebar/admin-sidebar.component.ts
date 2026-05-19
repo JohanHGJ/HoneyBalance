@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
 
@@ -40,107 +40,129 @@ const NAV_SISTEMA: NavItem[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, RouterLink, RouterLinkActive],
   template: `
-    <aside class="admin-sidebar">
-      <!-- Logo -->
-      <div class="admin-sidebar__logo">
-        <div class="admin-sidebar__logo-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linecap="round" stroke-linejoin="round" />
+    <aside [class.collapsed]="collapsed()" class="admin-sidebar">
+      <!-- Botón toggle -->
+      <button
+        class="admin-toggle-btn"
+        (click)="toggleCollapse()"
+        [attr.aria-label]="collapsed() ? 'Expandir sidebar' : 'Colapsar sidebar'"
+      >
+        @if (collapsed()) {
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
           </svg>
-        </div>
-        <div>
-          <div class="admin-sidebar__logo-name">HoneyBalance</div>
-          <div class="admin-sidebar__logo-mode">Administración</div>
-        </div>
-      </div>
+        } @else {
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          </svg>
+        }
+      </button>
 
       <nav class="admin-sidebar__nav">
         <!-- Principal -->
         <div class="admin-sidebar__group">
-          <span class="admin-sidebar__group-label">Principal</span>
-          @for (item of navPrincipal; track item.route) {
-            <a
-              [routerLink]="item.route"
-              routerLinkActive="admin-nav-item--active"
-              [routerLinkActiveOptions]="{ exact: item.route === '/admin' }"
-              class="admin-nav-item"
-            >
-              <svg
-                class="admin-nav-item__icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.75"
-              >
-                <path [attr.d]="item.icon" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              <span>{{ item.label }}</span>
-              <span class="admin-nav-item__dot"></span>
-            </a>
+          @if (!collapsed()) {
+            <span class="admin-sidebar__group-label">Principal</span>
           }
+          <div [class]="collapsed() ? 'admin-nav-items admin-nav-items--collapsed' : 'admin-nav-items'">
+            @for (item of navPrincipal; track item.route) {
+              <a
+                [routerLink]="item.route"
+                routerLinkActive="admin-nav-item--active"
+                [routerLinkActiveOptions]="{ exact: item.route === '/admin' }"
+                class="admin-nav-item"
+                [class.admin-nav-item--collapsed]="collapsed()"
+                [attr.title]="collapsed() ? item.label : null"
+              >
+                <svg
+                  class="admin-nav-item__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                >
+                  <path [attr.d]="item.icon" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                @if (!collapsed()) {
+                  <span class="admin-nav-item__label">{{ item.label }}</span>
+                  <span class="admin-nav-item__dot"></span>
+                }
+              </a>
+            }
+          </div>
         </div>
 
         <!-- Sistema -->
         <div class="admin-sidebar__group admin-sidebar__group--sistema">
-          <span class="admin-sidebar__group-label">Sistema</span>
-          @for (item of navSistema; track item.route) {
-            <a
-              [routerLink]="item.route"
-              routerLinkActive="admin-nav-item--active"
-              class="admin-nav-item"
-            >
-              <svg
-                class="admin-nav-item__icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.75"
-              >
-                <path [attr.d]="item.icon" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              <span>{{ item.label }}</span>
-              <span class="admin-nav-item__dot"></span>
-            </a>
+          @if (!collapsed()) {
+            <span class="admin-sidebar__group-label">Sistema</span>
           }
+          <div [class]="collapsed() ? 'admin-nav-items admin-nav-items--collapsed' : 'admin-nav-items'">
+            @for (item of navSistema; track item.route) {
+              <a
+                [routerLink]="item.route"
+                routerLinkActive="admin-nav-item--active"
+                class="admin-nav-item"
+                [class.admin-nav-item--collapsed]="collapsed()"
+                [attr.title]="collapsed() ? item.label : null"
+              >
+                <svg
+                  class="admin-nav-item__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                >
+                  <path [attr.d]="item.icon" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                @if (!collapsed()) {
+                  <span class="admin-nav-item__label">{{ item.label }}</span>
+                  <span class="admin-nav-item__dot"></span>
+                }
+              </a>
+            }
+          </div>
         </div>
       </nav>
 
       <!-- Bottom -->
       <div class="admin-sidebar__bottom">
-        <a routerLink="/dashboard" class="admin-sidebar__switch-link">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.75"
-            width="15"
-            height="15"
-          >
+        <a
+          routerLink="/dashboard"
+          class="admin-sidebar__switch-link"
+          [class.admin-sidebar__switch-link--collapsed]="collapsed()"
+          [attr.title]="collapsed() ? 'Modo Personal' : null"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
             <path d="M4.5 12h15m0 0l-6-6m6 6l-6 6" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
-          Modo Personal
+          @if (!collapsed()) {
+            Modo Personal
+          }
         </a>
-        <a routerLink="/empresa" class="admin-sidebar__switch-link admin-sidebar__switch-link--empresa">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.75"
-            width="15"
-            height="15"
-          >
+        <a
+          routerLink="/empresa"
+          class="admin-sidebar__switch-link admin-sidebar__switch-link--empresa"
+          [class.admin-sidebar__switch-link--collapsed]="collapsed()"
+          [attr.title]="collapsed() ? 'Modo Empresarial' : null"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
             <path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
-          Modo Empresarial
+          @if (!collapsed()) {
+            Modo Empresarial
+          }
         </a>
       </div>
     </aside>
   `,
   styles: [
     `
+      $dur: 320ms;
+
       .admin-sidebar {
-        width: 240px;
-        min-width: 240px;
+        width: 15rem;
+        min-width: 0;
         height: calc(100vh - 64px);
         position: fixed;
         left: 0;
@@ -150,97 +172,123 @@ const NAV_SISTEMA: NavItem[] = [
         flex-direction: column;
         background: var(--hb-sidebar-bg);
         border-right: 1px solid var(--hb-sidebar-border);
-        overflow-y: auto;
-      }
+        overflow: visible;
+        will-change: width;
+        transition: width $dur cubic-bezier(0.4, 0, 0.2, 1);
 
-      .admin-sidebar__logo {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 20px 16px 16px;
-        border-bottom: 1px solid var(--hb-border);
-        flex-shrink: 0;
-      }
-
-      .admin-sidebar__logo-icon {
-        width: 32px;
-        height: 32px;
-        border-radius: 9px;
-        background: linear-gradient(135deg, #8B5CF6, #6366F1);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #fff;
-        flex-shrink: 0;
-
-        svg {
-          width: 16px;
-          height: 16px;
+        &.collapsed {
+          width: 4.5rem;
         }
       }
 
-      .admin-sidebar__logo-name {
-        color: var(--hb-text);
-        font-size: 15px;
-        font-weight: 700;
-        line-height: 1;
-        font-family: 'Inter', sans-serif;
-      }
+      /* Botón toggle circular — mismo patrón que personal y empresa */
+      .admin-toggle-btn {
+        position: absolute;
+        right: -14px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 110;
+        width: 1.75rem;
+        height: 1.75rem;
+        border-radius: 50%;
+        border: 1.5px solid rgba(139, 92, 246, 0.50);
+        background: var(--hb-toggle-btn-bg, #0D0D0D);
+        color: #8B5CF6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: box-shadow $dur ease, transform 150ms ease, background 150ms ease;
+        box-shadow:
+          0 0 14px rgba(139, 92, 246, 0.18),
+          0 2px 10px rgba(0, 0, 0, 0.30);
+        flex-shrink: 0;
 
-      .admin-sidebar__logo-mode {
-        color: var(--hb-text-muted);
-        font-size: 10px;
-        font-weight: 500;
-        margin-top: 2px;
-        font-family: 'Inter', sans-serif;
+        &:hover {
+          box-shadow:
+            0 0 20px rgba(139, 92, 246, 0.35),
+            0 2px 12px rgba(0, 0, 0, 0.40);
+          transform: translateY(-50%) scale(1.15);
+        }
+
+        &:active {
+          transform: translateY(-50%) scale(0.88);
+        }
+
+        &:focus-visible {
+          outline: 2px solid rgba(139, 92, 246, 0.50);
+          outline-offset: 2px;
+        }
       }
 
       .admin-sidebar__nav {
         flex: 1;
-        padding: 14px 12px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 0.875rem 0.75rem;
         display: flex;
         flex-direction: column;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(139, 92, 246, 0.25) transparent;
+
+        &::-webkit-scrollbar { width: 5px; }
+        &::-webkit-scrollbar-track { background: transparent; }
+        &::-webkit-scrollbar-thumb {
+          background: rgba(139, 92, 246, 0.25);
+          border-radius: 99px;
+        }
       }
 
       .admin-sidebar__group {
-        margin-bottom: 4px;
+        margin-bottom: 0.25rem;
       }
 
       .admin-sidebar__group--sistema {
-        margin-top: 16px;
+        margin-top: 1rem;
       }
 
       .admin-sidebar__group-label {
         display: block;
         color: var(--hb-text-muted);
-        font-size: 10px;
+        font-size: 0.625rem;
         font-weight: 600;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        padding: 4px 12px 8px;
-        font-family: 'Inter', sans-serif;
+        padding: 0.25rem 0.75rem 0.5rem;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+
+      .admin-nav-items {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+
+        &--collapsed {
+          align-items: center;
+        }
       }
 
       .admin-nav-item {
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 10px 12px;
-        border-radius: 10px;
-        margin-bottom: 2px;
+        gap: 0.625rem;
+        width: 100%;
+        padding: 0.625rem 0.75rem;
+        border-radius: 0.625rem;
+        margin-bottom: 0.125rem;
         cursor: pointer;
-        transition: all 0.15s;
+        transition: background $dur cubic-bezier(0.4, 0, 0.2, 1), border-color $dur ease, color $dur ease;
         background: transparent;
         border: 1px solid transparent;
         color: var(--hb-text-secondary);
         text-decoration: none;
-        font-size: 14px;
-        font-weight: 400;
-        font-family: 'Inter', sans-serif;
+        white-space: nowrap;
+        overflow: hidden;
 
         &:hover {
           background: rgba(139, 92, 246, 0.08);
-          border-color: rgba(139, 92, 246, 0.2);
+          border-color: rgba(139, 92, 246, 0.20);
           color: #8B5CF6;
         }
 
@@ -249,17 +297,35 @@ const NAV_SISTEMA: NavItem[] = [
           border-color: rgba(139, 92, 246, 0.25) !important;
           color: #8B5CF6 !important;
           font-weight: 600 !important;
+
+          .admin-nav-item__dot {
+            display: block;
+          }
         }
 
-        &--active .admin-nav-item__dot {
-          display: block;
+        &--collapsed {
+          width: 2.75rem;
+          height: 2.75rem;
+          padding: 0;
+          justify-content: center;
+          gap: 0;
+          margin-bottom: 0.125rem;
         }
       }
 
       .admin-nav-item__icon {
-        width: 17px;
-        height: 17px;
+        width: 1.0625rem;
+        height: 1.0625rem;
         flex-shrink: 0;
+      }
+
+      .admin-nav-item__label {
+        flex: 1;
+        font-size: 0.875rem;
+        font-weight: 400;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: opacity 220ms ease;
       }
 
       .admin-nav-item__dot {
@@ -273,25 +339,27 @@ const NAV_SISTEMA: NavItem[] = [
       }
 
       .admin-sidebar__bottom {
-        padding: 12px 12px 16px;
+        padding: 0.75rem 0.75rem 1rem;
         border-top: 1px solid var(--hb-border);
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 0.25rem;
+        flex-shrink: 0;
       }
 
       .admin-sidebar__switch-link {
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 9px 12px;
-        border-radius: 10px;
+        gap: 0.5rem;
+        padding: 0.5625rem 0.75rem;
+        border-radius: 0.625rem;
         border: 1px solid var(--hb-border);
         color: var(--hb-text-muted);
         text-decoration: none;
-        font-size: 13px;
-        font-family: 'Inter', sans-serif;
-        transition: all 0.15s;
+        font-size: 0.8125rem;
+        transition: all 150ms ease;
+        white-space: nowrap;
+        overflow: hidden;
 
         &:hover {
           background: var(--hb-primary-subtle);
@@ -301,8 +369,17 @@ const NAV_SISTEMA: NavItem[] = [
 
         &--empresa:hover {
           background: rgba(245, 158, 11, 0.06);
-          border-color: rgba(245, 158, 11, 0.3);
+          border-color: rgba(245, 158, 11, 0.30);
           color: #f59e0b;
+        }
+
+        &--collapsed {
+          width: 2.75rem;
+          height: 2.75rem;
+          padding: 0;
+          justify-content: center;
+          gap: 0;
+          border-color: transparent;
         }
       }
 
@@ -315,6 +392,13 @@ const NAV_SISTEMA: NavItem[] = [
   ],
 })
 export class AdminSidebarComponent {
+  collapsed = input<boolean>(false);
+  onToggle = output<boolean>();
+
   navPrincipal = NAV_PRINCIPAL;
   navSistema = NAV_SISTEMA;
+
+  toggleCollapse(): void {
+    this.onToggle.emit(!this.collapsed());
+  }
 }

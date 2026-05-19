@@ -114,6 +114,20 @@ body {
   font-size: 14px;
 }
 
+/* Form elements no heredan font-family por defecto en navegadores */
+input, select, textarea, button {
+  font-family: inherit;
+}
+
+/* ===== CONSISTENCIA TIPOGRÁFICA GLOBAL =====
+   empresa y admin usaban font-family: 'Inter' explícito en ~150 lugares
+   Esta regla garantiza que ambos layouts usen la misma fuente que personal (Titulo)
+   sin necesidad de tocar cada componente individualmente. */
+.empresa-layout *,
+.admin-layout * {
+  font-family: 'Titulo', sans-serif !important;
+}
+
 html {
   scroll-behavior: smooth;
   margin-bottom: 0;

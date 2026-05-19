@@ -286,7 +286,8 @@ export class ForgotPasswordModalComponent {
             );
             this.showTokenInput.set(true);
           },
-          error: () => {
+          error: (err: any) => {
+            console.error('[ForgotPasswordModal] Error al solicitar token de recuperación:', err?.status ?? err);
             this.toastService.error('Error al procesar solicitud');
           },
         });
@@ -321,6 +322,7 @@ export class ForgotPasswordModalComponent {
             }, 1500);
           },
           error: (error: any) => {
+            console.error('[ForgotPasswordModal] Error al restablecer contraseña:', error?.status ?? error);
             if (error.status === 400) {
               this.toastService.error('Token inválido o expirado');
             } else {

@@ -116,22 +116,16 @@ export class ConfiguracionesUsuarioService {
         this.sincronizarDesdeBackend(config);
       }),
       catchError((error: HttpErrorResponse) => {
-        devWarn(
-          '[ConfigService] ⚠️ Error al obtener del backend:',
-          error.status,
-          error.message,
-        );
         this.backendDisponible.set(false);
 
         if (error.status === 404) {
-          // No existe configuración - es normal para usuarios nuevos
           devLog('[ConfigService] 📝 Usuario sin configuración en backend, usando local');
           this.ultimoError.set(null);
           return of(null);
         }
 
+        console.error('[ConfigService] Error al obtener configuración del backend:', error.status, error.message);
         this.ultimoError.set('No se pudo conectar con el servidor');
-        // Usar configuración local como fallback
         return of(null);
       }),
       finalize(() => this.loading.set(false)),
@@ -327,7 +321,7 @@ export class ConfiguracionesUsuarioService {
         this.migrarDatosAntiguos();
       }
     } catch (error) {
-      devWarn('[ConfigService] Error al cargar configuración local:', error);
+      console.warn('[ConfigService] Error al cargar configuración local desde localStorage:', error);
       this.configLocalSubject.next(CONFIGURACION_LOCAL_DEFAULT);
     }
   }

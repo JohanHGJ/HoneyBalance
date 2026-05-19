@@ -7,6 +7,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { LoginModalComponent } from '../login-modal/login-modal.component';
 import { finalize } from 'rxjs/operators';
+import { emailValidator, getEmailError } from '../../../shared/validators/email.validator';
 
 @Component({
   selector: 'app-register-modal',
@@ -68,7 +69,7 @@ import { finalize } from 'rxjs/operators';
               class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1"
             >
               <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
-              El nombre es obligatorio
+              {{ name?.errors?.['required'] ? 'El nombre es obligatorio' : 'El nombre debe tener al menos 2 caracteres' }}
             </p>
           </div>
 
@@ -85,7 +86,7 @@ import { finalize } from 'rxjs/operators';
               class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1"
             >
               <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
-              Ingresa un email válido
+              {{ getEmailError(email!) }}
             </p>
           </div>
 
@@ -181,11 +182,13 @@ export class RegisterModalComponent {
   private dialog = inject(MatDialog);
 
   registerForm = this.fb.group({
-    name: ['', Validators.required],
-    email: ['', [Validators.required, Validators.email]],
+    name: ['', [Validators.required, Validators.minLength(2)]],
+    email: ['', [Validators.required, emailValidator()]],
     password: ['', [Validators.required, Validators.minLength(8)]],
     confirm: ['', [Validators.required, Validators.minLength(8)]],
   });
+
+  readonly getEmailError = getEmailError;
 
   loading = false;
   showPassword = false;

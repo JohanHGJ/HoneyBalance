@@ -238,6 +238,7 @@ export class ChangePasswordModalComponent {
             }, 1500);
           },
           error: (error: any) => {
+            console.error('[ChangePasswordModal] Error al cambiar contraseña:', error?.status ?? error);
             if (error.status === 400) {
               this.toastService.error('La contraseña actual es incorrecta');
             } else {

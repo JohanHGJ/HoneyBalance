@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { DashboardHeaderComponent } from '../../shared/components/dashboard-header/dashboard-header';
 import { EmpresaSidebarComponent } from './components/empresa-sidebar/empresa-sidebar.component';
@@ -16,8 +16,11 @@ import { VersionSwitcherComponent } from '../../shared/components/version-switch
   template: `
     <div class="empresa-layout">
       <app-dashboard-header moduleLabel="Empresarial" />
-      <app-empresa-sidebar />
-      <main class="empresa-main">
+      <app-empresa-sidebar
+        [collapsed]="sidebarCollapsed()"
+        (onToggle)="onSidebarToggle($event)"
+      />
+      <main class="empresa-main" [class.collapsed]="sidebarCollapsed()">
         <div class="empresa-content">
           <router-outlet />
         </div>
@@ -34,9 +37,14 @@ import { VersionSwitcherComponent } from '../../shared/components/version-switch
       }
 
       .empresa-main {
-        margin-left: 240px;
+        margin-left: 15rem;
         padding-top: 64px;
         min-height: 100vh;
+        transition: margin-left 320ms cubic-bezier(0.4, 0, 0.2, 1);
+
+        &.collapsed {
+          margin-left: 4.5rem;
+        }
       }
 
       .empresa-content {
@@ -59,4 +67,10 @@ import { VersionSwitcherComponent } from '../../shared/components/version-switch
     `,
   ],
 })
-export class EmpresaComponent {}
+export class EmpresaComponent {
+  sidebarCollapsed = signal(false);
+
+  onSidebarToggle(collapsed: boolean): void {
+    this.sidebarCollapsed.set(collapsed);
+  }
+}
