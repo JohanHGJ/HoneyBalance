@@ -6,10 +6,10 @@
   <app-background-particles />
 
   <div
-    class="relative z-10 max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center"
+    class="relative z-10 max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-16 lg:items-start"
   >
-    <!-- ===== LEFT COLUMN — Marketing ===== -->
-    <div>
+    <!-- ===== LEFT COLUMN — Marketing (posición fija con sticky) ===== -->
+    <div class="lg:sticky lg:top-32">
       <h1 class="text-3xl md:text-5xl font-bold text-white mb-4">
         Mis <span class="text-[#f6c667]">Gastos</span>
       </h1>
@@ -43,10 +43,18 @@
           </div>
         }
       </div>
+
+      <!-- Mobile hint — solo visible en mobile -->
+      <div class="mt-8 lg:hidden flex items-center gap-3 px-4 py-3 bg-[#111] border border-white/5 rounded-xl">
+        <svg class="w-5 h-5 text-[#f6c667] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+        </svg>
+        <p class="text-gray-400 text-xs">Vista interactiva disponible en pantallas de escritorio.</p>
+      </div>
     </div>
 
-    <!-- ===== RIGHT COLUMN — Demo Panel ===== -->
-    <div class="relative">
+    <!-- ===== RIGHT COLUMN — Demo Panel (solo desktop) ===== -->
+    <div class="relative hidden lg:block">
       <!-- Glow decorativo -->
       <div
         class="absolute -inset-4 bg-gradient-to-br from-[#f6c667]/5 to-transparent rounded-3xl"
@@ -64,9 +72,8 @@
             <p class="text-gray-500 text-[11px] mt-0.5">Registro de todos tus movimientos personales</p>
           </div>
           <button
-            class="flex items-center gap-1.5 px-3 py-1.5 bg-[#1c1c1c] border border-white/10 rounded-lg text-gray-300 text-xs transition-colors duration-200 hover:border-[#f6c667]/50"
-            aria-hidden="true"
-            tabindex="-1"
+            class="flex items-center gap-1.5 px-3 py-1.5 bg-[#1c1c1c] border border-white/10 rounded-lg text-gray-300 text-xs transition-colors duration-200 hover:border-[#f6c667]/50 cursor-pointer"
+            (click)="handleInteraction()"
           >
             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -85,7 +92,7 @@
             </div>
             <div class="min-w-0">
               <p class="text-gray-500 text-[10px] leading-none mb-1">Total gastos</p>
-              <p class="text-red-400 font-bold text-sm truncate">${{ kpiStats.totalGastos | number }}</p>
+              <p class="text-red-400 font-bold text-sm truncate">{{ formatCurrency(kpiStats.totalGastos) }}</p>
             </div>
           </div>
           <div class="bg-[#111] border border-white/5 rounded-lg p-3 flex items-center gap-2.5">
@@ -96,7 +103,7 @@
             </div>
             <div class="min-w-0">
               <p class="text-gray-500 text-[10px] leading-none mb-1">Total ingresos</p>
-              <p class="text-[#22c55e] font-bold text-sm truncate">${{ kpiStats.totalIngresos | number }}</p>
+              <p class="text-[#22c55e] font-bold text-sm truncate">{{ formatCurrency(kpiStats.totalIngresos) }}</p>
             </div>
           </div>
           <div class="bg-[#111] border border-white/5 rounded-lg p-3 flex items-center gap-2.5">
@@ -107,42 +114,40 @@
             </div>
             <div class="min-w-0">
               <p class="text-gray-500 text-[10px] leading-none mb-1">Diferencia</p>
-              <p class="text-white font-bold text-sm truncate">${{ kpiStats.diferencia | number }}</p>
+              <p class="text-[#22c55e] font-bold text-sm truncate">{{ formatCurrency(kpiStats.diferencia) }}</p>
             </div>
           </div>
           <div class="bg-[#111] border border-white/5 rounded-lg p-3 flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-gray-500/15 flex items-center justify-center flex-shrink-0">
-              <svg class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
-                <line x1="8" y1="21" x2="16" y2="21"/>
-                <line x1="12" y1="17" x2="12" y2="21"/>
+            <div class="w-8 h-8 rounded-lg bg-[#ffd8a9]/15 flex items-center justify-center flex-shrink-0">
+              <svg class="w-4 h-4 text-[#ffd8a9]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
               </svg>
             </div>
             <div class="min-w-0">
               <p class="text-gray-500 text-[10px] leading-none mb-1">Movimientos</p>
-              <p class="text-white font-bold text-sm">{{ kpiStats.movimientos }}</p>
+              <p class="text-[#ffd8a9] font-bold text-sm">{{ kpiStats.movimientos }}</p>
             </div>
           </div>
         </div>
 
         <!-- Toolbar -->
         <div class="flex gap-2 mb-3">
-          <div
-            class="flex-1 flex items-center gap-2 px-3 py-2 bg-transparent border border-white/10 rounded-lg"
+          <button
+            class="flex-1 flex items-center gap-2 px-3 py-2 bg-transparent border border-white/10 rounded-lg cursor-pointer hover:border-white/20 transition-colors"
+            (click)="handleInteraction()"
           >
             <svg class="w-3.5 h-3.5 text-gray-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             <span class="text-gray-600 text-xs">Buscar movimiento...</span>
-          </div>
+          </button>
           <div class="flex gap-1">
             @for (f of filters; track f.value) {
               <button
-                role="button"
-                [attr.aria-pressed]="filter === f.value"
+                [attr.aria-pressed]="filter() === f.value"
                 (click)="setFilter(f.value)"
                 class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors duration-200"
-                [ngClass]="filter === f.value ? 'bg-[#f6c667] text-black' : 'text-gray-500 hover:text-white'"
+                [ngClass]="filter() === f.value ? 'bg-[#f6c667] text-black' : 'text-gray-500 hover:text-white'"
               >
                 {{ f.label }}
               </button>
@@ -150,12 +155,11 @@
           </div>
         </div>
 
-        <!-- Transaction List -->
-        <div class="space-y-1.5">
-          @for (t of filtered; track t.id) {
+        <!-- Transaction List — altura fija para evitar layout shifts -->
+        <div class="space-y-1.5 min-h-[228px]">
+          @for (t of filtered(); track t.id) {
             <div
-              @listAnimation
-              class="group flex items-center justify-between px-3 py-2.5 bg-[#111] border border-white/5 rounded-lg transition-colors duration-200 hover:border-[#f6c667]/30"
+              class="tx-item group flex items-center justify-between px-3 py-2.5 bg-[#111] border border-white/5 rounded-lg transition-colors duration-200 hover:border-[#f6c667]/30 cursor-default"
             >
               <div class="flex items-center gap-2.5 min-w-0">
                 <div
@@ -175,7 +179,14 @@
                 </div>
                 <div class="min-w-0">
                   <p class="text-white text-xs font-medium truncate">{{ t.name }}</p>
-                  <p class="text-gray-500 text-[10px] truncate">{{ t.date }} · {{ t.cat }}</p>
+                  <p class="text-gray-500 text-[10px] truncate">
+                    {{ t.date }}
+                    <span class="mx-1">·</span>
+                    <span
+                      class="px-1.5 py-0.5 rounded text-[9px] font-medium"
+                      [ngClass]="t.type === 'income' ? 'bg-[#22c55e]/10 text-[#22c55e]' : 'bg-red-500/10 text-red-400'"
+                    >{{ t.cat }}</span>
+                  </p>
                 </div>
               </div>
               <div class="flex items-center gap-2 flex-shrink-0 ml-2">
@@ -185,21 +196,57 @@
                 >
                   {{ t.type === 'income' ? '+' : '-' }}{{ formatCurrency(t.amount) }}
                 </span>
+                <!-- Acciones — visibles en hover -->
                 <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                  <svg class="w-3.5 h-3.5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                  </svg>
-                  <svg class="w-3.5 h-3.5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
-                  </svg>
+                  <button
+                    class="w-6 h-6 flex items-center justify-center rounded hover:bg-white/5 transition-colors"
+                    (click)="handleInteraction()"
+                    title="Editar movimiento"
+                  >
+                    <svg class="w-3.5 h-3.5 text-gray-500 hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                  </button>
+                  <button
+                    class="w-6 h-6 flex items-center justify-center rounded hover:bg-red-500/10 transition-colors"
+                    (click)="handleInteraction()"
+                    title="Eliminar movimiento"
+                  >
+                    <svg class="w-3.5 h-3.5 text-gray-500 hover:text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+                    </svg>
+                  </button>
                 </div>
               </div>
             </div>
           }
         </div>
 
+        <!-- Footer del panel -->
+        <div class="mt-3 pt-3 border-t border-white/5 flex items-center justify-between">
+          <p class="text-gray-600 text-[10px]">{{ filtered().length }} de {{ kpiStats.movimientos }} movimientos</p>
+          <button
+            class="text-[10px] text-gray-600 hover:text-[#f6c667] transition-colors"
+            (click)="handleInteraction()"
+          >Ver todos →</button>
+        </div>
+
       </div>
     </div>
   </div>
+
+  <!-- Toast -->
+  @if (showToast()) {
+    <div
+      class="hb-toast-anim fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 bg-[#1a1a1a] border border-white/10 rounded-xl shadow-2xl"
+      role="status"
+      aria-live="polite"
+    >
+      <svg class="w-4 h-4 text-[#f6c667] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+      <p class="text-gray-300 text-sm">Función disponible en la aplicación completa</p>
+    </div>
+  }
 </section>

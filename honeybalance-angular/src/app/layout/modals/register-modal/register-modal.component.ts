@@ -97,7 +97,7 @@ import { emailValidator, getEmailError } from '../../../shared/validators/email.
                 [type]="showPassword ? 'text' : 'password'"
                 formControlName="password"
                 class="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 text-[#F9F9F9] placeholder-[#F9F9F9]/30 border border-[#FFD8A9]/20 focus:outline-none focus:border-[#FFD8A9]/60 focus:ring-2 focus:ring-[#FFD8A9]/20 transition-all backdrop-blur-sm pr-12"
-                placeholder="Mín. 8 chars, mayúscula, número y símbolo"
+                placeholder="Crea una contraseña segura"
               />
               <button
                 type="button"

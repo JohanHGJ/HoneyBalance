@@ -44,6 +44,10 @@ export interface ResetPasswordRequest {
   newPassword: string;
 }
 
+export interface GoogleLoginRequest {
+  idToken: string;
+}
+
 export interface JwtPayload {
   sub: string; // UsuarioId
   email: string;

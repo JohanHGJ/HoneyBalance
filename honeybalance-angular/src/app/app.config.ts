@@ -4,6 +4,7 @@ import {
   provideZoneChangeDetection,
 } from '@angular/core';
 import { provideRouter, withPreloading, PreloadAllModules } from '@angular/router';
+import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideToastr } from 'ngx-toastr';
 import { provideHttpClient, withInterceptorsFromDi, withFetch, HTTP_INTERCEPTORS } from '@angular/common/http';
@@ -17,9 +18,7 @@ import {
   CategoryScale, LinearScale,
   Tooltip, Legend, Filler,
 } from 'chart.js';
-
 import { routes } from './app.routes';
-import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -51,6 +50,7 @@ export const appConfig: ApplicationConfig = {
     // Interceptor para adjuntar token Bearer
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
     // Caché TTL de 2 min para GET requests
-    { provide: HTTP_INTERCEPTORS, useClass: CacheInterceptor, multi: true }, provideClientHydration(withEventReplay()),
+    { provide: HTTP_INTERCEPTORS, useClass: CacheInterceptor, multi: true },
+    provideClientHydration(withEventReplay()),
   ],
 };

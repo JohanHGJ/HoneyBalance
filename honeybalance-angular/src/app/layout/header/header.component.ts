@@ -47,8 +47,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
   isMobileMenuOpen = signal(false);
   isAuthenticated = signal(false);
   userName = signal<string>('');
+  mobileOnlyNotice = signal(false);
 
   private authSubscription?: Subscription;
+  private mobileNoticeTimer?: ReturnType<typeof setTimeout>;
 
   ngOnInit(): void {
     // Suscribirse al estado de autenticación (tipado explícito)
@@ -66,6 +68,14 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.authSubscription?.unsubscribe();
+    if (this.mobileNoticeTimer) clearTimeout(this.mobileNoticeTimer);
+  }
+
+  private showMobileNotice(): void {
+    this.isMobileMenuOpen.set(false);
+    this.mobileOnlyNotice.set(true);
+    if (this.mobileNoticeTimer) clearTimeout(this.mobileNoticeTimer);
+    this.mobileNoticeTimer = setTimeout(() => this.mobileOnlyNotice.set(false), 3500);
   }
 
   scrollToSection(id: string): void {
@@ -88,10 +98,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   onLoginClick(): void {
+    if (window.innerWidth < 1024) { this.showMobileNotice(); return; }
     this.modalService.openLogin(LoginModalComponent);
   }
 
   onRegisterClick(): void {
+    if (window.innerWidth < 1024) { this.showMobileNotice(); return; }
     this.modalService.openRegister(RegisterModalComponent);
   }
 

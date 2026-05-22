@@ -1,7 +1,7 @@
 import { Injectable, Injector } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
-import { tap, catchError, map } from 'rxjs/operators';
+import { BehaviorSubject, Observable, from, of, throwError } from 'rxjs';
+import { tap, catchError, map, switchMap } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { TokenService } from './token.service';
 import { UserStorageService } from './user-storage.service';
@@ -11,6 +11,7 @@ import {
   RegisterRequest,
   ChangePasswordRequest,
   ResetPasswordRequest,
+  GoogleLoginRequest,
 } from '../models/auth.models';
 import { environment } from '../../../environments/environment';
 import { ToastService } from './toast.service';
@@ -113,6 +114,32 @@ export class AuthService {
       catchError((error) => {
         return throwError(() => error);
       }),
+    );
+  }
+
+  /**
+   * Login con Google: recibe el idToken del SDK de GIS y lo valida en el backend.
+   * El componente es responsable de obtener el idToken usando GoogleAuthService.
+   */
+  loginWithGoogleToken(idToken: string): Observable<LoginResponse> {
+    const body: GoogleLoginRequest = { idToken };
+    return this.http.post<LoginResponse>(`${this.API_URL}/google`, body).pipe(
+      tap((response) => {
+        this.tokenService.setToken(response.token, response.expiresAt, response.usuario);
+        if (response.refreshToken) {
+          this.tokenService.setRefreshToken(response.refreshToken);
+        }
+        this.isAuthenticatedSubject.next(true);
+        this.currentUserSubject.next(response.usuario);
+        this.stateSubject.next({
+          isAuthenticated: true,
+          token: response.token,
+          user: response.usuario,
+        });
+        this.notifyServicesToReload();
+        this.toast.success(`Bienvenido, ${response.usuario.nombreCompleto}`, '¡Login exitoso!');
+      }),
+      catchError((error) => throwError(() => error)),
     );
   }
 

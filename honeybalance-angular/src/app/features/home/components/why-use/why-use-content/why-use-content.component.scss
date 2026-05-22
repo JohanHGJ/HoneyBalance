@@ -84,3 +84,17 @@
 	transform: translateZ(0);
 	backface-visibility: hidden;
 }
+
+/* ===== TRANSACTION LIST ENTER ANIMATION (replaces @angular/animations) ===== */
+@keyframes tx-enter {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0);     }
+}
+.tx-item { animation: tx-enter 220ms ease-out both; }
+
+/* ===== TOAST ANIMATION ===== */
+@keyframes hb-toast-in {
+	from { opacity: 0; transform: translateY(12px) scale(0.97); }
+	to   { opacity: 1; transform: translateY(0)   scale(1);    }
+}
+.hb-toast-anim { animation: hb-toast-in 250ms ease-out both; }

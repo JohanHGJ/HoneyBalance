@@ -102,7 +102,7 @@ const CONFIG_ITEM: NavItem = {
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="1.75"
+                  stroke-width="1.75" 
                 >
                   <path [attr.d]="item.icon" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>

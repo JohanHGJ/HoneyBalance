@@ -1,6 +1,5 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnDestroy, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { trigger, transition, style, animate } from '@angular/animations';
 import { BackgroundParticlesComponent } from '../../features/features-content/background-particles.component';
 
 type FilterType = 'all' | 'income' | 'expense';
@@ -14,66 +13,69 @@ interface Transaction {
   type: 'income' | 'expense';
 }
 
-const listAnimation = trigger('listAnimation', [
-  transition(':enter', [
-    style({ opacity: 0, transform: 'translateX(-20px)' }),
-    animate('300ms ease-out', style({ opacity: 1, transform: 'translateX(0)' })),
-  ]),
-  transition(':leave', [
-    animate('200ms ease-in', style({ opacity: 0, transform: 'translateX(20px)' })),
-  ]),
-]);
-
 @Component({
   selector: 'app-why-use-content',
   standalone: true,
   imports: [CommonModule, BackgroundParticlesComponent],
-  animations: [listAnimation],
   templateUrl: './why-use-content.component.html',
   styleUrls: ['./why-use-content.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class WhyUseContentComponent {
-  filter: FilterType = 'all';
+export class WhyUseContentComponent implements OnDestroy {
+  filter = signal<FilterType>('all');
+  showToast = signal(false);
+  private toastTimer?: ReturnType<typeof setTimeout>;
 
   readonly transactions: Transaction[] = [
-    { id: 1, name: 'dfgh', cat: 'Alimentación', date: '2026-04-24', amount: 2345, type: 'expense' },
-    { id: 2, name: 'Jorman', cat: 'Alimentación', date: '2026-03-14', amount: 4657678, type: 'income' },
-    { id: 3, name: 'sdfgh', cat: 'Ropa', date: '2026-03-14', amount: 5467, type: 'expense' },
-    { id: 4, name: 'Super Walmart', cat: 'Alimentación', date: '2026-02-22', amount: 820, type: 'expense' },
-    { id: 5, name: 'Nómina Empresa XYZ', cat: 'Nómina', date: '2026-02-21', amount: 18500, type: 'income' },
+    { id: 1, name: 'Nómina Mayo',          cat: 'Nómina',          date: '01 May', amount: 4800000, type: 'income'  },
+    { id: 2, name: 'Supermercado Éxito',   cat: 'Alimentación',    date: '03 May', amount: 185000,  type: 'expense' },
+    { id: 3, name: 'Netflix',              cat: 'Entretenimiento', date: '05 May', amount: 47000,   type: 'expense' },
+    { id: 4, name: 'Gasolina Terpel',      cat: 'Transporte',      date: '07 May', amount: 130000,  type: 'expense' },
+    { id: 5, name: 'Proyecto Freelance',   cat: 'Nómina',          date: '10 May', amount: 1200000, type: 'income'  },
+    { id: 6, name: 'Restaurante El Portal',cat: 'Alimentación',    date: '12 May', amount: 95000,   type: 'expense' },
+    { id: 7, name: 'Gimnasio Smart Fit',   cat: 'Salud',           date: '15 May', amount: 85000,   type: 'expense' },
   ];
 
   readonly kpiStats = {
-    totalGastos: 41752,
-    totalIngresos: 4705078,
-    diferencia: 4663326,
-    movimientos: 33,
+    totalGastos:   2350000,
+    totalIngresos: 5800000,
+    diferencia:    3450000,
+    movimientos:   24,
   };
 
   readonly features = [
-    { title: 'Búsqueda Instantánea', desc: 'Encuentra cualquier movimiento por nombre, fecha o categoría al instante.' },
-    { title: 'Filtros por Categoría', desc: 'Clasifica en Alimentación, Nómina, Ropa y más para un control total.' },
-    { title: 'KPIs en Tiempo Real', desc: 'Visualiza totales de gastos, ingresos y diferencia de un solo vistazo.' },
+    { title: 'Búsqueda Instantánea',  desc: 'Encuentra cualquier movimiento por nombre, fecha o categoría al instante.' },
+    { title: 'Filtros Inteligentes',  desc: 'Filtra por tipo (gasto / ingreso) y categoría para un control total.' },
+    { title: 'KPIs en Tiempo Real',   desc: 'Visualiza totales de gastos, ingresos y diferencia de un solo vistazo.' },
   ];
 
   readonly filters: { value: FilterType; label: string }[] = [
-    { value: 'all', label: 'Todos' },
-    { value: 'income', label: 'Ingresos' },
-    { value: 'expense', label: 'Gastos' },
+    { value: 'all',     label: 'Todos'    },
+    { value: 'income',  label: 'Ingresos' },
+    { value: 'expense', label: 'Gastos'   },
   ];
 
-  get filtered(): Transaction[] {
-    return this.filter === 'all'
+  filtered = computed<Transaction[]>(() =>
+    this.filter() === 'all'
       ? this.transactions
-      : this.transactions.filter((t) => t.type === this.filter);
-  }
+      : this.transactions.filter((t) => t.type === this.filter()),
+  );
 
   setFilter(value: FilterType): void {
-    this.filter = value;
+    this.filter.set(value);
+  }
+
+  handleInteraction(): void {
+    this.showToast.set(true);
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => this.showToast.set(false), 2500);
   }
 
   formatCurrency(amount: number): string {
     return '$' + Math.abs(amount).toLocaleString('en-US');
+  }
+
+  ngOnDestroy(): void {
+    if (this.toastTimer) clearTimeout(this.toastTimer);
   }
 }
