@@ -1,10 +1,13 @@
 // Modelos específicos para autenticación JWT
 
+export type UserRole = 'Usuario' | 'SuperAdmin';
+
 export interface User {
   id: string;
   email: string;
   name: string;
   nombreCompleto?: string;
+  rol?: UserRole;
 }
 
 export interface LoginRequest {
@@ -21,6 +24,7 @@ export interface LoginResponse {
     nombreCompleto: string;
     email: string;
     fechaRegistro: string;
+    rol: UserRole;
   };
 }
 
@@ -52,6 +56,7 @@ export interface JwtPayload {
   sub: string; // UsuarioId
   email: string;
   name: string; // NombreCompleto
+  role: UserRole;
   exp: number;
   iss: string;
   aud: string;

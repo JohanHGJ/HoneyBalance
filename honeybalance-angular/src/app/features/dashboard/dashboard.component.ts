@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
@@ -59,14 +59,24 @@ export class DashboardComponent implements OnInit {
   sidebarCollapsed = this.layoutState.sidebarCollapsed;
   userAvatar = signal<string | null>(null);
 
-  sidebarItems: SidebarItem[] = [
+  private readonly BASE_SIDEBAR_ITEMS: SidebarItem[] = [
     { id: 'overview', label: 'Dashboard', icon: 'layout-dashboard', route: '/dashboard' },
     { id: 'transactions', label: 'Mis Gastos', icon: 'receipt', route: '/dashboard/transacciones' },
     { id: 'goals', label: 'Ahorro', icon: 'target', route: '/dashboard/ahorro' },
     { id: 'entornos', label: 'Entornos', icon: 'compass', route: '/dashboard/entornos' },
     { id: 'settings', label: 'Configuración', icon: 'settings', route: '/dashboard/settings' },
-    { id: 'admin', label: 'Admin', icon: 'shield', route: '/admin' },
   ];
+
+  private readonly ADMIN_SIDEBAR_ITEM: SidebarItem = {
+    id: 'admin', label: 'Admin', icon: 'shield', route: '/admin',
+  };
+
+  sidebarItems = computed<SidebarItem[]>(() => {
+    const u = this.user() as any;
+    return u?.rol === 'SuperAdmin'
+      ? [...this.BASE_SIDEBAR_ITEMS, this.ADMIN_SIDEBAR_ITEM]
+      : this.BASE_SIDEBAR_ITEMS;
+  });
 
   ngOnInit(): void {
     this.authService.getUser().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({

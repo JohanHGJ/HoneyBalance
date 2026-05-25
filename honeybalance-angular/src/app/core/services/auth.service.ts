@@ -427,6 +427,14 @@ export class AuthService {
   }
 
   /**
+   * Verificar si el usuario tiene rol SuperAdmin (lee del JWT decodificado)
+   */
+  isSuperAdmin(): boolean {
+    const payload = this.tokenService.decodeToken();
+    return payload?.role === 'SuperAdmin';
+  }
+
+  /**
    * Verificar si el usuario está autenticado
    */
   isAuthenticated(): boolean {
