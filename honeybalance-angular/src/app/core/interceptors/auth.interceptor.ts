@@ -40,7 +40,15 @@ export class AuthInterceptor implements HttpInterceptor {
           return throwError(() => err);
         }
 
-        if (err.status === 401 && !req.url.includes('/auth/refresh')) {
+        const isPublicAuthEndpoint =
+          req.url.includes('/auth/login') ||
+          req.url.includes('/auth/google') ||
+          req.url.includes('/auth/register') ||
+          req.url.includes('/auth/refresh') ||
+          req.url.includes('/auth/forgot-password') ||
+          req.url.includes('/auth/reset-password');
+
+        if (err.status === 401 && !isPublicAuthEndpoint) {
           return this.handle401(req, next);
         }
 
