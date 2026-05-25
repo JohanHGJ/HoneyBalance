@@ -1,6 +1,6 @@
 import {
   Component, inject, ChangeDetectionStrategy, ChangeDetectorRef,
-  AfterViewInit, ViewChild, ElementRef, PLATFORM_ID, NgZone,
+  AfterViewInit, OnDestroy, ViewChild, ElementRef, PLATFORM_ID, NgZone,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { trigger, state, style, transition, animate } from '@angular/animations';
@@ -181,7 +181,7 @@ import { emailValidator, getEmailError } from '../../../shared/validators/email.
     </div>
   `,
 })
-export class LoginModalComponent implements AfterViewInit {
+export class LoginModalComponent implements AfterViewInit, OnDestroy {
   @ViewChild('gsiOverlay') private gsiOverlay!: ElementRef<HTMLDivElement>;
 
   private fb = inject(FormBuilder);
@@ -299,6 +299,10 @@ export class LoginModalComponent implements AfterViewInit {
     tryRender();
   }
 
+  ngOnDestroy(): void {
+    this.googleAuth.cancelPending();
+  }
+
   onGoogleLogin() { /* El click lo maneja el overlay GIS directamente */ }
 
   togglePassword() {
@@ -307,6 +311,7 @@ export class LoginModalComponent implements AfterViewInit {
 
   // Cerrar modal (utilizado por el botón X)
   close() {
+    this.googleAuth.cancelPending();
     this.dialogRef.close();
   }
 
@@ -314,6 +319,7 @@ export class LoginModalComponent implements AfterViewInit {
     // Cerrar login y abrir modal de recuperación
     if (this.closing) return;
     this.closing = true;
+    this.googleAuth.cancelPending();
     setTimeout(() => {
       this.dialogRef.close();
       this.dialog.open(ForgotPasswordModalComponent, {
@@ -330,6 +336,7 @@ export class LoginModalComponent implements AfterViewInit {
     // Dispara animación de salida lenta y luego abre la modal de registro
     if (this.closing) return;
     this.closing = true;
+    this.googleAuth.cancelPending();
     setTimeout(() => {
       // Cerramos login al finalizar la animación
       this.dialogRef.close();
