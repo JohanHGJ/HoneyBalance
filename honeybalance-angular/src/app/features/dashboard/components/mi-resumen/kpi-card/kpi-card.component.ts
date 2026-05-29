@@ -55,4 +55,17 @@ export class KpiCardComponent implements AfterViewInit, OnDestroy {
   onLabelLeave(): void {
     this.tooltipVisible.set(false);
   }
+
+  /** Valor truncado: máximo 9 dígitos visibles, el resto se reemplaza con '...' */
+  get displayValue(): string {
+    const digits = this.value.replace(/[^0-9]/g, '');
+    if (digits.length <= 9) return this.value;
+    let digitCount = 0;
+    let cutPos = 0;
+    for (let i = 0; i < this.value.length; i++) {
+      if (/[0-9]/.test(this.value[i])) digitCount++;
+      if (digitCount === 9) { cutPos = i + 1; break; }
+    }
+    return this.value.substring(0, cutPos) + '...';
+  }
 }

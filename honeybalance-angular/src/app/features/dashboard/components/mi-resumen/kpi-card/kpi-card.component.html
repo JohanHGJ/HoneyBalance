@@ -42,8 +42,8 @@
     </div>
   </div>
 
-  <!-- Value -->
-  <div class="kpi-value">{{ value }}</div>
+  <!-- Value — truncado a 9 dígitos, título con valor completo -->
+  <div class="kpi-value" [title]="value">{{ displayValue }}</div>
 
   <!-- Change text -->
   <div class="kpi-change" [class.positive]="positive" [class.negative]="!positive">

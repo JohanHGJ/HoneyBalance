@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { DashboardPersonalService, Transaccion } from '../../services/dashboard-personal.service';
 import { HbIconComponent } from '../../../../shared/components/icon/hb-icon.component';
 import { MetasService } from '../../../metas/services/metas.service';
@@ -18,6 +19,7 @@ import { KpiCardComponent } from './kpi-card/kpi-card.component';
 import { GraficaFlujoComponent } from './grafica-flujo/grafica-flujo.component';
 import { TransaccionesRecientesComponent } from './transacciones-recientes/transacciones-recientes.component';
 import { MiResumenSkeletonComponent } from './mi-resumen-skeleton/mi-resumen-skeleton.component';
+import { ConfiguracionesUsuarioService } from '../../../../core/services/configuraciones-usuario.service';
 
 export interface KpiCardData {
   label: string;
@@ -50,7 +52,13 @@ export interface KpiCardData {
 })
 export class MiResumenComponent implements OnInit, AfterViewInit, OnDestroy {
   private svc = inject(DashboardPersonalService);
+  private configSvc = inject(ConfiguracionesUsuarioService);
   metasSvc = inject(MetasService);
+
+  /** Moneda activa, reactiva desde configuración del usuario */
+  readonly moneda = toSignal(this.configSvc.configLocal$, {
+    initialValue: this.configSvc.obtenerConfiguracionCombinada(),
+  });
 
   loading = signal(true);
   barrasAnimadas = signal(false);
@@ -164,9 +172,10 @@ export class MiResumenComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private fmt(n: number): string {
-    return new Intl.NumberFormat('es-MX', {
+    const currency = this.moneda().moneda || 'COP';
+    return new Intl.NumberFormat('es-CO', {
       style: 'currency',
-      currency: 'MXN',
+      currency,
       maximumFractionDigits: 0,
     }).format(n);
   }

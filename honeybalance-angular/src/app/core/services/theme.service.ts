@@ -27,6 +27,10 @@ export class ThemeService {
     this.apply(next);
   }
 
+  setTheme(theme: Theme): void {
+    if (this._theme() !== theme) this.apply(theme);
+  }
+
   private apply(theme: Theme): void {
     this._theme.set(theme);
     if (this.isBrowser) {

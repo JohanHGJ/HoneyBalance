@@ -16,7 +16,7 @@
 
 .avatar-container {
   position: relative;
-  cursor: pointer;
+  cursor: default;
 }
 
 .avatar {
@@ -89,6 +89,17 @@
   margin: 0;
   font-size: 12px;
   color: rgba(249, 249, 249, 0.65);
+}
+
+.avatar-hint {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: rgba(255, 216, 169, 0.5);
+  font-style: italic;
+}
+
+.avatar-placeholder--auto {
+  cursor: default;
 }
 
 .btn-remove-avatar {
