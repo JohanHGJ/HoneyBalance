@@ -22,6 +22,8 @@ interface Particle {
   color: string;
   pulseSpeed: number;
   pulseOffset: number;
+  /** 0–1 phase driving the smooth connection pulse cycle */
+  connPhase: number;
   clusterId?: number;
 }
 
@@ -78,12 +80,12 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
   // ── Cursor repulsion ────────────────────────────────────────────────────────
   private mouseX = -9999;
   private mouseY = -9999;
-  private readonly CURSOR_RADIUS = 130;
+  private readonly CURSOR_RADIUS = 170;
   private readonly CURSOR_RADIUS_SQ = this.CURSOR_RADIUS * this.CURSOR_RADIUS;
-  private readonly CURSOR_FORCE = 0.38;
+  private readonly CURSOR_FORCE = 0.56;
   private readonly CURSOR_DECAY = 0.92;
-  private readonly MAX_CURSOR_SPEED = 0.9;
-  private readonly MAX_TOTAL_SPEED = 2.0;
+  private readonly MAX_CURSOR_SPEED = 1.4;
+  private readonly MAX_TOTAL_SPEED = 2.6;
   private readonly MAX_TOTAL_SPEED_SQ = this.MAX_TOTAL_SPEED * this.MAX_TOTAL_SPEED;
   private readonly CURSOR_EPS = 0.001;
 
@@ -94,8 +96,8 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
   private frameToggle = false;
   private gridCache: Map<string, Particle[]> = new Map();
   // Adaptive counts — mobile check happens before init
-  private PARTICLE_COUNT = 70;
-  private LINE_COUNT = 6;
+  private PARTICLE_COUNT = 110;
+  private LINE_COUNT = 9;
 
   ngAfterViewInit(): void {
     const canvas = this.canvasRef.nativeElement;
@@ -104,8 +106,8 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
 
     // Detect mobile via pointer/hover (more reliable than hardwareConcurrency)
     this.isMobile = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
-    this.PARTICLE_COUNT = this.isMobile ? 40 : 70;
-    this.LINE_COUNT = this.isMobile ? 3 : 6;
+    this.PARTICLE_COUNT = this.isMobile ? 58 : 110;
+    this.LINE_COUNT = this.isMobile ? 4 : 9;
 
     this.resizeCanvas();
 
@@ -181,10 +183,11 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
         size: Math.random() * 4.2 + 1.5,
         speedX: (Math.random() - 0.5) * 1.6,
         speedY: (Math.random() - 0.5) * 1.6,
-        opacity: Math.random() * 0.28 + 0.14,
+        opacity: Math.random() * 0.35 + 0.18,
         color: colors[Math.floor(Math.random() * colors.length)],
         pulseSpeed: Math.random() * 0.02 + 0.01,
         pulseOffset: Math.random() * Math.PI * 2,
+        connPhase: Math.random(),
         clusterId,
       });
     }
@@ -210,6 +213,14 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
   private lastFrameTime = performance.now();
   private avgFrameMs = 16.6;
   private quality = { maxLinks: 8, lineGradient: true };
+
+  /** Returns 0–1 envelope for smooth connection pulse (2.5s cycle). */
+  private connectionWave(phase: number): number {
+    if (phase < 0.35) return phase / 0.35;        // fade in  ~0.875s
+    if (phase < 0.55) return 1.0;                  // hold     ~0.5s
+    if (phase < 0.80) return 1.0 - (phase - 0.55) / 0.25; // fade out ~0.625s
+    return 0.0;                                    // dark     ~0.5s
+  }
 
   private adjustQuality(): void {
     if (this.avgFrameMs > 26) {
@@ -387,6 +398,9 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
       if (particle.y > height) particle.y = 0;
       if (particle.y < 0) particle.y = height;
 
+      // Advance connection phase: full cycle ~2.5s at 60fps
+      particle.connPhase = (particle.connPhase + 0.0064) % 1;
+
       const pulseOpacity =
         particle.opacity + Math.sin(this.time * particle.pulseSpeed + particle.pulseOffset) * 0.1;
 
@@ -399,11 +413,11 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
       ) {
         const gradient = this.ctx!.createRadialGradient(
           particle.x, particle.y, 0,
-          particle.x, particle.y, particle.size * 2.8,
+          particle.x, particle.y, particle.size * 3.5,
         );
         gradient.addColorStop(
           0,
-          `${particle.color}${Math.floor(pulseOpacity * 160).toString(16).padStart(2, '0')}`,
+          `${particle.color}${Math.floor(pulseOpacity * 200).toString(16).padStart(2, '0')}`,
         );
         gradient.addColorStop(1, 'rgba(246, 198, 103, 0)');
         this.ctx!.beginPath();
@@ -442,12 +456,14 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
               const maxDist2 = maxDist * maxDist;
               if (dist2 < maxDist2) {
                 const strength = 1 - dist2 / maxDist2;
+                const wave = (this.connectionWave(particle.connPhase) + this.connectionWave(other.connPhase)) * 0.5;
+                if (wave <= 0) { links++; if (links >= maxLinks) break outerCells; continue; }
                 this.ctx!.strokeStyle = particle.color;
                 this.ctx!.beginPath();
                 this.ctx!.moveTo(particle.x, particle.y);
                 this.ctx!.lineTo(other.x, other.y);
-                this.ctx!.lineWidth = 0.4 + strength * 0.6;
-                this.ctx!.globalAlpha = 0.1 + strength * 0.18;
+                this.ctx!.lineWidth = 0.5 + strength * 0.7;
+                this.ctx!.globalAlpha = (0.13 + strength * 0.25) * wave;
                 this.ctx!.stroke();
                 links++;
                 if (links >= maxLinks) break outerCells;

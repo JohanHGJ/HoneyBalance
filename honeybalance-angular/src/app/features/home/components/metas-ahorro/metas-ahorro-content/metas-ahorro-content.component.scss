@@ -1,0 +1,79 @@
+:host {
+  display: block;
+}
+
+// ── Progress bar animations ──────────────────────────────────────────────────
+.progress-fill {
+  width: 0;
+  transition: width 1500ms cubic-bezier(0, 0.55, 0.45, 1);
+}
+.progress-fill.animate {
+  width: var(--progress, 0%);
+}
+
+.goal-progress-fill {
+  width: 0;
+  transition: width 1000ms ease-out 200ms;
+}
+.goal-progress-fill.animate {
+  width: var(--progress, 0%);
+}
+
+// ── Toast animation ──────────────────────────────────────────────────────────
+@keyframes hb-fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.anim-fade-up {
+  animation: hb-fade-up 300ms ease-out both;
+}
+
+// ── Scroll-reveal animations ─────────────────────────────────────────────────
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeInRight {
+  from { opacity: 0; transform: translateX(28px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes fadeInLeft {
+  from { opacity: 0; transform: translateX(-24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.section-heading {
+  opacity: 0;
+  animation: fadeInUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
+
+.section-desc {
+  opacity: 0;
+  animation: fadeInUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
+
+.feature-item {
+  opacity: 0;
+  animation: fadeInLeft 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(0.38s + var(--index, 0) * 0.1s);
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
+
+.demo-panel-wrapper {
+  opacity: 0;
+  animation: fadeInRight 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
+
+.in-view .section-heading,
+.in-view .section-desc,
+.in-view .feature-item,
+.in-view .demo-panel-wrapper {
+  animation-play-state: running;
+}
