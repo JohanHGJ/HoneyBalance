@@ -270,12 +270,12 @@ p {
 /* ===== TOKENS MÓDULO EMPRESARIAL (Figma HoneyBalance) ===== */
 /* Prefijo --hb-e-* — no colisiona con variables existentes */
 :root {
-  --hb-e-surface:            transparent;
-  --hb-e-surface-active:     #0D0D0D;
+  --hb-e-surface:            #0D0D0D;
+  --hb-e-surface-active:     #1C1C1C;
   --hb-e-modal-bg:           #080808;
   --hb-e-dropdown-bg:        #0A0A0A;
-  --hb-e-input-bg:           #0D0D0D;
-  --hb-e-card-border:        rgba(255, 216, 169, 0.18);
+  --hb-e-input-bg:           #1C1C1C;
+  --hb-e-card-border:        rgba(255, 255, 255, 0.06);
   --hb-e-card-border-hover:  rgba(255, 216, 169, 0.40);
   --hb-e-card-border-action: rgba(255, 216, 169, 0.30);
   --hb-e-border:             rgba(255, 255, 255, 0.06);
@@ -294,9 +294,10 @@ p {
   --hb-e-purple-dim:         rgba(139, 92, 246, 0.15);
   --hb-e-text:               #F5F5F5;
   --hb-e-text-sec:           #A1A1B5;
-  --hb-e-text-muted:         #4A4A4A;
+  --hb-e-text-muted:         #707085;
   --hb-e-chart-grid:         rgba(255, 255, 255, 0.04);
-  --hb-e-sidebar-bg:         linear-gradient(180deg, #0A0A0A 0%, #000000 100%);
+  --hb-e-sidebar-bg:         radial-gradient(ellipse 120% 40% at top center, rgba(255, 216, 169, 0.06) 0%, transparent 40%),
+                             linear-gradient(180deg, #0A0A0A 0%, #000000 100%);
   --hb-e-sidebar-border:     rgba(255, 216, 169, 0.18);
   --hb-e-header-bg:          rgba(0, 0, 0, 0.88);
 }
@@ -769,7 +770,7 @@ html[data-theme="light"] {
   /* Fondos */
   --hb-bg:             #F5F4EF;
   --hb-surface:        #FFFFFF;
-  --hb-surface-active: #ECEAE3;
+  --hb-surface-active: #FFFFFF;
   --hb-modal-bg:       #FFFFFF;
   --hb-dropdown-bg:    #FFFFFF;
   --hb-input-bg:       #ECEAE3;
@@ -885,3 +886,4 @@ html[data-theme="light"] {
     background 0.25s ease,
     box-shadow 0.25s ease;
 }
+

@@ -259,7 +259,7 @@
           />
           @if (addErrors['nombre']) {
             <span class="mg-error">
-              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
+              <span class="mg-error-dot"></span>
               {{ addErrors['nombre'] }}
             </span>
           }
@@ -301,7 +301,7 @@
           />
           @if (addErrors['monto']) {
             <span class="mg-error">
-              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
+              <span class="mg-error-dot"></span>
               {{ addErrors['monto'] }}
             </span>
           }
@@ -321,7 +321,7 @@
           </select>
           @if (addErrors['categoria']) {
             <span class="mg-error">
-              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
+              <span class="mg-error-dot"></span>
               {{ addErrors['categoria'] }}
             </span>
           }
@@ -333,7 +333,7 @@
           <input class="mg-input" type="date" [(ngModel)]="addFormData.fecha" name="add-fecha" />
           @if (addErrors['fecha']) {
             <span class="mg-error">
-              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
+              <span class="mg-error-dot"></span>
               {{ addErrors['fecha'] }}
             </span>
           }
@@ -379,7 +379,7 @@
           />
           @if (editErrors['nombre']) {
             <span class="mg-error">
-              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
+              <span class="mg-error-dot"></span>
               {{ editErrors['nombre'] }}
             </span>
           }
@@ -421,7 +421,7 @@
           />
           @if (editErrors['monto']) {
             <span class="mg-error">
-              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
+              <span class="mg-error-dot"></span>
               {{ editErrors['monto'] }}
             </span>
           }
@@ -441,7 +441,7 @@
           </select>
           @if (editErrors['categoria']) {
             <span class="mg-error">
-              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
+              <span class="mg-error-dot"></span>
               {{ editErrors['categoria'] }}
             </span>
           }
@@ -453,7 +453,7 @@
           <input class="mg-input" type="date" [(ngModel)]="editFormData.fecha" name="edit-fecha" />
           @if (editErrors['fecha']) {
             <span class="mg-error">
-              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
+              <span class="mg-error-dot"></span>
               {{ editErrors['fecha'] }}
             </span>
           }

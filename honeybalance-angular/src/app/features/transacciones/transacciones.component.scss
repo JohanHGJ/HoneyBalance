@@ -550,9 +550,18 @@ html[data-theme='light'] .mg-modal-panel {
 .mg-error {
   display: flex;
   align-items: center;
-  gap: 4px;
-  color: var(--hb-danger, #f43f5e);
+  gap: 6px;
+  color: var(--hb-primary, #ffd8a9);
   font-size: 12px;
+  margin-top: 2px;
+}
+
+.mg-error-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--hb-primary, #ffd8a9);
+  flex-shrink: 0;
 }
 
 .mg-modal-actions {
@@ -580,6 +589,14 @@ html[data-theme='light'] .mg-modal-panel {
     background: var(--hb-card-bg, rgba(255, 255, 255, 0.04));
     border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.50);
   }
+}
+
+/* Date input color-scheme adapts to theme */
+html[data-theme='light'] .mg-input[type='date'] {
+  color-scheme: light;
+}
+html[data-theme='dark'] .mg-input[type='date'] {
+  color-scheme: dark;
 }
 
 .mg-modal-btn--save {
