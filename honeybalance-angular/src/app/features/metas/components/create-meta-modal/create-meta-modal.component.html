@@ -33,7 +33,11 @@
           @if (isFieldInvalid('nombre')) {
             <span class="field-error">
               <span class="error-dot"></span>
-              El nombre es requerido
+              @if (form.get('nombre')?.errors?.['required'] || form.get('nombre')?.errors?.['minlength']) {
+                Mínimo 2 caracteres requeridos
+              } @else if (form.get('nombre')?.errors?.['maxlength']) {
+                Máximo 60 caracteres permitidos
+              }
             </span>
           }
         </div>

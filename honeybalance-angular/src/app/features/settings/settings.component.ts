@@ -12,7 +12,7 @@
  * @see ConfiguracionesUsuarioService para detalles de integración
  */
 
-import { Component, OnInit, OnDestroy, inject, signal, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal, ViewChild, ElementRef, ChangeDetectionStrategy, ChangeDetectorRef, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
@@ -87,8 +87,21 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private entornoStorage = inject(EntornoStorageService);
   private metasService = inject(MetasService);
   private transaccionesService = inject(TransaccionesService);
+  private cdr = inject(ChangeDetectorRef);
   private destroy$ = new Subject<void>();
   private layoutState = inject(LayoutStateService);
+
+  constructor() {
+    // Keep preferencesForm.tema in sync with ThemeService whenever the theme changes
+    // (e.g., when user toggles theme from the header while on this page)
+    effect(() => {
+      const theme = this.themeService.theme();
+      if (this.preferencesForm.controls.tema.value !== theme) {
+        this.preferencesForm.controls.tema.setValue(theme, { emitEvent: false });
+        this.cdr.markForCheck();
+      }
+    });
+  }
 
   user = signal<any>(null);
   // Estado del sidebar compartido con el servicio
@@ -317,11 +330,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private cargarConfiguracionLocal(): void {
     const configLocal = this.configService.obtenerConfiguracionCombinada();
 
-    // Aplicar preferencias
+    // Aplicar preferencias — tema siempre desde ThemeService (fuente única de verdad)
     this.preferencesForm.patchValue({
       moneda: configLocal.moneda,
       idioma: configLocal.idioma,
-      tema: configLocal.tema,
+      tema: this.themeService.theme(),
     });
 
     // Aplicar perfil

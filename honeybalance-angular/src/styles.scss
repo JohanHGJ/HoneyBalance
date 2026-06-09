@@ -887,3 +887,115 @@ html[data-theme="light"] {
     box-shadow 0.25s ease;
 }
 
+/* ===== VERSION SWITCHER — THEME OVERRIDES ===== */
+/* El componente usa styles inline (encapsulación emulada).
+   Estos overrides garantizan que las variables de tema se apliquen
+   con suficiente especificidad en ambos modos. */
+.vs-toggle,
+.vs-tour-btn,
+.vs-dropdown {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+html[data-theme="light"] {
+  .vs-dropdown {
+    background: var(--hb-modal-bg) !important;
+    border-color: var(--hb-border-strong) !important;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12) !important;
+  }
+
+  .vs-dropdown-header {
+    border-bottom-color: var(--hb-border) !important;
+    color: var(--hb-text-secondary) !important;
+  }
+
+  .vs-dropdown-footer {
+    border-top-color: var(--hb-border) !important;
+    color: var(--hb-text-muted) !important;
+  }
+
+  .vs-option--active {
+    background: var(--hb-primary-glow) !important;
+    border-color: rgba(var(--hb-primary-rgb), 0.3) !important;
+  }
+
+  .vs-option:not(.vs-option--active):hover {
+    background: var(--hb-primary-subtle) !important;
+  }
+
+  .vs-option-icon--active {
+    background: var(--hb-primary-dim) !important;
+    color: var(--hb-primary) !important;
+  }
+
+  .vs-option-icon--inactive {
+    background: var(--hb-primary-subtle) !important;
+    color: var(--hb-text-secondary) !important;
+  }
+
+  .vs-option-icon--emp {
+    background: var(--hb-warning-dim) !important;
+    color: var(--hb-warning) !important;
+  }
+
+  .vs-option-name--active {
+    color: var(--hb-primary) !important;
+  }
+
+  .vs-option-name--inactive,
+  .vs-option-name--emp {
+    color: var(--hb-text) !important;
+  }
+
+  .vs-badge--active {
+    background: var(--hb-primary-dim) !important;
+    color: var(--hb-primary) !important;
+  }
+
+  .vs-dot {
+    background: var(--hb-primary) !important;
+  }
+
+  .vs-tour-btn {
+    background: var(--hb-modal-bg) !important;
+    border-color: var(--hb-input-border) !important;
+    color: var(--hb-text-secondary) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+  }
+
+  .vs-toggle {
+    background: var(--hb-modal-bg) !important;
+    border-color: var(--hb-input-border) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+  }
+
+  .vs-toggle--open {
+    border-color: rgba(var(--hb-primary-rgb), 0.45) !important;
+    box-shadow: 0 0 20px rgba(var(--hb-primary-rgb), 0.10), 0 4px 16px rgba(0, 0, 0, 0.10) !important;
+  }
+
+  .vs-toggle-icon {
+    background: var(--hb-primary-glow) !important;
+  }
+
+  .vs-toggle-name {
+    color: var(--hb-text) !important;
+  }
+
+  .vs-toggle-badge {
+    color: var(--hb-text-muted) !important;
+  }
+
+  .vs-icon-primary {
+    color: var(--hb-primary) !important;
+  }
+
+  .vs-icon-muted {
+    color: var(--hb-text-secondary) !important;
+  }
+}
+

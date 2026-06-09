@@ -80,8 +80,11 @@ export class DashboardComponent implements OnInit {
     const savedAvatar = this.configService.obtenerAvatar();
     if (savedAvatar) this.userAvatar.set(savedAvatar);
 
-    // Iniciar tour de bienvenida si es la primera visita
-    this.tourService.checkFirstVisit();
+    // Iniciar tour de bienvenida solo la primera vez por usuario
+    const userId = this.authService.getCurrentUserId();
+    if (userId !== null) {
+      this.tourService.checkFirstVisit(userId);
+    }
   }
 
   onSidebarToggle(collapsed: boolean): void {

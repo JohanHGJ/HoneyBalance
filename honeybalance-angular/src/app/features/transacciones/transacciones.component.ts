@@ -1,6 +1,6 @@
 import { Component, OnInit, signal, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { trigger, transition, style, animate } from '@angular/animations';
 import { ScrollingModule } from '@angular/cdk/scrolling';
@@ -77,6 +77,7 @@ const modalAnim = trigger('modalAnim', [
   imports: [
     CommonModule,
     FormsModule,
+    ReactiveFormsModule,
     RouterModule,
     ScrollingModule,
     DashboardSidebarComponent,
@@ -95,6 +96,7 @@ export class TransaccionesComponent implements OnInit {
   private configService = inject(ConfiguracionesUsuarioService);
   private transaccionesStore = inject(TransaccionesStoreService);
   private toast = inject(ToastService);
+  private fb = inject(FormBuilder);
 
   user = signal<User | null>(null);
   userAvatar = signal<string | null>(null);
@@ -123,36 +125,9 @@ export class TransaccionesComponent implements OnInit {
   editItem = signal<TransaccionResponseDto | null>(null);
   confirmDeleteId = signal<number | null>(null);
 
-  /* ── Form data ── */
-  addFormData: {
-    nombre: string;
-    monto: string;
-    tipo: TipoTransaccionBackend;
-    categoria: string;
-    fecha: string;
-  } = {
-    nombre: '',
-    monto: '',
-    tipo: 'gasto',
-    categoria: 'Alimentación',
-    fecha: '',
-  };
-  addErrors: Record<string, string> = {};
-
-  editFormData: {
-    nombre: string;
-    monto: string;
-    tipo: TipoTransaccionBackend;
-    categoria: string;
-    fecha: string;
-  } = {
-    nombre: '',
-    monto: '',
-    tipo: 'gasto',
-    categoria: '',
-    fecha: '',
-  };
-  editErrors: Record<string, string> = {};
+  /* ── Reactive forms ── */
+  addForm!: FormGroup;
+  editForm!: FormGroup;
 
   /* ── Constants exposed to template ── */
   readonly CATEGORIAS = CATEGORIAS;
@@ -183,6 +158,8 @@ export class TransaccionesComponent implements OnInit {
 
   /* ── Lifecycle ── */
   ngOnInit(): void {
+    this.initAddForm();
+    this.initEditForm();
     this.authService.getUser().subscribe({
       next: (user: any) => {
         this.user.set(user);
@@ -248,25 +225,41 @@ export class TransaccionesComponent implements OnInit {
   }
 
   /* ── Add ── */
+  private initAddForm(): void {
+    this.addForm = this.fb.group({
+      nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(60)]],
+      monto: [null, [Validators.required, Validators.min(0.01)]],
+      tipo: ['gasto', Validators.required],
+      categoria: ['Alimentación', Validators.required],
+      fecha: ['', Validators.required],
+    });
+  }
+
+  isAddFieldInvalid(field: string): boolean {
+    const ctrl = this.addForm.get(field);
+    return !!(ctrl && ctrl.invalid && (ctrl.dirty || ctrl.touched));
+  }
+
   openAdd(): void {
-    this.addFormData = {
+    this.addForm.reset({
       nombre: '',
-      monto: '',
+      monto: null,
       tipo: 'gasto',
       categoria: 'Alimentación',
       fecha: this.getToday(),
-    };
-    this.addErrors = {};
+    });
     this.showAdd.set(true);
   }
+
   closeAdd(): void {
     this.showAdd.set(false);
-    this.addErrors = {};
   }
 
   handleAdd(): void {
-    this.addErrors = this.validateForm(this.addFormData);
-    if (Object.keys(this.addErrors).length > 0) return;
+    if (this.addForm.invalid) {
+      this.addForm.markAllAsTouched();
+      return;
+    }
 
     const userId = this.authService.getCurrentUserId();
     if (!userId) {
@@ -274,12 +267,13 @@ export class TransaccionesComponent implements OnInit {
       return;
     }
 
+    const v = this.addForm.value;
     const dto: TransaccionCreateDto = {
-      nombre: this.addFormData.nombre.trim(),
-      monto: Math.abs(parseFloat(this.addFormData.monto)),
-      tipo: this.addFormData.tipo,
-      fecha: this.addFormData.fecha,
-      categoria: this.addFormData.categoria,
+      nombre: v.nombre.trim(),
+      monto: Math.abs(parseFloat(v.monto)),
+      tipo: v.tipo,
+      fecha: v.fecha,
+      categoria: v.categoria,
       usuarioId: userId,
     };
 
@@ -298,33 +292,50 @@ export class TransaccionesComponent implements OnInit {
   }
 
   /* ── Edit ── */
+  private initEditForm(): void {
+    this.editForm = this.fb.group({
+      nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(60)]],
+      monto: [null, [Validators.required, Validators.min(0.01)]],
+      tipo: ['gasto', Validators.required],
+      categoria: ['Alimentación', Validators.required],
+      fecha: ['', Validators.required],
+    });
+  }
+
+  isEditFieldInvalid(field: string): boolean {
+    const ctrl = this.editForm.get(field);
+    return !!(ctrl && ctrl.invalid && (ctrl.dirty || ctrl.touched));
+  }
+
   openEdit(t: TransaccionResponseDto): void {
-    this.editFormData = {
+    this.editForm.reset({
       nombre: t.nombre,
-      monto: String(t.monto),
+      monto: t.monto,
       tipo: t.tipo,
-      categoria: t.categoria ?? '',
+      categoria: t.categoria ?? 'Alimentación',
       fecha: t.fecha,
-    };
-    this.editErrors = {};
+    });
     this.editItem.set(t);
   }
+
   closeEdit(): void {
     this.editItem.set(null);
-    this.editErrors = {};
   }
 
   handleEdit(): void {
-    this.editErrors = this.validateForm(this.editFormData);
-    if (Object.keys(this.editErrors).length > 0) return;
+    if (this.editForm.invalid) {
+      this.editForm.markAllAsTouched();
+      return;
+    }
 
     const id = this.editItem()!.transaccionId;
+    const v = this.editForm.value;
     const dto: TransaccionUpdateDto = {
-      nombre: this.editFormData.nombre.trim(),
-      monto: Math.abs(parseFloat(this.editFormData.monto)),
-      tipo: this.editFormData.tipo,
-      categoria: this.editFormData.categoria,
-      fecha: this.editFormData.fecha,
+      nombre: v.nombre.trim(),
+      monto: Math.abs(parseFloat(v.monto)),
+      tipo: v.tipo,
+      categoria: v.categoria,
+      fecha: v.fecha,
     };
 
     this.saving.set(true);
@@ -382,27 +393,5 @@ export class TransaccionesComponent implements OnInit {
 
   private getToday(): string {
     return new Date().toISOString().split('T')[0];
-  }
-
-  private validateForm(form: {
-    nombre: string;
-    monto: string;
-    categoria: string;
-    fecha: string;
-  }): Record<string, string> {
-    const errors: Record<string, string> = {};
-    const d = form.nombre.trim();
-    if (!d) errors['nombre'] = 'Este campo es obligatorio';
-    else if (d.length < 2) errors['nombre'] = 'Mínimo 2 caracteres';
-    else if (d.length > 60) errors['nombre'] = 'Máximo 60 caracteres';
-
-    const m = (form.monto ?? '').toString();
-    if (!m) errors['monto'] = 'Este campo es obligatorio';
-    else if (isNaN(parseFloat(m))) errors['monto'] = 'Debe ser un número válido';
-    else if (parseFloat(m) === 0) errors['monto'] = 'El monto no puede ser cero';
-
-    if (!form.categoria) errors['categoria'] = 'Este campo es obligatorio';
-    if (!form.fecha) errors['fecha'] = 'Este campo es obligatorio';
-    return errors;
   }
 }
