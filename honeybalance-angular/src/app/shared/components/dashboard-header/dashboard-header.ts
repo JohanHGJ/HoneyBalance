@@ -35,7 +35,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 export class DashboardHeaderComponent {
   private router = inject(Router);
   private modalService = inject(ModalService);
-  private authService = inject(AuthService);
+  readonly authService = inject(AuthService);
   private dialog = inject(MatDialog);
   private overlay = inject(Overlay);
   private hostRef = inject(ElementRef<HTMLElement>);
@@ -43,12 +43,14 @@ export class DashboardHeaderComponent {
   readonly themeService = inject(ThemeService);
 
   // Inputs
-  userName = input<string>('Usuario HoneyBalance');
+  userName = input<string>('');
   userRole = input<string>('Administrador');
   userAvatar = input<string | null>(null);
   userInitials = input<string>('UH');
   /** Etiqueta del módulo activo mostrada bajo el logo: 'Personal' | 'Empresarial' */
   moduleLabel = input<string>('Personal');
+  /** Oculta los botones de Reportes y Contáctanos (en modo admin) */
+  hideActionButtons = input<boolean>(false);
 
   // Outputs (mantenidos para compatibilidad)
   onThemeClick = output<void>();
@@ -60,9 +62,16 @@ export class DashboardHeaderComponent {
     initialValue: this.configService.obtenerConfiguracionCombinada(),
   });
 
-  displayName = computed(
-    () => this.configLocal()?.nombreCompleto?.trim() || this.userName() || 'Usuario HoneyBalance',
-  );
+  displayName = computed(() => {
+    const fromConfig = this.configLocal()?.nombreCompleto?.trim();
+    if (fromConfig) return fromConfig;
+    const fromInput = this.userName()?.trim();
+    if (fromInput) return fromInput;
+    const fromToken = this.authService.getCurrentUser();
+    if (fromToken?.nombreCompleto?.trim()) return fromToken.nombreCompleto.trim();
+    if (fromToken?.email?.trim()) return fromToken.email.trim();
+    return 'HoneyBalance';
+  });
   displayAvatar = computed(() => this.configLocal()?.avatarBase64 || this.userAvatar() || null);
   displayInitials = computed(() => {
     const name = this.displayName().trim();

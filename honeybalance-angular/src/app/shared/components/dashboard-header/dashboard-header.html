@@ -53,15 +53,17 @@
           <span class="notification-badge"></span>
         </button>
 
-        <button class="header-action-btn" (click)="openReportModal()" aria-label="Abrir reportes y bugs">
-          <hb-icon name="bug" [size]="14"></hb-icon>
-          <span>Reportes y bugs</span>
-        </button>
+        @if (!hideActionButtons()) {
+          <button class="header-action-btn" (click)="openReportModal()" aria-label="Abrir reportes y bugs">
+            <hb-icon name="bug" [size]="14"></hb-icon>
+            <span>Reportes y bugs</span>
+          </button>
 
-        <button class="header-action-btn" (click)="openContactModal()" aria-label="Abrir contacto">
-          <hb-icon name="mail" [size]="14"></hb-icon>
-          <span>Contáctanos</span>
-        </button>
+          <button class="header-action-btn" (click)="openContactModal()" aria-label="Abrir contacto">
+            <hb-icon name="mail" [size]="14"></hb-icon>
+            <span>Contáctanos</span>
+          </button>
+        }
       </div>
 
       <!-- Sub-bloque usuario -->

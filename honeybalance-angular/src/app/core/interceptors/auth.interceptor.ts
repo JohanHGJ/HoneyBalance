@@ -17,6 +17,7 @@ import { environment } from '../../../environments/environment';
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
   private readonly apiBase = environment.apiBase;
+  private readonly analyticsBase = environment.analyticsBase;
   private isRefreshing = false;
   private refreshDone$ = new BehaviorSubject<boolean>(false);
 
@@ -29,7 +30,7 @@ export class AuthInterceptor implements HttpInterceptor {
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const token = this.tokenService.getToken();
-    if (token && req.url.startsWith(this.apiBase)) {
+    if (token && (req.url.startsWith(this.apiBase) || req.url.startsWith(this.analyticsBase))) {
       req = req.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
     }
 
