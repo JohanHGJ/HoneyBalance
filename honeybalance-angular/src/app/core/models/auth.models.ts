@@ -28,6 +28,7 @@ export interface RegisterRequest {
   nombreCompleto: string;
   email: string;
   password: string;
+  recaptchaToken: string;
 }
 
 export interface ChangePasswordRequest {

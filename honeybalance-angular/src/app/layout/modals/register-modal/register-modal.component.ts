@@ -1,4 +1,12 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  inject,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  AfterViewInit,
+  OnDestroy,
+  NgZone,
+} from '@angular/core';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -8,6 +16,13 @@ import { AuthService } from '../../../core/services/auth.service';
 import { LoginModalComponent } from '../login-modal/login-modal.component';
 import { finalize } from 'rxjs/operators';
 import { emailValidator, getEmailError } from '../../../shared/validators/email.validator';
+import { environment } from '../../../../environments/environment';
+
+declare const grecaptcha: {
+  render: (container: string | HTMLElement, options: object) => number;
+  reset: (widgetId?: number) => void;
+  getResponse: (widgetId?: number) => string;
+};
 
 @Component({
   selector: 'app-register-modal',
@@ -30,7 +45,7 @@ import { emailValidator, getEmailError } from '../../../shared/validators/email.
       [@fadeScale]="closing ? 'out' : 'in'"
       class="relative p-8 bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl border border-[#FFD8A9]/20 shadow-2xl"
     >
-      <!-- Close (X) button - mismo estilo que Login -->
+      <!-- Close (X) button -->
       <button
         type="button"
         (click)="close()"
@@ -146,10 +161,26 @@ import { emailValidator, getEmailError } from '../../../shared/validators/email.
             </p>
           </div>
 
+          <!-- reCAPTCHA v2 -->
+          <div class="flex flex-col items-center gap-2 pt-1">
+            <div
+              id="hb-recaptcha"
+              class="g-recaptcha-container overflow-hidden rounded-lg"
+              style="min-height: 78px;"
+            ></div>
+            <p
+              *ngIf="captchaError"
+              class="text-[#EBA94E] text-xs flex items-center gap-1 self-start"
+            >
+              <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
+              Debes completar el reCAPTCHA para continuar
+            </p>
+          </div>
+
           <button
             type="submit"
             [disabled]="registerForm.invalid || passwordsDontMatch || loading"
-            class="w-full bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] text-[#0F0F0F] py-3 rounded-xl font-semibold hover:shadow-lg hover:shadow-[#FFD8A9]/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none transition-all duration-300 flex items-center justify-center gap-2 mt-6"
+            class="w-full bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] text-[#0F0F0F] py-3 rounded-xl font-semibold hover:shadow-lg hover:shadow-[#FFD8A9]/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none transition-all duration-300 flex items-center justify-center gap-2 mt-2"
           >
             <span *ngIf="!loading">Crear cuenta</span>
             <span *ngIf="loading" class="inline-flex items-center gap-2">
@@ -174,12 +205,14 @@ import { emailValidator, getEmailError } from '../../../shared/validators/email.
     </div>
   `,
 })
-export class RegisterModalComponent {
+export class RegisterModalComponent implements AfterViewInit, OnDestroy {
   private fb = inject(FormBuilder);
   private dialogRef = inject(MatDialogRef<RegisterModalComponent>);
   private toastService = inject(ToastService);
   private auth = inject(AuthService);
   private dialog = inject(MatDialog);
+  private cdr = inject(ChangeDetectorRef);
+  private zone = inject(NgZone);
 
   registerForm = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(2)]],
@@ -192,20 +225,15 @@ export class RegisterModalComponent {
 
   loading = false;
   showPassword = false;
-  closing = false; // estado para animación de salida
+  closing = false;
+  captchaToken: string | null = null;
+  captchaError = false;
+  private captchaWidgetId: number | null = null;
 
-  get name() {
-    return this.registerForm.get('name');
-  }
-  get email() {
-    return this.registerForm.get('email');
-  }
-  get password() {
-    return this.registerForm.get('password');
-  }
-  get confirm() {
-    return this.registerForm.get('confirm');
-  }
+  get name() { return this.registerForm.get('name'); }
+  get email() { return this.registerForm.get('email'); }
+  get password() { return this.registerForm.get('password'); }
+  get confirm() { return this.registerForm.get('confirm'); }
 
   get passwordsDontMatch() {
     const p = this.password?.value;
@@ -213,7 +241,58 @@ export class RegisterModalComponent {
     return p && c && p !== c;
   }
 
+  ngAfterViewInit(): void {
+    this.zone.runOutsideAngular(() => this.initCaptcha());
+  }
+
+  ngOnDestroy(): void {
+    this.captchaToken = null;
+    this.captchaWidgetId = null;
+  }
+
+  private initCaptcha(): void {
+    const tryRender = () => {
+      const container = document.getElementById('hb-recaptcha');
+      if (!container) return;
+
+      if (typeof grecaptcha !== 'undefined' && grecaptcha.render) {
+        this.captchaWidgetId = grecaptcha.render(container, {
+          sitekey: environment.recaptchaSiteKey,
+          theme: 'dark',
+          callback: (token: string) => {
+            this.zone.run(() => {
+              this.captchaToken = token;
+              this.captchaError = false;
+              this.cdr.markForCheck();
+            });
+          },
+          'expired-callback': () => {
+            this.zone.run(() => {
+              this.captchaToken = null;
+              this.cdr.markForCheck();
+            });
+          },
+          'error-callback': () => {
+            this.zone.run(() => {
+              this.captchaToken = null;
+              this.cdr.markForCheck();
+            });
+          },
+        });
+      } else {
+        setTimeout(tryRender, 300);
+      }
+    };
+    setTimeout(tryRender, 100);
+  }
+
   onSubmit() {
+    if (!this.captchaToken) {
+      this.captchaError = true;
+      this.cdr.markForCheck();
+      return;
+    }
+
     if (this.registerForm.valid && !this.passwordsDontMatch) {
       this.loading = true;
       this.auth
@@ -221,15 +300,13 @@ export class RegisterModalComponent {
           nombreCompleto: (this.name?.value as string) ?? '',
           email: (this.email?.value as string) ?? '',
           password: (this.password?.value as string) ?? '',
+          recaptchaToken: this.captchaToken,
         })
-        .pipe(finalize(() => (this.loading = false)))
+        .pipe(finalize(() => { this.loading = false; this.cdr.markForCheck(); }))
         .subscribe({
           next: () => {
-            // Mostrar mensaje de éxito específico
             this.toastService.success('¡Cuenta creada con éxito! Ya puedes iniciar sesión');
             this.dialogRef.close(true);
-
-            // Abrir modal de login después del registro exitoso
             setTimeout(() => {
               this.dialog.open(LoginModalComponent, {
                 panelClass: 'custom-dialog-container',
@@ -243,9 +320,7 @@ export class RegisterModalComponent {
             }, 300);
           },
           error: (err) => {
-            // Extraer mensaje específico del backend
             let errorMessage = 'Error al crear la cuenta';
-
             if (err.status === 400) {
               errorMessage = err.error?.mensaje || 'Datos de registro inválidos';
             } else if (err.status === 409 || err.error?.mensaje?.includes('existe')) {
@@ -255,15 +330,20 @@ export class RegisterModalComponent {
             } else if (err.message) {
               errorMessage = err.message;
             }
-
             this.toastService.error(errorMessage);
             this.registerForm.markAllAsTouched();
+            if (this.captchaWidgetId !== null && typeof grecaptcha !== 'undefined') {
+              grecaptcha.reset(this.captchaWidgetId);
+              this.captchaToken = null;
+            }
+            this.cdr.markForCheck();
             console.error('Error de registro:', err);
           },
         });
     } else {
       this.toastService.error('Revisa los datos del formulario');
       this.registerForm.markAllAsTouched();
+      this.cdr.markForCheck();
     }
   }
 
@@ -271,7 +351,6 @@ export class RegisterModalComponent {
     this.showPassword = !this.showPassword;
   }
 
-  // Cerrar modal (utilizado por el botón X)
   close() {
     this.dialogRef.close();
   }
@@ -290,6 +369,6 @@ export class RegisterModalComponent {
         enterAnimationDuration: '400ms',
         exitAnimationDuration: '400ms',
       });
-    }, 400); // coincide con duración animación
+    }, 400);
   }
 }

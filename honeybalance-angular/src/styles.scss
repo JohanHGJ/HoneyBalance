@@ -862,44 +862,20 @@ html[data-theme="light"] {
   --hb-e-header-bg:         rgba(245, 244, 239, 0.92);
 }
 
-/* Transiciones suaves al cambiar tema */
-.dashboard-layout,
-.empresa-layout,
-.dashboard-static-header,
-.empresa-sidebar,
-.sidebar,
-.mg-layout,
-.settings-content,
-.settings-sidebar,
-.mg-section-card,
-.registro-card,
-.modulo-card,
-.preference-card,
-.security-card,
-.privacy-card,
-.toggle-card,
-.kpi-card {
-  transition:
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    color 0.25s ease,
-    background 0.25s ease,
-    box-shadow 0.25s ease;
+/* ===== CAMBIO DE TEMA ATÓMICO ===== */
+/* Bloquea todas las transiciones durante el cambio de tema para que sea instantáneo */
+html.no-theme-transition,
+html.no-theme-transition *,
+html.no-theme-transition *::before,
+html.no-theme-transition *::after {
+  transition: none !important;
+  animation-duration: 0.01ms !important;
 }
 
 /* ===== VERSION SWITCHER — THEME OVERRIDES ===== */
 /* El componente usa styles inline (encapsulación emulada).
    Estos overrides garantizan que las variables de tema se apliquen
    con suficiente especificidad en ambos modos. */
-.vs-toggle,
-.vs-tour-btn,
-.vs-dropdown {
-  transition:
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    color 0.25s ease,
-    box-shadow 0.25s ease;
-}
 
 html[data-theme="light"] {
   .vs-dropdown {
