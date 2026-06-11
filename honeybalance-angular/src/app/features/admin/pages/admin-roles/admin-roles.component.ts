@@ -1,8 +1,19 @@
-import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  signal,
+  inject,
+  OnInit,
+  computed,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
+import { AdminUsersService } from '../../services/admin-users.service';
+import { AuthService } from '../../../../core/services/auth.service';
+import { environment } from '../../../../../environments/environment';
 
-type RoleId = 'superadmin' | 'admin' | 'soporte' | 'lectura';
+type RoleId = 'SuperAdmin' | 'Administrador' | 'Usuario';
 
 interface RoleDefinition {
   id: RoleId;
@@ -31,68 +42,50 @@ interface RoleUser {
 }
 
 const ALL_PERMISSIONS: Permission[] = [
-  { key: 'view_users',    label: 'Ver Usuarios',          description: 'Listar y buscar usuarios del sistema' },
-  { key: 'edit_users',    label: 'Editar Usuarios',        description: 'Modificar datos y estado de usuarios' },
-  { key: 'delete_users',  label: 'Eliminar Usuarios',      description: 'Dar de baja permanentemente cuentas' },
-  { key: 'view_reports',  label: 'Ver Reportes',           description: 'Acceder a reportes y analíticas' },
-  { key: 'manage_roles',  label: 'Gestionar Roles',        description: 'Asignar y modificar roles de acceso' },
-  { key: 'view_logs',     label: 'Ver Logs de Auditoría',  description: 'Consultar registros de actividad' },
-  { key: 'system_cfg',    label: 'Config. del Sistema',    description: 'Modificar parámetros globales de la app' },
+  { key: 'manage_personal',    label: 'Vista Personal',        description: 'Acceso completo a ingresos, metas y entornos personales' },
+  { key: 'manage_empresarial', label: 'Vista Empresarial',     description: 'Acceso completo a flujo de caja, reportes y configuración empresarial' },
+  { key: 'view_admin',         label: 'Panel Admin',           description: 'Acceso a vista de administración del sistema' },
+  { key: 'view_users',         label: 'Gestionar Usuarios',    description: 'Ver y administrar usuarios registrados' },
+  { key: 'view_analiticas',    label: 'Analíticas',            description: 'Ver métricas y logs del sistema' },
+  { key: 'manage_roles',       label: 'Gestionar Roles',       description: 'Asignar y modificar roles de acceso' },
 ];
 
 const ROLES: RoleDefinition[] = [
   {
-    id: 'superadmin',
-    name: 'Superadmin',
-    description: 'Acceso total e irrestricto al sistema',
+    id: 'SuperAdmin',
+    name: 'SuperAdmin',
+    description: 'Acceso exclusivo al panel de administración. Único rol que puede gestionar roles y permisos.',
     iconPath: 'M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z',
     userCount: 1,
     color: '#8B5CF6',
     colorDim: 'rgba(139,92,246,0.12)',
-    permissions: ['view_users','edit_users','delete_users','view_reports','manage_roles','view_logs','system_cfg'],
+    permissions: ['view_admin', 'view_users', 'view_analiticas', 'manage_roles'],
   },
   {
-    id: 'admin',
-    name: 'Admin',
-    description: 'Administración general sin configuración de sistema',
+    id: 'Administrador',
+    name: 'Administrador',
+    description: 'Acceso completo al software y al panel admin, excepto la gestión de roles.',
     iconPath: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
-    userCount: 4,
+    userCount: 0,
     color: '#FFD8A9',
     colorDim: 'rgba(255,216,169,0.12)',
-    permissions: ['view_users','edit_users','view_reports','manage_roles','view_logs'],
+    permissions: ['manage_personal', 'manage_empresarial', 'view_admin', 'view_users', 'view_analiticas'],
   },
   {
-    id: 'soporte',
-    name: 'Soporte',
-    description: 'Atención y asistencia a usuarios de la plataforma',
-    iconPath: 'M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z',
-    userCount: 8,
-    color: '#F59E0B',
-    colorDim: 'rgba(245,158,11,0.12)',
-    permissions: ['view_users','view_reports','view_logs'],
-  },
-  {
-    id: 'lectura',
-    name: 'Solo Lectura',
-    description: 'Consulta sin capacidad de modificar datos',
-    iconPath: 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zM12 9a3 3 0 100 6 3 3 0 000-6z',
-    userCount: 15,
-    color: '#A1A1B5',
-    colorDim: 'rgba(161,161,181,0.12)',
-    permissions: ['view_users','view_reports'],
+    id: 'Usuario',
+    name: 'Usuario',
+    description: 'Acceso completo a las vistas personal y empresarial. Sin acceso al panel admin.',
+    iconPath: 'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8',
+    userCount: 0,
+    color: '#10B981',
+    colorDim: 'rgba(16,185,129,0.12)',
+    permissions: ['manage_personal', 'manage_empresarial'],
   },
 ];
 
-const ROLE_USERS: RoleUser[] = [
-  { id: 1, initials: 'MA', name: 'María Almanza',    email: 'maria@honeybalance.com', role: 'superadmin', color: '#8B5CF6' },
-  { id: 2, initials: 'JR', name: 'Juan Rodríguez',   email: 'juan.r@gmail.com',       role: 'admin',      color: '#FFD8A9' },
-  { id: 3, initials: 'DM', name: 'Diego Morales',    email: 'dmorales@finanzas.co',   role: 'admin',      color: '#8B5CF6' },
-  { id: 4, initials: 'CG', name: 'Carlos García',    email: 'cgarcia@empresa.mx',     role: 'soporte',    color: '#10B981' },
-  { id: 5, initials: 'AS', name: 'Andrés Suárez',    email: 'andres.s@hb.com',        role: 'soporte',    color: '#F59E0B' },
-  { id: 6, initials: 'SV', name: 'Sofía Vargas',     email: 'sofia.v@correo.com',     role: 'soporte',    color: '#EC4899' },
-  { id: 7, initials: 'LP', name: 'Laura Pérez',      email: 'lperez@correo.com',      role: 'lectura',    color: '#F43F5E' },
-  { id: 8, initials: 'VH', name: 'Valentina Herrera',email: 'vherrera@outlook.com',   role: 'lectura',    color: '#06B6D4' },
-];
+function getInitials(name: string): string {
+  return name.split(' ').slice(0, 2).map((w) => w[0] ?? '').join('').toUpperCase();
+}
 
 @Component({
   selector: 'app-admin-roles',
@@ -102,34 +95,148 @@ const ROLE_USERS: RoleUser[] = [
   templateUrl: './admin-roles.component.html',
   styleUrl: './admin-roles.component.scss',
 })
-export class AdminRolesComponent {
-  roles = ROLES;
-  permissions = ALL_PERMISSIONS;
-  roleUsers = ROLE_USERS;
-  allRoleIds: RoleId[] = ['superadmin', 'admin', 'soporte', 'lectura'];
+export class AdminRolesComponent implements OnInit {
+  private adminUsersService = inject(AdminUsersService);
+  private authService = inject(AuthService);
+  private http = inject(HttpClient);
 
-  userRoles = signal<Map<number, RoleId>>(
-    new Map(ROLE_USERS.map((u) => [u.id, u.role])),
+  roles = signal<RoleDefinition[]>(ROLES);
+  permissions = ALL_PERMISSIONS;
+  roleUsers = signal<RoleUser[]>([]);
+  allRoleIds: RoleId[] = ['Administrador', 'Usuario'];
+
+  userRoles = signal<Map<number, RoleId>>(new Map());
+
+  loading = signal(false);
+  savingUserId = signal<number | null>(null);
+
+  // ── Paginación asignación ──────────────────────────────────────────────────
+  assignPage = signal(1);
+  assignPageSize = 8;
+
+  assignTotalPages = computed(() =>
+    Math.max(1, Math.ceil(this.roleUsers().length / this.assignPageSize)),
   );
 
-  hasPermission(roleId: RoleId, permKey: string): boolean {
-    const role = ROLES.find((r) => r.id === roleId);
-    return role?.permissions.includes(permKey) ?? false;
+  pagedRoleUsers = computed(() => {
+    const start = (this.assignPage() - 1) * this.assignPageSize;
+    return this.roleUsers().slice(start, start + this.assignPageSize);
+  });
+
+  setAssignPage(p: number): void {
+    if (p >= 1 && p <= this.assignTotalPages()) this.assignPage.set(p);
   }
 
-  setUserRole(userId: number, newRole: RoleId): void {
-    this.userRoles.update((map) => {
-      const next = new Map(map);
-      next.set(userId, newRole);
-      return next;
+  assignPageRange = computed(() =>
+    Array.from({ length: this.assignTotalPages() }, (_, i) => i + 1),
+  );
+
+  // ── Modal cambio de rol ───────────────────────────────────────────────────
+  modalUser = signal<RoleUser | null>(null);
+  modalNewRole = signal<RoleId | null>(null);
+  modalPassword = signal('');
+  modalSaving = signal(false);
+  modalError = signal('');
+
+  openRoleModal(user: RoleUser): void {
+    this.modalUser.set(user);
+    this.modalNewRole.set(this.getUserRole(user.id));
+    this.modalPassword.set('');
+    this.modalError.set('');
+  }
+
+  closeRoleModal(): void {
+    this.modalUser.set(null);
+  }
+
+  confirmRoleChange(): void {
+    const user = this.modalUser();
+    const newRole = this.modalNewRole();
+    const password = this.modalPassword().trim();
+    if (!user || !newRole || !password) return;
+
+    const email = this.authService.getCurrentUser()?.email;
+    if (!email) { this.modalError.set('No se pudo obtener la sesión actual.'); return; }
+
+    this.modalSaving.set(true);
+    this.modalError.set('');
+
+    this.http.post<{ token: string }>(`${environment.apiBase}/auth/login`, { email, password }).subscribe({
+      next: () => this.doRoleChange(user, newRole),
+      error: (err) => {
+        const status = err?.status;
+        if (status === 401 || status === 400) {
+          this.modalError.set('Contraseña incorrecta. Por favor verifica e intenta de nuevo.');
+        } else {
+          this.modalError.set('Error al verificar la contraseña. Intenta de nuevo.');
+        }
+        this.modalSaving.set(false);
+      },
     });
   }
 
+  private doRoleChange(user: RoleUser, newRole: RoleId): void {
+    this.savingUserId.set(user.id);
+    this.adminUsersService.cambiarRol(user.id, newRole).subscribe({
+      next: () => {
+        this.userRoles.update((map) => {
+          const next = new Map(map);
+          next.set(user.id, newRole);
+          return next;
+        });
+        this.roleUsers.update((list) =>
+          list.map((u) => u.id === user.id ? { ...u, role: newRole, color: ROLES.find(r => r.id === newRole)?.color ?? u.color } : u)
+        );
+        this.savingUserId.set(null);
+        this.modalSaving.set(false);
+        this.closeRoleModal();
+      },
+      error: () => {
+        this.modalError.set('Error al cambiar el rol. Verifica tu conexión e intenta de nuevo.');
+        this.savingUserId.set(null);
+        this.modalSaving.set(false);
+      },
+    });
+  }
+
+  ngOnInit(): void {
+    this.loading.set(true);
+    this.adminUsersService.getUsuarios(1, 50).subscribe({
+      next: (data) => {
+        const users: RoleUser[] = data.items.map((u) => ({
+          id: u.id,
+          initials: getInitials(u.nombreCompleto),
+          name: u.nombreCompleto,
+          email: u.email,
+          role: (u.rol as RoleId) ?? 'Usuario',
+          color: ROLES.find((r) => r.id === u.rol)?.color ?? '#A1A1B5',
+        }));
+
+        this.roleUsers.set(users);
+        this.userRoles.set(new Map(users.map((u) => [u.id, u.role])));
+
+        const updatedRoles = ROLES.map((r) => ({
+          ...r,
+          userCount: data.items.filter((u) => u.rol === r.id).length,
+        }));
+        this.roles.set(updatedRoles);
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false),
+    });
+  }
+
+  hasPermission(roleId: RoleId, permKey: string): boolean {
+    const role = this.roles().find((r) => r.id === roleId);
+    return role?.permissions.includes(permKey) ?? false;
+  }
+
+
   getRoleConfig(roleId: RoleId): RoleDefinition {
-    return ROLES.find((r) => r.id === roleId) ?? ROLES[3];
+    return this.roles().find((r) => r.id === roleId) ?? this.roles()[2];
   }
 
   getUserRole(userId: number): RoleId {
-    return this.userRoles().get(userId) ?? 'lectura';
+    return this.userRoles().get(userId) ?? 'Usuario';
   }
 }

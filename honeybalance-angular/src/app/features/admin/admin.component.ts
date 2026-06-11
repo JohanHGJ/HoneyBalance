@@ -9,7 +9,7 @@ import { AdminSidebarComponent } from './components/admin-sidebar/admin-sidebar.
   imports: [RouterOutlet, DashboardHeaderComponent, AdminSidebarComponent],
   template: `
     <div class="admin-layout">
-      <app-dashboard-header moduleLabel="Administración" />
+      <app-dashboard-header moduleLabel="Administración" [hideActionButtons]="true" />
       <app-admin-sidebar
         [collapsed]="sidebarCollapsed()"
         (onToggle)="onSidebarToggle($event)"

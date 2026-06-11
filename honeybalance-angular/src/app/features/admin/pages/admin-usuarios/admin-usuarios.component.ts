@@ -1,40 +1,47 @@
-import { Component, ChangeDetectionStrategy, signal, computed } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  signal,
+  computed,
+  inject,
+  effect,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { AdminUsersService } from '../../services/admin-users.service';
+import { AuthService } from '../../../../core/services/auth.service';
 
-type UserRole = 'superadmin' | 'admin' | 'soporte' | 'lectura';
-type UserStatus = 'activo' | 'inactivo';
-
-interface MockUser {
+interface DisplayUser {
   id: number;
   initials: string;
   name: string;
   email: string;
   registeredDate: string;
-  role: UserRole;
-  status: UserStatus;
+  role: string;
+  status: 'activo' | 'inactivo';
   color: string;
 }
 
-const MOCK_USERS: MockUser[] = [
-  { id: 1,  initials: 'MA', name: 'María Almanza',    email: 'maria.almanza@honeybalance.com', registeredDate: '15 Ene 2024', role: 'superadmin', status: 'activo',   color: '#8B5CF6' },
-  { id: 2,  initials: 'JR', name: 'Juan Rodríguez',   email: 'juan.r@gmail.com',               registeredDate: '03 Feb 2024', role: 'admin',      status: 'activo',   color: '#FFD8A9' },
-  { id: 3,  initials: 'CG', name: 'Carlos García',    email: 'cgarcia@empresa.mx',             registeredDate: '18 Feb 2024', role: 'soporte',    status: 'activo',   color: '#10B981' },
-  { id: 4,  initials: 'LP', name: 'Laura Pérez',      email: 'lperez@correo.com',              registeredDate: '01 Mar 2024', role: 'lectura',    status: 'inactivo', color: '#F43F5E' },
-  { id: 5,  initials: 'AS', name: 'Andrés Suárez',    email: 'andres.s@honeybalance.com',      registeredDate: '22 Mar 2024', role: 'soporte',    status: 'activo',   color: '#F59E0B' },
-  { id: 6,  initials: 'VH', name: 'Valentina Herrera',email: 'vherrera@outlook.com',           registeredDate: '08 Abr 2024', role: 'lectura',    status: 'activo',   color: '#06B6D4' },
-  { id: 7,  initials: 'DM', name: 'Diego Morales',    email: 'dmorales@finanzas.co',           registeredDate: '14 Abr 2024', role: 'admin',      status: 'activo',   color: '#8B5CF6' },
-  { id: 8,  initials: 'AC', name: 'Ana Castillo',     email: 'ana.c@gmail.com',                registeredDate: '29 Abr 2024', role: 'soporte',    status: 'inactivo', color: '#10B981' },
-  { id: 9,  initials: 'RF', name: 'Roberto Fuentes',  email: 'rfuentes@negocios.mx',           registeredDate: '05 May 2024', role: 'lectura',    status: 'activo',   color: '#F97316' },
-  { id: 10, initials: 'SV', name: 'Sofía Vargas',     email: 'sofia.v@correo.com',             registeredDate: '12 May 2024', role: 'soporte',    status: 'activo',   color: '#EC4899' },
-];
-
-const ROLE_CONFIG: Record<UserRole, { label: string; color: string; bg: string }> = {
-  superadmin: { label: 'Superadmin', color: '#8B5CF6', bg: 'rgba(139,92,246,0.14)' },
-  admin:      { label: 'Admin',      color: '#FFD8A9', bg: 'rgba(255,216,169,0.14)' },
-  soporte:    { label: 'Soporte',    color: '#F59E0B', bg: 'rgba(245,158,11,0.14)' },
-  lectura:    { label: 'Solo Lectura', color: '#A1A1B5', bg: 'rgba(161,161,181,0.14)' },
+const ROLE_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
+  SuperAdmin:    { label: 'SuperAdmin',   color: '#8B5CF6', bg: 'rgba(139,92,246,0.14)' },
+  Administrador: { label: 'Administrador',color: '#FFD8A9', bg: 'rgba(255,216,169,0.14)' },
+  Usuario:       { label: 'Usuario',      color: '#10B981', bg: 'rgba(16,185,129,0.14)' },
 };
+
+const ROLE_COLORS: Record<string, string> = {
+  SuperAdmin: '#8B5CF6',
+  Administrador: '#FFD8A9',
+  Usuario: '#10B981',
+};
+
+function getInitials(name: string): string {
+  return name.split(' ').slice(0, 2).map((w) => w[0] ?? '').join('').toUpperCase();
+}
+
+function formatDate(iso: string): string {
+  const d = new Date(iso);
+  return d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+}
 
 @Component({
   selector: 'app-admin-usuarios',
@@ -45,47 +52,90 @@ const ROLE_CONFIG: Record<UserRole, { label: string; color: string; bg: string }
   styleUrl: './admin-usuarios.component.scss',
 })
 export class AdminUsuariosComponent {
+  private adminUsersService = inject(AdminUsersService);
+  authService = inject(AuthService);
+
   searchQuery = signal('');
   statusFilter = signal<'todos' | 'activo' | 'inactivo'>('todos');
   currentPage = signal(1);
-  totalPages = 5;
+  totalPages = signal(1);
 
-  activeStatuses = signal<Set<number>>(new Set([1, 2, 3, 5, 6, 7, 9, 10]));
+  loading = signal(false);
+  savingRoleUserId = signal<number | null>(null);
+  users = signal<DisplayUser[]>([]);
+  totalUsers = signal(0);
+  pageSize = 8;
 
   roleConfig = ROLE_CONFIG;
+  assignableRoles = ['Administrador', 'Usuario'];
 
-  filteredUsers = computed(() => {
-    const q = this.searchQuery().toLowerCase();
-    const s = this.statusFilter();
-    return MOCK_USERS.filter((u) => {
-      const matchStatus = s === 'todos' || u.status === s;
-      const matchQuery =
-        !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q);
-      return matchStatus && matchQuery;
+  filteredUsers = computed(() => this.users());
+
+  constructor() {
+    effect(() => {
+      const search = this.searchQuery();
+      const status = this.statusFilter();
+      const page = this.currentPage();
+      this.loadUsuarios(page, search, status === 'todos' ? '' : status);
     });
-  });
-
-  isActive(userId: number): boolean {
-    return this.activeStatuses().has(userId);
   }
 
-  toggleStatus(userId: number): void {
-    this.activeStatuses.update((set) => {
-      const next = new Set(set);
-      if (next.has(userId)) {
-        next.delete(userId);
-      } else {
-        next.add(userId);
-      }
-      return next;
+  private loadUsuarios(page: number, search: string, status: string): void {
+    this.loading.set(true);
+    this.adminUsersService.getUsuarios(page, this.pageSize, search, status).subscribe({
+      next: (data) => {
+        this.users.set(
+          data.items.map((u) => ({
+            id: u.id,
+            initials: getInitials(u.nombreCompleto),
+            name: u.nombreCompleto,
+            email: u.email,
+            registeredDate: formatDate(u.fechaRegistro),
+            role: u.rol,
+            status: u.activo ? 'activo' : 'inactivo',
+            color: ROLE_COLORS[u.rol] ?? '#A1A1B5',
+          })),
+        );
+        this.totalUsers.set(data.total);
+        this.totalPages.set(Math.max(1, Math.ceil(data.total / this.pageSize)));
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false),
+    });
+  }
+
+  isActive(userId: number): boolean {
+    return this.users().find((u) => u.id === userId)?.status === 'activo';
+  }
+
+  changeRole(userId: number, newRole: string): void {
+    if (!this.authService.isSuperAdmin()) return;
+    const user = this.users().find((u) => u.id === userId);
+    if (!user || user.role === newRole || user.role === 'SuperAdmin') return;
+
+    this.savingRoleUserId.set(userId);
+    this.adminUsersService.cambiarRol(userId, newRole).subscribe({
+      next: (updated) => {
+        this.users.update((list) =>
+          list.map((u) =>
+            u.id === userId
+              ? { ...u, role: updated.rol, color: ROLE_COLORS[updated.rol] ?? '#A1A1B5' }
+              : u,
+          ),
+        );
+        this.savingRoleUserId.set(null);
+      },
+      error: () => this.savingRoleUserId.set(null),
     });
   }
 
   setPage(page: number): void {
-    this.currentPage.set(page);
+    if (page >= 1 && page <= this.totalPages()) {
+      this.currentPage.set(page);
+    }
   }
 
   pageRange(): number[] {
-    return Array.from({ length: this.totalPages }, (_, i) => i + 1);
+    return Array.from({ length: this.totalPages() }, (_, i) => i + 1);
   }
 }

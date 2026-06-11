@@ -1,7 +1,7 @@
 <div class="dashboard-layout">
   <app-dashboard-sidebar
     [collapsed]="sidebarCollapsed()"
-    [items]="sidebarItems"
+    [items]="sidebarItems()"
     (onToggle)="onSidebarToggle($event)"
     (onLogout)="onLogout()"
   ></app-dashboard-sidebar>

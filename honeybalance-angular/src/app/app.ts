@@ -30,7 +30,9 @@ export class App implements OnInit {
       .pipe(filter((event) => event instanceof NavigationEnd), takeUntilDestroyed())
       .subscribe((event: any) => {
         this.showPublicLayout.set(
-          !event.url.startsWith('/dashboard') && !event.url.startsWith('/empresa'),
+          !event.url.startsWith('/dashboard') &&
+          !event.url.startsWith('/empresa') &&
+          !event.url.startsWith('/admin'),
         );
       });
   }

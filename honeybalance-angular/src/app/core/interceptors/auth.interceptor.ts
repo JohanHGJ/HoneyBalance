@@ -17,6 +17,7 @@ import { environment } from '../../../environments/environment';
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
   private readonly apiBase = environment.apiBase;
+  private readonly analyticsBase = environment.analyticsBase;
   private isRefreshing = false;
   private refreshDone$ = new BehaviorSubject<boolean>(false);
 
@@ -29,7 +30,7 @@ export class AuthInterceptor implements HttpInterceptor {
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const token = this.tokenService.getToken();
-    if (token && req.url.startsWith(this.apiBase)) {
+    if (token && (req.url.startsWith(this.apiBase) || req.url.startsWith(this.analyticsBase))) {
       req = req.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
     }
 
@@ -40,7 +41,15 @@ export class AuthInterceptor implements HttpInterceptor {
           return throwError(() => err);
         }
 
-        if (err.status === 401 && !req.url.includes('/auth/refresh')) {
+        const isPublicAuthEndpoint =
+          req.url.includes('/auth/login') ||
+          req.url.includes('/auth/google') ||
+          req.url.includes('/auth/register') ||
+          req.url.includes('/auth/refresh') ||
+          req.url.includes('/auth/forgot-password') ||
+          req.url.includes('/auth/reset-password');
+
+        if (err.status === 401 && !isPublicAuthEndpoint) {
           return this.handle401(req, next);
         }
 
