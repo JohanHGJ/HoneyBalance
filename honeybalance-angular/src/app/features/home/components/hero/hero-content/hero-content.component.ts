@@ -2,13 +2,12 @@ import { Component, EventEmitter, Output, inject, signal, ChangeDetectionStrateg
 import { CommonModule } from '@angular/common';
 import { ScrollService } from '../../../../../core/services/scroll.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { InViewportDirective } from '../../../../../shared/directives/in-viewport.directive';
 
 @Component({
   selector: 'app-hero-content',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, InViewportDirective],
+  imports: [CommonModule],
   templateUrl: './hero-content.component.html',
   styleUrls: ['./hero-content.component.scss'],
 })
@@ -29,6 +28,6 @@ export class HeroContentComponent {
   }
 
   scrollToHowItWorks() {
-    this.scroll.scrollToElement('how-it-works');
+    this.scroll.scrollToElement('transacciones');
   }
 }

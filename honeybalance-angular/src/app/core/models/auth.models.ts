@@ -1,6 +1,6 @@
 // Modelos específicos para autenticación JWT
 
-export type UserRole = 'Usuario' | 'SuperAdmin';
+export type UserRole = 'Usuario' | 'SuperAdmin' | 'Administrador';
 
 export interface User {
   id: string;
@@ -32,6 +32,7 @@ export interface RegisterRequest {
   nombreCompleto: string;
   email: string;
   password: string;
+  recaptchaToken: string;
 }
 
 export interface ChangePasswordRequest {

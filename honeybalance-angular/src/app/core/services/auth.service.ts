@@ -434,6 +434,16 @@ export class AuthService {
     return payload?.role === 'SuperAdmin';
   }
 
+  isAdministrador(): boolean {
+    const payload = this.tokenService.decodeToken();
+    return payload?.role === 'Administrador';
+  }
+
+  isAdminOrSuperAdmin(): boolean {
+    const role = this.tokenService.decodeToken()?.role;
+    return role === 'SuperAdmin' || role === 'Administrador';
+  }
+
   /**
    * Verificar si el usuario está autenticado
    */

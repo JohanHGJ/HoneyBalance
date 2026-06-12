@@ -1,4 +1,4 @@
-import { Injectable, signal, computed, inject, PLATFORM_ID } from '@angular/core';
+import { Injectable, signal, computed, inject, PLATFORM_ID, NgZone } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 
 export type Theme = 'dark' | 'light';
@@ -8,6 +8,7 @@ const STORAGE_KEY = 'hb_theme';
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly zone = inject(NgZone);
 
   private _theme = signal<Theme>('dark');
 
@@ -27,11 +28,24 @@ export class ThemeService {
     this.apply(next);
   }
 
+  setTheme(theme: Theme): void {
+    if (this._theme() !== theme) this.apply(theme);
+  }
+
   private apply(theme: Theme): void {
-    this._theme.set(theme);
     if (this.isBrowser) {
-      document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem(STORAGE_KEY, theme);
+      // Block all CSS transitions for one paint frame so the theme flips atomically
+      this.zone.runOutsideAngular(() => {
+        const root = document.documentElement;
+        root.classList.add('no-theme-transition');
+        root.setAttribute('data-theme', theme);
+        localStorage.setItem(STORAGE_KEY, theme);
+        // Remove the class after the browser paints the new theme values
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => root.classList.remove('no-theme-transition'));
+        });
+      });
     }
+    this._theme.set(theme);
   }
 }

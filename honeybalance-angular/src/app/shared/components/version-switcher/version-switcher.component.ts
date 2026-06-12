@@ -1,4 +1,4 @@
-import {
+﻿import {
   Component,
   inject,
   signal,
@@ -12,7 +12,6 @@ import { CommonModule } from '@angular/common';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter, startWith } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
-import { TourService } from '../../../features/dashboard/tour/tour.service';
 
 type VistaMode = 'personal' | 'empresarial';
 
@@ -24,7 +23,7 @@ type VistaMode = 'personal' | 'empresarial';
   template: `
     @if (isVisible()) {
       <div class="vs-wrapper">
-        <!-- Dropdown panel — aparece encima del botón de toggle -->
+        <!-- Dropdown panel â€” aparece encima del botÃ³n de toggle -->
         @if (open()) {
           <div class="vs-dropdown">
             <!-- Header del dropdown -->
@@ -34,7 +33,8 @@ type VistaMode = 'personal' | 'empresarial';
                 height="14"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="#FFD8A9"
+                stroke="currentColor"
+                class="vs-icon-primary"
                 stroke-width="2"
                 stroke-linecap="round"
               >
@@ -91,7 +91,8 @@ type VistaMode = 'personal' | 'empresarial';
                     height="14"
                     viewBox="0 0 24 24"
                     fill="none"
-                    stroke="#A1A1B5"
+                    stroke="currentColor"
+                    class="vs-icon-muted"
                     stroke-width="2"
                     stroke-linecap="round"
                   >
@@ -142,7 +143,8 @@ type VistaMode = 'personal' | 'empresarial';
                     height="14"
                     viewBox="0 0 24 24"
                     fill="none"
-                    stroke="#A1A1B5"
+                    stroke="currentColor"
+                    class="vs-icon-muted"
                     stroke-width="2"
                     stroke-linecap="round"
                   >
@@ -159,26 +161,9 @@ type VistaMode = 'personal' | 'empresarial';
           </div>
         }
 
-        <!-- Botón Tour -->
-        <button class="vs-tour-btn" (click)="onOpenTour()">
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#FFD8A9"
-            stroke-width="2"
-            stroke-linecap="round"
-          >
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-          </svg>
-          <span>Tour</span>
-        </button>
-
-        <!-- Botón toggle principal -->
+        <!-- BotÃ³n toggle principal -->
         <button class="vs-toggle" [class.vs-toggle--open]="open()" (click)="toggleOpen()">
-          <!-- Ícono de modo activo -->
+          <!-- Ãcono de modo activo -->
           <div class="vs-toggle-icon">
             @if (activeMode() === 'personal') {
               <svg
@@ -186,7 +171,8 @@ type VistaMode = 'personal' | 'empresarial';
                 height="14"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="#FFD8A9"
+                stroke="currentColor"
+                class="vs-icon-primary"
                 stroke-width="2"
                 stroke-linecap="round"
               >
@@ -200,7 +186,8 @@ type VistaMode = 'personal' | 'empresarial';
                 height="14"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="#FFD8A9"
+                stroke="currentColor"
+                class="vs-icon-primary"
                 stroke-width="2"
                 stroke-linecap="round"
               >
@@ -219,13 +206,13 @@ type VistaMode = 'personal' | 'empresarial';
           </div>
           <!-- Chevron -->
           <svg
-            class="vs-chevron"
+            class="vs-chevron vs-icon-muted"
             [class.vs-chevron--open]="open()"
             width="14"
             height="14"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#A1A1B5"
+            stroke="currentColor"
             stroke-width="2"
             stroke-linecap="round"
           >
@@ -250,14 +237,14 @@ type VistaMode = 'personal' | 'empresarial';
 
       /* Dropdown */
       .vs-dropdown {
-        background: #080808;
-        border: 1px solid rgba(255, 216, 169, 0.25);
+        background: var(--hb-modal-bg);
+        border: 1px solid var(--hb-border-strong);
         border-radius: 18px;
         width: 280px;
         overflow: hidden;
         box-shadow:
-          0 0 60px rgba(255, 216, 169, 0.08),
-          0 24px 60px rgba(0, 0, 0, 0.8);
+          0 0 40px rgba(var(--hb-primary-rgb), 0.06),
+          0 24px 48px rgba(0, 0, 0, 0.25);
         animation: dropdownIn 180ms ease-out both;
       }
 
@@ -274,11 +261,11 @@ type VistaMode = 'personal' | 'empresarial';
 
       .vs-dropdown-header {
         padding: 16px 18px 12px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        border-bottom: 1px solid var(--hb-border);
         display: flex;
         align-items: center;
         gap: 8px;
-        color: #a1a1b5;
+        color: var(--hb-text-secondary);
         font-size: 12px;
         font-weight: 600;
         letter-spacing: 0.06em;
@@ -307,13 +294,13 @@ type VistaMode = 'personal' | 'empresarial';
       }
 
       .vs-option--active {
-        background: rgba(255, 216, 169, 0.15);
-        border-color: rgba(255, 216, 169, 0.3);
+        background: var(--hb-primary-glow);
+        border-color: rgba(var(--hb-primary-rgb), 0.3);
       }
 
       .vs-option:not(.vs-option--active):hover {
         transform: translateX(4px);
-        background: rgba(255, 255, 255, 0.03);
+        background: var(--hb-primary-subtle);
       }
 
       .vs-option-icon {
@@ -326,16 +313,16 @@ type VistaMode = 'personal' | 'empresarial';
         flex-shrink: 0;
       }
       .vs-option-icon--active {
-        background: rgba(255, 216, 169, 0.18);
-        color: #ffd8a9;
+        background: var(--hb-primary-dim);
+        color: var(--hb-primary);
       }
       .vs-option-icon--inactive {
-        background: rgba(255, 255, 255, 0.05);
-        color: #a1a1b5;
+        background: var(--hb-primary-subtle);
+        color: var(--hb-text-secondary);
       }
       .vs-option-icon--emp {
-        background: rgba(245, 158, 11, 0.15);
-        color: #f59e0b;
+        background: var(--hb-warning-dim);
+        color: var(--hb-warning);
       }
 
       .vs-option-text {
@@ -348,13 +335,13 @@ type VistaMode = 'personal' | 'empresarial';
         font-weight: 600;
       }
       .vs-option-name--active {
-        color: #ffd8a9;
+        color: var(--hb-primary);
       }
       .vs-option-name--inactive {
-        color: #f5f5f5;
+        color: var(--hb-text);
       }
       .vs-option-name--emp {
-        color: #f5f5f5;
+        color: var(--hb-text);
       }
 
       .vs-option-sub {
@@ -372,51 +359,28 @@ type VistaMode = 'personal' | 'empresarial';
         flex-shrink: 0;
       }
       .vs-badge--active {
-        background: rgba(255, 216, 169, 0.2);
-        color: #ffd8a9;
+        background: var(--hb-primary-dim);
+        color: var(--hb-primary);
       }
       .vs-badge--inactive {
-        background: rgba(255, 255, 255, 0.06);
-        color: #4a4a4a;
+        background: var(--hb-border);
+        color: var(--hb-text-muted);
       }
 
       .vs-dot {
         width: 7px;
         height: 7px;
         border-radius: 50%;
-        background: #ffd8a9;
+        background: var(--hb-primary);
         flex-shrink: 0;
       }
 
       .vs-dropdown-footer {
         padding: 10px 18px 14px;
-        border-top: 1px solid rgba(255, 255, 255, 0.06);
-        color: #4a4a4a;
+        border-top: 1px solid var(--hb-border);
+        color: var(--hb-text-muted);
         font-size: 11px;
         text-align: center;
-      }
-
-      /* Tour button */
-      .vs-tour-btn {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        background: #080808;
-        border: 1px solid rgba(255, 216, 169, 0.2);
-        border-radius: 12px;
-        padding: 9px 14px;
-        cursor: pointer;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-        color: #a1a1b5;
-        font-size: 12px;
-        font-weight: 600;
-        transition:
-          transform 0.15s,
-          border-color 0.15s;
-      }
-      .vs-tour-btn:hover {
-        transform: scale(1.06);
-        border-color: rgba(255, 216, 169, 0.4);
       }
 
       /* Toggle button */
@@ -424,12 +388,12 @@ type VistaMode = 'personal' | 'empresarial';
         display: flex;
         align-items: center;
         gap: 10px;
-        background: #080808;
+        background: var(--hb-modal-bg);
         border-radius: 14px;
         padding: 11px 16px;
         cursor: pointer;
-        border: 1px solid rgba(255, 216, 169, 0.25);
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        border: 1px solid var(--hb-input-border);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
         transition:
           transform 0.15s,
           box-shadow 0.15s,
@@ -443,17 +407,17 @@ type VistaMode = 'personal' | 'empresarial';
       }
 
       .vs-toggle--open {
-        border-color: rgba(255, 216, 169, 0.45);
+        border-color: rgba(var(--hb-primary-rgb), 0.45);
         box-shadow:
-          0 0 40px rgba(255, 216, 169, 0.12),
-          0 8px 32px rgba(0, 0, 0, 0.6);
+          0 0 30px rgba(var(--hb-primary-rgb), 0.10),
+          0 8px 24px rgba(0, 0, 0, 0.20);
       }
 
       .vs-toggle-icon {
         width: 28px;
         height: 28px;
         border-radius: 8px;
-        background: rgba(255, 216, 169, 0.15);
+        background: var(--hb-primary-glow);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -466,7 +430,7 @@ type VistaMode = 'personal' | 'empresarial';
 
       .vs-toggle-name {
         display: block;
-        color: #f5f5f5;
+        color: var(--hb-text);
         font-size: 12px;
         font-weight: 600;
         line-height: 1;
@@ -474,7 +438,7 @@ type VistaMode = 'personal' | 'empresarial';
 
       .vs-toggle-badge {
         display: block;
-        color: #4a4a4a;
+        color: var(--hb-text-muted);
         font-size: 10px;
         margin-top: 2px;
       }
@@ -485,12 +449,19 @@ type VistaMode = 'personal' | 'empresarial';
       .vs-chevron--open {
         transform: rotate(180deg);
       }
+
+      /* Icon color helpers â€” adapt to theme via CSS variables */
+      .vs-icon-primary {
+        color: var(--hb-primary);
+      }
+      .vs-icon-muted {
+        color: var(--hb-text-secondary);
+      }
     `,
   ],
 })
 export class VersionSwitcherComponent implements OnInit, OnDestroy {
   private router = inject(Router);
-  private tourService = inject(TourService);
   private cdr = inject(ChangeDetectorRef);
 
   activeMode = input<VistaMode>('personal');
@@ -520,11 +491,6 @@ export class VersionSwitcherComponent implements OnInit, OnDestroy {
 
   toggleOpen(): void {
     this.open.set(!this.open());
-  }
-
-  onOpenTour(): void {
-    this.open.set(false);
-    this.tourService.openTour();
   }
 
   onPersonalClick(): void {

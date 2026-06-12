@@ -92,7 +92,7 @@
 
     <!-- BLOQUE 3 — Gráfica D3.js: Ingresos vs Gastos vs Ahorro -->
     <section>
-      <app-grafica-flujo [transacciones]="allTransacciones()" moneda="MXN" [altura]="248" />
+      <app-grafica-flujo [transacciones]="allTransacciones()" [moneda]="moneda().moneda || 'COP'" [altura]="248" />
     </section>
 
     <!-- BLOQUE 4 — Últimas transacciones -->

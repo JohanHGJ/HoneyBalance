@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet user-secrets list)",
+      "Bash(dotnet ef migrations list)",
+      "Bash(dotnet ef migrations list *)",
+      "Bash(curl -s http://localhost:5291/health)",
+      "Bash(curl -s http://localhost:5291/*)"
+    ]
+  }
+}

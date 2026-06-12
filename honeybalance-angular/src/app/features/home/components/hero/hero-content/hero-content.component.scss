@@ -86,6 +86,35 @@ button {
 .in-view.animate-fade-in-up,
 .in-view.animate-fade-in-up-delayed { animation-play-state: running; }
 
+/* ===== HERO SEQUENCE ANIMATIONS ===== */
+/* These run automatically (no InViewport needed — hero is always above fold) */
+
+@keyframes heroFadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes blurReveal {
+  from { opacity: 0; filter: blur(14px); transform: translateY(10px); }
+  to   { opacity: 1; filter: blur(0px);  transform: translateY(0); }
+}
+
+/* H1 blur-reveal — clean and premium */
+.animate-blur-reveal {
+  animation: blurReveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  will-change: transform, opacity, filter;
+}
+
+.animate-hero-subtitle {
+  animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
+  will-change: transform, opacity;
+}
+
+.animate-hero-buttons {
+  animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.8s both;
+  will-change: transform, opacity;
+}
+
 /* ===== HOVER EFFECTS ===== */
 .hover-lift-scale {
   transition: transform 0.15s ease-in-out;

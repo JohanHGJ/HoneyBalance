@@ -35,11 +35,11 @@ import {
       .edit-profile-modal {
         width: 100%;
         border-radius: 18px;
-        border: 1px solid rgba(255, 216, 169, 0.2);
-        background: linear-gradient(160deg, #0f0f0f, #090909);
+        border: 1px solid var(--hb-input-border, rgba(255, 216, 169, 0.2));
+        background: var(--hb-modal-bg, #0f0f0f);
         box-shadow:
-          0 30px 60px rgba(0, 0, 0, 0.5),
-          inset 0 1px 0 rgba(255, 216, 169, 0.12);
+          0 30px 60px rgba(0, 0, 0, 0.4),
+          inset 0 1px 0 var(--hb-input-border, rgba(255, 216, 169, 0.1));
         padding: 20px;
       }
 
@@ -53,14 +53,14 @@ import {
 
       .modal-title {
         margin: 0;
-        color: #f5f5f5;
+        color: var(--hb-text, #f5f5f5);
         font-size: 20px;
         font-weight: 700;
       }
 
       .modal-subtitle {
         margin: 4px 0 0;
-        color: #a1a1b5;
+        color: var(--hb-text-secondary, #a1a1b5);
         font-size: 13px;
       }
 
@@ -68,18 +68,19 @@ import {
         width: 32px;
         height: 32px;
         border-radius: 8px;
-        border: 1px solid rgba(255, 216, 169, 0.2);
+        border: 1px solid var(--hb-input-border, rgba(255, 216, 169, 0.2));
         background: transparent;
-        color: #a1a1b5;
+        color: var(--hb-text-secondary, #a1a1b5);
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
+        transition: color 0.15s, border-color 0.15s;
       }
 
       .close-btn:hover {
-        color: #f5f5f5;
-        border-color: rgba(255, 216, 169, 0.4);
+        color: var(--hb-text, #f5f5f5);
+        border-color: var(--hb-input-border-focus, rgba(255, 216, 169, 0.4));
       }
     `,
   ],

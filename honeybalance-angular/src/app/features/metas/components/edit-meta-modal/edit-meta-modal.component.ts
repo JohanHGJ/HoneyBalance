@@ -31,15 +31,15 @@ interface EditFormData {
   templateUrl: './edit-meta-modal.component.html',
   styleUrl: './edit-meta-modal.component.scss',
   animations: [
-    trigger('fadeScale', [
-      state('in', style({ opacity: 1, transform: 'scale(1)' })),
-      state('out', style({ opacity: 0, transform: 'scale(0.92)' })),
+    trigger('modalAnim', [
+      state('in', style({ opacity: 1, transform: 'scale(1) translateY(0)' })),
+      state('out', style({ opacity: 0, transform: 'scale(0.94) translateY(8px)' })),
       transition('void => in', [
-        style({ opacity: 0, transform: 'scale(0.92)' }),
-        animate('400ms ease-in-out'),
+        style({ opacity: 0, transform: 'scale(0.92) translateY(20px)' }),
+        animate('280ms cubic-bezier(0.34, 1.3, 0.64, 1)'),
       ]),
       transition('in => out', [
-        animate('400ms ease-in-out', style({ opacity: 0, transform: 'scale(0.92)' })),
+        animate('200ms ease-in'),
       ]),
     ]),
   ],
@@ -160,7 +160,7 @@ export class EditMetaModalComponent implements OnInit, AfterViewInit, OnDestroy 
 
   closeModal(): void {
     this.closing = true;
-    setTimeout(() => this.closed.emit(), 400);
+    setTimeout(() => this.closed.emit(), 200);
   }
 
   incrementMontoObjetivo(inputElement: HTMLInputElement): void {

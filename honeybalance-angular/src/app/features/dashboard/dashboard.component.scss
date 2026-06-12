@@ -49,7 +49,7 @@
 }
 
 .dashboard-page-header {
-  @apply flex items-center justify-between mb-8;
+  @apply flex items-center justify-between;
   @apply flex-wrap gap-4;
 }
 
@@ -107,9 +107,9 @@
 
 .historical-badge {
   @apply px-2 py-0.5 rounded text-xs font-semibold;
-  background: rgba(168, 85, 247, 0.15);
-  border: 1px solid rgba(168, 85, 247, 0.3);
-  color: #c084fc;
+  background: rgba(var(--hb-primary-rgb, 255 216 169), 0.12);
+  border: 1px solid rgba(var(--hb-primary-rgb, 255 216 169), 0.28);
+  color: var(--hb-primary, #ffd8a9);
 }
 
 .dashboard-content h3 {

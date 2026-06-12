@@ -47,6 +47,33 @@
 }
 
 /* ========================
+   Wrapper con max-width
+   ======================== */
+.settings-page-wrapper {
+  max-width: 1440px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.settings-page-header {
+  padding: 24px 32px 8px;
+}
+
+.settings-page-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--hb-primary, #FFD8A9);
+  font-family: 'Titulo', sans-serif;
+  margin: 0;
+}
+
+.settings-page-subtitle {
+  font-size: 14px;
+  color: var(--hb-text-secondary, #a1a1b5);
+  margin: 4px 0 0;
+}
+
+/* ========================
    Container de Configuración
    ======================== */
 .settings-container {
@@ -1027,4 +1054,37 @@
       margin-top: 0.75rem;
     }
   }
+}
+
+/* ── Notificaciones no disponible ──────────── */
+.notif-unavailable {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 56px 32px;
+  background: rgba(var(--hb-primary-rgb, 255 216 169), 0.04);
+  border: 1px solid rgba(var(--hb-primary-rgb, 255 216 169), 0.12);
+  border-radius: 20px;
+  gap: 12px;
+}
+
+.notif-unavail-icon {
+  color: rgba(var(--hb-primary-rgb, 255 216 169), 0.4);
+}
+
+.notif-unavail-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--hb-text, #f5f5f5);
+  margin: 0;
+}
+
+.notif-unavail-desc {
+  font-size: 14px;
+  color: var(--hb-text-secondary, #a1a1b5);
+  max-width: 380px;
+  line-height: 1.6;
+  margin: 0;
 }

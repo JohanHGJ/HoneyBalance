@@ -56,21 +56,25 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 11px 22px;
-  border-radius: 12px;
-  background: var(--hb-primary-glow, rgba(255, 216, 169, 0.15));
-  border: 1px solid var(--hb-input-border, rgba(255, 216, 169, 0.3));
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: transparent;
+  border: 1px solid rgba(var(--hb-primary-rgb, 255 216 169), 0.3);
   color: var(--hb-primary, #ffd8a9);
-  font-weight: 600;
+  font-weight: 500;
   font-size: 14px;
   cursor: pointer;
-  transition:
-    background 0.15s,
-    border-color 0.15s;
+  transition: all 200ms ease;
+  white-space: nowrap;
+  flex-shrink: 0;
 
   &:hover {
-    background: rgba(var(--hb-primary-rgb, 255 216 169), 0.22);
-    border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.45);
+    background: var(--hb-primary-dim, rgba(255, 216, 169, 0.15));
+    border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.5);
+  }
+
+  &:active {
+    transform: scale(0.97);
   }
 }
 
@@ -166,6 +170,9 @@
   &::placeholder {
     color: var(--hb-text-muted, #4a4a4a);
   }
+  &--error {
+    border-color: rgba(255, 216, 169, 0.5);
+  }
 }
 
 .mg-input-search {
@@ -204,13 +211,20 @@
   background: var(--hb-input-bg, #0d0d0d);
   border: 1px solid var(--hb-border, rgba(255, 255, 255, 0.06));
   border-radius: 10px;
-  padding: 9px 14px;
+  padding: 8px 36px 8px 14px;
   color: var(--hb-text, #f5f5f5);
   font-size: 13px;
+  font-family: inherit;
+  letter-spacing: 0.01em;
   cursor: pointer;
   outline: none;
   flex-shrink: 0;
   transition: border-color 0.15s;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23A1A1B5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 14px 14px;
 
   &:focus {
     border-color: var(--hb-input-border-focus, rgba(255, 216, 169, 0.3));
@@ -219,6 +233,8 @@
   option {
     background: var(--hb-dropdown-bg, #0d0d0d);
     color: var(--hb-text, #f5f5f5);
+    font-family: inherit;
+    font-size: 13px;
   }
 }
 
@@ -443,7 +459,7 @@
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: rgba(0, 0, 0, 0.85);
+  background: rgba(0, 0, 0, 0.75);
   backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
@@ -461,8 +477,15 @@
   overflow: auto;
   box-shadow:
     0 0 60px rgba(var(--hb-primary-rgb, 255 216 169), 0.06),
-    0 32px 80px rgba(0, 0, 0, 0.6),
+    0 32px 80px rgba(0, 0, 0, 0.45),
     inset 0 1px 0 rgba(var(--hb-primary-rgb, 255 216 169), 0.15);
+}
+
+html[data-theme='light'] .mg-modal-panel {
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.12),
+    0 0 0 1px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(var(--hb-primary-rgb, 184 136 42), 0.10);
 }
 
 .mg-modal-header {
@@ -535,9 +558,18 @@
 .mg-error {
   display: flex;
   align-items: center;
-  gap: 4px;
-  color: var(--hb-danger, #f43f5e);
+  gap: 6px;
+  color: var(--hb-primary, #ffd8a9);
   font-size: 12px;
+  margin-top: 2px;
+}
+
+.mg-error-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--hb-primary, #ffd8a9);
+  flex-shrink: 0;
 }
 
 .mg-modal-actions {
@@ -565,6 +597,14 @@
     background: var(--hb-card-bg, rgba(255, 255, 255, 0.04));
     border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.50);
   }
+}
+
+/* Date input color-scheme adapts to theme */
+html[data-theme='light'] .mg-input[type='date'] {
+  color-scheme: light;
+}
+html[data-theme='dark'] .mg-input[type='date'] {
+  color-scheme: dark;
 }
 
 .mg-modal-btn--save {

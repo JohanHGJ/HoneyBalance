@@ -6,12 +6,6 @@
       <h1 class="adm-page-title">Gestión de Usuarios</h1>
       <p class="adm-page-subtitle">Administra las cuentas y accesos del sistema</p>
     </div>
-    <button class="adm-btn-primary">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-        <path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-      Nuevo Usuario
-    </button>
   </div>
 
   <!-- Filters -->
@@ -66,18 +60,36 @@
             <td class="adm-table__email">{{ user.email }}</td>
             <td class="adm-table__date">{{ user.registeredDate }}</td>
             <td>
-              <span
-                class="adm-role-badge"
-                [style.background]="roleConfig[user.role].bg"
-                [style.color]="roleConfig[user.role].color"
-              >{{ roleConfig[user.role].label }}</span>
+              @if (authService.isSuperAdmin() && user.role !== 'SuperAdmin') {
+                <div class="adm-role-select-wrapper">
+                  <select
+                    class="adm-role-select"
+                    [value]="user.role"
+                    [disabled]="savingRoleUserId() === user.id"
+                    [style.color]="roleConfig[user.role]?.color"
+                    (change)="changeRole(user.id, $any($event.target).value)"
+                  >
+                    @for (r of assignableRoles; track r) {
+                      <option [value]="r" [selected]="user.role === r">{{ r }}</option>
+                    }
+                  </select>
+                  @if (savingRoleUserId() === user.id) {
+                    <span class="adm-role-saving">Guardando…</span>
+                  }
+                </div>
+              } @else {
+                <span
+                  class="adm-role-badge"
+                  [style.background]="roleConfig[user.role]?.bg"
+                  [style.color]="roleConfig[user.role]?.color"
+                >{{ roleConfig[user.role]?.label ?? user.role }}</span>
+              }
             </td>
             <td>
-              <button
-                class="adm-toggle"
+              <div
+                class="adm-toggle adm-toggle--disabled"
                 [class.adm-toggle--active]="isActive(user.id)"
-                (click)="toggleStatus(user.id)"
-                [attr.aria-label]="isActive(user.id) ? 'Desactivar usuario' : 'Activar usuario'"
+                title="La activación/desactivación de usuarios no está disponible actualmente"
               >
                 <span class="adm-toggle__pill">
                   <span class="adm-toggle__thumb"></span>
@@ -85,16 +97,26 @@
                 <span class="adm-toggle__label">
                   {{ isActive(user.id) ? 'Activo' : 'Inactivo' }}
                 </span>
-              </button>
+              </div>
             </td>
             <td>
               <div class="adm-row-actions">
-                <button class="adm-icon-btn" title="Editar">
+                <button
+                  class="adm-icon-btn"
+                  title="Editar (próximamente)"
+                  disabled
+                  style="opacity: 0.35; cursor: not-allowed"
+                >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
                     <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </button>
-                <button class="adm-icon-btn adm-icon-btn--danger" title="Eliminar">
+                <button
+                  class="adm-icon-btn adm-icon-btn--danger"
+                  title="Eliminar (próximamente)"
+                  disabled
+                  style="opacity: 0.35; cursor: not-allowed"
+                >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
                     <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
@@ -116,7 +138,9 @@
 
   <!-- Pagination -->
   <div class="adm-pagination">
-    <span class="adm-pagination__info">Mostrando 1–10 de 48 usuarios</span>
+    <span class="adm-pagination__info">
+      {{ totalUsers() }} usuario{{ totalUsers() !== 1 ? 's' : '' }} en total
+    </span>
     <div class="adm-pagination__pages">
       <button
         class="adm-page-btn"
@@ -136,7 +160,7 @@
       }
       <button
         class="adm-page-btn"
-        [disabled]="currentPage() === totalPages"
+        [disabled]="currentPage() === totalPages()"
         (click)="setPage(currentPage() + 1)"
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">

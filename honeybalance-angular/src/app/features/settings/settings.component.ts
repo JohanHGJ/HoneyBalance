@@ -12,11 +12,12 @@
  * @see ConfiguracionesUsuarioService para detalles de integración
  */
 
-import { Component, OnInit, OnDestroy, inject, signal, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal, ViewChild, ElementRef, ChangeDetectionStrategy, ChangeDetectorRef, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
+import { ThemeService } from '../../core/services/theme.service';
 import { Subject, catchError, firstValueFrom, of, takeUntil } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
@@ -79,14 +80,28 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
   private router = inject(Router);
+  themeService = inject(ThemeService);
   private configService = inject(ConfiguracionesUsuarioService);
   private toast = inject(ToastService);
   private exportPdf = inject(ExportPdfService);
   private entornoStorage = inject(EntornoStorageService);
   private metasService = inject(MetasService);
   private transaccionesService = inject(TransaccionesService);
+  private cdr = inject(ChangeDetectorRef);
   private destroy$ = new Subject<void>();
   private layoutState = inject(LayoutStateService);
+
+  constructor() {
+    // Keep preferencesForm.tema in sync with ThemeService whenever the theme changes
+    // (e.g., when user toggles theme from the header while on this page)
+    effect(() => {
+      const theme = this.themeService.theme();
+      if (this.preferencesForm.controls.tema.value !== theme) {
+        this.preferencesForm.controls.tema.setValue(theme, { emitEvent: false });
+        this.cdr.markForCheck();
+      }
+    });
+  }
 
   user = signal<any>(null);
   // Estado del sidebar compartido con el servicio
@@ -170,11 +185,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
     { code: 'CLP', symbol: '$', name: 'Peso Chileno' },
   ];
 
-  // Opciones de tema
+  // Opciones de tema (solo dark y light)
   themes: Theme[] = [
     { id: 'dark', label: 'Oscuro' },
     { id: 'light', label: 'Claro' },
-    { id: 'auto', label: 'Auto' },
   ];
 
   // Formulario de Perfil
@@ -316,11 +330,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private cargarConfiguracionLocal(): void {
     const configLocal = this.configService.obtenerConfiguracionCombinada();
 
-    // Aplicar preferencias
+    // Aplicar preferencias — tema siempre desde ThemeService (fuente única de verdad)
     this.preferencesForm.patchValue({
       moneda: configLocal.moneda,
       idioma: configLocal.idioma,
-      tema: configLocal.tema,
+      tema: this.themeService.theme(),
     });
 
     // Aplicar perfil
@@ -743,6 +757,14 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.toast.info('Funcionalidad pendiente de implementación en el servidor', 'Historial');
   }
 
+  openReportModal(): void {
+    this.toast.info('Reporta tus bugs en nuestro correo soporte@honeybalance.online.', 'Reportes y bugs');
+  }
+
+  openContactModal(): void {
+    this.toast.info('Escríbenos a soporte@honeybalance.online para recibir ayuda.', 'Contáctanos');
+  }
+
   /**
    * Muestra una notificación toast (interno del componente)
    */
@@ -767,6 +789,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.userAvatar.set(photoData);
     this.configService.guardarAvatar(photoData);
     this.showNotification('Foto de perfil actualizada');
+  }
+
+  /** Aplica el tema inmediatamente al hacer clic en la opción */
+  selectTheme(themeId: string): void {
+    this.preferencesForm.controls.tema.setValue(themeId);
+    this.preferencesForm.markAsDirty();
+    this.themeService.setTheme(themeId as 'dark' | 'light');
   }
 
   onThemeClick(): void {}

@@ -246,21 +246,25 @@
       </div>
 
       <!-- Body -->
-      <div class="mg-modal-body">
+      <div class="mg-modal-body" [formGroup]="addForm">
         <!-- Nombre -->
         <div class="mg-field">
           <label class="mg-label">Descripción</label>
           <input
             class="mg-input"
+            [class.mg-input--error]="isAddFieldInvalid('nombre')"
             type="text"
             placeholder="Ej: Super Walmart"
-            [(ngModel)]="addFormData.nombre"
-            name="add-nombre"
+            formControlName="nombre"
           />
-          @if (addErrors['nombre']) {
+          @if (isAddFieldInvalid('nombre')) {
             <span class="mg-error">
-              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
-              {{ addErrors['nombre'] }}
+              <span class="mg-error-dot"></span>
+              @if (addForm.get('nombre')?.errors?.['required'] || addForm.get('nombre')?.errors?.['minlength']) {
+                Mínimo 2 caracteres requeridos
+              } @else if (addForm.get('nombre')?.errors?.['maxlength']) {
+                Máximo 60 caracteres permitidos
+              }
             </span>
           }
         </div>
@@ -271,16 +275,16 @@
           <div class="mg-type-toggle mg-type-toggle--form">
             <button
               class="mtt-btn"
-              [class.mtt-btn--active]="addFormData.tipo === 'gasto'"
-              (click)="addFormData.tipo = 'gasto'"
+              [class.mtt-btn--active]="addForm.get('tipo')?.value === 'gasto'"
+              (click)="addForm.get('tipo')?.setValue('gasto')"
               type="button"
             >
               Gasto
             </button>
             <button
               class="mtt-btn"
-              [class.mtt-btn--active]="addFormData.tipo === 'ingreso'"
-              (click)="addFormData.tipo = 'ingreso'"
+              [class.mtt-btn--active]="addForm.get('tipo')?.value === 'ingreso'"
+              (click)="addForm.get('tipo')?.setValue('ingreso')"
               type="button"
             >
               Ingreso
@@ -293,16 +297,20 @@
           <label class="mg-label">Monto</label>
           <input
             class="mg-input"
+            [class.mg-input--error]="isAddFieldInvalid('monto')"
             type="number"
             placeholder="Ej: 820"
-            [(ngModel)]="addFormData.monto"
-            name="add-monto"
-            min="0"
+            formControlName="monto"
+            min="0.01"
           />
-          @if (addErrors['monto']) {
+          @if (isAddFieldInvalid('monto')) {
             <span class="mg-error">
-              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
-              {{ addErrors['monto'] }}
+              <span class="mg-error-dot"></span>
+              @if (addForm.get('monto')?.errors?.['required']) {
+                Este campo es obligatorio
+              } @else {
+                El monto debe ser mayor a 0
+              }
             </span>
           }
         </div>
@@ -312,17 +320,16 @@
           <label class="mg-label">Categoría</label>
           <select
             class="mg-select mg-select--full"
-            [(ngModel)]="addFormData.categoria"
-            name="add-categoria"
+            formControlName="categoria"
           >
             @for (cat of CATEGORIAS; track cat) {
               <option [value]="cat">{{ cat }}</option>
             }
           </select>
-          @if (addErrors['categoria']) {
+          @if (isAddFieldInvalid('categoria')) {
             <span class="mg-error">
-              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
-              {{ addErrors['categoria'] }}
+              <span class="mg-error-dot"></span>
+              La categoría es requerida
             </span>
           }
         </div>
@@ -330,11 +337,16 @@
         <!-- Fecha -->
         <div class="mg-field">
           <label class="mg-label">Fecha</label>
-          <input class="mg-input" type="date" [(ngModel)]="addFormData.fecha" name="add-fecha" />
-          @if (addErrors['fecha']) {
+          <input
+            class="mg-input"
+            [class.mg-input--error]="isAddFieldInvalid('fecha')"
+            type="date"
+            formControlName="fecha"
+          />
+          @if (isAddFieldInvalid('fecha')) {
             <span class="mg-error">
-              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
-              {{ addErrors['fecha'] }}
+              <span class="mg-error-dot"></span>
+              La fecha es requerida
             </span>
           }
         </div>
@@ -345,7 +357,7 @@
           <button
             class="mg-modal-btn mg-modal-btn--save"
             (click)="handleAdd()"
-            [disabled]="saving()"
+            [disabled]="addForm.invalid || saving()"
           >
             {{ saving() ? 'Guardando...' : 'Guardar' }}
           </button>
@@ -366,21 +378,25 @@
       </div>
 
       <!-- Body -->
-      <div class="mg-modal-body">
+      <div class="mg-modal-body" [formGroup]="editForm">
         <!-- Nombre -->
         <div class="mg-field">
           <label class="mg-label">Descripción</label>
           <input
             class="mg-input"
+            [class.mg-input--error]="isEditFieldInvalid('nombre')"
             type="text"
             placeholder="Ej: Super Walmart"
-            [(ngModel)]="editFormData.nombre"
-            name="edit-nombre"
+            formControlName="nombre"
           />
-          @if (editErrors['nombre']) {
+          @if (isEditFieldInvalid('nombre')) {
             <span class="mg-error">
-              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
-              {{ editErrors['nombre'] }}
+              <span class="mg-error-dot"></span>
+              @if (editForm.get('nombre')?.errors?.['required'] || editForm.get('nombre')?.errors?.['minlength']) {
+                Mínimo 2 caracteres requeridos
+              } @else if (editForm.get('nombre')?.errors?.['maxlength']) {
+                Máximo 60 caracteres permitidos
+              }
             </span>
           }
         </div>
@@ -391,16 +407,16 @@
           <div class="mg-type-toggle mg-type-toggle--form">
             <button
               class="mtt-btn"
-              [class.mtt-btn--active]="editFormData.tipo === 'gasto'"
-              (click)="editFormData.tipo = 'gasto'"
+              [class.mtt-btn--active]="editForm.get('tipo')?.value === 'gasto'"
+              (click)="editForm.get('tipo')?.setValue('gasto')"
               type="button"
             >
               Gasto
             </button>
             <button
               class="mtt-btn"
-              [class.mtt-btn--active]="editFormData.tipo === 'ingreso'"
-              (click)="editFormData.tipo = 'ingreso'"
+              [class.mtt-btn--active]="editForm.get('tipo')?.value === 'ingreso'"
+              (click)="editForm.get('tipo')?.setValue('ingreso')"
               type="button"
             >
               Ingreso
@@ -413,16 +429,20 @@
           <label class="mg-label">Monto</label>
           <input
             class="mg-input"
+            [class.mg-input--error]="isEditFieldInvalid('monto')"
             type="number"
             placeholder="Ej: 820"
-            [(ngModel)]="editFormData.monto"
-            name="edit-monto"
-            min="0"
+            formControlName="monto"
+            min="0.01"
           />
-          @if (editErrors['monto']) {
+          @if (isEditFieldInvalid('monto')) {
             <span class="mg-error">
-              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
-              {{ editErrors['monto'] }}
+              <span class="mg-error-dot"></span>
+              @if (editForm.get('monto')?.errors?.['required']) {
+                Este campo es obligatorio
+              } @else {
+                El monto debe ser mayor a 0
+              }
             </span>
           }
         </div>
@@ -432,17 +452,16 @@
           <label class="mg-label">Categoría</label>
           <select
             class="mg-select mg-select--full"
-            [(ngModel)]="editFormData.categoria"
-            name="edit-categoria"
+            formControlName="categoria"
           >
             @for (cat of CATEGORIAS; track cat) {
               <option [value]="cat">{{ cat }}</option>
             }
           </select>
-          @if (editErrors['categoria']) {
+          @if (isEditFieldInvalid('categoria')) {
             <span class="mg-error">
-              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
-              {{ editErrors['categoria'] }}
+              <span class="mg-error-dot"></span>
+              La categoría es requerida
             </span>
           }
         </div>
@@ -450,11 +469,16 @@
         <!-- Fecha -->
         <div class="mg-field">
           <label class="mg-label">Fecha</label>
-          <input class="mg-input" type="date" [(ngModel)]="editFormData.fecha" name="edit-fecha" />
-          @if (editErrors['fecha']) {
+          <input
+            class="mg-input"
+            [class.mg-input--error]="isEditFieldInvalid('fecha')"
+            type="date"
+            formControlName="fecha"
+          />
+          @if (isEditFieldInvalid('fecha')) {
             <span class="mg-error">
-              <hb-icon name="alert-triangle" [size]="11"></hb-icon>
-              {{ editErrors['fecha'] }}
+              <span class="mg-error-dot"></span>
+              La fecha es requerida
             </span>
           }
         </div>
@@ -465,7 +489,7 @@
           <button
             class="mg-modal-btn mg-modal-btn--save"
             (click)="handleEdit()"
-            [disabled]="saving()"
+            [disabled]="editForm.invalid || saving()"
           >
             {{ saving() ? 'Guardando...' : 'Guardar cambios' }}
           </button>

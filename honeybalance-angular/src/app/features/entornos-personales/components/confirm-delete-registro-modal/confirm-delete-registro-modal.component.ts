@@ -12,125 +12,69 @@ import { RegistroGuardado } from '../../models/registro-guardado.model';
   standalone: true,
   imports: [DatePipe],
   animations: [
-    trigger('fadeScale', [
-      state('in', style({ opacity: 1, transform: 'scale(1)' })),
-      state('out', style({ opacity: 0, transform: 'scale(0.92)' })),
+    trigger('modalAnim', [
+      state('in', style({ opacity: 1, transform: 'scale(1) translateY(0)' })),
+      state('out', style({ opacity: 0, transform: 'scale(0.94) translateY(8px)' })),
       transition('void => in', [
-        style({ opacity: 0, transform: 'scale(0.92)' }),
-        animate('400ms ease-in-out'),
+        style({ opacity: 0, transform: 'scale(0.92) translateY(20px)' }),
+        animate('280ms cubic-bezier(0.34, 1.3, 0.64, 1)'),
       ]),
       transition('in => out', [
-        animate('400ms ease-in-out', style({ opacity: 0, transform: 'scale(0.92)' })),
+        animate('200ms ease-in'),
       ]),
     ]),
   ],
   template: `
-    <div
-      class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-[60] modal-overlay"
-      (click)="closeModal()"
-    >
+    <div class="del-overlay" (click)="closeModal()">
       <div
-        [@fadeScale]="closing ? 'out' : 'in'"
-        class="relative bg-gradient-to-br from-[#0F0F0F]/95 via-[#1C1C1C]/90 to-[#0F0F0F]/95 backdrop-blur-xl rounded-2xl w-full max-w-md shadow-2xl border border-[#FFD8A9]/20"
+        [@modalAnim]="closing ? 'out' : 'in'"
+        class="del-panel"
         (click)="$event.stopPropagation()"
       >
-        <!-- Decorative glow -->
-        <div
-          class="absolute -top-20 -right-20 w-40 h-40 bg-[#FFD8A9]/10 rounded-full blur-3xl pointer-events-none"
-        ></div>
-        <div
-          class="absolute -bottom-20 -left-20 w-40 h-40 bg-[#EBA94E]/10 rounded-full blur-3xl pointer-events-none"
-        ></div>
+        <!-- Header -->
+        <div class="del-header">
+          <h2 class="del-title">Eliminar Registro</h2>
+          <button type="button" (click)="closeModal(); $event.stopPropagation()" aria-label="Cerrar" class="del-close">×</button>
+        </div>
 
-        <!-- Close button -->
-        <button
-          type="button"
-          (click)="closeModal(); $event.stopPropagation()"
-          aria-label="Cerrar"
-          class="absolute top-2 right-2 w-7 h-7 rounded-lg text-[#F9F9F9]/70 hover:text-[#FFD8A9] hover:bg-[#0F0F0F]/70 transition-colors flex items-center justify-center z-10"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M6 18L18 6M6 6l12 12"
-            ></path>
-          </svg>
-        </button>
-
-        <!-- Content -->
-        <div class="relative p-6">
-          <!-- Trash icon -->
-          <div class="flex justify-center mb-4">
-            <div
-              class="w-16 h-16 rounded-full bg-[#EF4444]/20 flex items-center justify-center border border-[#EF4444]/30"
-            >
-              <svg
-                class="w-8 h-8 text-[#EF4444]"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                ></path>
-              </svg>
-            </div>
+        <!-- Body -->
+        <div class="del-body">
+          <div class="del-icon-wrap">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="28" height="28">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+              </path>
+            </svg>
           </div>
 
-          <h2
-            class="text-2xl font-bold mb-2 text-center bg-gradient-to-r from-[#FFD8A9] to-[#EBA94E] bg-clip-text text-transparent"
-          >
-            Eliminar Registro
-          </h2>
-          <p class="text-[#F9F9F9]/60 mb-6 text-sm text-center">
-            Esta acci&oacute;n no se puede deshacer
-          </p>
+          <p class="del-subtitle">Esta acción no se puede deshacer</p>
 
-          <!-- Record info -->
-          <div class="bg-[#0F0F0F]/50 border border-[#FFD8A9]/20 rounded-xl p-4 mb-6">
-            <div class="space-y-2">
-              <div class="flex justify-between items-start">
-                <span class="text-[#F9F9F9]/60 text-sm">Nombre:</span>
-                <span class="text-[#F9F9F9] font-semibold text-right">{{ registro().titulo }}</span>
-              </div>
-              <div class="flex justify-between items-start">
-                <span class="text-[#F9F9F9]/60 text-sm">Valor:</span>
-                <span class="text-[#FFD8A9] font-semibold">{{ registro().valorPrincipal }}</span>
-              </div>
-              <div class="flex justify-between items-start">
-                <span class="text-[#F9F9F9]/60 text-sm">Fecha:</span>
-                <span class="text-[#F9F9F9]/80 text-sm">{{
-                  registro().fecha | date: 'dd/MM/yyyy HH:mm'
-                }}</span>
-              </div>
-              @if (registro().etiqueta) {
-                <div class="flex justify-between items-start">
-                  <span class="text-[#F9F9F9]/60 text-sm">Estado:</span>
-                  <span class="text-[#FFD8A9] text-sm">{{ registro().etiqueta }}</span>
-                </div>
-              }
+          <div class="del-info-card">
+            <div class="del-info-row">
+              <span class="del-info-key">Nombre:</span>
+              <span class="del-info-val">{{ registro().titulo }}</span>
             </div>
+            <div class="del-info-row">
+              <span class="del-info-key">Valor:</span>
+              <span class="del-info-val del-info-val--gold">{{ registro().valorPrincipal }}</span>
+            </div>
+            <div class="del-info-row">
+              <span class="del-info-key">Fecha:</span>
+              <span class="del-info-val">{{ registro().fecha | date: 'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+            @if (registro().etiqueta) {
+              <div class="del-info-row">
+                <span class="del-info-key">Estado:</span>
+                <span class="del-info-val del-info-val--gold">{{ registro().etiqueta }}</span>
+              </div>
+            }
           </div>
 
-          <!-- Buttons -->
-          <div class="flex gap-3">
-            <button
-              type="button"
-              (click)="closeModal()"
-              class="flex-1 px-6 py-3 rounded-xl bg-[#2A2A2A] text-[#F9F9F9]/70 hover:text-[#fdfdfd] hover:bg-[#333333] transition-all font-medium text-sm"
-            >
+          <div class="del-actions">
+            <button type="button" (click)="closeModal()" class="del-btn del-btn--cancel">
               Cancelar
             </button>
-            <button
-              type="button"
-              (click)="onConfirm()"
-              class="flex-1 px-6 py-3 rounded-xl border border-[#EF4444]/50 bg-[#EF4444]/10 text-[#EF4444] font-medium hover:bg-[#EF4444]/20 transition-all text-sm"
-            >
+            <button type="button" (click)="onConfirm()" class="del-btn del-btn--danger">
               Eliminar
             </button>
           </div>
@@ -138,6 +82,146 @@ import { RegistroGuardado } from '../../models/registro-guardado.model';
       </div>
     </div>
   `,
+  styles: [`
+    .del-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .del-panel {
+      background: var(--hb-modal-bg, #0a0a0a);
+      border: 1px solid var(--hb-input-border, rgba(255, 216, 169, 0.18));
+      border-radius: 20px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 0 60px rgba(255,216,169,0.06), 0 32px 80px rgba(0,0,0,0.4);
+      color: var(--hb-text, #f5f5f5);
+    }
+    :host-context(html[data-theme='light']) .del-panel {
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.06);
+    }
+    .del-header {
+      padding: 24px 28px 20px;
+      border-bottom: 1px solid var(--hb-border, rgba(255,255,255,0.06));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .del-title {
+      color: var(--hb-text, #f5f5f5);
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .del-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--hb-card-bg, rgba(255,255,255,0.05));
+      border: none;
+      cursor: pointer;
+      color: var(--hb-text-secondary, #a1a1b5);
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      transition: color 0.15s, background 0.15s;
+    }
+    .del-close:hover {
+      color: var(--hb-text, #f5f5f5);
+      background: var(--hb-border, rgba(255,255,255,0.1));
+    }
+    .del-body {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .del-icon-wrap {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--hb-danger-dim, rgba(244,63,94,0.12));
+      border: 1px solid var(--hb-danger-border, rgba(244,63,94,0.3));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--hb-danger, #f43f5e);
+    }
+    .del-subtitle {
+      color: var(--hb-text-secondary, #a1a1b5);
+      font-size: 13px;
+      margin: 0;
+    }
+    .del-info-card {
+      width: 100%;
+      background: var(--hb-input-bg, rgba(15,15,15,0.5));
+      border: 1px solid var(--hb-border, rgba(255,216,169,0.1));
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .del-info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .del-info-key {
+      color: var(--hb-text-secondary, rgba(249,249,249,0.6));
+      font-size: 13px;
+    }
+    .del-info-val {
+      color: var(--hb-text, #f5f5f5);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: right;
+    }
+    .del-info-val--gold {
+      color: var(--hb-primary, #ffd8a9);
+    }
+    .del-actions {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      margin-top: 4px;
+    }
+    .del-btn {
+      flex: 1;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .del-btn--cancel {
+      background: transparent;
+      border: 1px solid var(--hb-input-border, rgba(255,216,169,0.3));
+      color: var(--hb-text, #f5f5f5);
+    }
+    .del-btn--cancel:hover {
+      background: var(--hb-card-bg, rgba(255,255,255,0.04));
+    }
+    .del-btn--danger {
+      background: var(--hb-danger-dim, rgba(244,63,94,0.12));
+      border: 1px solid var(--hb-danger-border, rgba(244,63,94,0.3));
+      color: var(--hb-danger, #f43f5e);
+    }
+    .del-btn--danger:hover {
+      background: var(--hb-danger-dim-hover, rgba(244,63,94,0.22));
+    }
+  `],
 })
 export class ConfirmDeleteRegistroModalComponent {
   registro = input.required<RegistroGuardado>();
@@ -153,6 +237,6 @@ export class ConfirmDeleteRegistroModalComponent {
 
   closeModal(): void {
     this.closing = true;
-    setTimeout(() => this.closed.emit(), 400);
+    setTimeout(() => this.closed.emit(), 200);
   }
 }

@@ -1,31 +1,18 @@
 <div class="profile-editor-shell">
-  <div
-    class="profile-avatar-section"
-    (mouseenter)="avatarHovered.set(true)"
-    (mouseleave)="avatarHovered.set(false)"
-  >
-    <div class="avatar-container" (click)="triggerAvatarUpload(avatarInput)">
-      <div class="avatar" [class.hovered]="avatarHovered()">
-        @if (userAvatar()) {
-          <img [src]="userAvatar()" alt="Avatar" class="avatar-img" />
-        } @else {
-          <div class="avatar-placeholder">
-            <span>{{ getInitials() }}</span>
-          </div>
-        }
-        <div class="avatar-overlay">
-          Cambiar foto
+  <!-- Avatar: solo muestra la inicial del nombre, sin subida de foto -->
+  <div class="profile-avatar-section">
+    <div class="avatar-container">
+      <div class="avatar">
+        <div class="avatar-placeholder avatar-placeholder--auto">
+          <span>{{ getInitials() }}</span>
         </div>
       </div>
-      <input #avatarInput type="file" accept="image/*" class="hidden" (change)="onAvatarChange($event)" />
     </div>
 
     <div class="avatar-info">
       <h3 class="avatar-name">{{ profileForm.controls.nombreCompleto.value || 'Tu nombre' }}</h3>
       <p class="avatar-email">{{ userEmail() }}</p>
-      <button class="btn-remove-avatar" type="button" (click)="removeAvatar()" [disabled]="!userAvatar()">
-        Eliminar foto
-      </button>
+      <p class="avatar-hint">La inicial se actualiza automáticamente con tu nombre</p>
     </div>
   </div>
 

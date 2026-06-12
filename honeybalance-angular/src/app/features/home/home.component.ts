@@ -2,9 +2,9 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   HeroComponent,
-  WhyUseComponent,
-  HowItWorksComponent,
-  TestimonialsComponent,
+  GastosDemoComponent,
+  MetasAhorroComponent,
+  EntornosComponent,
 } from './components';
 import { AnimatedBackgroundComponent } from './components/hero/animated-background.component';
 
@@ -16,9 +16,9 @@ import { AnimatedBackgroundComponent } from './components/hero/animated-backgrou
     CommonModule,
     AnimatedBackgroundComponent,
     HeroComponent,
-    WhyUseComponent,
-    HowItWorksComponent,
-    TestimonialsComponent,
+    GastosDemoComponent,
+    MetasAhorroComponent,
+    EntornosComponent,
   ],
   templateUrl: './home.component.html',
 })

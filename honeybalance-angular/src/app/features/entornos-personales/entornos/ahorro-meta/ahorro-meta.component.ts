@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartOptions } from 'chart.js';
 
+import { ThemeService } from '../../../../core/services/theme.service';
 import { EntornoStorageService } from '../../services/entorno-storage.service';
 import { RegistroGuardado } from '../../models/registro-guardado.model';
 import { PuntoProyeccion } from '../../models/ahorro-meta.model';
@@ -38,6 +39,7 @@ export class AhorroMetaComponent {
   private storage = inject(EntornoStorageService);
   private prefs = inject(UserPreferencesService);
   private exportPdf = inject(ExportPdfService);
+  private themeService = inject(ThemeService);
 
   @ViewChild(BaseChartDirective) chartDirective?: BaseChartDirective;
 
@@ -166,7 +168,15 @@ export class AhorroMetaComponent {
     };
   });
 
-  chartOptions = computed<ChartOptions<'line'>>(() => ({
+  chartOptions = computed<ChartOptions<'line'>>(() => {
+    const isDark = this.themeService.isDark();
+    const textColor = isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.55)';
+    const gridColor = isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.06)';
+    const tooltipBg = isDark ? 'rgba(10,10,10,0.92)' : 'rgba(255,255,255,0.97)';
+    const tooltipTitle = isDark ? '#f5f5f5' : '#0d0d0d';
+    const tooltipBody = isDark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.65)';
+    const tooltipBorder = isDark ? 'rgba(255,216,169,0.15)' : 'rgba(0,0,0,0.1)';
+    return ({
     responsive: true,
     maintainAspectRatio: false,
     interaction: {
@@ -176,7 +186,7 @@ export class AhorroMetaComponent {
     plugins: {
       legend: {
         labels: {
-          color: 'rgba(255,255,255,0.6)',
+          color: textColor,
           font: { size: 12 },
           usePointStyle: true,
           pointStyle: 'circle',
@@ -184,10 +194,10 @@ export class AhorroMetaComponent {
         },
       },
       tooltip: {
-        backgroundColor: 'rgba(0,0,0,0.85)',
-        titleColor: '#f5f5f5',
-        bodyColor: 'rgba(255,255,255,0.7)',
-        borderColor: 'rgba(255,255,255,0.1)',
+        backgroundColor: tooltipBg,
+        titleColor: tooltipTitle,
+        bodyColor: tooltipBody,
+        borderColor: tooltipBorder,
         borderWidth: 1,
         padding: 12,
         cornerRadius: 8,
@@ -223,26 +233,27 @@ export class AhorroMetaComponent {
     scales: {
       x: {
         ticks: {
-          color: 'rgba(255,255,255,0.4)',
+          color: textColor,
           font: { size: 11 },
           maxRotation: 0,
           autoSkip: true,
           maxTicksLimit: 8,
         },
-        grid: { color: 'rgba(255,255,255,0.04)' },
+        grid: { color: gridColor },
       },
       y: {
         beginAtZero: false,
         grace: '5%',
         ticks: {
-          color: 'rgba(255,255,255,0.4)',
+          color: textColor,
           font: { size: 11 },
           callback: (value: any) => formatearMoneda(value),
         },
-        grid: { color: 'rgba(255,255,255,0.04)' },
+        grid: { color: gridColor },
       },
     },
-  }));
+  });
+  });
 
   // --- History ---
   registros = signal<RegistroGuardado[]>([]);

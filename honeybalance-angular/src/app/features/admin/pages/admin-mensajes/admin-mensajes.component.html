@@ -1,0 +1,223 @@
+<div class="adm-mensajes">
+
+  <!-- Header -->
+  <div class="adm-mensajes__header">
+    <div>
+      <h1 class="adm-page-title">Centro de Mensajes</h1>
+      <p class="adm-page-subtitle">
+        Reportes, recomendaciones y contacto de usuarios
+        @if (totalSinLeer() > 0) {
+          <span class="adm-badge-unread">{{ totalSinLeer() }} sin leer</span>
+        }
+      </p>
+    </div>
+  </div>
+
+  <!-- Layout principal: lista + detalle -->
+  <div class="adm-mensajes__layout" [class.adm-mensajes__layout--with-detail]="selectedMensaje()">
+
+    <!-- Columna izquierda: lista -->
+    <div class="adm-mensajes__list-col">
+
+      <!-- Filtros -->
+      <div class="adm-mensajes__filters">
+        @for (op of estadoOpciones; track op.value) {
+          <button
+            class="adm-filter-chip"
+            [class.adm-filter-chip--active]="filtroEstado() === op.value"
+            (click)="filtroEstado.set(op.value); onFiltroChange()"
+          >{{ op.label }}</button>
+        }
+      </div>
+
+      <!-- Lista de mensajes -->
+      <div class="adm-mensajes__list">
+        @if (loading()) {
+          <div class="adm-mensajes__empty">Cargando mensajes…</div>
+        } @else if (mensajes().length === 0) {
+          <div class="adm-mensajes__empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="32" height="32">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zM22 6l-10 7L2 6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <p>No hay mensajes en esta categoría.</p>
+          </div>
+        } @else {
+          @for (m of mensajes(); track m.id) {
+            <div
+              class="adm-mensaje-item"
+              [class.adm-mensaje-item--unread]="!m.leido"
+              [class.adm-mensaje-item--selected]="selectedMensaje()?.id === m.id"
+              [class.adm-mensaje-item--replied]="m.respuesta !== null"
+              (click)="selectMensaje(m)"
+            >
+              <div class="adm-mensaje-item__avatar">
+                {{ getInitials(m.nombre) }}
+              </div>
+              <div class="adm-mensaje-item__content">
+                <div class="adm-mensaje-item__top">
+                  <span class="adm-mensaje-item__name">{{ m.nombre }}</span>
+                  <span class="adm-mensaje-item__date">{{ formatDate(m.fechaEnvio) }}</span>
+                </div>
+                <p class="adm-mensaje-item__subject">{{ m.asunto || '(Sin asunto)' }}</p>
+                <p class="adm-mensaje-item__preview">{{ m.mensaje }}</p>
+              </div>
+              @if (!m.leido) {
+                <span class="adm-dot-unread"></span>
+              }
+              @if (m.respuesta !== null) {
+                <span class="adm-badge-replied">✓</span>
+              }
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Paginación -->
+      @if (totalPages() > 1) {
+        <div class="adm-pagination">
+          <span class="adm-pagination__info">{{ total() }} mensajes</span>
+          <div class="adm-pagination__pages">
+            <button class="adm-page-btn" [disabled]="currentPage() === 1" (click)="setPage(currentPage() - 1)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            @for (p of pageRange(); track p) {
+              <button class="adm-page-btn" [class.adm-page-btn--active]="currentPage() === p" (click)="setPage(p)">{{ p }}</button>
+            }
+            <button class="adm-page-btn" [disabled]="currentPage() === totalPages()" (click)="setPage(currentPage() + 1)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                <path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Columna derecha: detalle -->
+    @if (selectedMensaje(); as msg) {
+      <div class="adm-mensajes__detail-col">
+        <!-- Header detalle -->
+        <div class="adm-detail__header">
+          <div class="adm-detail__sender">
+            <div class="adm-detail__avatar">{{ getInitials(msg.nombre) }}</div>
+            <div>
+              <p class="adm-detail__name">{{ msg.nombre }}</p>
+              <p class="adm-detail__email">{{ msg.email }}</p>
+            </div>
+          </div>
+          <button class="adm-detail__close" (click)="closeDetalle()" title="Cerrar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Asunto y fecha -->
+        <div class="adm-detail__meta">
+          <h2 class="adm-detail__subject">{{ msg.asunto || '(Sin asunto)' }}</h2>
+          <span class="adm-detail__date">{{ formatDate(msg.fechaEnvio) }}</span>
+        </div>
+
+        <!-- Estado badges + acciones de confirmación -->
+        <div class="adm-detail__badges">
+          @if (msg.leido) {
+            <span class="adm-state-badge adm-state-badge--leido">Leído</span>
+            <button class="adm-badge-action adm-badge-action--warning" [disabled]="markingRead()" (click)="confirmarLeido(false)" title="Marcar como no leído">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M3 12H21M3 6h18M3 18h18" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Marcar pendiente
+            </button>
+          } @else {
+            <span class="adm-state-badge adm-state-badge--pendiente">Pendiente</span>
+            <button class="adm-badge-action adm-badge-action--success" [disabled]="markingRead()" (click)="confirmarLeido(true)" title="Confirmar como leído">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Confirmar lectura
+            </button>
+          }
+          @if (msg.respuesta !== null) {
+            <span class="adm-state-badge adm-state-badge--respondido">Respondido</span>
+          }
+        </div>
+
+        <!-- Cuerpo del mensaje -->
+        <div class="adm-detail__body">
+          <p>{{ msg.mensaje }}</p>
+        </div>
+
+        <!-- Respuesta previa -->
+        @if (msg.respuesta !== null) {
+          <div class="adm-detail__prev-reply">
+            <p class="adm-detail__prev-reply-label">Respuesta enviada el {{ formatDate(msg.fechaRespuesta!) }}</p>
+            <p class="adm-detail__prev-reply-body">{{ msg.respuesta }}</p>
+          </div>
+        }
+
+        <!-- Formulario de respuesta -->
+        <div class="adm-reply-form">
+          <h3 class="adm-reply-form__title">
+            {{ msg.respuesta ? 'Enviar otra respuesta' : 'Responder por email' }}
+          </h3>
+
+          @if (sendSuccess()) {
+            <div class="adm-reply-success">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Respuesta enviada correctamente.
+            </div>
+          }
+
+          @if (sendError()) {
+            <div class="adm-reply-error">{{ sendError() }}</div>
+          }
+
+          <div class="adm-reply-form__field">
+            <label class="adm-reply-form__label">Asunto</label>
+            <input
+              type="text"
+              class="adm-reply-form__input"
+              [ngModel]="replyAsunto()"
+              (ngModelChange)="replyAsunto.set($event)"
+              placeholder="Asunto del email"
+            />
+          </div>
+
+          <div class="adm-reply-form__field">
+            <label class="adm-reply-form__label">Mensaje</label>
+            <textarea
+              class="adm-reply-form__textarea"
+              rows="5"
+              [ngModel]="replyCuerpo()"
+              (ngModelChange)="replyCuerpo.set($event)"
+              placeholder="Escribe tu respuesta aquí…"
+            ></textarea>
+          </div>
+
+          <button
+            class="adm-reply-form__submit"
+            [disabled]="sending() || !replyAsunto().trim() || !replyCuerpo().trim()"
+            (click)="sendReply()"
+          >
+            @if (sending()) {
+              Enviando…
+            } @else {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Enviar respuesta por email
+            }
+          </button>
+        </div>
+      </div>
+    } @else {
+      <div class="adm-mensajes__no-selection">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zM22 6l-10 7L2 6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <p>Selecciona un mensaje para ver el detalle y responder</p>
+      </div>
+    }
+  </div>
+
+</div>

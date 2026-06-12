@@ -32,6 +32,7 @@ import {
   axisLeft,
 } from 'd3';
 import { Transaccion } from '../../../services/dashboard-personal.service';
+import { ThemeService } from '../../../../../core/services/theme.service';
 
 // ── Public interfaces ─────────────────────────────────────────────────────────
 export interface PuntoFlujo {
@@ -94,7 +95,7 @@ function ymLabel(ym: number): string {
       <!-- Header -->
       <div class="gf-panel-header">
         <div>
-          <h3 class="gf-title">Ingresos vs Gastos vs Ahorro</h3>
+          <h3 class="gf-title">Ingresos vs Gastos</h3>
           <p class="gf-sub">{{ totalMonthCount() }} mes(es) registrado(s)</p>
         </div>
       </div>
@@ -133,16 +134,28 @@ function ymLabel(ym: number): string {
           </label>
 
           <div class="gf-pill-group gf-actions-group">
-            <button
-              class="gf-exp-btn"
-              [class.active]="showGoalPanel()"
-              (click)="toggleGoalPanel()"
-              title="Definir meta de ahorro"
-            >
-              <hb-icon name="target" [size]="14"></hb-icon>
-              <span>Meta</span>
-            </button>
-            <button class="gf-exp-btn" (click)="exportPNG()" title="Exportar PNG">
+            <div class="gf-meta-wrap" (mouseenter)="showMetaHelp.set(true)" (mouseleave)="showMetaHelp.set(false)">
+              <button
+                class="gf-exp-btn"
+                [class.active]="showGoalPanel()"
+                (click)="toggleGoalPanel()"
+              >
+                <hb-icon name="target" [size]="14"></hb-icon>
+                <span>Meta</span>
+                <span class="gf-meta-help-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>
+                  </svg>
+                </span>
+              </button>
+              @if (showMetaHelp()) {
+                <div class="gf-meta-tooltip">
+                  <p class="gf-meta-tt-title">Meta de ahorro mensual</p>
+                  <p class="gf-meta-tt-body">Define un objetivo de ahorro por mes. Se dibuja una línea de referencia en la gráfica y el tooltip muestra si cada mes la superó o no.</p>
+                </div>
+              }
+            </div>
+            <button class="gf-exp-btn" (click)="exportImage()" title="Exportar imagen">
               <hb-icon name="image" [size]="14"></hb-icon>
               <span>PNG</span>
             </button>
@@ -184,7 +197,7 @@ function ymLabel(ym: number): string {
 
       <!-- Series toggles -->
       <div class="gf-series-row">
-        @for (s of seriesDefs; track s.key) {
+        @for (s of seriesDefs(); track s.key) {
           <button
             class="gf-series-pill"
             [class.active]="seriesActive(s.key)"
@@ -229,15 +242,6 @@ function ymLabel(ym: number): string {
                 <span class="gf-tt-val">{{ formatCurrency(row.val) }}</span>
               </div>
             }
-            @if (tooltipBalance !== null) {
-              <div class="gf-tt-sep"></div>
-              <div class="gf-tt-row">
-                <span class="gf-tt-lbl" style="flex:1">Balance:</span>
-                <span class="gf-tt-val" [style.color]="tooltipBalance >= 0 ? '#10B981' : '#F43F5E'">
-                  {{ formatCurrency(tooltipBalance) }}
-                </span>
-              </div>
-            }
             @if (tooltipVsMeta !== null) {
               <div class="gf-tt-row" style="margin-top:2px">
                 <span class="gf-tt-lbl" style="flex:1">vs Meta:</span>
@@ -280,10 +284,10 @@ function ymLabel(ym: number): string {
               <span class="gf-kpi-lbl">Gastos</span>
             </div>
             <div class="gf-kpi-cell">
-              <span class="gf-kpi-val" [style.color]="pt.ahorro >= 0 ? '#FFD8A9' : '#F43F5E'">
-                {{ formatCurrency(pt.ahorro) }}
+              <span class="gf-kpi-val" [style.color]="(pt.ingresos - pt.gastos) >= 0 ? '#10B981' : '#F43F5E'">
+                {{ formatCurrency(pt.ingresos - pt.gastos) }}
               </span>
-              <span class="gf-kpi-lbl">Ahorro</span>
+              <span class="gf-kpi-lbl">Balance</span>
             </div>
           </div>
 
@@ -396,23 +400,71 @@ function ymLabel(ym: number): string {
       .gf-actions-group {
         justify-content: flex-end;
       }
+      /* Meta help tooltip */
+      .gf-meta-wrap {
+        position: relative;
+      }
+      .gf-meta-help-icon {
+        display: inline-flex;
+        align-items: center;
+        margin-left: 3px;
+        color: var(--hb-text-muted, rgba(161,161,181,0.7));
+        cursor: help;
+        &:hover { color: var(--hb-primary, #ffd8a9); }
+      }
+      .gf-meta-tooltip {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        width: 240px;
+        background: var(--hb-dropdown-bg, #111);
+        border: 1px solid rgba(var(--hb-primary-rgb, 255 216 169), 0.28);
+        border-radius: 12px;
+        padding: 12px 14px;
+        z-index: 50;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25), var(--hb-card-shadow, none);
+      }
+      .gf-meta-tt-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--hb-primary, #ffd8a9);
+        margin: 0 0 6px;
+      }
+      .gf-meta-tt-body {
+        font-size: 11px;
+        color: var(--hb-text-secondary, #a1a1b5);
+        margin: 0;
+        line-height: 1.5;
+      }
+      .gf-meta-tt-close {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: transparent;
+        border: none;
+        color: var(--hb-text-secondary, #a1a1b5);
+        cursor: pointer;
+        font-size: 10px;
+        padding: 2px 4px;
+        &:hover { color: var(--hb-text, #f5f5f5); }
+      }
       .gf-pill {
         background: transparent;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        border: 1px solid var(--hb-border, rgba(255, 255, 255, 0.08));
         border-radius: 8px;
-        color: #a1a1b5;
+        color: var(--hb-text-secondary, #a1a1b5);
         font-size: 12px;
         padding: 4px 10px;
         cursor: pointer;
         transition: all 0.15s;
         &:hover {
-          border-color: rgba(255, 216, 169, 0.3);
-          color: #f5f5f5;
+          border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.3);
+          color: var(--hb-text, #f5f5f5);
         }
         &.active {
-          background: rgba(255, 216, 169, 0.12);
-          border-color: rgba(255, 216, 169, 0.4);
-          color: #ffd8a9;
+          background: var(--hb-primary-dim, rgba(255, 216, 169, 0.12));
+          border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.4);
+          color: var(--hb-primary, #ffd8a9);
           font-weight: 600;
         }
       }
@@ -421,21 +473,21 @@ function ymLabel(ym: number): string {
         align-items: center;
         gap: 5px;
         background: transparent;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        border: 1px solid var(--hb-border, rgba(255, 255, 255, 0.08));
         border-radius: 8px;
-        color: #a1a1b5;
+        color: var(--hb-text-secondary, #a1a1b5);
         font-size: 12px;
         padding: 4px 10px;
         cursor: pointer;
         transition: all 0.15s;
         &:hover {
-          border-color: rgba(255, 216, 169, 0.3);
-          color: #f5f5f5;
+          border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.3);
+          color: var(--hb-text, #f5f5f5);
         }
         &.active {
-          background: rgba(255, 216, 169, 0.12);
-          border-color: rgba(255, 216, 169, 0.4);
-          color: #ffd8a9;
+          background: var(--hb-primary-dim, rgba(255, 216, 169, 0.12));
+          border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.4);
+          color: var(--hb-primary, #ffd8a9);
           font-weight: 600;
         }
       }
@@ -444,21 +496,21 @@ function ymLabel(ym: number): string {
         align-items: center;
         gap: 5px;
         background: transparent;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        border: 1px solid var(--hb-border, rgba(255, 255, 255, 0.08));
         border-radius: 8px;
-        color: #a1a1b5;
+        color: var(--hb-text-secondary, #a1a1b5);
         font-size: 12px;
         padding: 4px 10px;
         cursor: pointer;
         transition: all 0.15s;
         &:hover {
-          border-color: rgba(255, 216, 169, 0.3);
-          color: #f5f5f5;
+          border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.3);
+          color: var(--hb-text, #f5f5f5);
         }
         &.active {
-          background: rgba(255, 216, 169, 0.15);
-          border-color: rgba(255, 216, 169, 0.5);
-          color: #ffd8a9;
+          background: var(--hb-primary-glow, rgba(255, 216, 169, 0.15));
+          border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.5);
+          color: var(--hb-primary, #ffd8a9);
         }
       }
       @media (max-width: 900px) {
@@ -536,16 +588,16 @@ function ymLabel(ym: number): string {
       }
       .gf-goal-clear {
         background: transparent;
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: 1px solid var(--hb-border, rgba(255, 255, 255, 0.1));
         border-radius: 8px;
-        color: #a1a1b5;
+        color: var(--hb-text-secondary, #a1a1b5);
         padding: 6px 8px;
         cursor: pointer;
         display: flex;
         align-items: center;
         &:hover {
-          color: #f43f5e;
-          border-color: rgba(244, 63, 94, 0.3);
+          color: var(--hb-danger, #f43f5e);
+          border-color: var(--hb-danger-border, rgba(244, 63, 94, 0.3));
         }
       }
 
@@ -562,9 +614,9 @@ function ymLabel(ym: number): string {
         align-items: center;
         gap: 6px;
         background: transparent;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        border: 1px solid var(--hb-border, rgba(255, 255, 255, 0.08));
         border-radius: 20px;
-        color: #a1a1b5;
+        color: var(--hb-text-secondary, #a1a1b5);
         font-size: 12px;
         padding: 4px 12px 4px 8px;
         cursor: pointer;
@@ -572,8 +624,8 @@ function ymLabel(ym: number): string {
         opacity: 0.5;
         &.active {
           opacity: 1;
-          border-color: var(--sc, rgba(255, 255, 255, 0.2));
-          color: #f5f5f5;
+          border-color: var(--sc, var(--hb-border-strong, rgba(255, 255, 255, 0.2)));
+          color: var(--hb-text, #f5f5f5);
         }
         &:hover {
           opacity: 1;
@@ -587,7 +639,7 @@ function ymLabel(ym: number): string {
       }
       .gf-hint {
         font-size: 11px;
-        color: #4a4a4a;
+        color: var(--hb-text-muted, #4a4a4a);
         margin-left: auto;
       }
       .gf-close-detail {
@@ -595,16 +647,16 @@ function ymLabel(ym: number): string {
         align-items: center;
         gap: 5px;
         background: transparent;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        border: 1px solid var(--hb-border, rgba(255, 255, 255, 0.08));
         border-radius: 8px;
-        color: #a1a1b5;
+        color: var(--hb-text-secondary, #a1a1b5);
         font-size: 11px;
         padding: 3px 8px;
         cursor: pointer;
         margin-left: auto;
         &:hover {
-          color: #f5f5f5;
-          border-color: rgba(255, 255, 255, 0.2);
+          color: var(--hb-text, #f5f5f5);
+          border-color: var(--hb-border-strong, rgba(255, 255, 255, 0.2));
         }
       }
 
@@ -633,7 +685,7 @@ function ymLabel(ym: number): string {
         transition: opacity 0.15s ease;
         z-index: 10;
         min-width: 175px;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2), var(--hb-card-shadow, none);
         &.visible {
           opacity: 1;
         }
@@ -672,7 +724,7 @@ function ymLabel(ym: number): string {
       }
       .gf-tt-sep {
         height: 1px;
-        background: rgba(255, 255, 255, 0.07);
+        background: var(--hb-border, rgba(255, 255, 255, 0.07));
         margin: 6px 0;
       }
 
@@ -708,7 +760,7 @@ function ymLabel(ym: number): string {
         display: flex;
         align-items: center;
         padding: 14px 16px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        border-bottom: 1px solid var(--hb-border, rgba(255, 255, 255, 0.06));
       }
       .gf-detail-title-row {
         display: flex;
@@ -727,34 +779,34 @@ function ymLabel(ym: number): string {
       .gf-hist-badge {
         font-size: 11px;
         color: var(--hb-text-secondary, #a1a1b5);
-        background: rgba(255, 255, 255, 0.06);
+        background: var(--hb-surface-active, rgba(255, 255, 255, 0.06));
         border-radius: 6px;
         padding: 2px 7px;
       }
       .gf-detail-close {
         background: transparent;
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: 1px solid var(--hb-border, rgba(255, 255, 255, 0.1));
         border-radius: 8px;
-        color: #a1a1b5;
+        color: var(--hb-text-secondary, #a1a1b5);
         padding: 5px 7px;
         cursor: pointer;
         display: flex;
         align-items: center;
         &:hover {
-          color: #f5f5f5;
-          border-color: rgba(255, 255, 255, 0.25);
+          color: var(--hb-text, #f5f5f5);
+          border-color: var(--hb-border-strong, rgba(255, 255, 255, 0.25));
         }
       }
       .gf-detail-kpis {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        border-bottom: 1px solid var(--hb-border, rgba(255, 255, 255, 0.06));
       }
       .gf-kpi-cell {
         display: flex;
         flex-direction: column;
         padding: 14px 16px;
-        border-right: 1px solid rgba(255, 255, 255, 0.06);
+        border-right: 1px solid var(--hb-border, rgba(255, 255, 255, 0.06));
         &:last-child {
           border-right: none;
         }
@@ -785,7 +837,7 @@ function ymLabel(ym: number): string {
         display: flex;
         align-items: center;
         padding: 10px 16px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        border-bottom: 1px solid var(--hb-border, rgba(255, 255, 255, 0.04));
         gap: 12px;
         &:last-child {
           border-bottom: none;
@@ -827,9 +879,10 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
 
   // ── UI state ───────────────────────────────────────────────────────────────
   activeRange = signal<TimeRange>('6M');
-  activeChartType = signal<ChartType>('area');
-  activeSeries = signal<string[]>(['ingresos', 'gastos', 'ahorro']);
+  activeChartType = signal<ChartType>('bars');
+  activeSeries = signal<string[]>(['ingresos', 'gastos']);
   showGoalPanel = signal(false);
+  showMetaHelp = signal(false);
   goalAmount = signal(0);
   selectedMonth = signal<number | null>(null);
 
@@ -885,19 +938,22 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
   ];
 
   readonly chartTypes: { val: ChartType; label: string; icon: string }[] = [
-    { val: 'area', label: 'Área', icon: 'area-chart' },
     { val: 'bars', label: 'Barras', icon: 'bar-chart-2' },
   ];
 
-  readonly seriesDefs: { key: string; label: string; color: string }[] = [
-    { key: 'ingresos', label: 'Ingresos', color: COLORS['ingresos'] },
-    { key: 'gastos', label: 'Gastos', color: COLORS['gastos'] },
-    { key: 'ahorro', label: 'Ahorro', color: COLORS['ahorro'] },
-  ];
+  readonly seriesDefs = computed(() => {
+    this.themeService.theme(); // track theme to update dot colors
+    const colors = this.getChartColors();
+    return [
+      { key: 'ingresos', label: 'Ingresos', color: colors.ingresos },
+      { key: 'gastos', label: 'Gastos', color: colors.gastos },
+    ];
+  });
 
   // ── Internals ──────────────────────────────────────────────────────────────
   private uid = 'hb-' + Math.random().toString(36).slice(2, 7);
   private cdr = inject(ChangeDetectorRef);
+  private themeService = inject(ThemeService);
   private resizeObs!: ResizeObserver;
   private rendered = false;
 
@@ -911,6 +967,35 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
       this.selectedMonth();
       if (this.rendered) setTimeout(() => this.renderChart(), 0);
     });
+
+    effect(() => {
+      this.themeService.theme(); // re-render when theme changes
+      if (this.rendered) setTimeout(() => this.renderChart(), 0);
+    });
+  }
+
+  private getChartColors() {
+    const s = getComputedStyle(document.documentElement);
+    const primary = s.getPropertyValue('--hb-primary').trim() || '#FFD8A9';
+    const primaryRgb = s.getPropertyValue('--hb-primary-rgb').trim() || '255, 216, 169';
+    const textSecondary = s.getPropertyValue('--hb-text-secondary').trim() || '#A1A1B5';
+    const border = s.getPropertyValue('--hb-border').trim() || 'rgba(255,255,255,0.06)';
+    const borderStrong = s.getPropertyValue('--hb-border-strong').trim() || 'rgba(255,255,255,0.20)';
+    return {
+      ingresos: '#10B981',
+      gastos: '#F43F5E',
+      ahorro: primary,
+      primary,
+      primaryRgb,
+      textSecondary,
+      grid: border,
+      gridStrong: borderStrong,
+      axisLine: border,
+      hoverLine: `rgba(${primaryRgb}, 0.35)`,
+      goalStroke: primary,
+      goalBadgeFill: `rgba(${primaryRgb}, 0.12)`,
+      goalBadgeStroke: `rgba(${primaryRgb}, 0.35)`,
+    };
   }
 
   ngAfterViewInit(): void {
@@ -949,6 +1034,10 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
 
   toggleGoalPanel(): void {
     this.showGoalPanel.update((v) => !v);
+  }
+
+  toggleMetaHelp(): void {
+    this.showMetaHelp.update((v) => !v);
   }
 
   applyGoal(): void {
@@ -1013,6 +1102,8 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
     const data = this.chartData();
     if (!data.length) return;
 
+    const colors = this.getChartColors();
+
     select(svgEl).selectAll('*').remove();
 
     const totalW = containerEl.clientWidth || 600;
@@ -1036,8 +1127,13 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
       .attr('height', H);
 
     // Gradients
-    for (const key of Object.keys(COLORS)) {
-      const color = COLORS[key];
+    const seriesColors: Record<string, string> = {
+      ingresos: colors.ingresos,
+      gastos: colors.gastos,
+      ahorro: colors.ahorro,
+    };
+    for (const key of Object.keys(seriesColors)) {
+      const color = seriesColors[key];
       const grad = defs
         .append('linearGradient')
         .attr('id', `${this.uid}-grad-${key}`)
@@ -1073,16 +1169,16 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
       .attr('x2', W)
       .attr('y1', (d) => yScale(d))
       .attr('y2', (d) => yScale(d))
-      .attr('stroke', 'rgba(255,255,255,0.05)')
+      .attr('stroke', colors.grid)
       .attr('stroke-dasharray', '4 4');
 
     // Render by chart type
     const selMonth = this.selectedMonth();
     let xCenters: number[];
     if (this.activeChartType() === 'area') {
-      xCenters = this.renderArea(g, data, W, H, yScale, selMonth);
+      xCenters = this.renderArea(g, data, W, H, yScale, selMonth, seriesColors);
     } else {
-      xCenters = this.renderBars(g, data, W, H, yScale, selMonth);
+      xCenters = this.renderBars(g, data, W, H, yScale, selMonth, seriesColors);
     }
 
     // X axis labels (custom — works for all scale types)
@@ -1091,13 +1187,13 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
       .attr('x2', W)
       .attr('y1', H)
       .attr('y2', H)
-      .attr('stroke', 'rgba(255,255,255,0.06)');
+      .attr('stroke', colors.axisLine);
     data.forEach((p, i) => {
       g.append('text')
         .attr('x', xCenters[i])
         .attr('y', H + 22)
         .attr('text-anchor', 'middle')
-        .attr('fill', '#A1A1B5')
+        .attr('fill', colors.textSecondary)
         .style('font-size', '11px')
         .text(p.mes);
     });
@@ -1117,7 +1213,7 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
       )
       .call((ax) => ax.select('.domain').remove())
       .call((ax) =>
-        ax.selectAll('text').attr('fill', '#A1A1B5').attr('dx', '-4px').style('font-size', '11px'),
+        ax.selectAll('text').attr('fill', colors.textSecondary).attr('dx', '-4px').style('font-size', '11px'),
       );
 
     // Zero line when yMin < 0
@@ -1127,7 +1223,7 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
         .attr('x2', W)
         .attr('y1', yScale(0))
         .attr('y2', yScale(0))
-        .attr('stroke', 'rgba(255,255,255,0.20)')
+        .attr('stroke', colors.gridStrong)
         .attr('stroke-dasharray', '4 4');
     }
 
@@ -1139,7 +1235,7 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
         .attr('x2', W)
         .attr('y1', gy)
         .attr('y2', gy)
-        .attr('stroke', '#FFD8A9')
+        .attr('stroke', colors.goalStroke)
         .attr('stroke-dasharray', '6 4')
         .attr('stroke-width', 1.5)
         .attr('opacity', 0.7);
@@ -1152,22 +1248,22 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
         .attr('width', 68)
         .attr('height', 18)
         .attr('rx', 6)
-        .attr('fill', 'rgba(255,216,169,0.12)')
-        .attr('stroke', 'rgba(255,216,169,0.35)')
+        .attr('fill', colors.goalBadgeFill)
+        .attr('stroke', colors.goalBadgeStroke)
         .attr('stroke-width', 1);
       badge
         .append('text')
         .attr('x', -8)
         .attr('y', 13)
         .attr('text-anchor', 'end')
-        .attr('fill', '#FFD8A9')
+        .attr('fill', colors.primary)
         .style('font-size', '10px')
         .style('font-weight', '600')
         .text(`Meta: ${this.formatCurrency(goal)}`);
     }
 
     // Hover overlay
-    this.addOverlay(g, data, xCenters, W, H);
+    this.addOverlay(g, data, xCenters, W, H, colors.hoverLine);
   }
 
   private renderArea(
@@ -1177,7 +1273,13 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
     H: number,
     yScale: ScaleLinear<number, number>,
     selMonth: number | null,
+    seriesColors: Record<string, string>,
   ): number[] {
+    // Con un solo punto no hay camino para area/line — renderizar como barras centradas
+    if (data.length <= 1) {
+      return this.renderBars(g, data, W, H, yScale, selMonth, seriesColors);
+    }
+
     const xScale = scalePoint<string>()
       .domain(data.map((d) => d.mes))
       .range([0, W])
@@ -1188,7 +1290,7 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
 
     for (const key of ['ingresos', 'gastos', 'ahorro'] as const) {
       if (!series.includes(key)) continue;
-      const color = COLORS[key];
+      const color = seriesColors[key];
 
       const areaGen = area<PuntoFlujo>()
         .x((d) => xScale(d.mes)!)
@@ -1239,6 +1341,7 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
     H: number,
     yScale: ScaleLinear<number, number>,
     selMonth: number | null,
+    seriesColors: Record<string, string>,
   ): number[] {
     const series = this.activeSeries();
     const xOuter = scaleBand<string>()
@@ -1263,7 +1366,7 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
           .attr('width', xInner.bandwidth())
           .attr('height', bH)
           .attr('rx', 3)
-          .attr('fill', COLORS[key])
+          .attr('fill', seriesColors[key])
           .attr('opacity', opacity);
       }
     }
@@ -1369,10 +1472,11 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
     xCenters: number[],
     W: number,
     H: number,
+    hoverLineColor: string,
   ): void {
     const hoverLine = g
       .append('line')
-      .attr('stroke', 'rgba(255,216,169,0.28)')
+      .attr('stroke', hoverLineColor)
       .attr('stroke-width', 1)
       .attr('stroke-dasharray', '4 3')
       .attr('y1', 0)
@@ -1403,10 +1507,9 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
         hoverLine.attr('x1', xCenters[idx]).attr('x2', xCenters[idx]).attr('opacity', 1);
 
         this.tooltipMes = p.mes;
-        this.tooltipRows = this.seriesDefs
+        this.tooltipRows = this.seriesDefs()
           .filter((s) => this.activeSeries().includes(s.key))
           .map((s) => ({ ...s, val: p[s.key as keyof PuntoFlujo] as number }));
-        this.tooltipBalance = p.ingresos - p.gastos;
         this.tooltipVsMeta = this.goalAmount() > 0 ? p.ahorro - this.goalAmount() : null;
         this.tooltipVisible = true;
 
@@ -1442,8 +1545,8 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
       });
   }
 
-  // ── Export PNG ─────────────────────────────────────────────────────────────
-  async exportPNG(): Promise<void> {
+  // ── Export Image (PNG) ─────────────────────────────────────────────────────
+  async exportImage(): Promise<void> {
     const svgEl = this.svgRef?.nativeElement;
     if (!svgEl) return;
 
@@ -1619,13 +1722,14 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
     ctx.font = '11px system-ui';
     ctx.fillText('Generado por HoneyBalance · Solo para uso privado', 40, y + 14);
 
+    // Descargar como imagen PNG
     canvas.toBlob((blob) => {
       if (!blob) return;
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `HoneyBalance_${new Date().toISOString().slice(0, 10)}.png`;
-      a.click();
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `HoneyBalance_Reporte_${new Date().toISOString().slice(0, 10)}.png`;
+      link.click();
       URL.revokeObjectURL(url);
     }, 'image/png');
   }

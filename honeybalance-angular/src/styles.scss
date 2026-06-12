@@ -270,12 +270,12 @@ p {
 /* ===== TOKENS MÓDULO EMPRESARIAL (Figma HoneyBalance) ===== */
 /* Prefijo --hb-e-* — no colisiona con variables existentes */
 :root {
-  --hb-e-surface:            transparent;
-  --hb-e-surface-active:     #0D0D0D;
+  --hb-e-surface:            #0D0D0D;
+  --hb-e-surface-active:     #1C1C1C;
   --hb-e-modal-bg:           #080808;
   --hb-e-dropdown-bg:        #0A0A0A;
-  --hb-e-input-bg:           #0D0D0D;
-  --hb-e-card-border:        rgba(255, 216, 169, 0.18);
+  --hb-e-input-bg:           #1C1C1C;
+  --hb-e-card-border:        rgba(255, 255, 255, 0.06);
   --hb-e-card-border-hover:  rgba(255, 216, 169, 0.40);
   --hb-e-card-border-action: rgba(255, 216, 169, 0.30);
   --hb-e-border:             rgba(255, 255, 255, 0.06);
@@ -294,11 +294,22 @@ p {
   --hb-e-purple-dim:         rgba(139, 92, 246, 0.15);
   --hb-e-text:               #F5F5F5;
   --hb-e-text-sec:           #A1A1B5;
-  --hb-e-text-muted:         #4A4A4A;
+  --hb-e-text-muted:         #707085;
   --hb-e-chart-grid:         rgba(255, 255, 255, 0.04);
-  --hb-e-sidebar-bg:         linear-gradient(180deg, #0A0A0A 0%, #000000 100%);
+  --hb-e-sidebar-bg:         radial-gradient(ellipse 120% 40% at top center, rgba(255, 216, 169, 0.06) 0%, transparent 40%),
+                             linear-gradient(180deg, #0A0A0A 0%, #000000 100%);
   --hb-e-sidebar-border:     rgba(255, 216, 169, 0.18);
   --hb-e-header-bg:          rgba(0, 0, 0, 0.88);
+}
+
+/* ===== ACCESIBILIDAD: RESPETA PREFERENCIAS DE MOVIMIENTO REDUCIDO ===== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ===== ANIMACIONES ===== */
@@ -759,7 +770,7 @@ html[data-theme="light"] {
   /* Fondos */
   --hb-bg:             #F5F4EF;
   --hb-surface:        #FFFFFF;
-  --hb-surface-active: #ECEAE3;
+  --hb-surface-active: #FFFFFF;
   --hb-modal-bg:       #FFFFFF;
   --hb-dropdown-bg:    #FFFFFF;
   --hb-input-bg:       #ECEAE3;
@@ -851,27 +862,116 @@ html[data-theme="light"] {
   --hb-e-header-bg:         rgba(245, 244, 239, 0.92);
 }
 
-/* Transiciones suaves al cambiar tema */
-.dashboard-layout,
-.empresa-layout,
-.dashboard-static-header,
-.empresa-sidebar,
-.sidebar,
-.mg-layout,
-.settings-content,
-.settings-sidebar,
-.mg-section-card,
-.registro-card,
-.modulo-card,
-.preference-card,
-.security-card,
-.privacy-card,
-.toggle-card,
-.kpi-card {
-  transition:
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    color 0.25s ease,
-    background 0.25s ease,
-    box-shadow 0.25s ease;
+/* ===== CAMBIO DE TEMA ATÓMICO ===== */
+/* Bloquea todas las transiciones durante el cambio de tema para que sea instantáneo */
+html.no-theme-transition,
+html.no-theme-transition *,
+html.no-theme-transition *::before,
+html.no-theme-transition *::after {
+  transition: none !important;
+  animation-duration: 0.01ms !important;
 }
+
+/* ===== VERSION SWITCHER — THEME OVERRIDES ===== */
+/* El componente usa styles inline (encapsulación emulada).
+   Estos overrides garantizan que las variables de tema se apliquen
+   con suficiente especificidad en ambos modos. */
+
+html[data-theme="light"] {
+  .vs-dropdown {
+    background: var(--hb-modal-bg) !important;
+    border-color: var(--hb-border-strong) !important;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12) !important;
+  }
+
+  .vs-dropdown-header {
+    border-bottom-color: var(--hb-border) !important;
+    color: var(--hb-text-secondary) !important;
+  }
+
+  .vs-dropdown-footer {
+    border-top-color: var(--hb-border) !important;
+    color: var(--hb-text-muted) !important;
+  }
+
+  .vs-option--active {
+    background: var(--hb-primary-glow) !important;
+    border-color: rgba(var(--hb-primary-rgb), 0.3) !important;
+  }
+
+  .vs-option:not(.vs-option--active):hover {
+    background: var(--hb-primary-subtle) !important;
+  }
+
+  .vs-option-icon--active {
+    background: var(--hb-primary-dim) !important;
+    color: var(--hb-primary) !important;
+  }
+
+  .vs-option-icon--inactive {
+    background: var(--hb-primary-subtle) !important;
+    color: var(--hb-text-secondary) !important;
+  }
+
+  .vs-option-icon--emp {
+    background: var(--hb-warning-dim) !important;
+    color: var(--hb-warning) !important;
+  }
+
+  .vs-option-name--active {
+    color: var(--hb-primary) !important;
+  }
+
+  .vs-option-name--inactive,
+  .vs-option-name--emp {
+    color: var(--hb-text) !important;
+  }
+
+  .vs-badge--active {
+    background: var(--hb-primary-dim) !important;
+    color: var(--hb-primary) !important;
+  }
+
+  .vs-dot {
+    background: var(--hb-primary) !important;
+  }
+
+  .vs-tour-btn {
+    background: var(--hb-modal-bg) !important;
+    border-color: var(--hb-input-border) !important;
+    color: var(--hb-text-secondary) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+  }
+
+  .vs-toggle {
+    background: var(--hb-modal-bg) !important;
+    border-color: var(--hb-input-border) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+  }
+
+  .vs-toggle--open {
+    border-color: rgba(var(--hb-primary-rgb), 0.45) !important;
+    box-shadow: 0 0 20px rgba(var(--hb-primary-rgb), 0.10), 0 4px 16px rgba(0, 0, 0, 0.10) !important;
+  }
+
+  .vs-toggle-icon {
+    background: var(--hb-primary-glow) !important;
+  }
+
+  .vs-toggle-name {
+    color: var(--hb-text) !important;
+  }
+
+  .vs-toggle-badge {
+    color: var(--hb-text-muted) !important;
+  }
+
+  .vs-icon-primary {
+    color: var(--hb-primary) !important;
+  }
+
+  .vs-icon-muted {
+    color: var(--hb-text-secondary) !important;
+  }
+}
+

@@ -4,7 +4,7 @@ import { TOUR_STEPS } from './tour-step.model';
 
 @Injectable({ providedIn: 'root' })
 export class TourService {
-  private readonly STORAGE_KEY = 'hb-v2-onboarded';
+  private currentUserId: number | string | null = null;
 
   private openSubject = new BehaviorSubject<boolean>(false);
   open$ = this.openSubject.asObservable();
@@ -12,8 +12,13 @@ export class TourService {
   currentStep = signal(0);
   readonly totalSteps = TOUR_STEPS.length;
 
-  checkFirstVisit(): void {
-    if (!localStorage.getItem(this.STORAGE_KEY)) {
+  private storageKey(userId: number | string): string {
+    return `tour_seen_${userId}`;
+  }
+
+  checkFirstVisit(userId: number | string): void {
+    this.currentUserId = userId;
+    if (!localStorage.getItem(this.storageKey(userId))) {
       setTimeout(() => this.openSubject.next(true), 600);
     }
   }
@@ -24,7 +29,9 @@ export class TourService {
   }
 
   closeTour(): void {
-    localStorage.setItem(this.STORAGE_KEY, 'true');
+    if (this.currentUserId !== null) {
+      localStorage.setItem(this.storageKey(this.currentUserId), 'true');
+    }
     this.openSubject.next(false);
   }
 
