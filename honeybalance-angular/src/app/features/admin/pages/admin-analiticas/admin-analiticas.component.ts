@@ -9,16 +9,12 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { CommonModule, DatePipe } from '@angular/common';
 import { Chart, registerables } from 'chart.js';
 import { forkJoin } from 'rxjs';
-import { AnalyticsService } from '../../services/analytics.service';
+import { AnalyticsService, ChurnedUser } from '../../services/analytics.service';
 
 Chart.register(...registerables);
-
-type TabId = 'metricas' | 'logs';
-type LogSeverity = 'info' | 'warning' | 'danger';
 
 interface TopMetric {
   label: string;
@@ -28,21 +24,6 @@ interface TopMetric {
   colorDim: string;
 }
 
-interface AuditLog {
-  timestamp: string;
-  usuario: string;
-  accion: string;
-  modulo: string;
-  detalle: string;
-  severity: LogSeverity;
-}
-
-const SEVERITY_CONFIG: Record<LogSeverity, { label: string; color: string; bg: string }> = {
-  info:    { label: 'Info',     color: '#FFD8A9', bg: 'rgba(255,216,169,0.14)' },
-  warning: { label: 'Aviso',   color: '#F59E0B', bg: 'rgba(245,158,11,0.14)' },
-  danger:  { label: 'Crítico', color: '#F43F5E', bg: 'rgba(244,63,94,0.14)' },
-};
-
 const METRIC_BASE: TopMetric[] = [
   { label: 'MAU',         value: '—', sub: 'Usuarios activos al mes',   color: '#FFD8A9', colorDim: 'rgba(255,216,169,0.12)' },
   { label: 'DAU',         value: '—', sub: 'Usuarios activos al día',   color: '#8B5CF6', colorDim: 'rgba(139,92,246,0.12)' },
@@ -50,20 +31,10 @@ const METRIC_BASE: TopMetric[] = [
   { label: 'Avg Session', value: '—', sub: 'Tiempo promedio de sesión', color: '#10B981', colorDim: 'rgba(16,185,129,0.12)' },
 ];
 
-const AUDIT_LOGS: AuditLog[] = [
-  { timestamp: '2025-05-14 10:32:41', usuario: 'SuperAdmin',  accion: 'ROLE_CHANGE',   modulo: 'Admin',    detalle: 'Rol cambiado a Administrador',              severity: 'warning' },
-  { timestamp: '2025-05-14 10:28:15', usuario: 'Sistema',     accion: 'BACKUP',        modulo: 'Sistema',  detalle: 'Backup diario completado (4.2 GB)',          severity: 'info'    },
-  { timestamp: '2025-05-14 09:55:02', usuario: 'Sistema',     accion: 'LOGIN_FAIL',    modulo: 'Auth',     detalle: '3 intentos fallidos de inicio de sesión',    severity: 'danger'  },
-  { timestamp: '2025-05-14 09:41:18', usuario: 'Sistema',     accion: 'USER_UPDATE',   modulo: 'Usuarios', detalle: 'Perfil actualizado correctamente',            severity: 'info'    },
-  { timestamp: '2025-05-13 22:11:34', usuario: 'Sistema',     accion: 'ACCOUNT_DEACT', modulo: 'Usuarios', detalle: 'Cuenta desactivada por inactividad',          severity: 'warning' },
-  { timestamp: '2025-05-13 15:44:07', usuario: 'Sistema',     accion: 'ALERT',         modulo: 'Monitor',  detalle: 'CPU > 85% detectado durante 5 min',           severity: 'warning' },
-  { timestamp: '2025-05-12 20:08:14', usuario: 'SuperAdmin',  accion: 'USER_DELETE',   modulo: 'Usuarios', detalle: 'Cuenta eliminada permanentemente',            severity: 'danger'  },
-];
-
 @Component({
   selector: 'app-admin-analiticas',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-analiticas.component.html',
   styleUrl: './admin-analiticas.component.scss',
@@ -75,18 +46,12 @@ export class AdminAnaliticasComponent implements AfterViewInit, OnDestroy {
   private analyticsService = inject(AnalyticsService);
   private cdr = inject(ChangeDetectorRef);
 
-  activeTab = signal<TabId>('metricas');
   topMetrics = signal<TopMetric[]>([...METRIC_BASE]);
   loading = signal(true);
-
-  auditLogs = signal<AuditLog[]>([]);
-  severityConfig = SEVERITY_CONFIG;
+  churnedUsers = signal<ChurnedUser[]>([]);
 
   usagePersonal = signal(0);
   usageEmpresarial = signal(0);
-
-  logFilterAction = 'todas';
-  logFilterDate = '';
 
   private retentionChart: Chart<'line', number[], string> | null = null;
   private usageChart: Chart<'doughnut', number[], string> | null = null;
@@ -102,34 +67,14 @@ export class AdminAnaliticasComponent implements AfterViewInit, OnDestroy {
     this.usageChart?.destroy();
   }
 
-  setTab(tab: TabId): void {
-    this.activeTab.set(tab);
-    if (tab === 'metricas') {
-      setTimeout(() => {
-        const kpis = this.topMetrics();
-        const currentRetentionData = this.retentionChart?.data.datasets[0].data as number[] ?? [];
-        const currentRetentionLabels = this.retentionChart?.data.labels as string[] ?? [];
-        const personal = parseFloat(kpis[0]?.value ?? '50');
-        const empresarial = 100 - personal;
-        this.retentionChart?.destroy();
-        this.usageChart?.destroy();
-        this.buildRetentionChart(currentRetentionLabels, currentRetentionData);
-        this.buildUsageChart(personal, empresarial);
-      }, 0);
-    }
-  }
-
-  getSeverity(log: AuditLog) {
-    return this.severityConfig[log.severity];
-  }
-
   private loadData(): void {
     forkJoin({
       kpis: this.analyticsService.getAnaliticasKpis(),
       retention: this.analyticsService.getRetention(12),
       usage: this.analyticsService.getUsageSplit(),
+      churnDetail: this.analyticsService.getChurnDetail(),
     }).subscribe({
-      next: ({ kpis, retention, usage }) => {
+      next: ({ kpis, retention, usage, churnDetail }) => {
         const avgSession = kpis.avg_session_minutes < 1 && kpis.avg_session_minutes > 0
           ? '< 1 min'
           : `${Math.max(0, Math.round(kpis.avg_session_minutes))} min`;
@@ -141,6 +86,7 @@ export class AdminAnaliticasComponent implements AfterViewInit, OnDestroy {
         ]);
         this.usagePersonal.set(usage.personal);
         this.usageEmpresarial.set(usage.empresarial);
+        this.churnedUsers.set(churnDetail);
 
         if (this.retentionChart && retention.length) {
           this.retentionChart.data.labels = retention.map((p) => p.label);
