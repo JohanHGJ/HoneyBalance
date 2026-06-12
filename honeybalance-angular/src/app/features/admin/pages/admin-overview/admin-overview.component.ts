@@ -72,22 +72,13 @@ const METRIC_CARDS_BASE: MetricCard[] = [
     color: '#F43F5E',
     colorDim: 'rgba(244,63,94,0.12)',
   },
-  {
-    label: 'Uptime Sistema',
-    value: '99.8%',
-    trend: '▲ estable',
-    positive: true,
-    iconPath: 'M22 12h-4l-3 9L9 3l-3 9H2',
-    color: '#10B981',
-    colorDim: 'rgba(16,185,129,0.12)',
-  },
 ];
 
 
 const SHORTCUTS: Shortcut[] = [
   { label: 'Ver Usuarios', route: '/admin/usuarios', iconPath: 'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75', color: '#8B5CF6', colorDim: 'rgba(139,92,246,0.1)' },
   { label: 'Mensajes', route: '/admin/mensajes', iconPath: 'M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zM22 6l-10 7L2 6', color: '#F43F5E', colorDim: 'rgba(244,63,94,0.1)' },
-  { label: 'Gestionar Roles', route: '/admin/roles', iconPath: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', color: '#FFD8A9', colorDim: 'rgba(255,216,169,0.1)' },
+  { label: 'Gestionar Roles', route: '/admin/usuarios', iconPath: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', color: '#FFD8A9', colorDim: 'rgba(255,216,169,0.1)' },
   { label: 'Ver Analíticas', route: '/admin/analiticas', iconPath: 'M18 20V10M12 20V4M6 20v-6', color: '#10B981', colorDim: 'rgba(16,185,129,0.1)' },
 ];
 
