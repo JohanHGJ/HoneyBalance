@@ -17,8 +17,6 @@ import { environment } from '../../../../../environments/environment';
 type UsuariosTab = 'usuarios' | 'roles';
 type RoleId = 'SuperAdmin' | 'Administrador' | 'Usuario';
 
-// ── Interfaces Usuarios ──────────────────────────────────────────────────────
-
 interface DisplayUser {
   id: number;
   initials: string;
@@ -42,8 +40,6 @@ const ROLE_COLORS: Record<string, string> = {
   Usuario: '#10B981',
 };
 
-// ── Interfaces Roles ─────────────────────────────────────────────────────────
-
 interface RoleDefinition {
   id: RoleId;
   name: string;
@@ -59,15 +55,6 @@ interface Permission {
   key: string;
   label: string;
   description: string;
-}
-
-interface RoleUser {
-  id: number;
-  initials: string;
-  name: string;
-  email: string;
-  role: RoleId;
-  color: string;
 }
 
 const ALL_PERMISSIONS: Permission[] = [
@@ -143,12 +130,10 @@ export class AdminUsuariosComponent implements OnInit {
   currentPage = signal(1);
   totalPages = signal(1);
   loading = signal(false);
-  savingRoleUserId = signal<number | null>(null);
   users = signal<DisplayUser[]>([]);
   totalUsers = signal(0);
   pageSize = 8;
   roleConfig = ROLE_CONFIG;
-  assignableRoles = ['Administrador', 'Usuario'];
   filteredUsers = computed(() => this.users());
 
   constructor() {
@@ -192,27 +177,6 @@ export class AdminUsuariosComponent implements OnInit {
     return this.users().find((u) => u.id === userId)?.status === 'activo';
   }
 
-  changeRole(userId: number, newRole: string): void {
-    if (!this.authService.isSuperAdmin()) return;
-    const user = this.users().find((u) => u.id === userId);
-    if (!user || user.role === newRole || user.role === 'SuperAdmin') return;
-
-    this.savingRoleUserId.set(userId);
-    this.adminUsersService.cambiarRol(userId, newRole).subscribe({
-      next: (updated) => {
-        this.users.update((list) =>
-          list.map((u) =>
-            u.id === userId
-              ? { ...u, role: updated.rol, color: ROLE_COLORS[updated.rol] ?? '#A1A1B5' }
-              : u,
-          ),
-        );
-        this.savingRoleUserId.set(null);
-      },
-      error: () => this.savingRoleUserId.set(null),
-    });
-  }
-
   setPage(page: number): void {
     if (page >= 1 && page <= this.totalPages()) this.currentPage.set(page);
   }
@@ -224,41 +188,40 @@ export class AdminUsuariosComponent implements OnInit {
   // ── Roles tab ────────────────────────────────────────────────────────────────
   roles = signal<RoleDefinition[]>(ROLES);
   permissions = ALL_PERMISSIONS;
-  roleUsers = signal<RoleUser[]>([]);
-  allRoleIds: RoleId[] = ['Administrador', 'Usuario'];
-  userRoles = signal<Map<number, RoleId>>(new Map());
-  rolesLoading = signal(false);
-  savingUserId = signal<number | null>(null);
 
-  assignPage = signal(1);
-  assignPageSize = 8;
-
-  assignTotalPages = computed(() =>
-    Math.max(1, Math.ceil(this.roleUsers().length / this.assignPageSize)),
-  );
-
-  pagedRoleUsers = computed(() => {
-    const start = (this.assignPage() - 1) * this.assignPageSize;
-    return this.roleUsers().slice(start, start + this.assignPageSize);
-  });
-
-  setAssignPage(p: number): void {
-    if (p >= 1 && p <= this.assignTotalPages()) this.assignPage.set(p);
+  private loadRolesData(): void {
+    this.adminUsersService.getUsuarios(1, 50).subscribe({
+      next: (data) => {
+        this.roles.set(
+          ROLES.map((r) => ({
+            ...r,
+            userCount: data.items.filter((u) => u.rol === r.id).length,
+          })),
+        );
+      },
+    });
   }
 
-  assignPageRange = computed(() =>
-    Array.from({ length: this.assignTotalPages() }, (_, i) => i + 1),
-  );
+  hasPermission(roleId: RoleId, permKey: string): boolean {
+    const role = this.roles().find((r) => r.id === roleId);
+    return role?.permissions.includes(permKey) ?? false;
+  }
 
-  modalUser = signal<RoleUser | null>(null);
+  getRoleConfig(roleId: RoleId): RoleDefinition {
+    return this.roles().find((r) => r.id === roleId) ?? this.roles()[2];
+  }
+
+  // ── Modal ────────────────────────────────────────────────────────────────────
+  allRoleIds: RoleId[] = ['Administrador', 'Usuario'];
+  modalUser = signal<DisplayUser | null>(null);
   modalNewRole = signal<RoleId | null>(null);
   modalPassword = signal('');
   modalSaving = signal(false);
   modalError = signal('');
 
-  openRoleModal(user: RoleUser): void {
+  openRoleModal(user: DisplayUser): void {
     this.modalUser.set(user);
-    this.modalNewRole.set(this.getUserRole(user.id));
+    this.modalNewRole.set(user.role as RoleId);
     this.modalPassword.set('');
     this.modalError.set('');
   }
@@ -271,7 +234,7 @@ export class AdminUsuariosComponent implements OnInit {
     const user = this.modalUser();
     const newRole = this.modalNewRole();
     const password = this.modalPassword().trim();
-    if (!user || !newRole || !password) return;
+    if (!user || !newRole || !password || newRole === user.role) return;
 
     const email = this.authService.getCurrentUser()?.email;
     if (!email) { this.modalError.set('No se pudo obtener la sesión actual.'); return; }
@@ -293,71 +256,23 @@ export class AdminUsuariosComponent implements OnInit {
     });
   }
 
-  private doRoleChange(user: RoleUser, newRole: RoleId): void {
-    this.savingUserId.set(user.id);
+  private doRoleChange(user: DisplayUser, newRole: RoleId): void {
     this.adminUsersService.cambiarRol(user.id, newRole).subscribe({
       next: () => {
-        this.userRoles.update((map) => {
-          const next = new Map(map);
-          next.set(user.id, newRole);
-          return next;
-        });
-        this.roleUsers.update((list) =>
+        this.users.update((list) =>
           list.map((u) =>
             u.id === user.id
-              ? { ...u, role: newRole, color: ROLES.find((r) => r.id === newRole)?.color ?? u.color }
+              ? { ...u, role: newRole, color: ROLE_COLORS[newRole] ?? '#A1A1B5' }
               : u,
           ),
         );
-        this.savingUserId.set(null);
         this.modalSaving.set(false);
         this.closeRoleModal();
       },
       error: () => {
         this.modalError.set('Error al cambiar el rol. Verifica tu conexión e intenta de nuevo.');
-        this.savingUserId.set(null);
         this.modalSaving.set(false);
       },
     });
-  }
-
-  private loadRolesData(): void {
-    this.rolesLoading.set(true);
-    this.adminUsersService.getUsuarios(1, 50).subscribe({
-      next: (data) => {
-        const users: RoleUser[] = data.items.map((u) => ({
-          id: u.id,
-          initials: getInitials(u.nombreCompleto),
-          name: u.nombreCompleto,
-          email: u.email,
-          role: (u.rol as RoleId) ?? 'Usuario',
-          color: ROLES.find((r) => r.id === u.rol)?.color ?? '#A1A1B5',
-        }));
-
-        this.roleUsers.set(users);
-        this.userRoles.set(new Map(users.map((u) => [u.id, u.role])));
-
-        const updatedRoles = ROLES.map((r) => ({
-          ...r,
-          userCount: data.items.filter((u) => u.rol === r.id).length,
-        }));
-        this.roles.set(updatedRoles);
-        this.rolesLoading.set(false);
-      },
-      error: () => this.rolesLoading.set(false),
-    });
-  }
-
-  hasPermission(roleId: RoleId, permKey: string): boolean {
-    const role = this.roles().find((r) => r.id === roleId);
-    return role?.permissions.includes(permKey) ?? false;
-  }
-
-  getRoleConfig(roleId: RoleId): RoleDefinition {
-    return this.roles().find((r) => r.id === roleId) ?? this.roles()[2];
-  }
-
-  getUserRole(userId: number): RoleId {
-    return this.userRoles().get(userId) ?? 'Usuario';
   }
 }

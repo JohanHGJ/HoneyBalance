@@ -73,7 +73,7 @@ export class DashboardComponent implements OnInit {
 
   sidebarItems = computed<SidebarItem[]>(() => {
     const u = this.user() as any;
-    return u?.rol === 'SuperAdmin'
+    return u?.rol === 'SuperAdmin' || u?.rol === 'Administrador'
       ? [...this.BASE_SIDEBAR_ITEMS, this.ADMIN_SIDEBAR_ITEM]
       : this.BASE_SIDEBAR_ITEMS;
   });

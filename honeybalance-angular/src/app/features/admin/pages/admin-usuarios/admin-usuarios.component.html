@@ -86,30 +86,11 @@
               <td class="adm-table__email">{{ user.email }}</td>
               <td class="adm-table__date">{{ user.registeredDate }}</td>
               <td>
-                @if (authService.isSuperAdmin() && user.role !== 'SuperAdmin') {
-                  <div class="adm-role-select-wrapper">
-                    <select
-                      class="adm-role-select"
-                      [value]="user.role"
-                      [disabled]="savingRoleUserId() === user.id"
-                      [style.color]="roleConfig[user.role]?.color"
-                      (change)="changeRole(user.id, $any($event.target).value)"
-                    >
-                      @for (r of assignableRoles; track r) {
-                        <option [value]="r" [selected]="user.role === r">{{ r }}</option>
-                      }
-                    </select>
-                    @if (savingRoleUserId() === user.id) {
-                      <span class="adm-role-saving">Guardando…</span>
-                    }
-                  </div>
-                } @else {
-                  <span
-                    class="adm-role-badge"
-                    [style.background]="roleConfig[user.role]?.bg"
-                    [style.color]="roleConfig[user.role]?.color"
-                  >{{ roleConfig[user.role]?.label ?? user.role }}</span>
-                }
+                <span
+                  class="adm-role-badge"
+                  [style.background]="roleConfig[user.role]?.bg"
+                  [style.color]="roleConfig[user.role]?.color"
+                >{{ roleConfig[user.role]?.label ?? user.role }}</span>
               </td>
               <td>
                 <div
@@ -127,11 +108,19 @@
               </td>
               <td>
                 <div class="adm-row-actions">
-                  <button class="adm-icon-btn" title="Editar (próximamente)" disabled style="opacity: 0.35; cursor: not-allowed">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
-                      <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                  </button>
+                  @if (authService.isSuperAdmin() && user.role !== 'SuperAdmin') {
+                    <button class="adm-icon-btn" title="Cambiar rol" (click)="openRoleModal(user)">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
+                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                  } @else {
+                    <button class="adm-icon-btn" title="Editar (próximamente)" disabled style="opacity: 0.35; cursor: not-allowed">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
+                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                  }
                   <button class="adm-icon-btn adm-icon-btn--danger" title="Eliminar (próximamente)" disabled style="opacity: 0.35; cursor: not-allowed">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
                       <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2" stroke-linecap="round" stroke-linejoin="round" />
@@ -249,67 +238,6 @@
       </div>
     </div>
 
-    <!-- User role assignment -->
-    <div class="adm-card">
-      <div class="adm-card__header">
-        <h3 class="adm-card__title">Asignación de Roles por Usuario</h3>
-        <span class="adm-card__subtitle-text">{{ roleUsers().length }} usuarios en total</span>
-      </div>
-      <div class="adm-user-roles-list">
-        @for (user of pagedRoleUsers(); track user.id) {
-          <div class="adm-user-role-row">
-            <div class="adm-user-info">
-              <div class="adm-avatar" [style.background]="user.color + '22'" [style.color]="user.color">
-                {{ user.initials }}
-              </div>
-              <div>
-                <p class="adm-user-name">{{ user.name }}</p>
-                <p class="adm-user-email">{{ user.email }}</p>
-              </div>
-            </div>
-            <div class="adm-role-selector">
-              <span
-                class="adm-role-badge"
-                [style.background]="getRoleConfig(getUserRole(user.id)).colorDim"
-                [style.color]="getRoleConfig(getUserRole(user.id)).color"
-              >{{ getRoleConfig(getUserRole(user.id)).name }}</span>
-              @if (user.role !== 'SuperAdmin') {
-                <button class="adm-edit-role-btn" (click)="openRoleModal(user)" title="Cambiar rol">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
-                    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                </button>
-              }
-            </div>
-          </div>
-        }
-        @empty {
-          <p style="color:var(--hb-text-muted);font-size:13px;padding:20px;text-align:center;">No hay usuarios para mostrar.</p>
-        }
-      </div>
-
-      @if (assignTotalPages() > 1) {
-        <div class="adm-pagination" style="margin-top:16px;">
-          <span class="adm-pagination__info">Página {{ assignPage() }} de {{ assignTotalPages() }}</span>
-          <div class="adm-pagination__pages">
-            <button class="adm-page-btn" [disabled]="assignPage() === 1" (click)="setAssignPage(assignPage() - 1)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
-                <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </button>
-            @for (p of assignPageRange(); track p) {
-              <button class="adm-page-btn" [class.adm-page-btn--active]="assignPage() === p" (click)="setAssignPage(p)">{{ p }}</button>
-            }
-            <button class="adm-page-btn" [disabled]="assignPage() === assignTotalPages()" (click)="setAssignPage(assignPage() + 1)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
-                <path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </button>
-          </div>
-        </div>
-      }
-    </div>
-
   }
 
 </div>
@@ -376,7 +304,7 @@
         <button class="adm-btn-secondary" (click)="closeRoleModal()">Cancelar</button>
         <button
           class="adm-btn-primary"
-          [disabled]="modalSaving() || !modalNewRole() || !modalPassword().trim()"
+          [disabled]="modalSaving() || !modalNewRole() || !modalPassword().trim() || modalNewRole() === modalUser()?.role"
           (click)="confirmRoleChange()"
         >
           @if (modalSaving()) { Guardando… } @else { Confirmar cambio }

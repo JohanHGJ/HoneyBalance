@@ -21,11 +21,6 @@ export const ADMIN_ROUTES: Routes = [
           ),
       },
       {
-        path: 'roles',
-        redirectTo: 'usuarios',
-        pathMatch: 'full',
-      },
-      {
         path: 'mensajes',
         loadComponent: () =>
           import('./pages/admin-mensajes/admin-mensajes.component').then(
