@@ -29,11 +29,6 @@ const NAV_PRINCIPAL: NavItem[] = [
 
 const NAV_SISTEMA: NavItem[] = [
   {
-    label: 'Roles y Permisos',
-    icon: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
-    route: '/admin/roles',
-  },
-  {
     label: 'Analíticas',
     icon: 'M18 20V10M12 20V4M6 20v-6',
     route: '/admin/analiticas',
@@ -105,29 +100,27 @@ const NAV_SISTEMA: NavItem[] = [
           }
           <div [class]="collapsed() ? 'admin-nav-items admin-nav-items--collapsed' : 'admin-nav-items'">
             @for (item of navSistema; track item.route) {
-              @if (item.route !== '/admin/roles' || authService.isSuperAdmin()) {
-                <a
-                  [routerLink]="item.route"
-                  routerLinkActive="admin-nav-item--active"
-                  class="admin-nav-item"
-                  [class.admin-nav-item--collapsed]="collapsed()"
-                  [attr.title]="collapsed() ? item.label : null"
+              <a
+                [routerLink]="item.route"
+                routerLinkActive="admin-nav-item--active"
+                class="admin-nav-item"
+                [class.admin-nav-item--collapsed]="collapsed()"
+                [attr.title]="collapsed() ? item.label : null"
+              >
+                <svg
+                  class="admin-nav-item__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
                 >
-                  <svg
-                    class="admin-nav-item__icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.75"
-                  >
-                    <path [attr.d]="item.icon" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                  @if (!collapsed()) {
-                    <span class="admin-nav-item__label">{{ item.label }}</span>
-                    <span class="admin-nav-item__dot"></span>
-                  }
-                </a>
-              }
+                  <path [attr.d]="item.icon" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                @if (!collapsed()) {
+                  <span class="admin-nav-item__label">{{ item.label }}</span>
+                  <span class="admin-nav-item__dot"></span>
+                }
+              </a>
             }
           </div>
         </div>

@@ -4,157 +4,100 @@
   <div class="adm-analiticas__header">
     <div>
       <h1 class="adm-page-title">Analíticas</h1>
-      <p class="adm-page-subtitle">Métricas de uso y registros de actividad del sistema</p>
+      <p class="adm-page-subtitle">Métricas de uso y actividad de usuarios</p>
     </div>
   </div>
 
-  <!-- Tabs -->
-  <div class="adm-tabs">
-    <button
-      class="adm-tab"
-      [class.adm-tab--active]="activeTab() === 'metricas'"
-      (click)="setTab('metricas')"
-    >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="14" height="14">
-        <path d="M18 20V10M12 20V4M6 20v-6" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-      Métricas
-    </button>
-    <button
-      class="adm-tab"
-      [class.adm-tab--active]="activeTab() === 'logs'"
-      (click)="setTab('logs')"
-    >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="14" height="14">
-        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-      Logs de Auditoría
-    </button>
-  </div>
-
-  <!-- ── Tab: Métricas ────────────────────────────────────────────── -->
-  @if (activeTab() === 'metricas') {
-    <div class="adm-metricas-tab">
-
-      <!-- KPI cards -->
-      <div class="adm-kpi-grid">
-        @for (m of topMetrics(); track m.label) {
-          <div class="adm-kpi-card">
-            <div class="adm-kpi-card__icon" [style.background]="m.colorDim" [style.color]="m.color">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18">
-                <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </div>
-            <div class="adm-kpi-card__body">
-              <p class="adm-kpi-card__label">{{ m.label }}</p>
-              <p class="adm-kpi-card__value" [style.color]="m.color">{{ m.value }}</p>
-              <p class="adm-kpi-card__sub">{{ m.sub }}</p>
-            </div>
-          </div>
-        }
-      </div>
-
-      <!-- Charts -->
-      <div class="adm-charts-row">
-        <div class="adm-card">
-          <div class="adm-card__header">
-            <h3 class="adm-card__title">Retención de Usuarios</h3>
-            <span class="adm-card__subtitle">Últimos 12 meses</span>
-          </div>
-          <div class="adm-chart-container">
-            <canvas #retentionChartRef></canvas>
-          </div>
-        </div>
-        <div class="adm-card">
-          <div class="adm-card__header">
-            <h3 class="adm-card__title">Uso por Módulo</h3>
-            <span class="adm-card__subtitle">Personal vs Empresarial</span>
-          </div>
-          <div class="adm-chart-container adm-chart-container--doughnut">
-            <canvas #usageChartRef></canvas>
-          </div>
-          <div class="adm-usage-legend">
-            <div class="adm-usage-legend__item">
-              <span class="adm-usage-legend__dot" style="background:#FFD8A9"></span>
-              <span>Personal</span>
-              <strong style="color:#FFD8A9">{{ usagePersonal() }}%</strong>
-            </div>
-            <div class="adm-usage-legend__item">
-              <span class="adm-usage-legend__dot" style="background:#F59E0B"></span>
-              <span>Empresarial</span>
-              <strong style="color:#F59E0B">{{ usageEmpresarial() }}%</strong>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  }
-
-  <!-- ── Tab: Logs ────────────────────────────────────────────────── -->
-  @if (activeTab() === 'logs') {
-    <div class="adm-logs-tab">
-
-      <!-- Filters -->
-      <div class="adm-log-filters">
-        <select class="ui-select adm-log-select" [(ngModel)]="logFilterAction">
-          <option value="todas">Todas las acciones</option>
-          <option value="ROLE_CHANGE">ROLE_CHANGE</option>
-          <option value="LOGIN_FAIL">LOGIN_FAIL</option>
-          <option value="BACKUP">BACKUP</option>
-          <option value="USER_DELETE">USER_DELETE</option>
-          <option value="CONFIG_CHANGE">CONFIG_CHANGE</option>
-        </select>
-        <div class="adm-date-range">
-          <input type="date" class="entorno-input adm-date-input" [(ngModel)]="logFilterDate" placeholder="Desde" />
-          <span class="adm-date-sep">→</span>
-          <input type="date" class="entorno-input adm-date-input" placeholder="Hasta" />
-        </div>
-      </div>
-
-      <!-- Log table -->
-      @if (auditLogs().length === 0) {
-        <div class="adm-logs-empty">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="36" height="36">
-            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- KPI cards -->
+  <div class="adm-kpi-grid">
+    @for (m of topMetrics(); track m.label) {
+      <div class="adm-kpi-card">
+        <div class="adm-kpi-card__icon" [style.background]="m.colorDim" [style.color]="m.color">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18">
+            <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
-          <p>Los logs de auditoría en tiempo real estarán disponibles próximamente.</p>
-          <span>Los cambios de roles y acciones administrativas quedarán registrados aquí.</span>
         </div>
-      } @else {
-        <div class="adm-table-wrapper">
-          <table class="adm-table">
-            <thead>
-              <tr>
-                <th>Timestamp</th>
-                <th>Usuario</th>
-                <th>Acción</th>
-                <th>Módulo</th>
-                <th>Detalle</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (log of auditLogs(); track log.timestamp) {
-                <tr>
-                  <td class="adm-table__ts">{{ log.timestamp }}</td>
-                  <td class="adm-table__user">{{ log.usuario }}</td>
-                  <td>
-                    <span
-                      class="adm-severity-badge"
-                      [style.background]="getSeverity(log).bg"
-                      [style.color]="getSeverity(log).color"
-                    >{{ log.accion }}</span>
-                  </td>
-                  <td class="adm-table__module">{{ log.modulo }}</td>
-                  <td class="adm-table__detail">{{ log.detalle }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
+        <div class="adm-kpi-card__body">
+          <p class="adm-kpi-card__label">{{ m.label }}</p>
+          <p class="adm-kpi-card__value" [style.color]="m.color">{{ m.value }}</p>
+          <p class="adm-kpi-card__sub">{{ m.sub }}</p>
         </div>
-      }
+      </div>
+    }
+  </div>
 
+  <!-- Charts -->
+  <div class="adm-charts-row">
+    <div class="adm-card">
+      <div class="adm-card__header">
+        <h3 class="adm-card__title">Retención de Usuarios</h3>
+        <span class="adm-card__subtitle">Últimos 12 meses</span>
+      </div>
+      <div class="adm-chart-container">
+        <canvas #retentionChartRef></canvas>
+      </div>
     </div>
-  }
+    <div class="adm-card">
+      <div class="adm-card__header">
+        <h3 class="adm-card__title">Uso por Módulo</h3>
+        <span class="adm-card__subtitle">Personal vs Empresarial</span>
+      </div>
+      <div class="adm-chart-container adm-chart-container--doughnut">
+        <canvas #usageChartRef></canvas>
+      </div>
+      <div class="adm-usage-legend">
+        <div class="adm-usage-legend__item">
+          <span class="adm-usage-legend__dot" style="background:#FFD8A9"></span>
+          <span>Personal</span>
+          <strong style="color:#FFD8A9">{{ usagePersonal() }}%</strong>
+        </div>
+        <div class="adm-usage-legend__item">
+          <span class="adm-usage-legend__dot" style="background:#F59E0B"></span>
+          <span>Empresarial</span>
+          <strong style="color:#F59E0B">{{ usageEmpresarial() }}%</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Churn detail table -->
+  <div class="adm-card adm-churn-card">
+    <div class="adm-card__header">
+      <h3 class="adm-card__title">Usuarios en Riesgo de Churn</h3>
+      <span class="adm-card__subtitle">Sin actividad en los últimos 30 días</span>
+    </div>
+    @if (churnedUsers().length === 0) {
+      <p class="adm-churn-empty">No hay usuarios inactivos en este período.</p>
+    } @else {
+      <div class="adm-table-wrapper">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>Usuario</th>
+              <th>Email</th>
+              <th>Último acceso</th>
+              <th>Días inactivo</th>
+              <th>Criterio</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (u of churnedUsers(); track u.user_id) {
+              <tr>
+                <td>{{ u.nombre }}</td>
+                <td class="adm-table__email">{{ u.email }}</td>
+                <td>{{ u.ultima_actividad ? (u.ultima_actividad | date:'dd MMM yyyy') : 'Nunca' }}</td>
+                <td>
+                  <span class="adm-churn-days" [class.adm-churn-days--high]="u.dias_inactivo > 60">
+                    {{ u.dias_inactivo }} días
+                  </span>
+                </td>
+                <td class="adm-table__criterio">{{ u.criterio }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
 
 </div>

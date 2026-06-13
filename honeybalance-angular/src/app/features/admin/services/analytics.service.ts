@@ -31,6 +31,15 @@ export interface UsageSplit {
   empresarial: number;
 }
 
+export interface ChurnedUser {
+  user_id: number;
+  nombre: string;
+  email: string;
+  ultima_actividad: string | null;
+  dias_inactivo: number;
+  criterio: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AnalyticsService {
   private http = inject(HttpClient);
@@ -64,5 +73,11 @@ export class AnalyticsService {
 
   getUsageSplit(): Observable<UsageSplit> {
     return this.http.get<UsageSplit>(`${this.base}/analiticas/usage-split`);
+  }
+
+  getChurnDetail(inactivityDays = 30): Observable<ChurnedUser[]> {
+    return this.http.get<ChurnedUser[]>(`${this.base}/analiticas/churn-detail`, {
+      params: { inactivity_days: inactivityDays },
+    });
   }
 }

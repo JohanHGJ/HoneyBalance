@@ -1,173 +1,315 @@
 <div class="adm-usuarios">
 
-  <!-- Page header -->
+  <!-- Page header + tabs -->
   <div class="adm-usuarios__header">
     <div>
-      <h1 class="adm-page-title">Gestión de Usuarios</h1>
-      <p class="adm-page-subtitle">Administra las cuentas y accesos del sistema</p>
+      <h1 class="adm-page-title">Usuarios</h1>
+      <p class="adm-page-subtitle">Administra las cuentas, accesos y permisos del sistema</p>
     </div>
   </div>
 
-  <!-- Filters -->
-  <div class="adm-filters">
-    <div class="adm-search-wrapper">
-      <svg class="adm-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="16" height="16">
-        <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-      <input
-        type="text"
-        class="adm-search-input"
-        placeholder="Buscar por nombre o email..."
-        [ngModel]="searchQuery()"
-        (ngModelChange)="searchQuery.set($event)"
-      />
-    </div>
-    <select
-      class="ui-select adm-filter-select"
-      [ngModel]="statusFilter()"
-      (ngModelChange)="statusFilter.set($event)"
+  <div class="adm-tabs">
+    <button
+      class="adm-tab"
+      [class.adm-tab--active]="activeTab() === 'usuarios'"
+      (click)="activeTab.set('usuarios')"
     >
-      <option value="todos">Todos los estados</option>
-      <option value="activo">Activos</option>
-      <option value="inactivo">Inactivos</option>
-    </select>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="14" height="14">
+        <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Usuarios
+    </button>
+    <button
+      class="adm-tab"
+      [class.adm-tab--active]="activeTab() === 'roles'"
+      (click)="activeTab.set('roles')"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="14" height="14">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Roles y Permisos
+    </button>
   </div>
 
-  <!-- Table -->
-  <div class="adm-table-wrapper">
-    <table class="adm-table">
-      <thead>
-        <tr>
-          <th>Usuario</th>
-          <th>Email</th>
-          <th>Fecha Registro</th>
-          <th>Rol</th>
-          <th>Estado</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (user of filteredUsers(); track user.id) {
+  <!-- ── Tab: Usuarios ────────────────────────────────────────────────────── -->
+  @if (activeTab() === 'usuarios') {
+
+    <!-- Filters -->
+    <div class="adm-filters">
+      <div class="adm-search-wrapper">
+        <svg class="adm-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="16" height="16">
+          <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <input
+          type="text"
+          class="adm-search-input"
+          placeholder="Buscar por nombre o email..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+        />
+      </div>
+      <select
+        class="ui-select adm-filter-select"
+        [ngModel]="statusFilter()"
+        (ngModelChange)="statusFilter.set($event)"
+      >
+        <option value="todos">Todos los estados</option>
+        <option value="activo">Activos</option>
+        <option value="inactivo">Inactivos</option>
+      </select>
+    </div>
+
+    <!-- Table -->
+    <div class="adm-table-wrapper">
+      <table class="adm-table">
+        <thead>
           <tr>
-            <td>
-              <div class="adm-user-cell">
-                <div class="adm-avatar" [style.background]="user.color + '22'" [style.color]="user.color">
-                  {{ user.initials }}
+            <th>Usuario</th>
+            <th>Email</th>
+            <th>Fecha Registro</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of filteredUsers(); track user.id) {
+            <tr>
+              <td>
+                <div class="adm-user-cell">
+                  <div class="adm-avatar" [style.background]="user.color + '22'" [style.color]="user.color">
+                    {{ user.initials }}
+                  </div>
+                  <span class="adm-user-name">{{ user.name }}</span>
                 </div>
-                <span class="adm-user-name">{{ user.name }}</span>
-              </div>
-            </td>
-            <td class="adm-table__email">{{ user.email }}</td>
-            <td class="adm-table__date">{{ user.registeredDate }}</td>
-            <td>
-              @if (authService.isSuperAdmin() && user.role !== 'SuperAdmin') {
-                <div class="adm-role-select-wrapper">
-                  <select
-                    class="adm-role-select"
-                    [value]="user.role"
-                    [disabled]="savingRoleUserId() === user.id"
-                    [style.color]="roleConfig[user.role]?.color"
-                    (change)="changeRole(user.id, $any($event.target).value)"
-                  >
-                    @for (r of assignableRoles; track r) {
-                      <option [value]="r" [selected]="user.role === r">{{ r }}</option>
-                    }
-                  </select>
-                  @if (savingRoleUserId() === user.id) {
-                    <span class="adm-role-saving">Guardando…</span>
-                  }
-                </div>
-              } @else {
+              </td>
+              <td class="adm-table__email">{{ user.email }}</td>
+              <td class="adm-table__date">{{ user.registeredDate }}</td>
+              <td>
                 <span
                   class="adm-role-badge"
                   [style.background]="roleConfig[user.role]?.bg"
                   [style.color]="roleConfig[user.role]?.color"
                 >{{ roleConfig[user.role]?.label ?? user.role }}</span>
-              }
-            </td>
-            <td>
-              <div
-                class="adm-toggle adm-toggle--disabled"
-                [class.adm-toggle--active]="isActive(user.id)"
-                title="La activación/desactivación de usuarios no está disponible actualmente"
-              >
-                <span class="adm-toggle__pill">
-                  <span class="adm-toggle__thumb"></span>
-                </span>
-                <span class="adm-toggle__label">
-                  {{ isActive(user.id) ? 'Activo' : 'Inactivo' }}
-                </span>
-              </div>
-            </td>
-            <td>
-              <div class="adm-row-actions">
-                <button
-                  class="adm-icon-btn"
-                  title="Editar (próximamente)"
-                  disabled
-                  style="opacity: 0.35; cursor: not-allowed"
+              </td>
+              <td>
+                <div
+                  class="adm-toggle adm-toggle--disabled"
+                  [class.adm-toggle--active]="isActive(user.id)"
+                  title="La activación/desactivación de usuarios no está disponible actualmente"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
-                    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </button>
-                <button
-                  class="adm-icon-btn adm-icon-btn--danger"
-                  title="Eliminar (próximamente)"
-                  disabled
-                  style="opacity: 0.35; cursor: not-allowed"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
-                    <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </button>
-              </div>
-            </td>
-          </tr>
-        }
-        @empty {
-          <tr>
-            <td colspan="6" class="adm-table__empty">
-              No se encontraron usuarios con ese criterio.
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-
-  <!-- Pagination -->
-  <div class="adm-pagination">
-    <span class="adm-pagination__info">
-      {{ totalUsers() }} usuario{{ totalUsers() !== 1 ? 's' : '' }} en total
-    </span>
-    <div class="adm-pagination__pages">
-      <button
-        class="adm-page-btn"
-        [disabled]="currentPage() === 1"
-        (click)="setPage(currentPage() - 1)"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
-          <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </button>
-      @for (page of pageRange(); track page) {
-        <button
-          class="adm-page-btn"
-          [class.adm-page-btn--active]="currentPage() === page"
-          (click)="setPage(page)"
-        >{{ page }}</button>
-      }
-      <button
-        class="adm-page-btn"
-        [disabled]="currentPage() === totalPages()"
-        (click)="setPage(currentPage() + 1)"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
-          <path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </button>
+                  <span class="adm-toggle__pill">
+                    <span class="adm-toggle__thumb"></span>
+                  </span>
+                  <span class="adm-toggle__label">
+                    {{ isActive(user.id) ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </div>
+              </td>
+              <td>
+                <div class="adm-row-actions">
+                  @if (authService.isSuperAdmin() && user.role !== 'SuperAdmin') {
+                    <button class="adm-icon-btn" title="Cambiar rol" (click)="openRoleModal(user)">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
+                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                  } @else {
+                    <button class="adm-icon-btn" title="Editar (próximamente)" disabled style="opacity: 0.35; cursor: not-allowed">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
+                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                  }
+                  <button class="adm-icon-btn adm-icon-btn--danger" title="Eliminar (próximamente)" disabled style="opacity: 0.35; cursor: not-allowed">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
+                      <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+          @empty {
+            <tr>
+              <td colspan="6" class="adm-table__empty">
+                No se encontraron usuarios con ese criterio.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
     </div>
-  </div>
+
+    <!-- Pagination -->
+    <div class="adm-pagination">
+      <span class="adm-pagination__info">
+        {{ totalUsers() }} usuario{{ totalUsers() !== 1 ? 's' : '' }} en total
+      </span>
+      <div class="adm-pagination__pages">
+        <button class="adm-page-btn" [disabled]="currentPage() === 1" (click)="setPage(currentPage() - 1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        @for (page of pageRange(); track page) {
+          <button class="adm-page-btn" [class.adm-page-btn--active]="currentPage() === page" (click)="setPage(page)">{{ page }}</button>
+        }
+        <button class="adm-page-btn" [disabled]="currentPage() === totalPages()" (click)="setPage(currentPage() + 1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+            <path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+  }
+
+  <!-- ── Tab: Roles y Permisos ──────────────────────────────────────────────── -->
+  @if (activeTab() === 'roles') {
+
+    <!-- Role cards -->
+    <div class="adm-role-cards-grid">
+      @for (role of roles(); track role.id) {
+        <div class="adm-role-card">
+          <div class="adm-role-card__icon" [style.background]="role.colorDim" [style.color]="role.color">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="20" height="20">
+              <path [attr.d]="role.iconPath" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div class="adm-role-card__info">
+            <div class="adm-role-card__name-row">
+              <h3 class="adm-role-card__name">{{ role.name }}</h3>
+              <span class="adm-role-card__count">{{ role.userCount }} usuario{{ role.userCount !== 1 ? 's' : '' }}</span>
+            </div>
+            <div class="adm-role-card__perms">
+              @for (perm of role.permissions.slice(0, 4); track perm) {
+                <span class="adm-perm-chip" [style.background]="role.colorDim" [style.color]="role.color">
+                  {{ perm.replace('_', ' ') }}
+                </span>
+              }
+              @if (role.permissions.length > 4) {
+                <span class="adm-perm-chip adm-perm-chip--more">+{{ role.permissions.length - 4 }} más</span>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Permission matrix -->
+    <div class="adm-card">
+      <div class="adm-card__header">
+        <h3 class="adm-card__title">Matriz de Permisos</h3>
+        <p class="adm-card__subtitle-text">Visión completa de capacidades por rol</p>
+      </div>
+      <div class="adm-matrix-wrapper">
+        <table class="adm-matrix">
+          <thead>
+            <tr>
+              <th class="adm-matrix__perm-col">Permiso</th>
+              @for (role of roles(); track role.id) {
+                <th class="adm-matrix__role-col" [style.color]="role.color">{{ role.name }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (perm of permissions; track perm.key) {
+              <tr>
+                <td class="adm-matrix__perm-cell">
+                  <p class="adm-matrix__perm-label">{{ perm.label }}</p>
+                  <p class="adm-matrix__perm-desc">{{ perm.description }}</p>
+                </td>
+                @for (role of roles(); track role.id) {
+                  <td class="adm-matrix__check-cell">
+                    @if (hasPermission(role.id, perm.key)) {
+                      <svg class="adm-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16">
+                        <path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    } @else {
+                      <span class="adm-dash">—</span>
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  }
 
 </div>
+
+<!-- Modal cambio de rol -->
+@if (modalUser()) {
+  <div class="adm-modal-overlay" (click)="closeRoleModal()">
+    <div class="adm-modal" (click)="$event.stopPropagation()">
+      <div class="adm-modal__header">
+        <h3 class="adm-modal__title">Cambiar Rol</h3>
+        <button class="adm-modal__close" (click)="closeRoleModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="adm-modal__body">
+        <div class="adm-modal__user-info">
+          <div class="adm-avatar" [style.background]="modalUser()!.color + '22'" [style.color]="modalUser()!.color">
+            {{ modalUser()!.initials }}
+          </div>
+          <div>
+            <p class="adm-user-name">{{ modalUser()!.name }}</p>
+            <p class="adm-user-email">{{ modalUser()!.email }}</p>
+          </div>
+        </div>
+
+        <div class="adm-modal__field">
+          <label class="adm-modal__label">Nuevo rol</label>
+          <div class="adm-modal__role-options">
+            @for (roleId of allRoleIds; track roleId) {
+              <button
+                class="adm-role-option"
+                [class.adm-role-option--selected]="modalNewRole() === roleId"
+                [style.borderColor]="modalNewRole() === roleId ? getRoleConfig(roleId).color : ''"
+                [style.color]="modalNewRole() === roleId ? getRoleConfig(roleId).color : ''"
+                (click)="modalNewRole.set(roleId)"
+              >
+                <span class="adm-role-option__dot" [style.background]="getRoleConfig(roleId).color"></span>
+                {{ getRoleConfig(roleId).name }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="adm-modal__field">
+          <label class="adm-modal__label">Contraseña de SuperAdmin para confirmar</label>
+          <input
+            type="password"
+            class="adm-modal__input"
+            [ngModel]="modalPassword()"
+            (ngModelChange)="modalPassword.set($event)"
+            placeholder="Ingresa tu contraseña para confirmar"
+          />
+        </div>
+
+        @if (modalError()) {
+          <div class="adm-modal__error">{{ modalError() }}</div>
+        }
+      </div>
+
+      <div class="adm-modal__footer">
+        <button class="adm-btn-secondary" (click)="closeRoleModal()">Cancelar</button>
+        <button
+          class="adm-btn-primary"
+          [disabled]="modalSaving() || !modalNewRole() || !modalPassword().trim() || modalNewRole() === modalUser()?.role"
+          (click)="confirmRoleChange()"
+        >
+          @if (modalSaving()) { Guardando… } @else { Confirmar cambio }
+        </button>
+      </div>
+    </div>
+  </div>
+}
