@@ -56,11 +56,15 @@ const STEPS: TourStep[] = [
 export class TourService {
   readonly steps = STEPS;
 
-  readonly showIntro = signal(false);
-  readonly showDone  = signal(false);
-  readonly currentStepIndex = signal(-1);
+  readonly showIntro         = signal(false);
+  readonly showDone          = signal(false);
+  readonly currentStepIndex  = signal(-1);
+  // Counter-based trigger: incrementing tells the overlay component to launch driver.js
+  readonly driveTriggerCount = signal(0);
 
-  readonly isActive    = computed(() => this.showIntro() || this.currentStepIndex() >= 0 || this.showDone());
+  readonly isActive = computed(
+    () => this.showIntro() || this.driveTriggerCount() > 0 || this.showDone(),
+  );
   readonly currentStep = computed(() => STEPS[this.currentStepIndex()] ?? null);
 
   start(): void {
@@ -71,36 +75,37 @@ export class TourService {
 
   comenzar(): void {
     this.showIntro.set(false);
-    this.currentStepIndex.set(0);
+    this.driveTriggerCount.update(c => c + 1);
   }
 
-  next(): void {
-    if (this.currentStepIndex() < STEPS.length - 1) {
-      this.currentStepIndex.update(i => i + 1);
-    } else {
-      this.currentStepIndex.set(-1);
-      this.showDone.set(true);
-      localStorage.setItem('hb-v1-onboarded', 'true');
-      document.dispatchEvent(new CustomEvent('hb:tour-ended'));
-    }
+  /** Called by TourOverlayComponent when all steps complete — shows done modal. */
+  showDoneScreen(): void {
+    localStorage.setItem('hb-v1-onboarded', 'true');
+    this.showDone.set(true);
+    document.dispatchEvent(new CustomEvent('hb:tour-ended'));
   }
 
-  prev(): void {
-    if (this.currentStepIndex() > 0) this.currentStepIndex.update(i => i - 1);
+  /** Sync current step index from driver.js callbacks. */
+  setStepIndex(index: number): void {
+    this.currentStepIndex.set(index);
   }
 
   end(completed = false): void {
     this.showIntro.set(false);
     this.showDone.set(false);
     this.currentStepIndex.set(-1);
-    if (completed) localStorage.setItem('hb-v1-onboarded', 'true');
-    document.dispatchEvent(new CustomEvent('hb:tour-ended'));
+    if (completed) {
+      localStorage.setItem('hb-v1-onboarded', 'true');
+      document.dispatchEvent(new CustomEvent('hb:tour-ended'));
+    }
   }
 
   skipTour(): void { this.end(true); }
 
   restartTour(): void {
     localStorage.removeItem('hb-v1-onboarded');
+    this.showDone.set(false);
+    this.currentStepIndex.set(-1);
     this.start();
   }
 }

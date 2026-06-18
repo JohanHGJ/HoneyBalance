@@ -975,3 +975,219 @@ html[data-theme="light"] {
   }
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   DRIVER.JS — HoneyBalance custom theme
+   Overrides driver.css (loaded before styles.scss via angular.json)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Popover container */
+.driver-popover.hb-popover {
+  background: var(--hb-modal-bg, #0A0A0A);
+  border: 1px solid rgba(255, 216, 169, 0.14);
+  box-shadow:
+    0 0 0 1px rgba(255, 216, 169, 0.06),
+    0 20px 48px rgba(0, 0, 0, 0.65),
+    0 0 28px rgba(255, 216, 169, 0.04);
+  border-radius: 12px;
+  padding: 18px 20px 14px;
+  min-width: 272px;
+  max-width: 300px;
+  font-family: 'Titulo', system-ui, sans-serif;
+  color: var(--hb-text, #F0F0F0);
+}
+
+/* Title */
+.driver-popover.hb-popover .driver-popover-title {
+  font-family: 'Titulo', system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--hb-text, #F0F0F0);
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  margin-bottom: 10px;
+  text-wrap: balance;
+}
+
+/* Description — HTML content from buildDescription() */
+.driver-popover.hb-popover .driver-popover-description {
+  font-family: 'Titulo', system-ui, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--hb-text-muted, #6E6E85);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.driver-popover.hb-popover .hb-step-label {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-top: 9px;
+  margin-bottom: 2px;
+
+  &:first-child { margin-top: 0; }
+}
+
+.driver-popover.hb-popover .hb-step-label--why { color: var(--hb-primary, #FFD8A9); }
+.driver-popover.hb-popover .hb-step-label--how { color: #38BDF8; }
+
+.driver-popover.hb-popover .hb-step-text {
+  display: block;
+  color: var(--hb-text-muted, #707085);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+/* Footer divider */
+.driver-popover.hb-popover .driver-popover-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  margin-top: 14px;
+  padding-top: 12px;
+  gap: 6px;
+}
+
+/* Hide default progress text — we rely on step count from buttons */
+.driver-popover.hb-popover .driver-popover-progress-text {
+  display: none;
+}
+
+/* Buttons */
+.driver-popover.hb-popover .driver-popover-prev-btn,
+.driver-popover.hb-popover .driver-popover-next-btn,
+.driver-popover.hb-popover .driver-popover-close-btn {
+  font-family: 'Titulo', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 7px;
+  cursor: pointer;
+  padding: 7px 14px;
+  transition: opacity 150ms ease, transform 80ms ease;
+  line-height: 1;
+  text-shadow: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--hb-primary, #FFD8A9);
+    outline-offset: 2px;
+  }
+
+  &:active { transform: scale(0.97); }
+}
+
+.driver-popover.hb-popover .driver-popover-next-btn {
+  background: var(--hb-primary, #FFD8A9);
+  color: #0A0A0A;
+  border: none;
+
+  &:hover { opacity: 0.88; }
+}
+
+.driver-popover.hb-popover .driver-popover-prev-btn {
+  background: transparent;
+  color: var(--hb-text-muted, #6E6E85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+
+  &:hover { color: var(--hb-text, #F0F0F0); }
+}
+
+/* Close (×) button */
+.driver-popover.hb-popover .driver-popover-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--hb-text-muted, #6E6E85);
+  font-size: 16px;
+  padding: 4px 6px;
+  opacity: 0.5;
+  line-height: 1;
+
+  &:hover { opacity: 1; color: var(--hb-text, #F0F0F0); }
+}
+
+/* Arrow — match popover background */
+.driver-popover.hb-popover.driver-popover-placement-bottom .driver-popover-arrow,
+.driver-popover.hb-popover.driver-popover-placement-bottom-start .driver-popover-arrow,
+.driver-popover.hb-popover.driver-popover-placement-bottom-end .driver-popover-arrow {
+  border-bottom-color: var(--hb-modal-bg, #0A0A0A);
+}
+
+.driver-popover.hb-popover.driver-popover-placement-top .driver-popover-arrow,
+.driver-popover.hb-popover.driver-popover-placement-top-start .driver-popover-arrow,
+.driver-popover.hb-popover.driver-popover-placement-top-end .driver-popover-arrow {
+  border-top-color: var(--hb-modal-bg, #0A0A0A);
+}
+
+.driver-popover.hb-popover.driver-popover-placement-left .driver-popover-arrow,
+.driver-popover.hb-popover.driver-popover-placement-left-start .driver-popover-arrow,
+.driver-popover.hb-popover.driver-popover-placement-left-end .driver-popover-arrow {
+  border-left-color: var(--hb-modal-bg, #0A0A0A);
+}
+
+.driver-popover.hb-popover.driver-popover-placement-right .driver-popover-arrow,
+.driver-popover.hb-popover.driver-popover-placement-right-start .driver-popover-arrow,
+.driver-popover.hb-popover.driver-popover-placement-right-end .driver-popover-arrow {
+  border-right-color: var(--hb-modal-bg, #0A0A0A);
+}
+
+/* Light theme overrides */
+html[data-theme="light"] .driver-popover.hb-popover {
+  background: #FFFFFF;
+  border-color: rgba(0, 0, 0, 0.07);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.04),
+    0 16px 40px rgba(0, 0, 0, 0.1);
+}
+
+html[data-theme="light"] .driver-popover.hb-popover .driver-popover-title {
+  color: #111111;
+}
+
+html[data-theme="light"] .driver-popover.hb-popover .hb-step-text {
+  color: #787774;
+}
+
+html[data-theme="light"] .driver-popover.hb-popover .driver-popover-footer {
+  border-top-color: rgba(0, 0, 0, 0.07);
+}
+
+html[data-theme="light"] .driver-popover.hb-popover .driver-popover-prev-btn {
+  border-color: rgba(0, 0, 0, 0.1);
+  color: #787774;
+
+  &:hover { color: #111111; }
+}
+
+html[data-theme="light"] .driver-popover.hb-popover .driver-popover-close-btn {
+  color: #787774;
+}
+
+html[data-theme="light"] .driver-popover.hb-popover .driver-popover-next-btn {
+  background: #111111;
+  color: #FFFFFF;
+}
+
+html[data-theme="light"] .driver-popover.hb-popover.driver-popover-placement-bottom .driver-popover-arrow,
+html[data-theme="light"] .driver-popover.hb-popover.driver-popover-placement-bottom-start .driver-popover-arrow,
+html[data-theme="light"] .driver-popover.hb-popover.driver-popover-placement-bottom-end .driver-popover-arrow {
+  border-bottom-color: #FFFFFF;
+}
+
+html[data-theme="light"] .driver-popover.hb-popover.driver-popover-placement-top .driver-popover-arrow,
+html[data-theme="light"] .driver-popover.hb-popover.driver-popover-placement-top-start .driver-popover-arrow,
+html[data-theme="light"] .driver-popover.hb-popover.driver-popover-placement-top-end .driver-popover-arrow {
+  border-top-color: #FFFFFF;
+}
+
+html[data-theme="light"] .driver-popover.hb-popover.driver-popover-placement-left .driver-popover-arrow,
+html[data-theme="light"] .driver-popover.hb-popover.driver-popover-placement-left-start .driver-popover-arrow,
+html[data-theme="light"] .driver-popover.hb-popover.driver-popover-placement-left-end .driver-popover-arrow {
+  border-left-color: #FFFFFF;
+}
+
+html[data-theme="light"] .driver-popover.hb-popover.driver-popover-placement-right .driver-popover-arrow,
+html[data-theme="light"] .driver-popover.hb-popover.driver-popover-placement-right-start .driver-popover-arrow,
+html[data-theme="light"] .driver-popover.hb-popover.driver-popover-placement-right-end .driver-popover-arrow {
+  border-right-color: #FFFFFF;
+}
+
