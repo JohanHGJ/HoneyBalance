@@ -4,11 +4,15 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { EntornoStorageService } from '../../services/entorno-storage.service';
+import { TasaUsuraService } from '../../services/tasa-usura.service';
 import { RegistroGuardado } from '../../models/registro-guardado.model';
-import { ResultadoSimulacion } from '../../models/deuda.model';
+import { ResultadoSimulacion, TipoDeuda } from '../../models/deuda.model';
 import { HistorialPanelComponent } from '../../components/historial-panel/historial-panel.component';
 import { CurrencyInputDirective } from '../../directives/currency-input.directive';
 import { InfoBannerComponent } from '../../components/info-banner/info-banner.component';
+import { DisclaimerFinancieroComponent } from '../../components/disclaimer-financiero/disclaimer-financiero.component';
+import { PlantillaPersonalizadaService } from '../../services/plantilla-personalizada.service';
+import { PlantillaConfigDeudas } from '../../models/plantilla-config.model';
 import { simularEliminacionDeuda } from '../../utils/debt-simulator.util';
 import { generarId, fechaHoy, formatearMoneda } from '../../utils/format.util';
 import { ExportPdfService } from '../../services/export-pdf.service';
@@ -20,12 +24,27 @@ interface DeudaFormItem {
   saldo: number;
   tasaMensual: number;
   pagoMinimo: number;
+  tipoDeuda: TipoDeuda;
 }
+
+export const TIPOS_DEUDA: { value: TipoDeuda; label: string }[] = [
+  { value: 'consumo', label: 'Consumo' },
+  { value: 'hipotecario', label: 'Hipotecario' },
+  { value: 'libranza', label: 'Libranza' },
+  { value: 'microcredito', label: 'Microcrédito' },
+];
 
 @Component({
   selector: 'app-deudas-personales',
   standalone: true,
-  imports: [CommonModule, FormsModule, InfoBannerComponent, HistorialPanelComponent, CurrencyInputDirective],
+  imports: [
+    CommonModule,
+    FormsModule,
+    InfoBannerComponent,
+    HistorialPanelComponent,
+    CurrencyInputDirective,
+    DisclaimerFinancieroComponent,
+  ],
   templateUrl: './deudas-personales.component.html',
   styleUrl: './deudas-personales.component.scss',
   animations: [fadeSlide, staggerFade],
@@ -34,9 +53,31 @@ interface DeudaFormItem {
 export class DeudasPersonalesComponent {
   private storage = inject(EntornoStorageService);
   private exportPdf = inject(ExportPdfService);
+  private tasaUsura = inject(TasaUsuraService);
+  private plantillaSvc = inject(PlantillaPersonalizadaService);
+
+  esPredeterminada = computed(() => this.plantillaSvc.getSeleccionActiva('deudas') === 'predeterminada');
+
+  readonly tiposDeuda = TIPOS_DEUDA;
+
+  /** Si la plantilla personalizada fija una estrategia única, oculta la otra tarjeta. */
+  estrategiaUnica = signal<'avalancha' | 'bola-de-nieve' | null>(null);
 
   // --- Dynamic debt list ---
-  deudas = signal<DeudaFormItem[]>([{ nombre: '', saldo: 0, tasaMensual: 0, pagoMinimo: 0 }]);
+  deudas = signal<DeudaFormItem[]>([
+    { nombre: '', saldo: 0, tasaMensual: 0, pagoMinimo: 0, tipoDeuda: 'consumo' },
+  ]);
+
+  // --- Alertas de tasa de usura (Superfinanciera) ---
+  alertasUsura = computed(() =>
+    this.deudas()
+      .map((d, i) => ({
+        index: i,
+        nombre: d.nombre || `Deuda ${i + 1}`,
+        validacion: this.tasaUsura.validarTasa(d.tasaMensual * 12, d.tipoDeuda),
+      }))
+      .filter((a) => !a.validacion.valida),
+  );
 
   pagoExtra = signal(0);
 
@@ -62,11 +103,40 @@ export class DeudasPersonalesComponent {
   constructor() {
     this.registros.set(this.storage.obtenerRegistros('deudas'));
     this.storage.obtenerRegistros$('deudas').pipe(takeUntilDestroyed()).subscribe((r) => this.registros.set(r));
+    this.aplicarPlantillaPersonalizada();
+  }
+
+  private aplicarPlantillaPersonalizada(): void {
+    if (this.plantillaSvc.getSeleccionActiva('deudas') !== 'personalizada') return;
+    const plantilla = this.plantillaSvc.obtener<PlantillaConfigDeudas>('deudas');
+    if (!plantilla) return;
+
+    const c = plantilla.config;
+    if (c.estrategiaPreferida !== 'comparar') {
+      this.estrategiaUnica.set(c.estrategiaPreferida);
+    }
+    if (c.pagoExtraFijo !== null) {
+      this.pagoExtra.set(c.pagoExtraFijo);
+    }
+    if (c.tiposDeuda.length > 0) {
+      this.deudas.set(
+        c.tiposDeuda.map((tipo, i) => ({
+          nombre: `Deuda ${i + 1} (${tipo})`,
+          saldo: 0,
+          tasaMensual: 0,
+          pagoMinimo: 0,
+          tipoDeuda: tipo,
+        })),
+      );
+    }
   }
 
   // --- Debt list management ---
   agregarDeuda(): void {
-    this.deudas.update((d) => [...d, { nombre: '', saldo: 0, tasaMensual: 0, pagoMinimo: 0 }]);
+    this.deudas.update((d) => [
+      ...d,
+      { nombre: '', saldo: 0, tasaMensual: 0, pagoMinimo: 0, tipoDeuda: 'consumo' },
+    ]);
   }
 
   eliminarDeuda(index: number): void {
@@ -77,8 +147,8 @@ export class DeudasPersonalesComponent {
     this.deudas.update((d) =>
       d.map((deuda, i) => {
         if (i !== index) return deuda;
-        if (field === 'nombre') {
-          return { ...deuda, [field]: value as string };
+        if (field === 'nombre' || field === 'tipoDeuda') {
+          return { ...deuda, [field]: value as never };
         }
         const numValue = typeof value === 'string' ? parseFloat(value) || 0 : value;
         return { ...deuda, [field]: numValue };
@@ -190,7 +260,9 @@ export class DeudasPersonalesComponent {
   onEditar(registro: RegistroGuardado): void {
     const datos = registro.datos as Record<string, any>;
     if (datos['deudas']) {
-      this.deudas.set((datos['deudas'] as DeudaFormItem[]).map((d) => ({ ...d })));
+      this.deudas.set(
+        (datos['deudas'] as DeudaFormItem[]).map((d) => ({ ...d, tipoDeuda: d.tipoDeuda ?? 'consumo' })),
+      );
     }
     if (datos['pagoExtra'] !== undefined) {
       this.pagoExtra.set(datos['pagoExtra']);
@@ -222,7 +294,7 @@ export class DeudasPersonalesComponent {
   }
 
   resetFormulario(): void {
-    this.deudas.set([{ nombre: '', saldo: 0, tasaMensual: 0, pagoMinimo: 0 }]);
+    this.deudas.set([{ nombre: '', saldo: 0, tasaMensual: 0, pagoMinimo: 0, tipoDeuda: 'consumo' }]);
     this.pagoExtra.set(0);
     this.mostrarResultados.set(false);
     this.resultadoAvalancha.set(null);

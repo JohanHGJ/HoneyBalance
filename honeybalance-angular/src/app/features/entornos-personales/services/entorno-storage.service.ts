@@ -3,6 +3,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import { UserStorageService } from '../../../core/services/user-storage.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { EntornosApiService } from './entornos-api.service';
+import { HabeasDataService } from './habeas-data.service';
 import { RegistroGuardado } from '../models/registro-guardado.model';
 import { ModuloClave } from '../models/modulo-def.model';
 import { ACTIVE_MODULO_CLAVES } from '../constants/modulos.constants';
@@ -25,6 +26,7 @@ export class EntornoStorageService implements OnDestroy {
   private userStorage = inject(UserStorageService);
   private authService = inject(AuthService);
   private entornosApi = inject(EntornosApiService);
+  private habeasData = inject(HabeasDataService);
 
   private subjects = new Map<ModuloClave, BehaviorSubject<RegistroGuardado[]>>();
   private syncStates = new Map<
@@ -34,8 +36,17 @@ export class EntornoStorageService implements OnDestroy {
   private storageListener: ((event: StorageEvent) => void) | null = null;
   private backendSnapshotLoaded = false;
   private backendSnapshotLoading = false;
+  private guardadosPendientesConsentimiento: { clave: ModuloClave; registro: RegistroGuardado }[] = [];
 
   constructor() {
+    this.habeasData.aceptado$.subscribe(() => {
+      const pendientes = this.guardadosPendientesConsentimiento;
+      this.guardadosPendientesConsentimiento = [];
+      for (const { clave, registro } of pendientes) {
+        this.persistirYSincronizar(clave, registro);
+      }
+    });
+
     this.storageListener = (event: StorageEvent) => {
       if (!event.key || !event.key.includes('entorno_')) return;
 
@@ -294,6 +305,15 @@ export class EntornoStorageService implements OnDestroy {
   }
 
   guardar(clave: ModuloClave, registro: RegistroGuardado): void {
+    if (!this.habeasData.tieneConsentimiento()) {
+      this.guardadosPendientesConsentimiento.push({ clave, registro });
+      this.habeasData.solicitar();
+      return;
+    }
+    this.persistirYSincronizar(clave, registro);
+  }
+
+  private persistirYSincronizar(clave: ModuloClave, registro: RegistroGuardado): void {
     // Optimistic update in localStorage
     const registros = [...this.obtenerRegistros(clave)];
     registros.unshift(registro);

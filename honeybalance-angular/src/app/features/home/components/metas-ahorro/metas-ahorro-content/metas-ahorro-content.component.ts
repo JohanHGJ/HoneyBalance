@@ -1,4 +1,4 @@
-import {
+﻿import {
   Component,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -34,7 +34,6 @@ export class MetasAhorroContentComponent implements AfterViewInit, OnDestroy {
   readonly goals: Goal[] = [
     { id: 'vacaciones', name: 'Vacaciones',       current: 1500000, target: 4000000, color: '#f6c667', warning: false },
     { id: 'emergencia', name: 'Fondo Emergencia', current: 3200000, target: 8000000, color: '#22c55e', warning: false },
-    { id: 'moto',       name: 'Moto nueva',       current: 850000,  target: 5500000, color: '#3b82f6', warning: false },
   ];
 
   hovered: string | null = null;

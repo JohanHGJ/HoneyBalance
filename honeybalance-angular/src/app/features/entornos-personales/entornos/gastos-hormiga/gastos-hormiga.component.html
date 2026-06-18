@@ -25,13 +25,17 @@
     </div>
   </header>
 
-  <!-- Info Banner -->
-  <app-info-banner>
-    Los <strong>gastos hormiga</strong> son pequenos gastos que parecen insignificantes pero que
-    sumados representan una fuga importante de dinero. Un cafe diario de $5.000 equivale a
-    <strong>$1.800.000 al ano</strong>. Identifica los tuyos y descubre cuanto podrias ahorrar o
-    invertir.
-  </app-info-banner>
+  <app-disclaimer-financiero />
+
+  <!-- Info Banner: solo visible con plantilla predeterminada -->
+  @if (esPredeterminada()) {
+    <app-info-banner>
+      Los <strong>gastos hormiga</strong> son pequenos gastos que parecen insignificantes pero que
+      sumados representan una fuga importante de dinero. Un cafe diario de $5.000 equivale a
+      <strong>$1.800.000 al ano</strong>. Identifica los tuyos y descubre cuanto podrias ahorrar o
+      invertir.
+    </app-info-banner>
+  }
 
   <!-- Preset Grid Section -->
   <div class="seccion-presets">
@@ -264,6 +268,14 @@
             </div>
           </div>
         }
+        @if (limiteMensual()) {
+          <div class="kpi-card">
+            <div class="kpi-label">Límite mensual ({{ formatCurrency(limiteMensual()!) }})</div>
+            <div class="kpi-value" [class.kpi-danger]="porcentajeLimite() >= 100">
+              {{ formatPorcentaje(porcentajeLimite()) }} usado
+            </div>
+          </div>
+        }
       </div>
 
       <!-- Top 3 Most Expensive -->
@@ -300,11 +312,16 @@
       <div class="seccion-oportunidad">
         <h3 class="seccion-titulo">Costo de oportunidad</h3>
         <p class="seccion-subtitulo">Si invirtieras este dinero en lugar de gastarlo...</p>
+        <p class="seccion-subtitulo">
+          El valor real descuenta la inflación de referencia (IPC DANE) para mostrar el poder de
+          compra equivalente hoy.
+        </p>
 
         <div class="oportunidad-grid">
           <div class="oportunidad-card">
             <div class="oportunidad-periodo">5 anos</div>
             <div class="oportunidad-valor">{{ formatCurrency(costoOportunidad().anos5) }}</div>
+            <div class="oportunidad-detalle">Valor real: {{ formatCurrency(costoOportunidadReal().anos5) }}</div>
             <div class="oportunidad-detalle">
               @if (tasaInversion() > 0) {
                 Con {{ tasaInversion() }}% EA de rendimiento
@@ -316,6 +333,7 @@
           <div class="oportunidad-card oportunidad-destacado">
             <div class="oportunidad-periodo">10 anos</div>
             <div class="oportunidad-valor">{{ formatCurrency(costoOportunidad().anos10) }}</div>
+            <div class="oportunidad-detalle">Valor real: {{ formatCurrency(costoOportunidadReal().anos10) }}</div>
             <div class="oportunidad-detalle">
               @if (tasaInversion() > 0) {
                 Con {{ tasaInversion() }}% EA de rendimiento
@@ -327,6 +345,7 @@
           <div class="oportunidad-card">
             <div class="oportunidad-periodo">20 anos</div>
             <div class="oportunidad-valor">{{ formatCurrency(costoOportunidad().anos20) }}</div>
+            <div class="oportunidad-detalle">Valor real: {{ formatCurrency(costoOportunidadReal().anos20) }}</div>
             <div class="oportunidad-detalle">
               @if (tasaInversion() > 0) {
                 Con {{ tasaInversion() }}% EA de rendimiento

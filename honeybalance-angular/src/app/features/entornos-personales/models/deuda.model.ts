@@ -1,10 +1,13 @@
 export type EstrategiaDeuda = 'avalancha' | 'bola-de-nieve';
+export type TipoDeuda = 'consumo' | 'hipotecario' | 'libranza' | 'microcredito';
 
 export interface Deuda {
   nombre: string;
   saldo: number;
   tasaAnual: number;
   pagoMinimo: number;
+  /** Determina el tope de tasa de usura aplicable. Default 'consumo' para datos previos a este campo. */
+  tipoDeuda?: TipoDeuda;
 }
 
 export interface PagoDeuda {

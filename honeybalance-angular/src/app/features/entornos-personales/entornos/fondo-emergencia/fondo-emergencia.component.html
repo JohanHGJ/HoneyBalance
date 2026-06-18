@@ -27,11 +27,15 @@
     </div>
   </header>
 
-  <!-- Info banner -->
-  <app-info-banner>
-    Un fondo de emergencia te protege de <strong>imprevistos sin endeudarte</strong>. El monto ideal
-    depende de tu estabilidad laboral y numero de dependientes.
-  </app-info-banner>
+  <app-disclaimer-financiero />
+
+  <!-- Info banner: solo visible con plantilla predeterminada -->
+  @if (esPredeterminada()) {
+    <app-info-banner>
+      Un fondo de emergencia te protege de <strong>imprevistos sin endeudarte</strong>. El monto ideal
+      depende de tu estabilidad laboral y numero de dependientes.
+    </app-info-banner>
+  }
 
   <!-- Stepper + Steps container -->
   <div class="stepper-container">
@@ -65,7 +69,34 @@
             >
               Mixto
             </button>
+            <button
+              class="toggle-btn"
+              [class.active]="situacionLaboral() === 'trabajador-informal'"
+              (click)="situacionLaboral.set('trabajador-informal')"
+            >
+              Trabajador informal
+            </button>
           </div>
+
+          @if (situacionLaboral() === 'empleado') {
+            <h3 class="step-titulo">Tipo de contrato</h3>
+            <div class="toggle-group">
+              <button
+                class="toggle-btn"
+                [class.active]="tipoContrato() === 'indefinido'"
+                (click)="tipoContrato.set('indefinido')"
+              >
+                Indefinido
+              </button>
+              <button
+                class="toggle-btn"
+                [class.active]="tipoContrato() === 'fijo'"
+                (click)="tipoContrato.set('fijo')"
+              >
+                Fijo (renovable)
+              </button>
+            </div>
+          }
 
           <h3 class="step-titulo">Estabilidad de ingresos</h3>
           <div class="toggle-group">
@@ -234,6 +265,7 @@
                 placeholder="0"
                 min="0"
                 max="100"
+                step="0.1"
               />
             </div>
           </div>

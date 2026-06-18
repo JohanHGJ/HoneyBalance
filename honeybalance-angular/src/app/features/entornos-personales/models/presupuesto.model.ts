@@ -13,6 +13,8 @@ export interface SeccionPresupuesto {
   disponible: number;
 }
 
+export type TipoVinculacionLaboral = 'empleado' | 'independiente' | 'informal';
+
 export interface DatosPresupuesto {
   ingresoNeto: number;
   ingresoPareja: number;
@@ -22,6 +24,11 @@ export interface DatosPresupuesto {
   deseos: SeccionPresupuesto;
   ahorro: SeccionPresupuesto;
   sobrante: number;
+  /**
+   * Para 'independiente'/'informal' el ingreso ingresado es bruto y debe pasar por
+   * un descuento previo (salud, pensión, ARL) antes de aplicar la regla 50/30/20.
+   */
+  tipoVinculacionLaboral?: TipoVinculacionLaboral;
 }
 
 export const SUBCATEGORIAS_NECESIDADES = [

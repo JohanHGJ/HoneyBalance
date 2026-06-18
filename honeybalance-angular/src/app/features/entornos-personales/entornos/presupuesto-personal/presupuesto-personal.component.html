@@ -19,22 +19,52 @@
       </svg>
     </div>
     <div class="header-text">
-      <h2>Presupuesto 50/30/20</h2>
+      <h2>Presupuesto {{ distribucionPorcentajes().necesidades }}/{{ distribucionPorcentajes().deseos }}/{{ distribucionPorcentajes().ahorro }}</h2>
       <p>Distribuye tus ingresos con la regla de oro del presupuesto personal</p>
     </div>
   </header>
 
-  <!-- Info banner -->
-  <app-info-banner>
-    La regla <strong>50/30/20</strong> divide tus ingresos en tres categorias:
-    <strong>50%</strong> para necesidades esenciales, <strong>30%</strong> para deseos personales y
-    <strong>20%</strong> para ahorro e inversion. Es un punto de partida flexible que puedes ajustar
-    a tu realidad.
-  </app-info-banner>
+  <app-disclaimer-financiero />
+
+  <!-- Info banner: solo visible con plantilla predeterminada -->
+  @if (esPredeterminada()) {
+    <app-info-banner>
+      La regla <strong>50/30/20</strong> divide tus ingresos en tres categorias:
+      <strong>50%</strong> para necesidades esenciales, <strong>30%</strong> para deseos personales y
+      <strong>20%</strong> para ahorro e inversion. Es un punto de partida flexible que puedes ajustar
+      a tu realidad.
+    </app-info-banner>
+  }
 
   <!-- Income section -->
   <div class="section income-section">
-    <h3 class="section-title">TUS INGRESOS MENSUALES</h3>
+    <h3 class="section-title">TU VINCULACIÓN LABORAL</h3>
+    <div class="income-grid">
+      <div class="field full-width">
+        <label class="entorno-label">Tipo de vinculación</label>
+        <select
+          class="entorno-input"
+          [ngModel]="tipoVinculacionLaboral()"
+          (ngModelChange)="tipoVinculacionLaboral.set($event)"
+        >
+          <option value="empleado">Empleado (ingreso ya neto de descuentos)</option>
+          <option value="independiente">Independiente / Freelance</option>
+          <option value="informal">Trabajador informal</option>
+        </select>
+        @if (tipoVinculacionLaboral() !== 'empleado') {
+          <small class="entorno-hint">
+            Como trabajador {{ tipoVinculacionLaboral() }}, tus contribuciones obligatorias (salud,
+            pensión, ARL) pueden superar el 25% de tu ingreso bruto. Te sugerimos
+            {{ distribucionPorcentajes().necesidades }}% Necesidades /
+            {{ distribucionPorcentajes().deseos }}% Deseos /
+            {{ distribucionPorcentajes().ahorro }}% Ahorro, e ingresar aquí tu ingreso ya disponible
+            después de esas deducciones.
+          </small>
+        }
+      </div>
+    </div>
+
+    <h3 class="section-title section-title--spaced">TUS INGRESOS MENSUALES</h3>
     <div class="income-grid">
       <div class="field">
         <label class="entorno-label">Ingreso neto (tuyo)</label>
@@ -82,12 +112,12 @@
     }
   </div>
 
-  <!-- Necesidades (50%) -->
+  <!-- Necesidades ({{ distribucionPorcentajes().necesidades }}%) -->
   @if (ingresoTotal() > 0) {
     <div class="section category-section necesidades" @fadeSlide>
       <div class="section-header">
         <div class="section-header-text">
-          <h3 class="section-title">Necesidades (50%)</h3>
+          <h3 class="section-title">Necesidades ({{ distribucionPorcentajes().necesidades }}%)</h3>
           <span class="section-subtitle"> Limite: {{ formatCurrency(limiteNecesidades()) }} </span>
         </div>
         <div class="section-badge" [class.exceeded]="disponibleNecesidades() < 0">
@@ -126,12 +156,12 @@
     </div>
   }
 
-  <!-- Deseos (30%) -->
+  <!-- Deseos ({{ distribucionPorcentajes().deseos }}%) -->
   @if (ingresoTotal() > 0) {
     <div class="section category-section deseos" @fadeSlide>
       <div class="section-header">
         <div class="section-header-text">
-          <h3 class="section-title">Deseos (30%)</h3>
+          <h3 class="section-title">Deseos ({{ distribucionPorcentajes().deseos }}%)</h3>
           <span class="section-subtitle"> Limite: {{ formatCurrency(limiteDeseos()) }} </span>
         </div>
         <div class="section-badge" [class.exceeded]="disponibleDeseos() < 0">
@@ -166,12 +196,12 @@
     </div>
   }
 
-  <!-- Ahorro (20%) -->
+  <!-- Ahorro ({{ distribucionPorcentajes().ahorro }}%) -->
   @if (ingresoTotal() > 0) {
     <div class="section category-section ahorro" @fadeSlide>
       <div class="section-header">
         <div class="section-header-text">
-          <h3 class="section-title">Ahorro e Inversion (20%)</h3>
+          <h3 class="section-title">Ahorro e Inversion ({{ distribucionPorcentajes().ahorro }}%)</h3>
           <span class="section-subtitle"> Limite: {{ formatCurrency(limiteAhorro()) }} </span>
         </div>
         <div class="section-badge" [class.exceeded]="disponibleAhorro() < 0">
@@ -238,7 +268,7 @@
         <div class="summary-card necesidades-card">
           <div class="card-header">
             <span class="card-dot necesidades-dot"></span>
-            <span class="card-name">Necesidades (50%)</span>
+            <span class="card-name">Necesidades ({{ distribucionPorcentajes().necesidades }}%)</span>
           </div>
           <div class="card-row">
             <span class="card-label">Limite</span>
@@ -258,7 +288,7 @@
         <div class="summary-card deseos-card">
           <div class="card-header">
             <span class="card-dot deseos-dot"></span>
-            <span class="card-name">Deseos (30%)</span>
+            <span class="card-name">Deseos ({{ distribucionPorcentajes().deseos }}%)</span>
           </div>
           <div class="card-row">
             <span class="card-label">Limite</span>
@@ -278,7 +308,7 @@
         <div class="summary-card ahorro-card">
           <div class="card-header">
             <span class="card-dot ahorro-dot"></span>
-            <span class="card-name">Ahorro (20%)</span>
+            <span class="card-name">Ahorro ({{ distribucionPorcentajes().ahorro }}%)</span>
           </div>
           <div class="card-row">
             <span class="card-label">Limite</span>

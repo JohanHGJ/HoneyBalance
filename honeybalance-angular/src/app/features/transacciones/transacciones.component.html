@@ -1,4 +1,4 @@
-<!-- Mis Gastos — Layout principal -->
+﻿<!-- Mis Gastos — Layout principal -->
 <div class="mg-layout">
   <!-- Sidebar -->
   <app-dashboard-sidebar
@@ -23,7 +23,7 @@
 
     <div class="mg-content">
       <!-- ─── A. HEADER DE PÁGINA ─── -->
-      <div class="mg-page-header" @fadeInUp>
+      <div class="mg-page-header">
         <div>
           <h1 class="mg-page-title">Mis Gastos</h1>
           <p class="mg-page-subtitle">Registro de todos tus movimientos personales</p>
@@ -35,7 +35,7 @@
       </div>
 
       <!-- ─── B. TARJETAS DE RESUMEN ─── -->
-      <div class="mg-cards-grid">
+      <div class="mg-cards-grid" [@sectionEnter]="{ value: ':enter', params: { duration: 300, delay: 0 } }">
         <!-- Gastos -->
         <div class="mg-summary-card">
           <div class="msc-icon" style="background: rgba(244, 63, 94, 0.15); color: #f43f5e">
@@ -94,7 +94,7 @@
       </div>
 
       <!-- ─── C. BARRA DE FILTROS ─── -->
-      <div class="mg-filters">
+      <div class="mg-filters" [@sectionEnter]="{ value: ':enter', params: { duration: 300, delay: 80 } }">
         <!-- Búsqueda -->
         <div class="mg-search-wrap">
           <hb-icon name="search" [size]="14" class="mg-search-icon"></hb-icon>
@@ -129,7 +129,7 @@
       </div>
 
       <!-- ─── D. SECTION CARD ─── -->
-      <div class="mg-section-card">
+      <div class="mg-section-card" [@sectionEnter]="{ value: ':enter', params: { duration: 300, delay: 160 } }">
         <!-- SectionHeader -->
         <div class="mg-section-header">
           <div>
@@ -247,7 +247,31 @@
 
       <!-- Body -->
       <div class="mg-modal-body" [formGroup]="addForm">
-        <!-- Nombre -->
+
+        <!-- Tipo -->
+        <div class="mg-field">
+          <label class="mg-label">Tipo de movimiento</label>
+          <div class="mg-type-toggle mg-type-toggle--form">
+            <button
+              class="mtt-btn"
+              [class.mtt-btn--active]="addForm.get('tipo')?.value === 'gasto'"
+              (click)="addForm.get('tipo')?.setValue('gasto')"
+              type="button"
+            >
+              Gasto
+            </button>
+            <button
+              class="mtt-btn"
+              [class.mtt-btn--active]="addForm.get('tipo')?.value === 'ingreso'"
+              (click)="addForm.get('tipo')?.setValue('ingreso')"
+              type="button"
+            >
+              Ingreso
+            </button>
+          </div>
+        </div>
+
+        <!-- Descripción -->
         <div class="mg-field">
           <label class="mg-label">Descripción</label>
           <input
@@ -267,29 +291,6 @@
               }
             </span>
           }
-        </div>
-
-        <!-- Tipo -->
-        <div class="mg-field">
-          <label class="mg-label">Tipo</label>
-          <div class="mg-type-toggle mg-type-toggle--form">
-            <button
-              class="mtt-btn"
-              [class.mtt-btn--active]="addForm.get('tipo')?.value === 'gasto'"
-              (click)="addForm.get('tipo')?.setValue('gasto')"
-              type="button"
-            >
-              Gasto
-            </button>
-            <button
-              class="mtt-btn"
-              [class.mtt-btn--active]="addForm.get('tipo')?.value === 'ingreso'"
-              (click)="addForm.get('tipo')?.setValue('ingreso')"
-              type="button"
-            >
-              Ingreso
-            </button>
-          </div>
         </div>
 
         <!-- Monto -->
@@ -318,20 +319,11 @@
         <!-- Categoría -->
         <div class="mg-field">
           <label class="mg-label">Categoría</label>
-          <select
-            class="mg-select mg-select--full"
-            formControlName="categoria"
-          >
+          <select class="mg-select mg-select--full" formControlName="categoria">
             @for (cat of CATEGORIAS; track cat) {
               <option [value]="cat">{{ cat }}</option>
             }
           </select>
-          @if (isAddFieldInvalid('categoria')) {
-            <span class="mg-error">
-              <span class="mg-error-dot"></span>
-              La categoría es requerida
-            </span>
-          }
         </div>
 
         <!-- Fecha -->
@@ -357,7 +349,7 @@
           <button
             class="mg-modal-btn mg-modal-btn--save"
             (click)="handleAdd()"
-            [disabled]="addForm.invalid || saving()"
+            [disabled]="saving()"
           >
             {{ saving() ? 'Guardando...' : 'Guardar' }}
           </button>
@@ -367,7 +359,7 @@
   </div>
 }
 
-<!-- ─── MODAL EDITAR ─── -->
+<!-- ─── MODAL EDITAR (wizard) ─── -->
 @if (editItem()) {
   <div class="mg-modal-overlay" (click)="closeEdit()">
     <div class="mg-modal-panel" (click)="$event.stopPropagation()" @modalAnim>
@@ -377,122 +369,137 @@
         <button class="mg-modal-close" (click)="closeEdit()">×</button>
       </div>
 
+      <!-- Step indicator -->
+      <div class="mg-steps">
+        <div class="mg-step" [class.mg-step--active]="editStep() === 0" [class.mg-step--done]="editStep() > 0">
+          <span class="mg-step-circle">
+            @if (editStep() > 0) { <span class="mg-step-check">✓</span> } @else { 1 }
+          </span>
+          <span class="mg-step-label">Tipo y descripción</span>
+        </div>
+        <div class="mg-step-line" [class.mg-step-line--done]="editStep() > 0"></div>
+        <div class="mg-step" [class.mg-step--active]="editStep() === 1">
+          <span class="mg-step-circle">2</span>
+          <span class="mg-step-label">Detalles</span>
+        </div>
+      </div>
+
       <!-- Body -->
       <div class="mg-modal-body" [formGroup]="editForm">
-        <!-- Nombre -->
-        <div class="mg-field">
-          <label class="mg-label">Descripción</label>
-          <input
-            class="mg-input"
-            [class.mg-input--error]="isEditFieldInvalid('nombre')"
-            type="text"
-            placeholder="Ej: Super Walmart"
-            formControlName="nombre"
-          />
-          @if (isEditFieldInvalid('nombre')) {
-            <span class="mg-error">
-              <span class="mg-error-dot"></span>
-              @if (editForm.get('nombre')?.errors?.['required'] || editForm.get('nombre')?.errors?.['minlength']) {
-                Mínimo 2 caracteres requeridos
-              } @else if (editForm.get('nombre')?.errors?.['maxlength']) {
-                Máximo 60 caracteres permitidos
-              }
-            </span>
-          }
-        </div>
 
-        <!-- Tipo -->
-        <div class="mg-field">
-          <label class="mg-label">Tipo</label>
-          <div class="mg-type-toggle mg-type-toggle--form">
-            <button
-              class="mtt-btn"
-              [class.mtt-btn--active]="editForm.get('tipo')?.value === 'gasto'"
-              (click)="editForm.get('tipo')?.setValue('gasto')"
-              type="button"
-            >
-              Gasto
-            </button>
-            <button
-              class="mtt-btn"
-              [class.mtt-btn--active]="editForm.get('tipo')?.value === 'ingreso'"
-              (click)="editForm.get('tipo')?.setValue('ingreso')"
-              type="button"
-            >
-              Ingreso
-            </button>
+        @if (editStep() === 0) {
+          <!-- Paso 1: Tipo + Nombre -->
+          <div class="mg-field">
+            <label class="mg-label">Tipo de movimiento</label>
+            <div class="mg-type-toggle mg-type-toggle--form">
+              <button
+                class="mtt-btn"
+                [class.mtt-btn--active]="editForm.get('tipo')?.value === 'gasto'"
+                (click)="editForm.get('tipo')?.setValue('gasto')"
+                type="button"
+              >
+                Gasto
+              </button>
+              <button
+                class="mtt-btn"
+                [class.mtt-btn--active]="editForm.get('tipo')?.value === 'ingreso'"
+                (click)="editForm.get('tipo')?.setValue('ingreso')"
+                type="button"
+              >
+                Ingreso
+              </button>
+            </div>
           </div>
-        </div>
 
-        <!-- Monto -->
-        <div class="mg-field">
-          <label class="mg-label">Monto</label>
-          <input
-            class="mg-input"
-            [class.mg-input--error]="isEditFieldInvalid('monto')"
-            type="number"
-            placeholder="Ej: 820"
-            formControlName="monto"
-            min="0.01"
-          />
-          @if (isEditFieldInvalid('monto')) {
-            <span class="mg-error">
-              <span class="mg-error-dot"></span>
-              @if (editForm.get('monto')?.errors?.['required']) {
-                Este campo es obligatorio
-              } @else {
-                El monto debe ser mayor a 0
-              }
-            </span>
-          }
-        </div>
-
-        <!-- Categoría -->
-        <div class="mg-field">
-          <label class="mg-label">Categoría</label>
-          <select
-            class="mg-select mg-select--full"
-            formControlName="categoria"
-          >
-            @for (cat of CATEGORIAS; track cat) {
-              <option [value]="cat">{{ cat }}</option>
+          <div class="mg-field">
+            <label class="mg-label">Descripción</label>
+            <input
+              class="mg-input"
+              [class.mg-input--error]="isEditFieldInvalid('nombre')"
+              type="text"
+              placeholder="Ej: Super Walmart"
+              formControlName="nombre"
+            />
+            @if (isEditFieldInvalid('nombre')) {
+              <span class="mg-error">
+                <span class="mg-error-dot"></span>
+                @if (editForm.get('nombre')?.errors?.['required'] || editForm.get('nombre')?.errors?.['minlength']) {
+                  Mínimo 2 caracteres requeridos
+                } @else if (editForm.get('nombre')?.errors?.['maxlength']) {
+                  Máximo 60 caracteres permitidos
+                }
+              </span>
             }
-          </select>
-          @if (isEditFieldInvalid('categoria')) {
-            <span class="mg-error">
-              <span class="mg-error-dot"></span>
-              La categoría es requerida
-            </span>
-          }
-        </div>
+          </div>
+        }
 
-        <!-- Fecha -->
-        <div class="mg-field">
-          <label class="mg-label">Fecha</label>
-          <input
-            class="mg-input"
-            [class.mg-input--error]="isEditFieldInvalid('fecha')"
-            type="date"
-            formControlName="fecha"
-          />
-          @if (isEditFieldInvalid('fecha')) {
-            <span class="mg-error">
-              <span class="mg-error-dot"></span>
-              La fecha es requerida
-            </span>
-          }
-        </div>
+        @if (editStep() === 1) {
+          <!-- Paso 2: Monto + Categoría + Fecha -->
+          <div class="mg-field">
+            <label class="mg-label">Monto</label>
+            <input
+              class="mg-input"
+              [class.mg-input--error]="isEditFieldInvalid('monto')"
+              type="number"
+              placeholder="Ej: 820"
+              formControlName="monto"
+              min="0.01"
+            />
+            @if (isEditFieldInvalid('monto')) {
+              <span class="mg-error">
+                <span class="mg-error-dot"></span>
+                @if (editForm.get('monto')?.errors?.['required']) {
+                  Este campo es obligatorio
+                } @else {
+                  El monto debe ser mayor a 0
+                }
+              </span>
+            }
+          </div>
 
-        <!-- Botones -->
+          <div class="mg-field">
+            <label class="mg-label">Categoría</label>
+            <select class="mg-select mg-select--full" formControlName="categoria">
+              @for (cat of CATEGORIAS; track cat) {
+                <option [value]="cat">{{ cat }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="mg-field">
+            <label class="mg-label">Fecha</label>
+            <input
+              class="mg-input"
+              [class.mg-input--error]="isEditFieldInvalid('fecha')"
+              type="date"
+              formControlName="fecha"
+            />
+            @if (isEditFieldInvalid('fecha')) {
+              <span class="mg-error">
+                <span class="mg-error-dot"></span>
+                La fecha es requerida
+              </span>
+            }
+          </div>
+        }
+
+        <!-- Botones de navegación -->
         <div class="mg-modal-actions">
-          <button class="mg-modal-btn mg-modal-btn--cancel" (click)="closeEdit()">Cancelar</button>
-          <button
-            class="mg-modal-btn mg-modal-btn--save"
-            (click)="handleEdit()"
-            [disabled]="editForm.invalid || saving()"
-          >
-            {{ saving() ? 'Guardando...' : 'Guardar cambios' }}
-          </button>
+          @if (editStep() === 0) {
+            <button class="mg-modal-btn mg-modal-btn--cancel" (click)="closeEdit()">Cancelar</button>
+            <button class="mg-modal-btn mg-modal-btn--save" type="button" (click)="nextEditStep()">
+              Siguiente →
+            </button>
+          } @else {
+            <button class="mg-modal-btn mg-modal-btn--cancel" type="button" (click)="prevEditStep()">← Anterior</button>
+            <button
+              class="mg-modal-btn mg-modal-btn--save"
+              (click)="handleEdit()"
+              [disabled]="saving()"
+            >
+              {{ saving() ? 'Guardando...' : 'Finalizar' }}
+            </button>
+          }
         </div>
       </div>
     </div>

@@ -73,12 +73,13 @@
       }
     </div>
 
-    <button
-      type="button"
-      class="recommend-fab"
-      (click)="abrirFormularioRecomendacion()"
-      aria-label="Recomendar entorno"
-    >
+    @if (!moduloRutaActiva()) {
+      <button
+        type="button"
+        class="recommend-fab"
+        (click)="abrirFormularioRecomendacion()"
+        aria-label="Recomendar entorno"
+      >
       <svg
         xmlns="http://www.w3.org/2000/svg"
         width="18"
@@ -92,100 +93,135 @@
       >
         <path d="M12 3l1.9 3.8L18 8.2l-3 2.9.7 4.1-3.7-2-3.7 2 .7-4.1-3-2.9 4.1-.4L12 3z" />
       </svg>
-      <span>Recomendar entorno</span>
-    </button>
+        <span>Recomendar entorno</span>
+      </button>
+    }
   </div>
 </div>
 
 @if (mostrarRecomendacionModal()) {
-  <div class="recommend-modal-backdrop" (click)="cerrarFormularioRecomendacion()">
-    <div class="recommend-modal" (click)="$event.stopPropagation()">
-      <div class="recommend-modal-header">
-        <h3>Recomendar nuevo entorno</h3>
+  <div class="rm-overlay" (click)="cerrarFormularioRecomendacion()">
+    <div class="rm-panel" (click)="$event.stopPropagation()">
+      <div class="rm-header">
+        <h2 class="rm-title">Recomendar nuevo entorno</h2>
         <button
           type="button"
-          class="recommend-close"
+          class="rm-close"
           (click)="cerrarFormularioRecomendacion()"
-          aria-label="Cerrar formulario de recomendación"
-        >
-          X
-        </button>
+          aria-label="Cerrar"
+        >×</button>
       </div>
 
-      <p class="recommend-modal-subtitle">
-        Cuéntanos qué entorno te gustaría ver en HoneyBalance para uso personal.
-      </p>
+      <div class="rm-body">
+        <p class="rm-subtitle">
+          Cuéntanos qué entorno te gustaría ver en HoneyBalance para uso personal.
+        </p>
 
-      <form [formGroup]="recomendacionForm" (ngSubmit)="enviarRecomendacion()" class="recommend-form">
-        <div class="recommend-field">
-          <label for="nombreEntorno">Nombre del entorno *</label>
-          <input
-            id="nombreEntorno"
-            type="text"
-            formControlName="nombreEntorno"
-            placeholder="Ej. Planificador de compras"
-            maxlength="60"
-          />
-          @if (errorCampo('nombreEntorno')) {
-            <p class="field-error">{{ errorCampo('nombreEntorno') }}</p>
-          }
-        </div>
-
-        <div class="recommend-field">
-          <label for="descripcionEntorno">Descripción *</label>
-          <textarea
-            id="descripcionEntorno"
-            formControlName="descripcion"
-            rows="4"
-            placeholder="Describe brevemente cómo te ayudaría este entorno en tus finanzas."
-            maxlength="400"
-          ></textarea>
-          <div class="field-meta">
-            @if (errorCampo('descripcion')) {
-              <p class="field-error">{{ errorCampo('descripcion') }}</p>
+        <form [formGroup]="recomendacionForm" (ngSubmit)="enviarRecomendacion()" class="rm-form">
+          <div class="rm-field">
+            <label class="rm-label" for="nombreEntorno">Nombre del entorno *</label>
+            <input
+              id="nombreEntorno"
+              type="text"
+              class="rm-input"
+              formControlName="nombreEntorno"
+              placeholder="Ej. Planificador de compras"
+              maxlength="60"
+            />
+            @if (errorCampo('nombreEntorno')) {
+              <span class="rm-error">
+                <span class="rm-error-dot"></span>
+                {{ errorCampo('nombreEntorno') }}
+              </span>
             }
-            <span class="field-counter"
-              >{{ recomendacionForm.controls.descripcion.value.length || 0 }}/400</span
-            >
           </div>
-        </div>
 
-        <div class="recommend-field">
-          <label for="categoriaEntorno">Categoría (opcional)</label>
-          <select id="categoriaEntorno" formControlName="categoria">
-            <option value="">Selecciona una categoría</option>
-            @for (categoria of categoriasSugeridas; track categoria) {
-              <option [value]="categoria">{{ categoria }}</option>
-            }
-          </select>
-        </div>
+          <div class="rm-field">
+            <label class="rm-label" for="descripcionEntorno">Descripción *</label>
+            <textarea
+              id="descripcionEntorno"
+              class="rm-input rm-textarea"
+              formControlName="descripcion"
+              rows="4"
+              placeholder="Describe brevemente cómo te ayudaría este entorno en tus finanzas."
+              maxlength="400"
+            ></textarea>
+            <div class="rm-field-meta">
+              @if (errorCampo('descripcion')) {
+                <span class="rm-error">
+                  <span class="rm-error-dot"></span>
+                  {{ errorCampo('descripcion') }}
+                </span>
+              }
+              <span class="rm-counter">{{ recomendacionForm.controls.descripcion.value.length || 0 }}/400</span>
+            </div>
+          </div>
 
-        @if (estadoRecomendacion() === 'error') {
-          <div class="recommend-feedback feedback-error">{{ mensajeEstadoRecomendacion() }}</div>
-        }
+          <div class="rm-field">
+            <label class="rm-label" for="categoriaEntorno">Categoría (opcional)</label>
+            <select id="categoriaEntorno" class="rm-input rm-select" formControlName="categoria">
+              <option value="">Selecciona una categoría</option>
+              @for (categoria of categoriasSugeridas; track categoria) {
+                <option [value]="categoria">{{ categoria }}</option>
+              }
+            </select>
+          </div>
 
-        @if (estadoRecomendacion() === 'success') {
-          <div class="recommend-feedback feedback-success">{{ mensajeEstadoRecomendacion() }}</div>
-        }
+          @if (estadoRecomendacion() === 'error') {
+            <div class="rm-feedback rm-feedback--error">{{ mensajeEstadoRecomendacion() }}</div>
+          }
+          @if (estadoRecomendacion() === 'success') {
+            <div class="rm-feedback rm-feedback--success">{{ mensajeEstadoRecomendacion() }}</div>
+          }
 
-        <div class="recommend-actions">
-          <button
-            type="button"
-            class="btn-modal-secondary"
-            [disabled]="enviandoRecomendacion()"
-            (click)="cerrarFormularioRecomendacion()"
-          >
-            Cerrar
-          </button>
-          <button type="submit" class="btn-modal-primary" [disabled]="enviandoRecomendacion()">
-            @if (enviandoRecomendacion()) {
-              Enviando...
-            } @else {
-              Enviar recomendación
-            }
-          </button>
-        </div>
-      </form>
+          <div class="rm-actions">
+            <button
+              type="button"
+              class="rm-btn-cancel"
+              [disabled]="enviandoRecomendacion()"
+              (click)="cerrarFormularioRecomendacion()"
+            >
+              Cancelar
+            </button>
+            <button type="submit" class="rm-btn-submit" [disabled]="enviandoRecomendacion()">
+              @if (enviandoRecomendacion()) { Enviando... } @else { Enviar recomendación }
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
+}
+
+@if (mostrarConsentimientoHabeasData()) {
+  <app-consentimiento-habeas-data (aceptado)="onAceptarHabeasData()" />
+}
+
+@if (moduloSelectorDef()) {
+  <app-entorno-selector-modal
+    [modulo]="moduloSelectorDef()!"
+    (resultado)="onResultadoSelector($event)"
+    (cerrado)="cerrarSelectorModulo()"
+  />
+}
+
+@switch (moduloWizardActivo()) {
+  @case ('fondo-emergencia') {
+    <app-wizard-fondo-emergencia (guardado)="onWizardGuardado()" (cancelado)="onWizardCancelado()" />
+  }
+  @case ('suscripciones') {
+    <app-wizard-suscripciones (guardado)="onWizardGuardado()" (cancelado)="onWizardCancelado()" />
+  }
+  @case ('gastos-hormiga') {
+    <app-wizard-gastos-hormiga (guardado)="onWizardGuardado()" (cancelado)="onWizardCancelado()" />
+  }
+  @case ('deudas') {
+    <app-wizard-deudas (guardado)="onWizardGuardado()" (cancelado)="onWizardCancelado()" />
+  }
+  @case ('ahorro-meta') {
+    <app-wizard-ahorro-meta (guardado)="onWizardGuardado()" (cancelado)="onWizardCancelado()" />
+  }
+  @case ('presupuesto') {
+    <app-wizard-presupuesto (guardado)="onWizardGuardado()" (cancelado)="onWizardCancelado()" />
+  }
 }

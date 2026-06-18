@@ -1,0 +1,78 @@
+<div class="wz-overlay" (click)="cancelado.emit()">
+  <div class="wz-panel" (click)="$event.stopPropagation()">
+    <div class="wz-header">
+      <h2 class="wz-title">Mi plantilla — Calculadora de Ahorro</h2>
+      <button type="button" class="wz-close" (click)="cancelado.emit()" aria-label="Cerrar">×</button>
+    </div>
+
+    <div class="wz-body">
+      <app-stepper [pasos]="pasos" [pasoActual]="pasoActual()" (cambiarPaso)="irAPaso($event)" />
+
+      @switch (pasoActual()) {
+        @case (0) {
+          <h3 class="wz-step-titulo">¿Cuántas metas simultáneas manejas?</h3>
+          <div class="wz-toggle-group">
+            <button class="wz-toggle-btn" [class.active]="numMetas() === 1" (click)="numMetas.set(1)">1 meta principal</button>
+            <button class="wz-toggle-btn" [class.active]="numMetas() === 2" (click)="numMetas.set(2)">2 metas</button>
+            <button class="wz-toggle-btn" [class.active]="numMetas() === 3" (click)="numMetas.set(3)">3 metas</button>
+          </div>
+        }
+        @case (1) {
+          <h3 class="wz-step-titulo">Tipo de ahorro</h3>
+          <div class="wz-toggle-group">
+            <button class="wz-toggle-btn" [class.active]="tipoAhorro() === 'emergencia'" (click)="elegirTipoAhorro('emergencia')">Fondo de emergencia</button>
+            <button class="wz-toggle-btn" [class.active]="tipoAhorro() === 'corto-plazo'" (click)="elegirTipoAhorro('corto-plazo')">Corto plazo</button>
+            <button class="wz-toggle-btn" [class.active]="tipoAhorro() === 'largo-plazo'" (click)="elegirTipoAhorro('largo-plazo')">Largo plazo</button>
+            <button class="wz-toggle-btn" [class.active]="tipoAhorro() === 'inversion'" (click)="elegirTipoAhorro('inversion')">Inversión / Retiro</button>
+            <button class="wz-toggle-btn" [class.active]="tipoAhorro() === 'personalizado'" (click)="elegirTipoAhorro('personalizado')">Personalizado</button>
+          </div>
+
+          <label class="wz-entorno-label">Tasa de rendimiento sugerida (% EA)</label>
+          <input
+            class="wz-entorno-input"
+            type="number"
+            min="0"
+            max="100"
+            step="0.01"
+            [ngModel]="tasaRendimientoDefault()"
+            (ngModelChange)="tasaRendimientoDefault.set($event)"
+          />
+          @if (alertaUsura()) {
+            <p class="wz-hint">⚠️ {{ alertaUsura() }}</p>
+          }
+        }
+        @case (2) {
+          <h3 class="wz-step-titulo">Frecuencia de aporte</h3>
+          <div class="wz-toggle-group">
+            <button class="wz-toggle-btn" [class.active]="frecuenciaAporte() === 'mensual'" (click)="frecuenciaAporte.set('mensual')">Mensual</button>
+            <button class="wz-toggle-btn" [class.active]="frecuenciaAporte() === 'quincenal'" (click)="frecuenciaAporte.set('quincenal')">Quincenal</button>
+            <button class="wz-toggle-btn" [class.active]="frecuenciaAporte() === 'semanal'" (click)="frecuenciaAporte.set('semanal')">Semanal</button>
+          </div>
+
+          <h3 class="wz-step-titulo">¿Mostrar gráfico de proyección?</h3>
+          <div class="wz-toggle-group">
+            <button class="wz-toggle-btn" [class.active]="mostrarGrafico()" (click)="mostrarGrafico.set(true)">Sí</button>
+            <button class="wz-toggle-btn" [class.active]="!mostrarGrafico()" (click)="mostrarGrafico.set(false)">No</button>
+          </div>
+
+          <h3 class="wz-step-titulo">¿Mostrar hitos del ahorro?</h3>
+          <div class="wz-toggle-group">
+            <button class="wz-toggle-btn" [class.active]="mostrarHitos()" (click)="mostrarHitos.set(true)">Sí</button>
+            <button class="wz-toggle-btn" [class.active]="!mostrarHitos()" (click)="mostrarHitos.set(false)">No</button>
+          </div>
+        }
+      }
+
+      <div class="wz-actions">
+        @if (pasoActual() > 0) {
+          <button type="button" class="wz-btn wz-btn--secondary" (click)="anterior()">Atrás</button>
+        }
+        @if (pasoActual() < pasos.length - 1) {
+          <button type="button" class="wz-btn wz-btn--primary" (click)="siguiente()">Siguiente</button>
+        } @else {
+          <button type="button" class="wz-btn wz-btn--primary" (click)="guardar()">Guardar plantilla</button>
+        }
+      </div>
+    </div>
+  </div>
+</div>

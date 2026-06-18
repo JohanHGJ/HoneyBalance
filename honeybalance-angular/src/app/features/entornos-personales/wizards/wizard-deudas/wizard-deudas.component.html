@@ -1,0 +1,61 @@
+<div class="wz-overlay" (click)="cancelado.emit()">
+  <div class="wz-panel" (click)="$event.stopPropagation()">
+    <div class="wz-header">
+      <h2 class="wz-title">Mi plantilla — Eliminador de Deudas</h2>
+      <button type="button" class="wz-close" (click)="cancelado.emit()" aria-label="Cerrar">×</button>
+    </div>
+
+    <div class="wz-body">
+      <app-stepper [pasos]="pasos" [pasoActual]="pasoActual()" (cambiarPaso)="irAPaso($event)" />
+
+      @switch (pasoActual()) {
+        @case (0) {
+          <h3 class="wz-step-titulo">¿Qué tipos de deuda tienes?</h3>
+          <div class="wz-toggle-group">
+            @for (tipo of tiposDeudaOpciones; track tipo.value) {
+              <button class="wz-toggle-btn" [class.active]="tiposDeuda().includes(tipo.value)" (click)="toggleTipoDeuda(tipo.value)">{{ tipo.label }}</button>
+            }
+          </div>
+        }
+        @case (1) {
+          <h3 class="wz-step-titulo">Estrategia de eliminación preferida</h3>
+          <div class="wz-toggle-group">
+            <button class="wz-toggle-btn" [class.active]="estrategiaPreferida() === 'comparar'" (click)="estrategiaPreferida.set('comparar')">Ver ambas y comparar</button>
+            <button class="wz-toggle-btn" [class.active]="estrategiaPreferida() === 'avalancha'" (click)="estrategiaPreferida.set('avalancha')">Solo Avalancha</button>
+            <button class="wz-toggle-btn" [class.active]="estrategiaPreferida() === 'bola-de-nieve'" (click)="estrategiaPreferida.set('bola-de-nieve')">Solo Bola de Nieve</button>
+          </div>
+        }
+        @case (2) {
+          <h3 class="wz-step-titulo">¿Tienes un pago extra fijo mensual?</h3>
+          <div class="wz-toggle-group">
+            <button class="wz-toggle-btn" [class.active]="tienePagoExtra()" (click)="tienePagoExtra.set(true)">Sí</button>
+            <button class="wz-toggle-btn" [class.active]="!tienePagoExtra()" (click)="tienePagoExtra.set(false)">No / Varía</button>
+          </div>
+          @if (tienePagoExtra()) {
+            <label class="wz-entorno-label">Monto del pago extra ($)</label>
+            <input
+              class="wz-entorno-input"
+              type="text"
+              inputmode="numeric"
+              appCurrencyInput
+              placeholder="0"
+              [ngModel]="pagoExtraFijo() ?? 0"
+              (ngModelChange)="pagoExtraFijo.set($event)"
+            />
+          }
+        }
+      }
+
+      <div class="wz-actions">
+        @if (pasoActual() > 0) {
+          <button type="button" class="wz-btn wz-btn--secondary" (click)="anterior()">Atrás</button>
+        }
+        @if (pasoActual() < pasos.length - 1) {
+          <button type="button" class="wz-btn wz-btn--primary" (click)="siguiente()">Siguiente</button>
+        } @else {
+          <button type="button" class="wz-btn wz-btn--primary" (click)="guardar()">Guardar plantilla</button>
+        }
+      </div>
+    </div>
+  </div>
+</div>

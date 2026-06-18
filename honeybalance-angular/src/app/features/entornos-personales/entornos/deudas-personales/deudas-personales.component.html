@@ -27,13 +27,26 @@
     </div>
   </header>
 
-  <!-- Info Banner -->
-  <app-info-banner>
-    <strong>Avalancha vs Bola de Nieve:</strong> El metodo Avalancha prioriza las deudas con mayor
-    tasa de interes (ahorras mas dinero). El metodo Bola de Nieve prioriza las deudas con menor
-    saldo (victorias rapidas que motivan). Ambos funcionan, elige el que se adapte mejor a tu
-    estilo.
-  </app-info-banner>
+  <app-disclaimer-financiero />
+
+  @if (alertasUsura().length > 0) {
+    <app-info-banner>
+      <strong>Atención — Tasa de usura:</strong>
+      @for (alerta of alertasUsura(); track alerta.index) {
+        <div>{{ alerta.nombre }}: {{ alerta.validacion.mensaje }}</div>
+      }
+    </app-info-banner>
+  }
+
+  <!-- Info Banner: solo visible con plantilla predeterminada -->
+  @if (esPredeterminada()) {
+    <app-info-banner>
+      <strong>Avalancha vs Bola de Nieve:</strong> El metodo Avalancha prioriza las deudas con mayor
+      tasa de interes (ahorras mas dinero). El metodo Bola de Nieve prioriza las deudas con menor
+      saldo (victorias rapidas que motivan). Ambos funcionan, elige el que se adapte mejor a tu
+      estilo.
+    </app-info-banner>
+  }
 
   <!-- Debt Form Section -->
   <div class="seccion-formulario">
@@ -89,6 +102,18 @@
                 [ngModel]="deuda.saldo"
                 (ngModelChange)="updateDeuda($index, 'saldo', $event)"
               />
+            </div>
+            <div class="campo">
+              <label class="entorno-label">Tipo de deuda</label>
+              <select
+                class="entorno-input"
+                [ngModel]="deuda.tipoDeuda"
+                (ngModelChange)="updateDeuda($index, 'tipoDeuda', $event)"
+              >
+                @for (tipo of tiposDeuda; track tipo.value) {
+                  <option [value]="tipo.value">{{ tipo.label }}</option>
+                }
+              </select>
             </div>
             <div class="campo">
               <label class="entorno-label">Tasa mensual (%)</label>
@@ -187,7 +212,7 @@
   @if (mostrarResultados() && resultadoAvalancha() && resultadoBolaNieve()) {
     <div class="seccion-resultados" @fadeSlide>
       <!-- Strategy recommendation -->
-      @if (mejorEstrategia() !== 'empate') {
+      @if (mejorEstrategia() !== 'empate' && !estrategiaUnica()) {
         <div class="recomendacion-banner">
           <svg
             width="18"
@@ -217,6 +242,7 @@
       <!-- Side-by-side strategy cards -->
       <div class="estrategias-grid">
         <!-- Avalancha Card -->
+        @if (estrategiaUnica() !== 'bola-de-nieve') {
         <div
           class="estrategia-card estrategia-avalancha"
           [class.mejor]="mejorEstrategia() === 'avalancha'"
@@ -265,8 +291,10 @@
             </div>
           </div>
         </div>
+        }
 
         <!-- Bola de Nieve Card -->
+        @if (estrategiaUnica() !== 'avalancha') {
         <div
           class="estrategia-card estrategia-bolanieve"
           [class.mejor]="mejorEstrategia() === 'bola-de-nieve'"
@@ -316,6 +344,7 @@
             </div>
           </div>
         </div>
+        }
       </div>
 
       <!-- Save Button -->

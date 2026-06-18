@@ -1,10 +1,13 @@
-export type SituacionLaboral = 'empleado' | 'independiente' | 'mixto';
+export type SituacionLaboral = 'empleado' | 'independiente' | 'mixto' | 'trabajador-informal';
 export type EstabilidadIngresos = 'alta' | 'media' | 'baja';
+export type TipoContrato = 'fijo' | 'indefinido';
 
 export interface PerfilEmergencia {
   situacionLaboral: SituacionLaboral;
   estabilidad: EstabilidadIngresos;
   dependientes: number;
+  /** Solo aplica cuando situacionLaboral === 'empleado'. */
+  tipoContrato?: TipoContrato;
 }
 
 export interface DistribucionFondo {
@@ -45,9 +48,13 @@ export function calcularMesesRecomendados(perfil: PerfilEmergencia): number {
 
   if (perfil.situacionLaboral === 'independiente') base += 2;
   if (perfil.situacionLaboral === 'mixto') base += 1;
+  // Mayor exposición al riesgo: sin seguridad social plena ni cesantías (DANE: ~58% de informalidad).
+  if (perfil.situacionLaboral === 'trabajador-informal') base += 4;
 
   if (perfil.estabilidad === 'baja') base += 2;
   if (perfil.estabilidad === 'media') base += 1;
+
+  if (perfil.situacionLaboral === 'empleado' && perfil.tipoContrato === 'fijo') base += 1;
 
   if (perfil.dependientes >= 3) base += 2;
   else if (perfil.dependientes >= 1) base += 1;
