@@ -14,9 +14,11 @@ import { fadeInUp } from '../../shared/animations';
 import { LayoutStateService } from '../../core/services/layout-state.service';
 import { trigger, transition, style, animate } from '@angular/animations';
 import { MiResumenComponent } from './components/mi-resumen/mi-resumen.component';
-import { TourService } from './tour/tour.service';
-import { TourOverlayComponent } from './tour/tour-overlay.component';
 import { VersionSwitcherComponent } from '../../shared/components/version-switcher/version-switcher.component';
+import { OnboardingBannerComponent } from '../onboarding/onboarding-banner.component';
+import { OnboardingService } from '../onboarding/onboarding.service';
+import { TourOverlayComponent } from '../onboarding/tour-overlay.component';
+import { TourService } from '../onboarding/tour.service';
 
 const contentFade = trigger('contentFade', [
   transition(':enter', [
@@ -39,8 +41,9 @@ const contentFade = trigger('contentFade', [
     DashboardSidebarComponent,
     DashboardHeaderComponent,
     MiResumenComponent,
-    TourOverlayComponent,
     VersionSwitcherComponent,
+    OnboardingBannerComponent,
+    TourOverlayComponent,
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
@@ -52,8 +55,9 @@ export class DashboardComponent implements OnInit {
   private router = inject(Router);
   private configService = inject(ConfiguracionesUsuarioService);
   private layoutState = inject(LayoutStateService);
-  private tourService = inject(TourService);
   private destroyRef = inject(DestroyRef);
+  private onboardingService = inject(OnboardingService);
+  private tourService = inject(TourService);
 
   user = signal<User | null>(null);
   sidebarCollapsed = this.layoutState.sidebarCollapsed;
@@ -90,11 +94,7 @@ export class DashboardComponent implements OnInit {
     const savedAvatar = this.configService.obtenerAvatar();
     if (savedAvatar) this.userAvatar.set(savedAvatar);
 
-    // Iniciar tour de bienvenida solo la primera vez por usuario
-    const userId = this.authService.getCurrentUserId();
-    if (userId !== null) {
-      this.tourService.checkFirstVisit(userId);
-    }
+    this.tourService.start();
   }
 
   onSidebarToggle(collapsed: boolean): void {
@@ -113,6 +113,8 @@ export class DashboardComponent implements OnInit {
       ? (parts[0][0] + parts[1][0]).toUpperCase()
       : name.substring(0, 2).toUpperCase();
   }
+
+  reabrirOnboarding(): void { this.tourService.restartTour(); }
 
   onThemeClick(): void {}
   onLanguageClick(): void {}

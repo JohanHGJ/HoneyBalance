@@ -70,6 +70,7 @@ export class CreateMetaModalComponent implements OnInit, AfterViewInit, OnDestro
     this.initForm();
     this.setMinDate();
     this.previousFocusElement = document.activeElement as HTMLElement;
+    document.dispatchEvent(new CustomEvent('hb:savings-modal-opened'));
   }
 
   ngAfterViewInit(): void {

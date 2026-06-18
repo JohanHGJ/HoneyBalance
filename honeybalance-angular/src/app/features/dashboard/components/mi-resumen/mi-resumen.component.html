@@ -4,7 +4,7 @@
   <div class="resumen-container">
 
     <!-- BLOQUE 1 — KPI Cards -->
-    <section class="kpi-grid">
+    <section class="kpi-grid" data-tour="summary-cards">
       @for (card of kpiCards(); track card.label) {
         <app-kpi-card
           [label]="card.label"
@@ -22,7 +22,7 @@
     </section>
 
     <!-- BLOQUE 2 — Metas de Ahorro (sincronizado con /dashboard/ahorro) -->
-    <section class="metas-card">
+    <section class="metas-card" data-tour="savings-goals">
 
       <!-- SectionHeader: título izq. · subtítulo der. -->
       <div class="metas-header">

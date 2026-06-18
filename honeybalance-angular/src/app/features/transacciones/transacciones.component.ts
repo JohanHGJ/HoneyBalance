@@ -249,6 +249,7 @@ export class TransaccionesComponent implements OnInit {
       fecha: this.getToday(),
     });
     this.showAdd.set(true);
+    document.dispatchEvent(new CustomEvent('hb:movement-modal-opened'));
   }
 
   closeAdd(): void {

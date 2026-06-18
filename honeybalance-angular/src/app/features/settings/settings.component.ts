@@ -39,6 +39,7 @@ import { ACTIVE_MODULO_CLAVES, MODULOS } from '../entornos-personales/constants/
 import { MetasService } from '../metas/services/metas.service';
 import { Meta } from '../metas/models/meta.model';
 import { TransaccionesService } from '../transacciones/services/transacciones.service';
+import { TourService } from '../onboarding/tour.service';
 
 // Interfaces para las secciones de configuración
 interface SettingsSection {
@@ -87,6 +88,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private entornoStorage = inject(EntornoStorageService);
   private metasService = inject(MetasService);
   private transaccionesService = inject(TransaccionesService);
+  private tourService = inject(TourService);
   private cdr = inject(ChangeDetectorRef);
   private destroy$ = new Subject<void>();
   private layoutState = inject(LayoutStateService);
@@ -764,6 +766,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
   openContactModal(): void {
     this.toast.info('Escríbenos a soporte@honeybalance.online para recibir ayuda.', 'Contáctanos');
   }
+
+  restartTour(): void { this.tourService.restartTour(); }
 
   /**
    * Muestra una notificación toast (interno del componente)
