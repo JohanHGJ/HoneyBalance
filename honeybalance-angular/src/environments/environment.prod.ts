@@ -4,5 +4,5 @@ export const environment = {
   apiBase: '/api',
   analyticsBase: '/analytics',
   googleClientId: '546797497059-hr1ueal3lu9unuibkiart6jg9pubnj10.apps.googleusercontent.com',
-  recaptchaSiteKey: '6LcTrBctAAAAAL1q9lx6ISZMI2uKHRRLhEs4GLYy',
+  recaptchaSiteKey: '6LeUXyYtAAAAAFdD8Ro6jp1l0kWHuT6enFSKTREP',
 };

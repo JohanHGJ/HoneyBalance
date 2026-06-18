@@ -1,8 +1,4 @@
-/**
- * @fileoverview Componente Hub de Entornos Personales
- * @description Vista principal que muestra la cuadricula de modulos financieros
- * y permite navegar a cada herramienta individual.
- */
+// Componente Hub de Entornos Personales
 
 import {
   Component,
@@ -30,7 +26,20 @@ import {
 } from '../../../../shared/components/dashboard/dashboard-sidebar/dashboard-sidebar.component';
 import { DashboardHeaderComponent } from '../../../../shared/components/dashboard-header/dashboard-header';
 import { ModuloCardComponent } from '../../components/modulo-card/modulo-card.component';
+import { ConsentimientoHabeasDataComponent } from '../../components/consentimiento-habeas-data/consentimiento-habeas-data.component';
+import {
+  EntornoSelectorModalComponent,
+  SeleccionEntornoResultado,
+} from '../../components/entorno-selector-modal/entorno-selector-modal.component';
 import { EntornoStorageService } from '../../services/entorno-storage.service';
+import { HabeasDataService } from '../../services/habeas-data.service';
+import { PlantillaPersonalizadaService } from '../../services/plantilla-personalizada.service';
+import { WizardFondoEmergenciaComponent } from '../../wizards/wizard-fondo-emergencia/wizard-fondo-emergencia.component';
+import { WizardSuscripcionesComponent } from '../../wizards/wizard-suscripciones/wizard-suscripciones.component';
+import { WizardGastosHormigaComponent } from '../../wizards/wizard-gastos-hormiga/wizard-gastos-hormiga.component';
+import { WizardDeudasComponent } from '../../wizards/wizard-deudas/wizard-deudas.component';
+import { WizardAhorroMetaComponent } from '../../wizards/wizard-ahorro-meta/wizard-ahorro-meta.component';
+import { WizardPresupuestoComponent } from '../../wizards/wizard-presupuesto/wizard-presupuesto.component';
 import { MODULOS } from '../../constants/modulos.constants';
 import { ModuloClave } from '../../models/modulo-def.model';
 import { staggerFade, fadeSlide } from '../../animations/entornos-animations';
@@ -45,6 +54,14 @@ import { staggerFade, fadeSlide } from '../../animations/entornos-animations';
     DashboardSidebarComponent,
     DashboardHeaderComponent,
     ModuloCardComponent,
+    ConsentimientoHabeasDataComponent,
+    EntornoSelectorModalComponent,
+    WizardFondoEmergenciaComponent,
+    WizardSuscripcionesComponent,
+    WizardGastosHormigaComponent,
+    WizardDeudasComponent,
+    WizardAhorroMetaComponent,
+    WizardPresupuestoComponent,
   ],
   templateUrl: './entornos-hub.component.html',
   styleUrl: './entornos-hub.component.scss',
@@ -61,7 +78,17 @@ export class EntornosHubComponent implements OnInit, OnDestroy {
   private layoutState = inject(LayoutStateService);
   private entornoStorage = inject(EntornoStorageService);
   private mensajesContactoService = inject(MensajesContactoService);
+  private habeasDataService = inject(HabeasDataService);
+  private plantillaSvc = inject(PlantillaPersonalizadaService);
   private destroyRef = inject(DestroyRef);
+
+  mostrarConsentimientoHabeasData = signal(false);
+  moduloSelectorActivo = signal<ModuloClave | null>(null);
+
+  moduloSelectorDef = computed(() => {
+    const clave = this.moduloSelectorActivo();
+    return clave ? this.MODULOS.find((m) => m.clave === clave) ?? null : null;
+  });
 
   user = signal<any>(null);
   userAvatar = signal<string | null>(null);
@@ -131,6 +158,15 @@ export class EntornosHubComponent implements OnInit, OnDestroy {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => this.actualizarModuloDesdeRuta());
+
+    this.habeasDataService.solicitudConsentimiento$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.mostrarConsentimientoHabeasData.set(true));
+  }
+
+  onAceptarHabeasData(): void {
+    this.habeasDataService.aceptar();
+    this.mostrarConsentimientoHabeasData.set(false);
   }
 
   ngOnDestroy(): void {}
@@ -171,8 +207,38 @@ export class EntornosHubComponent implements OnInit, OnDestroy {
     return this.entornoStorage.obtenerRegistros(clave).length;
   }
 
+  moduloWizardActivo = signal<ModuloClave | null>(null);
+
   seleccionarModulo(clave: ModuloClave): void {
+    this.moduloSelectorActivo.set(clave);
+  }
+
+  cerrarSelectorModulo(): void {
+    this.moduloSelectorActivo.set(null);
+  }
+
+  onResultadoSelector(resultado: SeleccionEntornoResultado): void {
+    const clave = this.moduloSelectorActivo();
+    if (!clave) return;
+
+    if (resultado === 'crear-editar') {
+      this.moduloWizardActivo.set(clave);
+      return;
+    }
+
     this.router.navigate([clave], { relativeTo: this.route });
+  }
+
+  onWizardGuardado(): void {
+    const clave = this.moduloWizardActivo();
+    this.moduloWizardActivo.set(null);
+    if (clave) {
+      this.router.navigate([clave], { relativeTo: this.route });
+    }
+  }
+
+  onWizardCancelado(): void {
+    this.moduloWizardActivo.set(null);
   }
 
   volverAlGrid(): void {

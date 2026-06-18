@@ -7,12 +7,16 @@ import { RegistroGuardado } from '../../models/registro-guardado.model';
 import {
   SubcategoriaPresupuesto,
   DatosPresupuesto,
+  TipoVinculacionLaboral,
   SUBCATEGORIAS_NECESIDADES,
   SUBCATEGORIAS_DESEOS,
   SUBCATEGORIAS_AHORRO,
 } from '../../models/presupuesto.model';
 import { HistorialPanelComponent } from '../../components/historial-panel/historial-panel.component';
 import { InfoBannerComponent } from '../../components/info-banner/info-banner.component';
+import { DisclaimerFinancieroComponent } from '../../components/disclaimer-financiero/disclaimer-financiero.component';
+import { PlantillaPersonalizadaService } from '../../services/plantilla-personalizada.service';
+import { PlantillaConfigPresupuesto } from '../../models/plantilla-config.model';
 import { CurrencyInputDirective } from '../../directives/currency-input.directive';
 import { generarId, fechaHoy, formatearMoneda } from '../../utils/format.util';
 import { ExportPdfService } from '../../services/export-pdf.service';
@@ -29,6 +33,7 @@ import { PresupuestoRepositoryService } from '../../services/presupuesto-reposit
     InfoBannerComponent,
     HistorialPanelComponent,
     CurrencyInputDirective,
+    DisclaimerFinancieroComponent,
   ],
   templateUrl: './presupuesto-personal.component.html',
   styleUrl: './presupuesto-personal.component.scss',
@@ -38,13 +43,34 @@ import { PresupuestoRepositoryService } from '../../services/presupuesto-reposit
 export class PresupuestoPersonalComponent {
   private presupuestoRepo = inject(PresupuestoRepositoryService);
   private exportPdf = inject(ExportPdfService);
+  private plantillaSvc = inject(PlantillaPersonalizadaService);
+
+  esPredeterminada = computed(() => this.plantillaSvc.getSeleccionActiva('presupuesto') === 'predeterminada');
+
+  /** Si la plantilla personalizada define porcentajes propios, sobreescriben la distribucion base. */
+  overridePorcentajes = signal<{ necesidades: number; deseos: number; ahorro: number } | null>(null);
 
   // --- Income inputs ---
   ingresoNeto = signal(0);
   ingresoPareja = signal(0);
   otrosIngresos = signal(0);
+  tipoVinculacionLaboral = signal<TipoVinculacionLaboral>('empleado');
 
   ingresoTotal = computed(() => this.ingresoNeto() + this.ingresoPareja() + this.otrosIngresos());
+
+  /**
+   * Para 'independiente'/'informal' las contribuciones obligatorias (salud, pensión, ARL)
+   * pueden superar el 25% del ingreso bruto, por lo que se sugiere una distribución con
+   * mayor margen para necesidades en lugar del 50/30/20 estándar (informe normativo §1.1).
+   */
+  distribucionPorcentajes = computed(() => {
+    const override = this.overridePorcentajes();
+    if (override) return override;
+    if (this.tipoVinculacionLaboral() === 'empleado') {
+      return { necesidades: 50, deseos: 30, ahorro: 20 };
+    }
+    return { necesidades: 60, deseos: 20, ahorro: 20 };
+  });
 
   // --- Subcategory items ---
   necesidadesItems = signal<SubcategoriaPresupuesto[]>(
@@ -68,10 +94,12 @@ export class PresupuestoPersonalComponent {
 
   totalAhorro = computed(() => this.ahorroItems().reduce((sum, item) => sum + item.monto, 0));
 
-  // --- 50/30/20 Limits ---
-  limiteNecesidades = computed(() => this.ingresoTotal() * 0.5);
-  limiteDeseos = computed(() => this.ingresoTotal() * 0.3);
-  limiteAhorro = computed(() => this.ingresoTotal() * 0.2);
+  // --- Limits (segun distribucion aplicable al tipo de vinculacion laboral) ---
+  limiteNecesidades = computed(
+    () => this.ingresoTotal() * (this.distribucionPorcentajes().necesidades / 100),
+  );
+  limiteDeseos = computed(() => this.ingresoTotal() * (this.distribucionPorcentajes().deseos / 100));
+  limiteAhorro = computed(() => this.ingresoTotal() * (this.distribucionPorcentajes().ahorro / 100));
 
   // --- Available (limit - spent) ---
   disponibleNecesidades = computed(() => this.limiteNecesidades() - this.totalNecesidades());
@@ -109,6 +137,35 @@ export class PresupuestoPersonalComponent {
   constructor() {
     this.registros.set(this.presupuestoRepo.obtenerRegistros());
     this.presupuestoRepo.obtenerRegistros$().pipe(takeUntilDestroyed()).subscribe((r) => this.registros.set(r));
+    this.aplicarPlantillaPersonalizada();
+  }
+
+  private aplicarPlantillaPersonalizada(): void {
+    if (this.plantillaSvc.getSeleccionActiva('presupuesto') !== 'personalizada') return;
+    const plantilla = this.plantillaSvc.obtener<PlantillaConfigPresupuesto>('presupuesto');
+    if (!plantilla) return;
+
+    const c = plantilla.config;
+    this.tipoVinculacionLaboral.set(c.tipoVinculacionLaboral);
+    this.overridePorcentajes.set({
+      necesidades: c.porcentajeNecesidades,
+      deseos: c.porcentajeDeseos,
+      ahorro: c.porcentajeAhorro,
+    });
+
+    const filtrarVisibles = (
+      base: SubcategoriaPresupuesto[],
+      config: { id: string; etiqueta: string; visible: boolean }[],
+    ): SubcategoriaPresupuesto[] => {
+      if (config.length === 0) return base;
+      return config
+        .filter((s) => s.visible)
+        .map((s) => ({ nombre: s.etiqueta, monto: base.find((b) => b.nombre === s.id)?.monto ?? 0 }));
+    };
+
+    this.necesidadesItems.set(filtrarVisibles(this.necesidadesItems(), c.subcategoriasNecesidades));
+    this.deseosItems.set(filtrarVisibles(this.deseosItems(), c.subcategoriasDeseos));
+    this.ahorroItems.set(filtrarVisibles(this.ahorroItems(), c.subcategoriasAhorro));
   }
 
   // --- Update a subcategory item ---
@@ -144,10 +201,11 @@ export class PresupuestoPersonalComponent {
   guardarPresupuesto(): void {
     const datos = this.guardarPresupuestoDatos();
 
+    const dist = this.distribucionPorcentajes();
     const registro: RegistroGuardado = {
       id: this.editandoId() ?? generarId(),
       fecha: fechaHoy(),
-      titulo: 'Presupuesto 50/30/20',
+      titulo: `Presupuesto ${dist.necesidades}/${dist.deseos}/${dist.ahorro}`,
       subtitulo: formatearMoneda(this.ingresoTotal()) + ' de ingreso',
       valorPrincipal: formatearMoneda(this.sobrante()),
       etiqueta: this.sobrante() >= 0 ? 'Equilibrado' : 'Excedido',
@@ -171,6 +229,7 @@ export class PresupuestoPersonalComponent {
     this.ingresoNeto.set(datos.ingresoNeto);
     this.ingresoPareja.set(datos.ingresoPareja);
     this.otrosIngresos.set(datos.otrosIngresos);
+    this.tipoVinculacionLaboral.set(datos.tipoVinculacionLaboral ?? 'empleado');
     this.necesidadesItems.set(datos.necesidades.subcategorias.map((s) => ({ ...s })));
     this.deseosItems.set(datos.deseos.subcategorias.map((s) => ({ ...s })));
     this.ahorroItems.set(datos.ahorro.subcategorias.map((s) => ({ ...s })));
@@ -200,7 +259,7 @@ export class PresupuestoPersonalComponent {
       ingresoTotal: this.ingresoTotal(),
       necesidades: {
         nombre: 'Necesidades',
-        porcentaje: 50,
+        porcentaje: this.distribucionPorcentajes().necesidades,
         color: '#8B5CF6',
         subcategorias: [...this.necesidadesItems()],
         total: this.totalNecesidades(),
@@ -209,7 +268,7 @@ export class PresupuestoPersonalComponent {
       },
       deseos: {
         nombre: 'Deseos',
-        porcentaje: 30,
+        porcentaje: this.distribucionPorcentajes().deseos,
         color: '#FFD8A9',
         subcategorias: [...this.deseosItems()],
         total: this.totalDeseos(),
@@ -218,7 +277,7 @@ export class PresupuestoPersonalComponent {
       },
       ahorro: {
         nombre: 'Ahorro',
-        porcentaje: 20,
+        porcentaje: this.distribucionPorcentajes().ahorro,
         color: '#10B981',
         subcategorias: [...this.ahorroItems()],
         total: this.totalAhorro(),
@@ -226,6 +285,7 @@ export class PresupuestoPersonalComponent {
         disponible: this.disponibleAhorro(),
       },
       sobrante: this.sobrante(),
+      tipoVinculacionLaboral: this.tipoVinculacionLaboral(),
     };
   }
 
@@ -233,6 +293,7 @@ export class PresupuestoPersonalComponent {
     this.ingresoNeto.set(0);
     this.ingresoPareja.set(0);
     this.otrosIngresos.set(0);
+    this.tipoVinculacionLaboral.set('empleado');
     this.necesidadesItems.set(SUBCATEGORIAS_NECESIDADES.map((nombre) => ({ nombre, monto: 0 })));
     this.deseosItems.set(SUBCATEGORIAS_DESEOS.map((nombre) => ({ nombre, monto: 0 })));
     this.ahorroItems.set(SUBCATEGORIAS_AHORRO.map((nombre) => ({ nombre, monto: 0 })));

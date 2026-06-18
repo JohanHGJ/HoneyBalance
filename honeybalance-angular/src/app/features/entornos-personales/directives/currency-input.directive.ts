@@ -1,13 +1,20 @@
-import { Directive, ElementRef, HostListener, Input, forwardRef, inject } from '@angular/core';
+import { Directive, ElementRef, HostListener, Input, OnDestroy, forwardRef, inject } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { formatearNumero } from '../utils/format.util';
+import { ConfiguracionesUsuarioService } from '../../../core/services/configuraciones-usuario.service';
+import { CodigoMoneda, formatearNumero, separadorMilesPorMoneda } from '../utils/format.util';
+
+const MAX_15_DIGITS = 999_999_999_999_999; // 15 dígitos máximo
 
 /**
- * Directiva que formatea inputs monetarios con separadores de miles (es-CO).
+ * Directiva que formatea inputs monetarios con separadores de miles en vivo,
+ * usando el separador correspondiente a la moneda activa del usuario
+ * (configurada en Ajustes: COP/USD/EUR).
  *
- * - En foco: muestra el numero crudo para edicion (ej: 1000000)
+ * - En cada pulsación: reformatea el valor visible insertando los separadores
+ *   de miles a medida que el usuario escribe, preservando la posición del cursor.
  * - Sin foco: muestra el numero formateado (ej: 1.000.000)
  * - Parsea la entrada eliminando separadores y clampea al rango [minValue, maxValue]
+ * - Muestra mensaje de error automático cuando se alcanza el límite de 15 dígitos
  *
  * Uso: `<input type="text" inputmode="numeric" appCurrencyInput [maxValue]="999999999">`
  */
@@ -22,22 +29,26 @@ import { formatearNumero } from '../utils/format.util';
     },
   ],
 })
-export class CurrencyInputDirective implements ControlValueAccessor {
-  @Input() maxValue = 999_999_999;
+export class CurrencyInputDirective implements ControlValueAccessor, OnDestroy {
+  @Input() maxValue = MAX_15_DIGITS;
   @Input() minValue = 0;
 
   private el = inject(ElementRef<HTMLInputElement>).nativeElement;
-  private focused = false;
+  private configService = inject(ConfiguracionesUsuarioService);
   private currentValue = 0;
+  private errorEl: HTMLSpanElement | null = null;
 
   private onChange: (value: number) => void = () => {};
   private onTouched: () => void = () => {};
 
+  private get moneda(): CodigoMoneda {
+    const moneda = this.configService.obtenerConfiguracionCombinada()?.moneda;
+    return moneda === 'USD' || moneda === 'EUR' ? moneda : 'COP';
+  }
+
   writeValue(value: number): void {
     this.currentValue = value ?? 0;
-    if (!this.focused) {
-      this.el.value = this.currentValue ? formatearNumero(this.currentValue) : '';
-    }
+    this.el.value = this.currentValue ? formatearNumero(this.currentValue, this.moneda) : '';
   }
 
   registerOnChange(fn: (value: number) => void): void {
@@ -52,34 +63,91 @@ export class CurrencyInputDirective implements ControlValueAccessor {
     this.el.disabled = isDisabled;
   }
 
+  ngOnDestroy(): void {
+    this.removeErrorEl();
+  }
+
   @HostListener('focus')
   onFocus(): void {
-    this.focused = true;
-    this.el.value = this.currentValue ? String(this.currentValue) : '';
     setTimeout(() => this.el.select());
   }
 
   @HostListener('blur')
   onBlur(): void {
-    this.focused = false;
-    const parsed = this.parse(this.el.value);
+    const separador = separadorMilesPorMoneda(this.moneda);
+    const parsed = this.parse(this.el.value, separador);
     this.currentValue = parsed;
-    this.el.value = parsed ? formatearNumero(parsed) : '';
+    this.el.value = parsed ? formatearNumero(parsed, this.moneda) : '';
     this.onChange(parsed);
     this.onTouched();
+    this.updateErrorState(parsed);
   }
 
   @HostListener('input')
   onInput(): void {
-    const raw = this.el.value.replace(/\./g, '').replace(/,/g, '');
-    const parsed = this.parse(raw);
+    const separador = separadorMilesPorMoneda(this.moneda);
+    const cursorPos = this.el.selectionStart ?? this.el.value.length;
+    const digitsBeforeCursor = this.countDigits(this.el.value.slice(0, cursorPos));
+
+    const parsed = this.parse(this.el.value, separador);
     this.currentValue = parsed;
     this.onChange(parsed);
+
+    const formatted = parsed ? formatearNumero(parsed, this.moneda) : '';
+    this.el.value = formatted;
+
+    const newCursorPos = this.cursorPosForDigitCount(formatted, digitsBeforeCursor);
+    this.el.setSelectionRange(newCursorPos, newCursorPos);
+
+    this.updateErrorState(parsed);
   }
 
-  private parse(value: string): number {
-    const cleaned = value.replace(/\./g, '').replace(/,/g, '.').trim();
-    const num = parseFloat(cleaned);
+  private updateErrorState(value: number): void {
+    const atMax = value >= this.maxValue;
+    this.el.classList.toggle('entorno-input--error', atMax);
+    if (atMax) {
+      this.ensureErrorEl();
+    } else {
+      this.removeErrorEl();
+    }
+  }
+
+  private ensureErrorEl(): void {
+    if (this.errorEl) return;
+    const span = document.createElement('span');
+    span.className = 'entorno-field-error';
+    span.innerHTML = '<span class="entorno-field-error-dot"></span>Máximo 15 dígitos permitidos';
+    this.el.parentNode?.insertBefore(span, this.el.nextSibling);
+    this.errorEl = span;
+  }
+
+  private removeErrorEl(): void {
+    if (this.errorEl) {
+      this.errorEl.remove();
+      this.errorEl = null;
+    }
+  }
+
+  private countDigits(value: string): number {
+    return (value.match(/\d/g) ?? []).length;
+  }
+
+  private cursorPosForDigitCount(formatted: string, digitCount: number): number {
+    if (digitCount <= 0) return 0;
+    let seen = 0;
+    for (let i = 0; i < formatted.length; i++) {
+      if (/\d/.test(formatted[i])) {
+        seen++;
+        if (seen === digitCount) return i + 1;
+      }
+    }
+    return formatted.length;
+  }
+
+  private parse(value: string, separadorMiles = '.'): number {
+    const sinSeparadorMiles = value.split(separadorMiles).join('');
+    const cleaned = sinSeparadorMiles.replace(/,/g, '.').trim();
+    const num = parseFloat(cleaned.replace(/[^\d.-]/g, ''));
     if (isNaN(num)) return 0;
     const abs = Math.floor(Math.abs(num));
     return Math.min(Math.max(abs, this.minValue), this.maxValue);

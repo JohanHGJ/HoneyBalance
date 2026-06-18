@@ -78,7 +78,7 @@ const MINIMAL_COLORS = {
 export class ExportPdfService {
   private cursorY = MARGIN;
   private currentModuleName = '';
-  private isMinimalStyle = false;
+  private isMinimalStyle = true;
 
   async exportSnapshotToPdf(clave: PdfExportClave, sections: PdfSection[]): Promise<void> {
     const { jsPDF } = await import('jspdf');

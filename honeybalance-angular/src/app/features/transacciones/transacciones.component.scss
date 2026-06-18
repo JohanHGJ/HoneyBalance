@@ -1,4 +1,4 @@
-/* === MIS GASTOS — Estilos completos === */
+﻿/* === MIS GASTOS — Estilos completos === */
 
 /* ─── Layout ─── */
 .mg-layout {
@@ -633,6 +633,84 @@ html[data-theme='dark'] .mg-input[type='date'] {
   .mtt-btn {
     flex: 1;
     text-align: center;
+  }
+}
+
+/* ─── Wizard step indicator ─── */
+.mg-steps {
+  display: flex;
+  align-items: center;
+  padding: 16px 28px 0;
+  gap: 0;
+}
+
+.mg-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+
+  .mg-step-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--hb-text-secondary, #a1a1b5);
+    transition: all 200ms;
+    line-height: 1;
+  }
+
+  .mg-step-check {
+    color: var(--hb-primary, #ffd8a9);
+    font-size: 12px;
+  }
+
+  .mg-step-label {
+    font-size: 12px;
+    color: var(--hb-text-secondary, #a1a1b5);
+    white-space: nowrap;
+    transition: color 200ms;
+  }
+
+  &--active {
+    .mg-step-circle {
+      background: rgba(255, 216, 169, 0.12);
+      border-color: rgba(255, 216, 169, 0.4);
+      color: var(--hb-primary, #ffd8a9);
+    }
+    .mg-step-label {
+      color: var(--hb-text, #f5f5f5);
+      font-weight: 600;
+    }
+  }
+
+  &--done {
+    .mg-step-circle {
+      background: rgba(255, 216, 169, 0.08);
+      border-color: rgba(255, 216, 169, 0.25);
+    }
+    .mg-step-label {
+      color: var(--hb-text-secondary, #a1a1b5);
+    }
+  }
+}
+
+.mg-step-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 0 10px;
+  min-width: 20px;
+  transition: background 200ms;
+
+  &--done {
+    background: rgba(255, 216, 169, 0.25);
   }
 }
 

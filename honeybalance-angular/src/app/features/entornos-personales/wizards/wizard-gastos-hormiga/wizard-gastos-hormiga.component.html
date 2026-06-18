@@ -1,0 +1,101 @@
+<div class="wz-overlay" (click)="cancelado.emit()">
+  <div class="wz-panel" (click)="$event.stopPropagation()">
+    <div class="wz-header">
+      <h2 class="wz-title">Mi plantilla — Gastos Hormiga</h2>
+      <button type="button" class="wz-close" (click)="cancelado.emit()" aria-label="Cerrar">×</button>
+    </div>
+
+    <div class="wz-body">
+      <app-stepper [pasos]="pasos" [pasoActual]="pasoActual()" (cambiarPaso)="irAPaso($event)" />
+
+      @switch (pasoActual()) {
+        @case (0) {
+          <h3 class="wz-step-titulo">¿Cuál describe mejor tu día a día?</h3>
+          <div class="wz-toggle-group">
+            <button class="wz-toggle-btn" [class.active]="perfil() === 'oficina'" (click)="elegirPerfil('oficina')">Trabajo en oficina</button>
+            <button class="wz-toggle-btn" [class.active]="perfil() === 'remoto'" (click)="elegirPerfil('remoto')">Trabajo remoto</button>
+            <button class="wz-toggle-btn" [class.active]="perfil() === 'estudiante'" (click)="elegirPerfil('estudiante')">Estudiante</button>
+            <button class="wz-toggle-btn" [class.active]="perfil() === 'viajero'" (click)="elegirPerfil('viajero')">Viajero frecuente</button>
+            <button class="wz-toggle-btn" [class.active]="perfil() === 'personalizado'" (click)="perfil.set('personalizado')">Personalizado</button>
+          </div>
+
+          <h3 class="wz-step-titulo">Presets activos</h3>
+          <div class="wz-toggle-group">
+            @for (preset of presets; track preset.nombre) {
+              <button class="wz-toggle-btn" [class.active]="presetsActivos().includes(preset.nombre)" (click)="togglePreset(preset.nombre)">{{ preset.nombre }}</button>
+            }
+          </div>
+        }
+        @case (1) {
+          <h3 class="wz-step-titulo">¿Tienes un límite mensual para estos gastos?</h3>
+          <div class="wz-toggle-group">
+            <button class="wz-toggle-btn" [class.active]="tieneLimite()" (click)="tieneLimite.set(true)">Sí</button>
+            <button class="wz-toggle-btn" [class.active]="!tieneLimite()" (click)="tieneLimite.set(false)">No</button>
+          </div>
+          @if (tieneLimite()) {
+            <label class="wz-entorno-label">Límite mensual ($)</label>
+            <input
+              class="wz-entorno-input"
+              type="text"
+              inputmode="numeric"
+              appCurrencyInput
+              [ngModel]="limiteMensual() ?? 0"
+              (ngModelChange)="limiteMensual.set($event)"
+              placeholder="0"
+            />
+          }
+        }
+        @case (2) {
+          <h3 class="wz-step-titulo">Tasa de rendimiento de referencia (% EA)</h3>
+          <input
+            class="wz-entorno-input"
+            type="number"
+            min="0"
+            max="100"
+            step="0.1"
+            [ngModel]="tasaInversionDefault()"
+            (ngModelChange)="tasaInversionDefault.set($event)"
+          />
+          <p class="wz-hint">El IPC de referencia (DANE) es {{ ipcReferencia }}% anual: parte de cualquier rendimiento por debajo de esa cifra es solo compensación por inflación, no ganancia real.</p>
+
+          <h3 class="wz-step-titulo">Gastos recurrentes propios (máx. 3)</h3>
+          @for (gasto of gastosCustomFijos(); track $index; let i = $index) {
+            <div class="wz-toggle-group">
+              <input
+                class="wz-entorno-input"
+                type="text"
+                placeholder="Nombre"
+                [ngModel]="gasto.nombre"
+                (ngModelChange)="actualizarGastoCustom(i, 'nombre', $event)"
+              />
+              <input
+                class="wz-entorno-input"
+                type="text"
+                inputmode="numeric"
+                placeholder="Monto"
+                appCurrencyInput
+                [ngModel]="gasto.monto"
+                (ngModelChange)="actualizarGastoCustom(i, 'monto', $event)"
+              />
+              <button type="button" class="wz-btn wz-btn--secondary" (click)="eliminarGastoCustom(i)">Quitar</button>
+            </div>
+          }
+          @if (gastosCustomFijos().length < 3) {
+            <button type="button" class="wz-btn wz-btn--secondary" (click)="agregarGastoCustom()">+ Agregar gasto</button>
+          }
+        }
+      }
+
+      <div class="wz-actions">
+        @if (pasoActual() > 0) {
+          <button type="button" class="wz-btn wz-btn--secondary" (click)="anterior()">Atrás</button>
+        }
+        @if (pasoActual() < pasos.length - 1) {
+          <button type="button" class="wz-btn wz-btn--primary" (click)="siguiente()">Siguiente</button>
+        } @else {
+          <button type="button" class="wz-btn wz-btn--primary" (click)="guardar()">Guardar plantilla</button>
+        }
+      </div>
+    </div>
+  </div>
+</div>

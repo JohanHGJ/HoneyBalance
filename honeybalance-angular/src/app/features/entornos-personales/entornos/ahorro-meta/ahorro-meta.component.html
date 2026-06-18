@@ -27,12 +27,22 @@
     </div>
   </header>
 
-  <!-- Info banner -->
-  <app-info-banner>
-    El <strong>interes compuesto</strong> hace que tus ahorros crezcan exponencialmente. Incluso un
-    rendimiento moderado puede generar una diferencia significativa a largo plazo. Ingresa tus datos
-    y descubre cuanto necesitas ahorrar cada mes.
-  </app-info-banner>
+  <app-disclaimer-financiero />
+
+  @if (!alertaUsura().valida) {
+    <app-info-banner>
+      <strong>Atención — Tasa de usura:</strong> {{ alertaUsura().mensaje }}
+    </app-info-banner>
+  }
+
+  <!-- Info banner: solo visible con plantilla predeterminada -->
+  @if (esPredeterminada()) {
+    <app-info-banner>
+      El <strong>interes compuesto</strong> hace que tus ahorros crezcan exponencialmente. Incluso un
+      rendimiento moderado puede generar una diferencia significativa a largo plazo. Ingresa tus datos
+      y descubre cuanto necesitas ahorrar cada mes.
+    </app-info-banner>
+  }
 
   <!-- Form inputs -->
   <div class="section form-section">
@@ -212,14 +222,19 @@
             <div class="kpi-value green">{{ formatCurrency(interesGanado()) }}</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Total al final del plazo</div>
+            <div class="kpi-label">Total al final del plazo (nominal)</div>
             <div class="kpi-value">{{ formatCurrency(totalFinalProyectado()) }}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total al final del plazo (valor real, ajustado por IPC)</div>
+            <div class="kpi-value">{{ formatCurrency(totalFinalProyectadoReal()) }}</div>
+            <div class="kpi-hint">Poder de compra equivalente hoy, descontando la inflación proyectada</div>
           </div>
         </div>
       }
 
       <!-- Chart -->
-      @if (proyeccion().length > 1) {
+      @if (proyeccion().length > 1 && mostrarGraficoPlantilla()) {
         <div class="chart-section">
           <h4 class="chart-title">Proyeccion de crecimiento</h4>
           <div class="chart-container">

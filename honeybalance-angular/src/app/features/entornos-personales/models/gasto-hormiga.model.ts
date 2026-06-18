@@ -9,4 +9,6 @@ export interface DatosGastosHormiga {
   totalSemanal: number;
   totalMensual: number;
   totalAnual: number;
+  /** totalAnual proyectado como costo de oportunidad, deflactado por el IPC de referencia. */
+  totalAnualReal?: number;
 }

@@ -7,11 +7,16 @@ import { ChartOptions } from 'chart.js';
 
 import { ThemeService } from '../../../../core/services/theme.service';
 import { EntornoStorageService } from '../../services/entorno-storage.service';
+import { TasaUsuraService } from '../../services/tasa-usura.service';
+import { IpcService } from '../../services/ipc.service';
 import { RegistroGuardado } from '../../models/registro-guardado.model';
 import { PuntoProyeccion } from '../../models/ahorro-meta.model';
 import { HistorialPanelComponent } from '../../components/historial-panel/historial-panel.component';
 import { CurrencyInputDirective } from '../../directives/currency-input.directive';
 import { InfoBannerComponent } from '../../components/info-banner/info-banner.component';
+import { DisclaimerFinancieroComponent } from '../../components/disclaimer-financiero/disclaimer-financiero.component';
+import { PlantillaPersonalizadaService } from '../../services/plantilla-personalizada.service';
+import { PlantillaConfigAhorroMeta } from '../../models/plantilla-config.model';
 import { UserPreferencesService } from '../../../../core/services/user-preferences.service';
 import { generarId, fechaHoy, formatearMoneda } from '../../utils/format.util';
 import { ExportPdfService } from '../../services/export-pdf.service';
@@ -29,6 +34,7 @@ import { fadeSlide, staggerFade } from '../../animations/entornos-animations';
     HistorialPanelComponent,
     BaseChartDirective,
     CurrencyInputDirective,
+    DisclaimerFinancieroComponent,
   ],
   templateUrl: './ahorro-meta.component.html',
   styleUrl: './ahorro-meta.component.scss',
@@ -40,6 +46,15 @@ export class AhorroMetaComponent {
   private prefs = inject(UserPreferencesService);
   private exportPdf = inject(ExportPdfService);
   private themeService = inject(ThemeService);
+  private tasaUsura = inject(TasaUsuraService);
+  private ipc = inject(IpcService);
+  private plantillaSvc = inject(PlantillaPersonalizadaService);
+
+  esPredeterminada = computed(() => this.plantillaSvc.getSeleccionActiva('ahorro-meta') === 'predeterminada');
+
+  // --- Plantilla personalizada ---
+  mostrarGraficoPlantilla = signal(true);
+  mostrarHitosPlantilla = signal(true);
 
   @ViewChild(BaseChartDirective) chartDirective?: BaseChartDirective;
 
@@ -117,6 +132,16 @@ export class AhorroMetaComponent {
   });
 
   alcanzaMeta = computed(() => this.totalFinalProyectado() >= this.montoMeta());
+
+  /** Valor final proyectado deflactado por el IPC de referencia (DANE), a poder de compra actual. */
+  totalFinalProyectadoReal = computed(() => {
+    const proy = this.proyeccion();
+    if (proy.length === 0) return 0;
+    const ultimo = proy[proy.length - 1];
+    return ultimo.totalReal ?? ultimo.total;
+  });
+
+  alertaUsura = computed(() => this.tasaUsura.validarTasa(this.tasaRendimiento()));
 
   // --- Chart data (ng2-charts) ---
   chartData = computed(() => {
@@ -261,6 +286,18 @@ export class AhorroMetaComponent {
   constructor() {
     this.registros.set(this.storage.obtenerRegistros('ahorro-meta'));
     this.storage.obtenerRegistros$('ahorro-meta').pipe(takeUntilDestroyed()).subscribe((r) => this.registros.set(r));
+    this.aplicarPlantillaPersonalizada();
+  }
+
+  private aplicarPlantillaPersonalizada(): void {
+    if (this.plantillaSvc.getSeleccionActiva('ahorro-meta') !== 'personalizada') return;
+    const plantilla = this.plantillaSvc.obtener<PlantillaConfigAhorroMeta>('ahorro-meta');
+    if (!plantilla) return;
+
+    const c = plantilla.config;
+    this.tasaRendimiento.set(c.tasaRendimientoDefault);
+    this.mostrarGraficoPlantilla.set(c.mostrarGrafico);
+    this.mostrarHitosPlantilla.set(c.mostrarHitos);
   }
 
   // --- Calculate projection ---
@@ -275,7 +312,8 @@ export class AhorroMetaComponent {
       this.plazoMeses(),
     );
 
-    this.proyeccion.set(proy);
+    const proyConValorReal = proy.map((p) => ({ ...p, totalReal: this.ipc.valorReal(p.total, p.mes) }));
+    this.proyeccion.set(proyConValorReal);
     this.mostrarResultados.set(true);
   }
 

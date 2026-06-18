@@ -1,0 +1,97 @@
+<div class="wz-overlay" (click)="cancelado.emit()">
+  <div class="wz-panel" (click)="$event.stopPropagation()">
+    <div class="wz-header">
+      <h2 class="wz-title">Mi plantilla — Fondo de Emergencia</h2>
+      <button type="button" class="wz-close" (click)="cancelado.emit()" aria-label="Cerrar">×</button>
+    </div>
+
+    <div class="wz-body">
+      <app-stepper [pasos]="pasos" [pasoActual]="pasoActual()" (cambiarPaso)="irAPaso($event)" />
+
+      @switch (pasoActual()) {
+        @case (0) {
+          <h3 class="wz-step-titulo">Situación laboral</h3>
+          <div class="wz-toggle-group">
+            <button class="wz-toggle-btn" [class.active]="situacionLaboral() === 'empleado'" (click)="situacionLaboral.set('empleado')">Empleado</button>
+            <button class="wz-toggle-btn" [class.active]="situacionLaboral() === 'independiente'" (click)="situacionLaboral.set('independiente')">Independiente</button>
+            <button class="wz-toggle-btn" [class.active]="situacionLaboral() === 'mixto'" (click)="situacionLaboral.set('mixto')">Mixto</button>
+            <button class="wz-toggle-btn" [class.active]="situacionLaboral() === 'trabajador-informal'" (click)="situacionLaboral.set('trabajador-informal')">Trabajador informal</button>
+          </div>
+
+          @if (situacionLaboral() === 'empleado') {
+            <h3 class="wz-step-titulo">Tipo de contrato</h3>
+            <div class="wz-toggle-group">
+              <button class="wz-toggle-btn" [class.active]="tipoContrato() === 'indefinido'" (click)="tipoContrato.set('indefinido')">Indefinido</button>
+              <button class="wz-toggle-btn" [class.active]="tipoContrato() === 'fijo'" (click)="tipoContrato.set('fijo')">Fijo</button>
+            </div>
+          }
+
+          <h3 class="wz-step-titulo">Estabilidad de ingresos</h3>
+          <div class="wz-toggle-group">
+            <button class="wz-toggle-btn" [class.active]="estabilidad() === 'alta'" (click)="estabilidad.set('alta')">Alta</button>
+            <button class="wz-toggle-btn" [class.active]="estabilidad() === 'media'" (click)="estabilidad.set('media')">Media</button>
+            <button class="wz-toggle-btn" [class.active]="estabilidad() === 'baja'" (click)="estabilidad.set('baja')">Baja</button>
+          </div>
+
+          <h3 class="wz-step-titulo">Número de dependientes</h3>
+          <div class="wz-toggle-group">
+            <button class="wz-toggle-btn" [class.active]="dependientes() === 0" (click)="dependientes.set(0)">0</button>
+            <button class="wz-toggle-btn" [class.active]="dependientes() === 1" (click)="dependientes.set(1)">1</button>
+            <button class="wz-toggle-btn" [class.active]="dependientes() === 2" (click)="dependientes.set(2)">2</button>
+            <button class="wz-toggle-btn" [class.active]="dependientes() === 3" (click)="dependientes.set(3)">3</button>
+          </div>
+
+          @if (perfilCompleto()) {
+            <div class="wz-info-card">
+              <span class="wz-hint">Con este perfil te recomendamos un fondo de</span>
+              <strong>{{ mesesRecomendados() }} meses de gastos esenciales</strong>
+            </div>
+          }
+        }
+        @case (1) {
+          <h3 class="wz-step-titulo">Distribución de los recursos</h3>
+          <div class="wz-toggle-group">
+            <button class="wz-toggle-btn" [class.active]="usarDistribucionEstandar()" (click)="usarDistribucionEstandar.set(true)">Estándar (40/35/25)</button>
+            <button class="wz-toggle-btn" [class.active]="!usarDistribucionEstandar()" (click)="usarDistribucionEstandar.set(false)">Personalizada</button>
+          </div>
+
+          @if (!usarDistribucionEstandar()) {
+            @for (d of distribucionPersonalizada(); track d.nombre; let i = $index) {
+              <label class="wz-entorno-label">{{ d.nombre }} ({{ d.porcentaje }}%)</label>
+              <input
+                class="wz-entorno-input"
+                type="number"
+                min="0"
+                max="100"
+                step="1"
+                [ngModel]="d.porcentaje"
+                (ngModelChange)="updatePorcentajePersonalizado(i, $event)"
+              />
+            }
+            <p class="wz-hint">
+              Total: {{ totalDistribucionPersonalizada() }}% (debe sumar 100%)
+            </p>
+          }
+
+          <h3 class="wz-step-titulo">¿En qué paso quieres iniciar cada vez?</h3>
+          <div class="wz-toggle-group">
+            <button class="wz-toggle-btn" [class.active]="vistaInicial() === 1" (click)="vistaInicial.set(1)">Perfil</button>
+            <button class="wz-toggle-btn" [class.active]="vistaInicial() === 2" (click)="vistaInicial.set(2)">Gastos esenciales</button>
+            <button class="wz-toggle-btn" [class.active]="vistaInicial() === 3" (click)="vistaInicial.set(3)">Ahorro y proyección</button>
+          </div>
+        }
+      }
+
+      <div class="wz-actions">
+        @if (pasoActual() > 0) {
+          <button type="button" class="wz-btn wz-btn--secondary" (click)="anterior()">Atrás</button>
+        }
+        @if (pasoActual() < pasos.length - 1) {
+          <button type="button" class="wz-btn wz-btn--primary" [disabled]="!perfilCompleto()" (click)="siguiente()">Siguiente</button>
+        } @else {
+          <button type="button" class="wz-btn wz-btn--primary" [disabled]="!puedeGuardar()" (click)="guardar()">Guardar plantilla</button>
+        }
+      </div>
+    </div>
+  </div>
+</div>

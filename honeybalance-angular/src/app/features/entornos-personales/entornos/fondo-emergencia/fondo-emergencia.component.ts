@@ -12,13 +12,17 @@ import { fadeSlide, staggerFade, barGrow, collapse } from '../../animations/ento
 import {
   SituacionLaboral,
   EstabilidadIngresos,
+  TipoContrato,
   calcularMesesRecomendados,
   DISTRIBUCION_SUGERIDA,
   HitoFondo,
 } from '../../models/fondo-emergencia.model';
 import { CurrencyInputDirective } from '../../directives/currency-input.directive';
+import { DisclaimerFinancieroComponent } from '../../components/disclaimer-financiero/disclaimer-financiero.component';
 import { ExportPdfService } from '../../services/export-pdf.service';
 import { serializeFondo } from '../../services/pdf-serializers';
+import { PlantillaPersonalizadaService } from '../../services/plantilla-personalizada.service';
+import { PlantillaConfigFondoEmergencia } from '../../models/plantilla-config.model';
 
 @Component({
   selector: 'app-fondo-emergencia',
@@ -30,6 +34,7 @@ import { serializeFondo } from '../../services/pdf-serializers';
     HistorialPanelComponent,
     StepperComponent,
     CurrencyInputDirective,
+    DisclaimerFinancieroComponent,
   ],
   templateUrl: './fondo-emergencia.component.html',
   styleUrl: './fondo-emergencia.component.scss',
@@ -39,6 +44,9 @@ import { serializeFondo } from '../../services/pdf-serializers';
 export class FondoEmergenciaComponent {
   private storage = inject(EntornoStorageService);
   private exportPdf = inject(ExportPdfService);
+  private plantillaSvc = inject(PlantillaPersonalizadaService);
+
+  esPredeterminada = computed(() => this.plantillaSvc.getSeleccionActiva('fondo-emergencia') === 'predeterminada');
 
   // Stepper
   pasos: PasoStepper[] = [
@@ -52,6 +60,8 @@ export class FondoEmergenciaComponent {
   situacionLaboral = signal<SituacionLaboral | null>(null);
   estabilidad = signal<EstabilidadIngresos | null>(null);
   dependientes = signal<number>(0);
+  /** Solo aplica cuando situacionLaboral === 'empleado'. */
+  tipoContrato = signal<TipoContrato | null>(null);
 
   mesesRecomendados = computed(() => {
     if (!this.situacionLaboral() || !this.estabilidad()) return 6;
@@ -59,6 +69,7 @@ export class FondoEmergenciaComponent {
       situacionLaboral: this.situacionLaboral()!,
       estabilidad: this.estabilidad()!,
       dependientes: this.dependientes(),
+      tipoContrato: this.tipoContrato() ?? undefined,
     });
   });
 
@@ -132,6 +143,20 @@ export class FondoEmergenciaComponent {
   constructor() {
     this.registros.set(this.storage.obtenerRegistros('fondo-emergencia'));
     this.storage.obtenerRegistros$('fondo-emergencia').pipe(takeUntilDestroyed()).subscribe((r) => this.registros.set(r));
+    this.aplicarPlantillaPersonalizada();
+  }
+
+  private aplicarPlantillaPersonalizada(): void {
+    if (this.plantillaSvc.getSeleccionActiva('fondo-emergencia') !== 'personalizada') return;
+    const plantilla = this.plantillaSvc.obtener<PlantillaConfigFondoEmergencia>('fondo-emergencia');
+    if (!plantilla) return;
+
+    const c = plantilla.config;
+    this.situacionLaboral.set(c.situacionLaboral);
+    this.estabilidad.set(c.estabilidad);
+    this.tipoContrato.set(c.tipoContrato);
+    this.dependientes.set(c.dependientes);
+    this.pasoActual.set(c.vistaInicial - 1);
   }
 
   // Stepper navigation
@@ -170,6 +195,7 @@ export class FondoEmergenciaComponent {
         situacionLaboral: this.situacionLaboral(),
         estabilidad: this.estabilidad(),
         dependientes: this.dependientes(),
+        tipoContrato: this.tipoContrato(),
       },
     };
     this.storage.guardar('fondo-emergencia', registro);
@@ -186,6 +212,7 @@ export class FondoEmergenciaComponent {
     this.situacionLaboral.set((d['situacionLaboral'] as SituacionLaboral) || null);
     this.estabilidad.set((d['estabilidad'] as EstabilidadIngresos) || null);
     this.dependientes.set((d['dependientes'] as number) || 0);
+    this.tipoContrato.set((d['tipoContrato'] as TipoContrato) || null);
     this.mostrarResultadoFinal.set(false);
     this.pasoActual.set(0);
   }

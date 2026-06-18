@@ -24,9 +24,26 @@ export function formatearMoneda(valor: number): string {
   }).format(valor);
 }
 
-/** Formatea un numero con separadores de miles (es-CO) sin simbolo de moneda */
-export function formatearNumero(valor: number): string {
-  return new Intl.NumberFormat('es-CO', {
+/** Código de moneda soportado en la configuración de usuario (settings). */
+export type CodigoMoneda = 'COP' | 'USD' | 'EUR';
+
+const LOCALE_POR_MONEDA: Record<CodigoMoneda, string> = {
+  COP: 'es-CO',
+  USD: 'en-US',
+  EUR: 'de-DE',
+};
+
+/** Separador de miles usado por el locale de cada moneda (para reformateo en vivo). */
+export function separadorMilesPorMoneda(moneda: CodigoMoneda = 'COP'): string {
+  const parts = new Intl.NumberFormat(LOCALE_POR_MONEDA[moneda] ?? LOCALE_POR_MONEDA.COP).formatToParts(
+    1000,
+  );
+  return parts.find((p) => p.type === 'group')?.value ?? '.';
+}
+
+/** Formatea un numero con separadores de miles, segun la moneda activa del usuario, sin simbolo */
+export function formatearNumero(valor: number, moneda: CodigoMoneda = 'COP'): string {
+  return new Intl.NumberFormat(LOCALE_POR_MONEDA[moneda] ?? LOCALE_POR_MONEDA.COP, {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(valor);

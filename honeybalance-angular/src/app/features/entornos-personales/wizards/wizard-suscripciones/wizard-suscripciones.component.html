@@ -1,0 +1,60 @@
+<div class="wz-overlay" (click)="cancelado.emit()">
+  <div class="wz-panel" (click)="$event.stopPropagation()">
+    <div class="wz-header">
+      <h2 class="wz-title">Mi plantilla — Control de Suscripciones</h2>
+      <button type="button" class="wz-close" (click)="cancelado.emit()" aria-label="Cerrar">×</button>
+    </div>
+
+    <div class="wz-body">
+      <app-stepper [pasos]="pasos" [pasoActual]="pasoActual()" (cambiarPaso)="irAPaso($event)" />
+
+      @switch (pasoActual()) {
+        @case (0) {
+          <h3 class="wz-step-titulo">¿Qué categorías te interesan?</h3>
+          <p class="wz-hint">Filtraremos los presets populares según tu elección.</p>
+          <div class="wz-toggle-group">
+            @for (cat of categorias; track cat) {
+              <button class="wz-toggle-btn" [class.active]="categoriasVisibles().includes(cat)" (click)="toggleCategoria(cat)">{{ cat }}</button>
+            }
+          </div>
+        }
+        @case (1) {
+          <h3 class="wz-step-titulo">Umbral de alerta ({{ umbralAlertaPorcentaje() }}% del ingreso)</h3>
+          <input
+            class="wz-entorno-input"
+            type="range"
+            min="5"
+            max="25"
+            [ngModel]="umbralAlertaPorcentaje()"
+            (ngModelChange)="umbralAlertaPorcentaje.set($event)"
+          />
+
+          <h3 class="wz-step-titulo">Moneda predeterminada para nuevas suscripciones</h3>
+          <div class="wz-toggle-group">
+            <button class="wz-toggle-btn" [class.active]="monedaDefault() === 'COP'" (click)="monedaDefault.set('COP')">COP</button>
+            <button class="wz-toggle-btn" [class.active]="monedaDefault() === 'USD'" (click)="monedaDefault.set('USD')">USD</button>
+          </div>
+        }
+        @case (2) {
+          <h3 class="wz-step-titulo">Suscripciones que siempre quieres tener pre-cargadas</h3>
+          <div class="wz-toggle-group">
+            @for (preset of presetsFiltrados(); track preset.nombre) {
+              <button class="wz-toggle-btn" [class.active]="estaAgregada(preset.nombre)" (click)="toggleSuscripcionFija(preset)">{{ preset.nombre }}</button>
+            }
+          </div>
+        }
+      }
+
+      <div class="wz-actions">
+        @if (pasoActual() > 0) {
+          <button type="button" class="wz-btn wz-btn--secondary" (click)="anterior()">Atrás</button>
+        }
+        @if (pasoActual() < pasos.length - 1) {
+          <button type="button" class="wz-btn wz-btn--primary" (click)="siguiente()">Siguiente</button>
+        } @else {
+          <button type="button" class="wz-btn wz-btn--primary" (click)="guardar()">Guardar plantilla</button>
+        }
+      </div>
+    </div>
+  </div>
+</div>

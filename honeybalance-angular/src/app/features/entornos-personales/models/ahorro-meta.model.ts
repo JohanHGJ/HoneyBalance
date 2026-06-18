@@ -3,6 +3,8 @@ export interface PuntoProyeccion {
   aportado: number;
   interes: number;
   total: number;
+  /** Valor de `total` deflactado por el IPC de referencia (ver IpcService). */
+  totalReal?: number;
 }
 
 export interface DatosAhorroMeta {

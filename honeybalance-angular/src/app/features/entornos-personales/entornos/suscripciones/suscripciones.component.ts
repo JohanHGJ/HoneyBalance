@@ -3,10 +3,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { EntornoStorageService } from '../../services/entorno-storage.service';
+import { TrmService } from '../../services/trm.service';
 import { RegistroGuardado } from '../../models/registro-guardado.model';
-import { Suscripcion, FrecuenciaSuscripcion } from '../../models/suscripcion.model';
+import { Suscripcion, FrecuenciaSuscripcion, MonedaSuscripcion } from '../../models/suscripcion.model';
 import { HistorialPanelComponent } from '../../components/historial-panel/historial-panel.component';
 import { InfoBannerComponent } from '../../components/info-banner/info-banner.component';
+import { DisclaimerFinancieroComponent } from '../../components/disclaimer-financiero/disclaimer-financiero.component';
+import { PlantillaPersonalizadaService } from '../../services/plantilla-personalizada.service';
+import { PlantillaConfigSuscripciones } from '../../models/plantilla-config.model';
 import { CurrencyInputDirective } from '../../directives/currency-input.directive';
 import { ExportPdfService } from '../../services/export-pdf.service';
 import { serializeSuscripciones } from '../../services/pdf-serializers';
@@ -17,7 +21,14 @@ import { fadeSlide, staggerFade, collapse } from '../../animations/entornos-anim
 @Component({
   selector: 'app-suscripciones',
   standalone: true,
-  imports: [CommonModule, FormsModule, InfoBannerComponent, HistorialPanelComponent, CurrencyInputDirective],
+  imports: [
+    CommonModule,
+    FormsModule,
+    InfoBannerComponent,
+    HistorialPanelComponent,
+    CurrencyInputDirective,
+    DisclaimerFinancieroComponent,
+  ],
   templateUrl: './suscripciones.component.html',
   styleUrl: './suscripciones.component.scss',
   animations: [fadeSlide, staggerFade, collapse],
@@ -26,6 +37,14 @@ import { fadeSlide, staggerFade, collapse } from '../../animations/entornos-anim
 export class SuscripcionesComponent {
   private storage = inject(EntornoStorageService);
   private exportPdf = inject(ExportPdfService);
+  private trm = inject(TrmService);
+  private plantillaSvc = inject(PlantillaPersonalizadaService);
+
+  esPredeterminada = computed(() => this.plantillaSvc.getSeleccionActiva('suscripciones') === 'predeterminada');
+
+  /** Categorías a las que se filtran los presets, segun la plantilla personalizada. */
+  categoriasVisiblesPlantilla = signal<string[]>([]);
+  umbralAlertaPorcentaje = signal(15);
 
   // Subscriptions list
   suscripciones = signal<Suscripcion[]>([]);
@@ -43,21 +62,27 @@ export class SuscripcionesComponent {
   customMonto = signal(0);
   customFrecuencia = signal<FrecuenciaSuscripcion>('mensual');
   customCategoria = signal('Otro');
+  customMoneda = signal<MonedaSuscripcion>('COP');
+
+  readonly trmActual = this.trm.trmActual();
 
   // Presets
   presets = SUSCRIPCIONES_PRESETS;
 
   presetsFiltrados = computed(() => {
     const term = this.busquedaPreset().toLowerCase();
-    if (!term) return this.presets;
-    return this.presets.filter((p) => p.nombre.toLowerCase().includes(term));
+    const categorias = this.categoriasVisiblesPlantilla();
+    let lista = this.presets;
+    if (categorias.length > 0) {
+      lista = lista.filter((p) => categorias.includes(p.categoria));
+    }
+    if (!term) return lista;
+    return lista.filter((p) => p.nombre.toLowerCase().includes(term));
   });
 
-  // KPIs
+  // KPIs (todos los montos convertidos a COP usando la TRM vigente cuando aplica)
   totalMensual = computed(() => {
-    return this.suscripciones().reduce((sum, s) => {
-      return sum + (s.frecuencia === 'anual' ? s.monto / 12 : s.monto);
-    }, 0);
+    return this.suscripciones().reduce((sum, s) => sum + this.costoMensualizado(s), 0);
   });
 
   totalAnual = computed(() => this.totalMensual() * 12);
@@ -67,6 +92,8 @@ export class SuscripcionesComponent {
     return (this.totalMensual() / this.ingresoMensual()) * 100;
   });
 
+  esGastoAlto = computed(() => this.porcentajeIngreso() > this.umbralAlertaPorcentaje());
+
   // Historial
   registros = signal<RegistroGuardado[]>([]);
   guardado = signal(false);
@@ -74,6 +101,22 @@ export class SuscripcionesComponent {
   constructor() {
     this.registros.set(this.storage.obtenerRegistros('suscripciones'));
     this.storage.obtenerRegistros$('suscripciones').pipe(takeUntilDestroyed()).subscribe((r) => this.registros.set(r));
+    this.aplicarPlantillaPersonalizada();
+  }
+
+  private aplicarPlantillaPersonalizada(): void {
+    if (this.plantillaSvc.getSeleccionActiva('suscripciones') !== 'personalizada') return;
+    const plantilla = this.plantillaSvc.obtener<PlantillaConfigSuscripciones>('suscripciones');
+    if (!plantilla) return;
+
+    const c = plantilla.config;
+    this.categoriasVisiblesPlantilla.set(c.categoriasVisibles);
+    this.umbralAlertaPorcentaje.set(c.umbralAlertaPorcentaje);
+    this.customMoneda.set(c.monedaDefault);
+
+    if (c.suscripcionesFijas.length > 0 && this.suscripciones().length === 0) {
+      this.suscripciones.set(c.suscripcionesFijas.map((s) => ({ ...s })));
+    }
   }
 
   toggleFormAgregar(): void {
@@ -106,6 +149,7 @@ export class SuscripcionesComponent {
         monto: this.customMonto(),
         frecuencia: this.customFrecuencia(),
         categoria: this.customCategoria(),
+        moneda: this.customMoneda(),
       },
     ]);
 
@@ -114,6 +158,7 @@ export class SuscripcionesComponent {
     this.customMonto.set(0);
     this.customFrecuencia.set('mensual');
     this.customCategoria.set('Otro');
+    this.customMoneda.set('COP');
   }
 
   eliminarSuscripcion(index: number): void {
@@ -125,7 +170,8 @@ export class SuscripcionesComponent {
   }
 
   costoMensualizado(s: Suscripcion): number {
-    return s.frecuencia === 'anual' ? s.monto / 12 : s.monto;
+    const montoCop = s.moneda === 'USD' ? this.trm.convertirUsdACop(s.monto) : s.monto;
+    return s.frecuencia === 'anual' ? montoCop / 12 : montoCop;
   }
 
   guardarAnalisis(): void {
@@ -135,7 +181,7 @@ export class SuscripcionesComponent {
       titulo: 'Control de Suscripciones',
       subtitulo: `${this.cantidadActivas()} suscripciones activas`,
       valorPrincipal: formatearMoneda(this.totalMensual()) + '/mes',
-      etiqueta: this.porcentajeIngreso() > 15 ? 'Alto' : 'Normal',
+      etiqueta: this.esGastoAlto() ? 'Alto' : 'Normal',
       datos: {
         suscripciones: this.suscripciones(),
         totalMensual: this.totalMensual(),

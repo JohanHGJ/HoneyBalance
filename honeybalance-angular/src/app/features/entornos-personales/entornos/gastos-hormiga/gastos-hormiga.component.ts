@@ -4,9 +4,13 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { EntornoStorageService } from '../../services/entorno-storage.service';
+import { IpcService } from '../../services/ipc.service';
 import { RegistroGuardado } from '../../models/registro-guardado.model';
 import { HistorialPanelComponent } from '../../components/historial-panel/historial-panel.component';
 import { InfoBannerComponent } from '../../components/info-banner/info-banner.component';
+import { DisclaimerFinancieroComponent } from '../../components/disclaimer-financiero/disclaimer-financiero.component';
+import { PlantillaPersonalizadaService } from '../../services/plantilla-personalizada.service';
+import { PlantillaConfigGastosHormiga } from '../../models/plantilla-config.model';
 import { GASTOS_HORMIGA_PRESETS } from '../../constants/gastos-hormiga.presets';
 import { generarId, fechaHoy, formatearMoneda } from '../../utils/format.util';
 import { ExportPdfService } from '../../services/export-pdf.service';
@@ -39,7 +43,14 @@ interface GastoActivo {
 @Component({
   selector: 'app-gastos-hormiga',
   standalone: true,
-  imports: [CommonModule, FormsModule, InfoBannerComponent, HistorialPanelComponent, CurrencyInputDirective],
+  imports: [
+    CommonModule,
+    FormsModule,
+    InfoBannerComponent,
+    HistorialPanelComponent,
+    CurrencyInputDirective,
+    DisclaimerFinancieroComponent,
+  ],
   templateUrl: './gastos-hormiga.component.html',
   styleUrl: './gastos-hormiga.component.scss',
   animations: [fadeSlide, staggerFade, barGrow],
@@ -48,6 +59,18 @@ interface GastoActivo {
 export class GastosHormigaComponent {
   private storage = inject(EntornoStorageService);
   private exportPdf = inject(ExportPdfService);
+  private ipc = inject(IpcService);
+  private plantillaSvc = inject(PlantillaPersonalizadaService);
+
+  esPredeterminada = computed(() => this.plantillaSvc.getSeleccionActiva('gastos-hormiga') === 'predeterminada');
+
+  /** Límite mensual sugerido por la plantilla personalizada (null = sin seguimiento). */
+  limiteMensual = signal<number | null>(null);
+  porcentajeLimite = computed(() => {
+    const limite = this.limiteMensual();
+    if (!limite || limite <= 0) return 0;
+    return Math.min((this.totalMensual() / limite) * 100, 100);
+  });
 
   // --- Preset expenses with active state ---
   presets = signal<PresetActivo[]>(
@@ -129,6 +152,16 @@ export class GastosHormigaComponent {
     };
   });
 
+  /** Mismo costo de oportunidad, deflactado por el IPC de referencia (DANE). */
+  costoOportunidadReal = computed(() => {
+    const co = this.costoOportunidad();
+    return {
+      anos5: this.ipc.valorReal(co.anos5, 5 * 12),
+      anos10: this.ipc.valorReal(co.anos10, 10 * 12),
+      anos20: this.ipc.valorReal(co.anos20, 20 * 12),
+    };
+  });
+
   // --- Can analyze ---
   puedeAnalizar = computed(() => this.gastosActivos().length > 0);
 
@@ -138,6 +171,29 @@ export class GastosHormigaComponent {
   constructor() {
     this.registros.set(this.storage.obtenerRegistros('gastos-hormiga'));
     this.storage.obtenerRegistros$('gastos-hormiga').pipe(takeUntilDestroyed()).subscribe((r) => this.registros.set(r));
+    this.aplicarPlantillaPersonalizada();
+  }
+
+  private aplicarPlantillaPersonalizada(): void {
+    if (this.plantillaSvc.getSeleccionActiva('gastos-hormiga') !== 'personalizada') return;
+    const plantilla = this.plantillaSvc.obtener<PlantillaConfigGastosHormiga>('gastos-hormiga');
+    if (!plantilla) return;
+
+    const c = plantilla.config;
+    this.limiteMensual.set(c.limiteMensual);
+    this.tasaInversion.set(c.tasaInversionDefault);
+
+    if (c.presetsActivos.length > 0) {
+      this.presets.update((presets) =>
+        presets.map((p) => ({ ...p, activo: c.presetsActivos.includes(p.nombre) })),
+      );
+    }
+
+    if (c.gastosCustomFijos.length > 0) {
+      this.gastosCustom.set(
+        c.gastosCustomFijos.map((g) => ({ ...g, activo: true })),
+      );
+    }
   }
 
   // --- Preset management ---

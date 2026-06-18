@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, computed, inject, ChangeDetectionStrategy } from '@angular/core';
+﻿import { Component, OnInit, signal, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -16,13 +16,11 @@ import {
 import { DashboardHeaderComponent } from '../../shared/components/dashboard-header/dashboard-header';
 import { LayoutStateService } from '../../core/services/layout-state.service';
 import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
-import { fadeInUp } from '../../shared/animations';
 import { TransaccionesStoreService } from './services/transacciones-store.service';
 import {
   TransaccionResponseDto,
   TransaccionCreateDto,
   TransaccionUpdateDto,
-  TipoTransaccionBackend,
 } from '../../core/models/api-models';
 
 /* ─── Constants ─── */
@@ -59,6 +57,16 @@ const CAT_ICON: Record<string, string> = {
 };
 
 /* ─── Animations ─── */
+const sectionEnter = trigger('sectionEnter', [
+  transition(':enter', [
+    style({ opacity: 0, transform: 'translateY(12px)' }),
+    animate(
+      '{{ duration }}ms {{ delay }}ms ease-out',
+      style({ opacity: 1, transform: 'translateY(0)' }),
+    ),
+  ], { params: { duration: 300, delay: 0 } }),
+]);
+
 const modalAnim = trigger('modalAnim', [
   transition(':enter', [
     style({ opacity: 0, transform: 'scale(0.92) translateY(20px)' }),
@@ -86,7 +94,7 @@ const modalAnim = trigger('modalAnim', [
   ],
   templateUrl: './transacciones.component.html',
   styleUrl: './transacciones.component.scss',
-  animations: [fadeInUp, modalAnim],
+  animations: [sectionEnter, modalAnim],
 })
 export class TransaccionesComponent implements OnInit {
   /* ── Services ── */
@@ -123,6 +131,7 @@ export class TransaccionesComponent implements OnInit {
   /* ── Modal state ── */
   showAdd = signal(false);
   editItem = signal<TransaccionResponseDto | null>(null);
+  editStep = signal(0);
   confirmDeleteId = signal<number | null>(null);
 
   /* ── Reactive forms ── */
@@ -177,12 +186,7 @@ export class TransaccionesComponent implements OnInit {
 
   private cargarTransacciones(): void {
     this.transaccionesStore.loadAll().subscribe({
-      next: () => {
-        // Las señales del store ya quedan actualizadas.
-      },
-      error: () => {
-        this.toast.error('No se pudieron cargar las transacciones');
-      },
+      error: () => this.toast.error('No se pudieron cargar las transacciones'),
     });
   }
 
@@ -316,11 +320,23 @@ export class TransaccionesComponent implements OnInit {
       categoria: t.categoria ?? 'Alimentación',
       fecha: t.fecha,
     });
+    this.editStep.set(0);
     this.editItem.set(t);
   }
 
   closeEdit(): void {
     this.editItem.set(null);
+  }
+
+  nextEditStep(): void {
+    const step1Fields = ['nombre', 'tipo'];
+    step1Fields.forEach(f => this.editForm.get(f)?.markAsTouched());
+    if (step1Fields.some(f => this.editForm.get(f)?.invalid)) return;
+    this.editStep.set(1);
+  }
+
+  prevEditStep(): void {
+    this.editStep.set(0);
   }
 
   handleEdit(): void {
