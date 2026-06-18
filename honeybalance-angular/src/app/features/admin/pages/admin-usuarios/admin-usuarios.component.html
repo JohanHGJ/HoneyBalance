@@ -45,13 +45,13 @@
           class="adm-search-input"
           placeholder="Buscar por nombre o email..."
           [ngModel]="searchQuery()"
-          (ngModelChange)="searchQuery.set($event)"
+          (ngModelChange)="onSearchChange($event)"
         />
       </div>
       <select
         class="ui-select adm-filter-select"
         [ngModel]="statusFilter()"
-        (ngModelChange)="statusFilter.set($event)"
+        (ngModelChange)="onStatusChange($event)"
       >
         <option value="todos">Todos los estados</option>
         <option value="activo">Activos</option>

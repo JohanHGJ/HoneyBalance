@@ -89,35 +89,31 @@ export class AdminMensajesComponent {
     { value: 'respondidos', label: 'Respondidos' },
   ];
 
+  // Refleja solo la página actual; se oculta cuando el filtro no es 'todos'/'pendientes'
   totalSinLeer = computed(() => this.mensajes().filter((m) => !m.leido).length);
 
   constructor() {
     this.loadMensajes();
   }
 
-  private leidoParam(): boolean | undefined {
-    const f = this.filtroEstado();
-    if (f === 'pendientes') return false;
-    if (f === 'leidos' || f === 'respondidos') return true;
-    return undefined;
+  private getFilterParams(): { leido?: boolean; respondido?: boolean } {
+    switch (this.filtroEstado()) {
+      case 'pendientes':  return { leido: false };
+      case 'leidos':      return { leido: true, respondido: false };
+      case 'respondidos': return { respondido: true };
+      default:            return {};
+    }
   }
 
   loadMensajes(page = 1): void {
     this.loading.set(true);
     this.currentPage.set(page);
-    this.svc.getMensajes(page, this.pageSize, this.leidoParam()).subscribe({
+    const { leido, respondido } = this.getFilterParams();
+    this.svc.getMensajes(page, this.pageSize, leido, respondido).subscribe({
       next: (data) => {
-        let items = data.items;
-        if (this.filtroEstado() === 'respondidos') {
-          items = items.filter((m) => !!m.respuesta);
-        } else if (this.filtroEstado() === 'leidos') {
-          items = items.filter((m) => m.leido && !m.respuesta);
-        }
-        this.mensajes.set(items);
-        this.total.set(this.filtroEstado() === 'todos' ? data.total : items.length);
-        this.totalPages.set(Math.max(1, Math.ceil(
-          (this.filtroEstado() === 'todos' ? data.total : items.length) / this.pageSize
-        )));
+        this.mensajes.set(data.items);
+        this.total.set(data.total);
+        this.totalPages.set(Math.max(1, Math.ceil(data.total / this.pageSize)));
         this.loading.set(false);
       },
       error: () => this.loading.set(false),
@@ -145,11 +141,10 @@ export class AdminMensajesComponent {
     this.markingRead.set(true);
     this.svc.marcarLeido(msg.id, leido).subscribe({
       next: (updated) => {
-        this.mensajes.update((list) =>
-          list.map((item) => (item.id === msg.id ? updated : item)),
-        );
         this.selectedMensaje.set(updated);
         this.markingRead.set(false);
+        // Recargar lista para que el mensaje cambie de sección según el filtro activo
+        this.loadMensajes(this.currentPage());
       },
       error: () => this.markingRead.set(false),
     });
@@ -170,13 +165,12 @@ export class AdminMensajesComponent {
     this.sendError.set('');
     this.svc.responder(msg.id, { asunto, cuerpo }).subscribe({
       next: (updated) => {
-        this.mensajes.update((list) =>
-          list.map((item) => (item.id === msg.id ? updated : item)),
-        );
         this.selectedMensaje.set(updated);
         this.sending.set(false);
         this.sendSuccess.set(true);
         this.replyCuerpo.set('');
+        // Recargar lista: el mensaje pasa a "respondido" y puede salir del filtro actual
+        this.loadMensajes(this.currentPage());
       },
       error: () => {
         this.sending.set(false);

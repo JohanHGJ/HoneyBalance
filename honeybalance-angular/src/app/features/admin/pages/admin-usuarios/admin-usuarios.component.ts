@@ -4,7 +4,6 @@ import {
   signal,
   computed,
   inject,
-  effect,
   OnInit,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -136,17 +135,21 @@ export class AdminUsuariosComponent implements OnInit {
   roleConfig = ROLE_CONFIG;
   filteredUsers = computed(() => this.users());
 
-  constructor() {
-    effect(() => {
-      const search = this.searchQuery();
-      const status = this.statusFilter();
-      const page = this.currentPage();
-      this.loadUsuarios(page, search, status === 'todos' ? '' : status);
-    });
+  ngOnInit(): void {
+    this.loadUsuarios(1, '', '');
+    this.loadRolesData();
   }
 
-  ngOnInit(): void {
-    this.loadRolesData();
+  onSearchChange(value: string): void {
+    this.searchQuery.set(value);
+    this.currentPage.set(1);
+    this.loadUsuarios(1, value, this.statusFilter() === 'todos' ? '' : this.statusFilter());
+  }
+
+  onStatusChange(value: string): void {
+    this.statusFilter.set(value as 'todos' | 'activo' | 'inactivo');
+    this.currentPage.set(1);
+    this.loadUsuarios(1, this.searchQuery(), value === 'todos' ? '' : value);
   }
 
   private loadUsuarios(page: number, search: string, status: string): void {
@@ -178,7 +181,10 @@ export class AdminUsuariosComponent implements OnInit {
   }
 
   setPage(page: number): void {
-    if (page >= 1 && page <= this.totalPages()) this.currentPage.set(page);
+    if (page >= 1 && page <= this.totalPages()) {
+      this.currentPage.set(page);
+      this.loadUsuarios(page, this.searchQuery(), this.statusFilter() === 'todos' ? '' : this.statusFilter());
+    }
   }
 
   pageRange(): number[] {

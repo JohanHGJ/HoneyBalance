@@ -34,9 +34,10 @@ export class AdminMensajesService {
   private http = inject(HttpClient);
   private base = `${environment.apiBase}/admin/mensajes`;
 
-  getMensajes(page = 1, pageSize = 20, leido?: boolean): Observable<MensajesPageDto> {
+  getMensajes(page = 1, pageSize = 20, leido?: boolean, respondido?: boolean): Observable<MensajesPageDto> {
     let params = new HttpParams().set('page', page).set('pageSize', pageSize);
     if (leido !== undefined) params = params.set('leido', leido);
+    if (respondido !== undefined) params = params.set('respondido', respondido);
     return this.http.get<MensajesPageDto>(this.base, { params });
   }
 
