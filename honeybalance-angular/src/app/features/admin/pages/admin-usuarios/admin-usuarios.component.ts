@@ -131,7 +131,7 @@ export class AdminUsuariosComponent implements OnInit {
   loading = signal(false);
   users = signal<DisplayUser[]>([]);
   totalUsers = signal(0);
-  pageSize = 8;
+  pageSize = 10;
   roleConfig = ROLE_CONFIG;
   filteredUsers = computed(() => this.users());
 
