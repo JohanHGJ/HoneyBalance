@@ -225,12 +225,10 @@ export class TourOverlayComponent implements OnDestroy {
         description: this.buildDescription(step),
         side: step.position,
         align: 'start',
-        // Steps that auto-advance on a DOM event hide the Next button
-        showButtons: step.completionEvent
-          ? ['previous', 'close']
-          : index === 0
-            ? ['next', 'close']
-            : ['next', 'previous', 'close'],
+        // completionEvent = auto-advance opcional, Next siempre visible
+        showButtons: index === 0
+          ? ['next', 'close']
+          : ['next', 'previous', 'close'],
         nextBtnText: index === steps.length - 1 ? 'Finalizar →' : 'Siguiente →',
         prevBtnText: '← Atrás',
         doneBtnText: 'Finalizar →',
