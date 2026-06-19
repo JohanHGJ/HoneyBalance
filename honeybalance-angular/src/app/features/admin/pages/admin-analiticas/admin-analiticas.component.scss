@@ -276,3 +276,35 @@
   color: var(--hb-text-secondary) !important;
   background: var(--hb-surface-active) !important;
 }
+
+// ─── Threshold selector (Churn Rate card) ────────────────────────────────────
+
+.adm-threshold-group {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.adm-threshold-btn {
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  border-radius: 6px;
+  border: 1px solid var(--hb-border);
+  background: transparent;
+  color: var(--hb-text-muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+
+  &:hover {
+    background: var(--hb-primary-subtle);
+    color: var(--hb-text-secondary);
+  }
+
+  &--active {
+    background: rgba(244, 63, 94, 0.12);
+    border-color: rgba(244, 63, 94, 0.35);
+    color: #F43F5E;
+  }
+}

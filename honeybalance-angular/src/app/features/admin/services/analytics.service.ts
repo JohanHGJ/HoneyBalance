@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 
@@ -61,8 +61,9 @@ export class AnalyticsService {
     });
   }
 
-  getAnaliticasKpis(): Observable<AnaliticasKpis> {
-    return this.http.get<AnaliticasKpis>(`${this.base}/analiticas/kpis`);
+  getAnaliticasKpis(inactivityDays = 30): Observable<AnaliticasKpis> {
+    const params = new HttpParams().set('inactivity_days', inactivityDays);
+    return this.http.get<AnaliticasKpis>(`${this.base}/analiticas/kpis`, { params });
   }
 
   getRetention(months = 12): Observable<RetentionPoint[]> {

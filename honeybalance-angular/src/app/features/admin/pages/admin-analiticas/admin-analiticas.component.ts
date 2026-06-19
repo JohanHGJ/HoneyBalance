@@ -6,12 +6,14 @@ import {
   ElementRef,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
+  DestroyRef,
   inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, DatePipe } from '@angular/common';
 import { Chart, registerables } from 'chart.js';
-import { forkJoin } from 'rxjs';
+import { forkJoin, Subject, EMPTY, switchMap, tap, catchError, map } from 'rxjs';
 import { AnalyticsService, ChurnedUser } from '../../services/analytics.service';
 
 Chart.register(...registerables);
@@ -45,10 +47,12 @@ export class AdminAnaliticasComponent implements AfterViewInit, OnDestroy {
 
   private analyticsService = inject(AnalyticsService);
   private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   topMetrics = signal<TopMetric[]>([...METRIC_BASE]);
   loading = signal(true);
   churnedUsers = signal<ChurnedUser[]>([]);
+  inactivityDays = signal<number>(30);
 
   usagePersonal = signal(0);
   usageEmpresarial = signal(0);
@@ -56,10 +60,63 @@ export class AdminAnaliticasComponent implements AfterViewInit, OnDestroy {
   private retentionChart: Chart<'line', number[], string> | null = null;
   private usageChart: Chart<'doughnut', number[], string> | null = null;
 
+  // ponytail: switchMap cancela el forkJoin anterior cuando llega un nuevo umbral (fix race condition 30d/60d/90d)
+  private loadSubject$ = new Subject<number>();
+
+  constructor() {
+    this.loadSubject$.pipe(
+      tap(() => this.loading.set(true)),
+      switchMap(days =>
+        forkJoin({
+          kpis: this.analyticsService.getAnaliticasKpis(days),
+          retention: this.analyticsService.getRetention(12),
+          usage: this.analyticsService.getUsageSplit(),
+          churnDetail: this.analyticsService.getChurnDetail(days),
+        }).pipe(
+          map(result => ({ result, days })),
+          catchError(() => {
+            this.loading.set(false);
+            this.cdr.markForCheck();
+            return EMPTY;
+          })
+        )
+      ),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(({ result: { kpis, retention, usage, churnDetail }, days }) => {
+      const avgSession = kpis.avg_session_minutes < 1 && kpis.avg_session_minutes > 0
+        ? '< 1 min'
+        : `${Math.max(0, Math.round(kpis.avg_session_minutes))} min`;
+
+      this.topMetrics.set([
+        { ...METRIC_BASE[0], value: kpis.mau.toLocaleString('es-ES') },
+        { ...METRIC_BASE[1], value: kpis.dau.toLocaleString('es-ES') },
+        { ...METRIC_BASE[2], value: `${kpis.churn_rate}%`, sub: `Sin actividad en ${days} días` },
+        { ...METRIC_BASE[3], value: avgSession },
+      ]);
+      this.usagePersonal.set(usage.personal);
+      this.usageEmpresarial.set(usage.empresarial);
+      this.churnedUsers.set(churnDetail);
+
+      if (this.retentionChart && retention.length) {
+        this.retentionChart.data.labels = retention.map((p) => p.label);
+        this.retentionChart.data.datasets[0].data = retention.map((p) => p.value);
+        this.retentionChart.update();
+      }
+
+      if (this.usageChart) {
+        this.usageChart.data.datasets[0].data = [usage.personal, usage.empresarial];
+        this.usageChart.update();
+      }
+
+      this.loading.set(false);
+      this.cdr.markForCheck();
+    });
+  }
+
   ngAfterViewInit(): void {
     this.buildRetentionChart([], []);
     this.buildUsageChart(50, 50);
-    this.loadData();
+    this.loadSubject$.next(this.inactivityDays());
   }
 
   ngOnDestroy(): void {
@@ -67,46 +124,9 @@ export class AdminAnaliticasComponent implements AfterViewInit, OnDestroy {
     this.usageChart?.destroy();
   }
 
-  private loadData(): void {
-    forkJoin({
-      kpis: this.analyticsService.getAnaliticasKpis(),
-      retention: this.analyticsService.getRetention(12),
-      usage: this.analyticsService.getUsageSplit(),
-      churnDetail: this.analyticsService.getChurnDetail(),
-    }).subscribe({
-      next: ({ kpis, retention, usage, churnDetail }) => {
-        const avgSession = kpis.avg_session_minutes < 1 && kpis.avg_session_minutes > 0
-          ? '< 1 min'
-          : `${Math.max(0, Math.round(kpis.avg_session_minutes))} min`;
-        this.topMetrics.set([
-          { ...METRIC_BASE[0], value: kpis.mau.toLocaleString('es-ES') },
-          { ...METRIC_BASE[1], value: kpis.dau.toLocaleString('es-ES') },
-          { ...METRIC_BASE[2], value: `${kpis.churn_rate}%` },
-          { ...METRIC_BASE[3], value: avgSession },
-        ]);
-        this.usagePersonal.set(usage.personal);
-        this.usageEmpresarial.set(usage.empresarial);
-        this.churnedUsers.set(churnDetail);
-
-        if (this.retentionChart && retention.length) {
-          this.retentionChart.data.labels = retention.map((p) => p.label);
-          this.retentionChart.data.datasets[0].data = retention.map((p) => p.value);
-          this.retentionChart.update();
-        }
-
-        if (this.usageChart) {
-          this.usageChart.data.datasets[0].data = [usage.personal, usage.empresarial];
-          this.usageChart.update();
-        }
-
-        this.loading.set(false);
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.loading.set(false);
-        this.cdr.markForCheck();
-      },
-    });
+  onUmbralChange(days: number): void {
+    this.inactivityDays.set(days);
+    this.loadSubject$.next(days);
   }
 
   private buildRetentionChart(labels: string[], data: number[]): void {

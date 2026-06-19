@@ -25,7 +25,7 @@
           <button
             class="adm-filter-chip"
             [class.adm-filter-chip--active]="filtroEstado() === op.value"
-            (click)="filtroEstado.set(op.value); onFiltroChange()"
+            (click)="setFiltro(op.value)"
           >{{ op.label }}</button>
         }
       </div>
@@ -34,6 +34,11 @@
       <div class="adm-mensajes__list">
         @if (loading()) {
           <div class="adm-mensajes__empty">Cargando mensajes…</div>
+        } @else if (error()) {
+          <div class="adm-mensajes__empty">
+            <p>{{ error() }}</p>
+            <button class="adm-btn-secondary" style="margin-top: 0.5rem" (click)="loadMensajes(currentPage())">Reintentar</button>
+          </div>
         } @else if (mensajes().length === 0) {
           <div class="adm-mensajes__empty">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="32" height="32">
@@ -73,10 +78,10 @@
       </div>
 
       <!-- Paginación -->
-      @if (totalPages() > 1) {
-        <div class="adm-pagination">
-          <span class="adm-pagination__info">{{ total() }} mensajes</span>
-          <div class="adm-pagination__pages">
+      <div class="adm-pagination">
+        <span class="adm-pagination__info">{{ total() }} mensaje{{ total() !== 1 ? 's' : '' }}</span>
+        @if (totalPages() > 1) {
+        <div class="adm-pagination__pages">
             <button class="adm-page-btn" [disabled]="currentPage() === 1" (click)="setPage(currentPage() - 1)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
                 <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -91,8 +96,8 @@
               </svg>
             </button>
           </div>
-        </div>
-      }
+        }
+      </div>
     </div>
 
     <!-- Columna derecha: detalle -->
@@ -139,6 +144,9 @@
             <span class="adm-state-badge adm-state-badge--respondido">Respondido</span>
           }
         </div>
+        @if (markError()) {
+          <div class="adm-reply-error">{{ markError() }}</div>
+        }
 
         <!-- Cuerpo del mensaje -->
         <div class="adm-detail__body">

@@ -15,8 +15,6 @@ import { LayoutStateService } from '../../core/services/layout-state.service';
 import { trigger, transition, style, animate } from '@angular/animations';
 import { MiResumenComponent } from './components/mi-resumen/mi-resumen.component';
 import { VersionSwitcherComponent } from '../../shared/components/version-switcher/version-switcher.component';
-import { OnboardingBannerComponent } from '../onboarding/onboarding-banner.component';
-import { OnboardingService } from '../onboarding/onboarding.service';
 import { TourOverlayComponent } from '../onboarding/tour-overlay.component';
 import { TourService } from '../onboarding/tour.service';
 
@@ -42,7 +40,6 @@ const contentFade = trigger('contentFade', [
     DashboardHeaderComponent,
     MiResumenComponent,
     VersionSwitcherComponent,
-    OnboardingBannerComponent,
     TourOverlayComponent,
   ],
   templateUrl: './dashboard.component.html',
@@ -56,7 +53,6 @@ export class DashboardComponent implements OnInit {
   private configService = inject(ConfiguracionesUsuarioService);
   private layoutState = inject(LayoutStateService);
   private destroyRef = inject(DestroyRef);
-  private onboardingService = inject(OnboardingService);
   private tourService = inject(TourService);
 
   user = signal<User | null>(null);

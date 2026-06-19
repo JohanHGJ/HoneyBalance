@@ -73,69 +73,79 @@
           </tr>
         </thead>
         <tbody>
-          @for (user of filteredUsers(); track user.id) {
-            <tr>
-              <td>
-                <div class="adm-user-cell">
-                  <div class="adm-avatar" [style.background]="user.color + '22'" [style.color]="user.color">
-                    {{ user.initials }}
-                  </div>
-                  <span class="adm-user-name">{{ user.name }}</span>
-                </div>
-              </td>
-              <td class="adm-table__email">{{ user.email }}</td>
-              <td class="adm-table__date">{{ user.registeredDate }}</td>
-              <td>
-                <span
-                  class="adm-role-badge"
-                  [style.background]="roleConfig[user.role]?.bg"
-                  [style.color]="roleConfig[user.role]?.color"
-                >{{ roleConfig[user.role]?.label ?? user.role }}</span>
-              </td>
-              <td>
-                <div
-                  class="adm-toggle adm-toggle--disabled"
-                  [class.adm-toggle--active]="isActive(user.id)"
-                  title="La activación/desactivación de usuarios no está disponible actualmente"
-                >
-                  <span class="adm-toggle__pill">
-                    <span class="adm-toggle__thumb"></span>
-                  </span>
-                  <span class="adm-toggle__label">
-                    {{ isActive(user.id) ? 'Activo' : 'Inactivo' }}
-                  </span>
-                </div>
-              </td>
-              <td>
-                <div class="adm-row-actions">
-                  @if (authService.isSuperAdmin() && user.role !== 'SuperAdmin') {
-                    <button class="adm-icon-btn" title="Cambiar rol" (click)="openRoleModal(user)">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
-                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke-linecap="round" stroke-linejoin="round" />
-                      </svg>
-                    </button>
-                  } @else {
-                    <button class="adm-icon-btn" title="Editar (próximamente)" disabled style="opacity: 0.35; cursor: not-allowed">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
-                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke-linecap="round" stroke-linejoin="round" />
-                      </svg>
-                    </button>
-                  }
-                  <button class="adm-icon-btn adm-icon-btn--danger" title="Eliminar (próximamente)" disabled style="opacity: 0.35; cursor: not-allowed">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
-                      <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          }
-          @empty {
+          @if (loading()) {
+            <tr><td colspan="6" class="adm-table__empty">Cargando usuarios…</td></tr>
+          } @else if (error()) {
             <tr>
               <td colspan="6" class="adm-table__empty">
-                No se encontraron usuarios con ese criterio.
+                {{ error() }}
+                <button class="adm-btn-secondary" style="margin-left: 1rem" (click)="reintentar()">Reintentar</button>
               </td>
             </tr>
+          } @else {
+            @for (user of users(); track user.id) {
+              <tr>
+                <td>
+                  <div class="adm-user-cell">
+                    <div class="adm-avatar" [style.background]="user.color + '22'" [style.color]="user.color">
+                      {{ user.initials }}
+                    </div>
+                    <span class="adm-user-name">{{ user.name }}</span>
+                  </div>
+                </td>
+                <td class="adm-table__email">{{ user.email }}</td>
+                <td class="adm-table__date">{{ user.registeredDate }}</td>
+                <td>
+                  <span
+                    class="adm-role-badge"
+                    [style.background]="roleConfig[user.role]?.bg"
+                    [style.color]="roleConfig[user.role]?.color"
+                  >{{ roleConfig[user.role]?.label ?? user.role }}</span>
+                </td>
+                <td>
+                  <div
+                    class="adm-toggle adm-toggle--disabled"
+                    [class.adm-toggle--active]="isActive(user.id)"
+                    title="La activación/desactivación de usuarios no está disponible actualmente"
+                  >
+                    <span class="adm-toggle__pill">
+                      <span class="adm-toggle__thumb"></span>
+                    </span>
+                    <span class="adm-toggle__label">
+                      {{ isActive(user.id) ? 'Activo' : 'Inactivo' }}
+                    </span>
+                  </div>
+                </td>
+                <td>
+                  <div class="adm-row-actions">
+                    @if (authService.isSuperAdmin() && user.role !== 'SuperAdmin') {
+                      <button class="adm-icon-btn" title="Cambiar rol" (click)="openRoleModal(user)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
+                          <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </button>
+                    } @else {
+                      <button class="adm-icon-btn" title="Editar (próximamente)" disabled style="opacity: 0.35; cursor: not-allowed">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
+                          <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </button>
+                    }
+                    <button class="adm-icon-btn adm-icon-btn--danger" title="Eliminar (próximamente)" disabled style="opacity: 0.35; cursor: not-allowed">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
+                        <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="adm-table__empty">
+                  No se encontraron usuarios con ese criterio.
+                </td>
+              </tr>
+            }
           }
         </tbody>
       </table>

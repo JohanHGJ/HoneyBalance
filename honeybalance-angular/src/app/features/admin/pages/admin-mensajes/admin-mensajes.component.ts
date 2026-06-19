@@ -4,7 +4,11 @@ import {
   signal,
   inject,
   computed,
+  OnInit,
+  DestroyRef,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subject, EMPTY, switchMap, tap, catchError, map } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -57,30 +61,38 @@ function getInitials(name: string): string {
   selector: 'app-admin-mensajes',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  changeDetection: ChangeDetectionStrategy.Default,
   templateUrl: './admin-mensajes.component.html',
   styleUrl: './admin-mensajes.component.scss',
 })
-export class AdminMensajesComponent {
+export class AdminMensajesComponent implements OnInit {
   private svc = inject(AdminMensajesService);
+  private destroyRef = inject(DestroyRef);
 
-  // ── lista ──────────────────────────────────────────────────────────────────
+  // ── Lista ──────────────────────────────────────────────────────────────────
   mensajes = signal<MensajeAdminDto[]>([]);
   total = signal(0);
   currentPage = signal(1);
   totalPages = signal(1);
   pageSize = 15;
+  pageRange = computed(() => Array.from({ length: this.totalPages() }, (_, i) => i + 1));
 
   filtroEstado = signal<FiltroEstado>('todos');
   loading = signal(false);
+  error = signal('');
 
-  // ── detalle ────────────────────────────────────────────────────────────────
+  // ── Detalle ────────────────────────────────────────────────────────────────
   selectedMensaje = signal<MensajeAdminDto | null>(null);
   replyAsunto = signal('');
   replyCuerpo = signal('');
   sending = signal(false);
   sendSuccess = signal(false);
   sendError = signal('');
+  markingRead = signal(false);
+  markError = signal('');
+
+  // ── Contador global sin leer ───────────────────────────────────────────────
+  totalSinLeer = signal(0);
 
   readonly estadoOpciones: { value: FiltroEstado; label: string }[] = [
     { value: 'todos', label: 'Todos' },
@@ -89,42 +101,61 @@ export class AdminMensajesComponent {
     { value: 'respondidos', label: 'Respondidos' },
   ];
 
-  // Refleja solo la página actual; se oculta cuando el filtro no es 'todos'/'pendientes'
-  totalSinLeer = computed(() => this.mensajes().filter((m) => !m.leido).length);
+  // ponytail: switchMap cancela la request anterior cuando llega una nueva (fix race condition)
+  private loadTrigger$ = new Subject<{ page: number; leido?: boolean; respondido?: boolean }>();
 
   constructor() {
+    this.loadTrigger$.pipe(
+      tap(() => { this.loading.set(true); this.error.set(''); }),
+      switchMap(({ page, leido, respondido }) =>
+        this.svc.getMensajes(page, this.pageSize, leido, respondido).pipe(
+          map(data => ({ data, page })),
+          catchError(() => {
+            this.error.set('Error al cargar mensajes. Verifica tu conexión e intenta de nuevo.');
+            this.loading.set(false);
+            return EMPTY;
+          })
+        )
+      ),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(({ data, page }) => {
+      this.currentPage.set(page);
+      this.mensajes.set(data.items);
+      this.total.set(data.total);
+      this.totalPages.set(Math.max(1, Math.ceil(data.total / this.pageSize)));
+      this.loading.set(false);
+    });
+  }
+
+  ngOnInit(): void {
     this.loadMensajes();
+    this.refreshSinLeer();
+  }
+
+  private refreshSinLeer(): void {
+    this.svc.getMensajes(1, 1, false)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: (data) => this.totalSinLeer.set(data.total) });
   }
 
   private getFilterParams(): { leido?: boolean; respondido?: boolean } {
     switch (this.filtroEstado()) {
       case 'pendientes':  return { leido: false };
-      case 'leidos':      return { leido: true, respondido: false };
+      case 'leidos':      return { leido: true };
       case 'respondidos': return { respondido: true };
       default:            return {};
     }
   }
 
   loadMensajes(page = 1): void {
-    this.loading.set(true);
-    this.currentPage.set(page);
     const { leido, respondido } = this.getFilterParams();
-    this.svc.getMensajes(page, this.pageSize, leido, respondido).subscribe({
-      next: (data) => {
-        this.mensajes.set(data.items);
-        this.total.set(data.total);
-        this.totalPages.set(Math.max(1, Math.ceil(data.total / this.pageSize)));
-        this.loading.set(false);
-      },
-      error: () => this.loading.set(false),
-    });
+    this.loadTrigger$.next({ page, leido, respondido });
   }
 
-  onFiltroChange(): void {
+  setFiltro(valor: FiltroEstado): void {
+    this.filtroEstado.set(valor);
     this.loadMensajes(1);
   }
-
-  markingRead = signal(false);
 
   selectMensaje(m: MensajeAdminDto): void {
     this.selectedMensaje.set(m);
@@ -132,22 +163,29 @@ export class AdminMensajesComponent {
     this.replyCuerpo.set('');
     this.sendSuccess.set(false);
     this.sendError.set('');
+    this.markError.set('');
     this.markingRead.set(false);
   }
 
   confirmarLeido(leido: boolean): void {
     const msg = this.selectedMensaje();
-    if (!msg) return;
+    if (!msg || this.markingRead()) return;
     this.markingRead.set(true);
-    this.svc.marcarLeido(msg.id, leido).subscribe({
-      next: (updated) => {
-        this.selectedMensaje.set(updated);
-        this.markingRead.set(false);
-        // Recargar lista para que el mensaje cambie de sección según el filtro activo
-        this.loadMensajes(this.currentPage());
-      },
-      error: () => this.markingRead.set(false),
-    });
+    this.markError.set('');
+    this.svc.marcarLeido(msg.id, leido)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (updated) => {
+          this.selectedMensaje.set(updated);
+          this.markingRead.set(false);
+          this.loadMensajes(this.currentPage());
+          this.refreshSinLeer();
+        },
+        error: () => {
+          this.markError.set('No se pudo actualizar el estado. Intenta de nuevo.');
+          this.markingRead.set(false);
+        },
+      });
   }
 
   closeDetalle(): void {
@@ -163,30 +201,28 @@ export class AdminMensajesComponent {
 
     this.sending.set(true);
     this.sendError.set('');
-    this.svc.responder(msg.id, { asunto, cuerpo }).subscribe({
-      next: (updated) => {
-        this.selectedMensaje.set(updated);
-        this.sending.set(false);
-        this.sendSuccess.set(true);
-        this.replyCuerpo.set('');
-        // Recargar lista: el mensaje pasa a "respondido" y puede salir del filtro actual
-        this.loadMensajes(this.currentPage());
-      },
-      error: () => {
-        this.sending.set(false);
-        this.sendError.set('Error al enviar la respuesta. Inténtalo de nuevo.');
-      },
-    });
+    this.svc.responder(msg.id, { asunto, cuerpo })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (updated) => {
+          this.selectedMensaje.set(updated);
+          this.sending.set(false);
+          this.sendSuccess.set(true);
+          this.replyCuerpo.set('');
+          this.loadMensajes(this.currentPage());
+          this.refreshSinLeer();
+        },
+        error: () => {
+          this.sending.set(false);
+          this.sendError.set('Error al enviar la respuesta. Inténtalo de nuevo.');
+        },
+      });
   }
 
   setPage(page: number): void {
     if (page >= 1 && page <= this.totalPages()) {
       this.loadMensajes(page);
     }
-  }
-
-  pageRange(): number[] {
-    return Array.from({ length: this.totalPages() }, (_, i) => i + 1);
   }
 
   getInitials = getInitials;

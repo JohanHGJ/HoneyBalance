@@ -21,6 +21,17 @@
           <p class="adm-kpi-card__label">{{ m.label }}</p>
           <p class="adm-kpi-card__value" [style.color]="m.color">{{ m.value }}</p>
           <p class="adm-kpi-card__sub">{{ m.sub }}</p>
+          @if (m.label === 'Churn Rate') {
+            <div class="adm-threshold-group">
+              @for (opt of [30, 60, 90]; track opt) {
+                <button
+                  class="adm-threshold-btn"
+                  [class.adm-threshold-btn--active]="inactivityDays() === opt"
+                  (click)="onUmbralChange(opt)"
+                >{{ opt }}d</button>
+              }
+            </div>
+          }
         </div>
       </div>
     }
@@ -64,7 +75,7 @@
   <div class="adm-card adm-churn-card">
     <div class="adm-card__header">
       <h3 class="adm-card__title">Usuarios en Riesgo de Churn</h3>
-      <span class="adm-card__subtitle">Sin actividad en los últimos 30 días</span>
+      <span class="adm-card__subtitle">Sin actividad en los últimos {{ inactivityDays() }} días</span>
     </div>
     @if (churnedUsers().length === 0) {
       <p class="adm-churn-empty">No hay usuarios inactivos en este período.</p>

@@ -5,7 +5,10 @@ import {
   computed,
   inject,
   OnInit,
+  DestroyRef,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subject, EMPTY, switchMap, tap, catchError, map } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -111,29 +114,66 @@ function formatDate(iso: string): string {
   selector: 'app-admin-usuarios',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  changeDetection: ChangeDetectionStrategy.Default,
   templateUrl: './admin-usuarios.component.html',
   styleUrl: './admin-usuarios.component.scss',
 })
 export class AdminUsuariosComponent implements OnInit {
   private adminUsersService = inject(AdminUsersService);
   private http = inject(HttpClient);
+  private destroyRef = inject(DestroyRef);
   authService = inject(AuthService);
 
-  // ── Tab ──────────────────────────────────────────────────────────────────────
   activeTab = signal<UsuariosTab>('usuarios');
 
-  // ── Usuarios tab ─────────────────────────────────────────────────────────────
   searchQuery = signal('');
   statusFilter = signal<'todos' | 'activo' | 'inactivo'>('todos');
   currentPage = signal(1);
   totalPages = signal(1);
   loading = signal(false);
+  error = signal('');
   users = signal<DisplayUser[]>([]);
   totalUsers = signal(0);
   pageSize = 10;
   roleConfig = ROLE_CONFIG;
-  filteredUsers = computed(() => this.users());
+  pageRange = computed(() => Array.from({ length: this.totalPages() }, (_, i) => i + 1));
+
+  // ponytail: switchMap cancela la request anterior cuando llega nueva búsqueda/filtro/página
+  private loadSubject$ = new Subject<{ page: number; search: string; status: string }>();
+
+  constructor() {
+    this.loadSubject$.pipe(
+      tap(() => { this.loading.set(true); this.error.set(''); }),
+      switchMap(({ page, search, status }) =>
+        this.adminUsersService.getUsuarios(page, this.pageSize, search, status).pipe(
+          map(data => ({ data, page })),
+          catchError(() => {
+            this.error.set('Error al cargar usuarios. Verifica tu conexión e intenta de nuevo.');
+            this.loading.set(false);
+            return EMPTY;
+          })
+        )
+      ),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(({ data, page }) => {
+      this.currentPage.set(page);
+      this.users.set(
+        data.items.map((u) => ({
+          id: u.id,
+          initials: getInitials(u.nombreCompleto),
+          name: u.nombreCompleto,
+          email: u.email,
+          registeredDate: formatDate(u.fechaRegistro),
+          role: u.rol,
+          status: u.activo ? 'activo' : 'inactivo',
+          color: ROLE_COLORS[u.rol] ?? '#A1A1B5',
+        })),
+      );
+      this.totalUsers.set(data.total);
+      this.totalPages.set(Math.max(1, Math.ceil(data.total / this.pageSize)));
+      this.loading.set(false);
+    });
+  }
 
   ngOnInit(): void {
     this.loadUsuarios(1, '', '');
@@ -142,38 +182,24 @@ export class AdminUsuariosComponent implements OnInit {
 
   onSearchChange(value: string): void {
     this.searchQuery.set(value);
-    this.currentPage.set(1);
     this.loadUsuarios(1, value, this.statusFilter() === 'todos' ? '' : this.statusFilter());
   }
 
   onStatusChange(value: string): void {
     this.statusFilter.set(value as 'todos' | 'activo' | 'inactivo');
-    this.currentPage.set(1);
     this.loadUsuarios(1, this.searchQuery(), value === 'todos' ? '' : value);
   }
 
   private loadUsuarios(page: number, search: string, status: string): void {
-    this.loading.set(true);
-    this.adminUsersService.getUsuarios(page, this.pageSize, search, status).subscribe({
-      next: (data) => {
-        this.users.set(
-          data.items.map((u) => ({
-            id: u.id,
-            initials: getInitials(u.nombreCompleto),
-            name: u.nombreCompleto,
-            email: u.email,
-            registeredDate: formatDate(u.fechaRegistro),
-            role: u.rol,
-            status: u.activo ? 'activo' : 'inactivo',
-            color: ROLE_COLORS[u.rol] ?? '#A1A1B5',
-          })),
-        );
-        this.totalUsers.set(data.total);
-        this.totalPages.set(Math.max(1, Math.ceil(data.total / this.pageSize)));
-        this.loading.set(false);
-      },
-      error: () => this.loading.set(false),
-    });
+    this.loadSubject$.next({ page, search, status });
+  }
+
+  reintentar(): void {
+    this.loadUsuarios(
+      this.currentPage(),
+      this.searchQuery(),
+      this.statusFilter() === 'todos' ? '' : this.statusFilter(),
+    );
   }
 
   isActive(userId: number): boolean {
@@ -182,13 +208,12 @@ export class AdminUsuariosComponent implements OnInit {
 
   setPage(page: number): void {
     if (page >= 1 && page <= this.totalPages()) {
-      this.currentPage.set(page);
-      this.loadUsuarios(page, this.searchQuery(), this.statusFilter() === 'todos' ? '' : this.statusFilter());
+      this.loadUsuarios(
+        page,
+        this.searchQuery(),
+        this.statusFilter() === 'todos' ? '' : this.statusFilter(),
+      );
     }
-  }
-
-  pageRange(): number[] {
-    return Array.from({ length: this.totalPages() }, (_, i) => i + 1);
   }
 
   // ── Roles tab ────────────────────────────────────────────────────────────────
@@ -196,16 +221,18 @@ export class AdminUsuariosComponent implements OnInit {
   permissions = ALL_PERMISSIONS;
 
   private loadRolesData(): void {
-    this.adminUsersService.getUsuarios(1, 50).subscribe({
-      next: (data) => {
-        this.roles.set(
-          ROLES.map((r) => ({
-            ...r,
-            userCount: data.items.filter((u) => u.rol === r.id).length,
-          })),
-        );
-      },
-    });
+    this.adminUsersService.getUsuarios(1, 50)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data) => {
+          this.roles.set(
+            ROLES.map((r) => ({
+              ...r,
+              userCount: data.items.filter((u) => u.rol === r.id).length,
+            })),
+          );
+        },
+      });
   }
 
   hasPermission(roleId: RoleId, permKey: string): boolean {
@@ -248,37 +275,42 @@ export class AdminUsuariosComponent implements OnInit {
     this.modalSaving.set(true);
     this.modalError.set('');
 
-    this.http.post<{ token: string }>(`${environment.apiBase}/auth/login`, { email, password }).subscribe({
-      next: () => this.doRoleChange(user, newRole),
-      error: (err) => {
-        const status = err?.status;
-        if (status === 401 || status === 400) {
-          this.modalError.set('Contraseña incorrecta. Por favor verifica e intenta de nuevo.');
-        } else {
-          this.modalError.set('Error al verificar la contraseña. Intenta de nuevo.');
-        }
-        this.modalSaving.set(false);
-      },
-    });
+    this.http.post<{ token: string }>(`${environment.apiBase}/auth/login`, { email, password })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => this.doRoleChange(user, newRole),
+        error: (err) => {
+          const status = err?.status;
+          if (status === 401 || status === 400) {
+            this.modalError.set('Contraseña incorrecta. Por favor verifica e intenta de nuevo.');
+          } else {
+            this.modalError.set('Error al verificar la contraseña. Intenta de nuevo.');
+          }
+          this.modalSaving.set(false);
+        },
+      });
   }
 
   private doRoleChange(user: DisplayUser, newRole: RoleId): void {
-    this.adminUsersService.cambiarRol(user.id, newRole).subscribe({
-      next: () => {
-        this.users.update((list) =>
-          list.map((u) =>
-            u.id === user.id
-              ? { ...u, role: newRole, color: ROLE_COLORS[newRole] ?? '#A1A1B5' }
-              : u,
-          ),
-        );
-        this.modalSaving.set(false);
-        this.closeRoleModal();
-      },
-      error: () => {
-        this.modalError.set('Error al cambiar el rol. Verifica tu conexión e intenta de nuevo.');
-        this.modalSaving.set(false);
-      },
-    });
+    this.adminUsersService.cambiarRol(user.id, newRole)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.users.update((list) =>
+            list.map((u) =>
+              u.id === user.id
+                ? { ...u, role: newRole, color: ROLE_COLORS[newRole] ?? '#A1A1B5' }
+                : u,
+            ),
+          );
+          this.modalSaving.set(false);
+          this.closeRoleModal();
+          this.loadRolesData();
+        },
+        error: () => {
+          this.modalError.set('Error al cambiar el rol. Verifica tu conexión e intenta de nuevo.');
+          this.modalSaving.set(false);
+        },
+      });
   }
 }
