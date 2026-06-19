@@ -267,7 +267,7 @@ export class PresupuestoPersonalComponent {
         disponible: this.disponibleNecesidades(),
       },
       deseos: {
-        nombre: 'Deseos',
+        nombre: 'Ocio',
         porcentaje: this.distribucionPorcentajes().deseos,
         color: '#FFD8A9',
         subcategorias: [...this.deseosItems()],

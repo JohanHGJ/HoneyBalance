@@ -61,15 +61,31 @@ export class WizardPresupuestoComponent {
   subcategoriasAhorro = signal<SubcategoriaWizard[]>(toSubcategoriasWizard(SUBCATEGORIAS_AHORRO));
 
   pasos = computed<PasoStepper[]>(() => {
-    const base: PasoStepper[] = [
+    if (this.perfil() === 'personalizado') {
+      return [
+        { etiqueta: 'Perfil' },
+        { etiqueta: 'Ingresos' },
+        { etiqueta: 'Distribución' },
+        { etiqueta: 'Necesidades' },
+        { etiqueta: 'Ocio' },
+        { etiqueta: 'Ahorro' },
+      ];
+    }
+    return [
       { etiqueta: 'Perfil' },
       { etiqueta: 'Ingresos' },
       { etiqueta: 'Necesidades' },
-      { etiqueta: 'Deseos' },
+      { etiqueta: 'Ocio' },
       { etiqueta: 'Ahorro' },
     ];
-    if (this.perfil() === 'personalizado') base.push({ etiqueta: 'Distribución' });
-    return base;
+  });
+
+  stepContent = computed(() => {
+    const paso = this.pasoActual();
+    if (this.perfil() === 'personalizado') {
+      return (['perfil', 'ingresos', 'distribucion', 'necesidades', 'ocio', 'ahorro'] as const)[paso] ?? 'perfil';
+    }
+    return (['perfil', 'ingresos', 'necesidades', 'ocio', 'ahorro'] as const)[paso] ?? 'perfil';
   });
 
   ultimoPaso = computed(() => (this.perfil() === 'personalizado' ? 5 : 4));

@@ -4,7 +4,7 @@ export const MODULOS: ModuloDef[] = [
   {
     clave: 'presupuesto',
     nombre: 'Presupuesto 50/30/20',
-    descripcion: 'Distribuye tus ingresos entre necesidades, deseos y ahorro con la regla de oro.',
+    descripcion: 'Distribuye tus ingresos entre necesidades, ocio y ahorro con la regla de oro.',
     icono: 'presupuesto',
     color: '#FFD8A9',
     activo: true,

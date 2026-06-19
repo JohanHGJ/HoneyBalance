@@ -52,7 +52,7 @@ export function serializePresupuesto(datos: Datos): PdfSection[] {
 
   const secciones = [
     { nombre: 'Necesidades (50%)', data: necesidades },
-    { nombre: 'Deseos (30%)', data: deseos },
+    { nombre: 'Ocio (30%)', data: deseos },
     { nombre: 'Ahorro (20%)', data: ahorro },
   ];
 

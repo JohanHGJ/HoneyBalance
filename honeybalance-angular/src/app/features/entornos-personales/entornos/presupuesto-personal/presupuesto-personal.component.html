@@ -30,7 +30,7 @@
   @if (esPredeterminada()) {
     <app-info-banner>
       La regla <strong>50/30/20</strong> divide tus ingresos en tres categorias:
-      <strong>50%</strong> para necesidades esenciales, <strong>30%</strong> para deseos personales y
+      <strong>50%</strong> para necesidades esenciales, <strong>30%</strong> para ocio personal y
       <strong>20%</strong> para ahorro e inversion. Es un punto de partida flexible que puedes ajustar
       a tu realidad.
     </app-info-banner>
@@ -56,7 +56,7 @@
             Como trabajador {{ tipoVinculacionLaboral() }}, tus contribuciones obligatorias (salud,
             pensión, ARL) pueden superar el 25% de tu ingreso bruto. Te sugerimos
             {{ distribucionPorcentajes().necesidades }}% Necesidades /
-            {{ distribucionPorcentajes().deseos }}% Deseos /
+            {{ distribucionPorcentajes().deseos }}% Ocio /
             {{ distribucionPorcentajes().ahorro }}% Ahorro, e ingresar aquí tu ingreso ya disponible
             después de esas deducciones.
           </small>
@@ -156,12 +156,12 @@
     </div>
   }
 
-  <!-- Deseos ({{ distribucionPorcentajes().deseos }}%) -->
+  <!-- Ocio ({{ distribucionPorcentajes().deseos }}%) -->
   @if (ingresoTotal() > 0) {
     <div class="section category-section deseos" @fadeSlide>
       <div class="section-header">
         <div class="section-header-text">
-          <h3 class="section-title">Deseos ({{ distribucionPorcentajes().deseos }}%)</h3>
+          <h3 class="section-title">Ocio ({{ distribucionPorcentajes().deseos }}%)</h3>
           <span class="section-subtitle"> Limite: {{ formatCurrency(limiteDeseos()) }} </span>
         </div>
         <div class="section-badge" [class.exceeded]="disponibleDeseos() < 0">
@@ -284,11 +284,11 @@
           </div>
         </div>
 
-        <!-- Deseos card -->
+        <!-- Ocio card -->
         <div class="summary-card deseos-card">
           <div class="card-header">
             <span class="card-dot deseos-dot"></span>
-            <span class="card-name">Deseos ({{ distribucionPorcentajes().deseos }}%)</span>
+            <span class="card-name">Ocio ({{ distribucionPorcentajes().deseos }}%)</span>
           </div>
           <div class="card-row">
             <span class="card-label">Limite</span>
