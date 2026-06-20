@@ -668,7 +668,13 @@
 
 // ─── Pagination ─────────────────────────────────────────────────────────────
 
-.adm-pagination {
+.pagination-wrapper {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hb-border);
+}
+
+.pagination-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -676,46 +682,82 @@
   gap: 12px;
 }
 
-.adm-pagination__info {
-  font-size: 13px;
+.pagination-info {
+  font-size: 0.8125rem;
   color: var(--hb-text-muted);
 }
 
-.adm-pagination__pages {
-  display: flex;
-  gap: 4px;
+.pagination-number {
+  font-weight: 500;
+  color: var(--hb-text);
 }
 
-.adm-page-btn {
-  min-width: 32px;
-  height: 32px;
-  padding: 0 8px;
-  border-radius: 8px;
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pagination-arrow {
+  padding: 0.375rem;
+  border-radius: 0.5rem;
   border: 1px solid var(--hb-border);
   background: var(--hb-card-bg);
   color: var(--hb-text-secondary);
-  font-size: 13px;
-  font-family: 'Inter', sans-serif;
   cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
 
-  &:hover:not(:disabled) {
-    background: var(--hb-surface-active);
-    border-color: var(--hb-border-strong);
+  svg { width: 1.125rem; height: 1.125rem; }
+
+  &:hover { background: var(--hb-primary-subtle); color: var(--hb-text); }
+
+  &--disabled,
+  &:disabled {
+    background: transparent;
+    border-color: var(--hb-border);
+    color: var(--hb-text-faint);
+    cursor: not-allowed;
+    pointer-events: none;
   }
+}
+
+.pagination-numbers {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.pagination-page {
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--hb-border);
+  background: var(--hb-card-bg);
+  color: var(--hb-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-family: 'Inter', sans-serif;
+  text-align: center;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+
+  &:hover { background: var(--hb-primary-subtle); color: var(--hb-text); }
 
   &--active {
-    background: rgba(139, 92, 246, 0.12) !important;
-    border-color: rgba(139, 92, 246, 0.3) !important;
-    color: #8B5CF6 !important;
+    background: rgba(139, 92, 246, 0.12);
+    border-color: rgba(139, 92, 246, 0.35);
+    color: #8B5CF6;
     font-weight: 600;
   }
+}
 
-  &:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-  }
+.pagination-ellipsis {
+  padding: 0 0.375rem;
+  color: var(--hb-text-faint);
+  font-size: 0.8125rem;
+  user-select: none;
 }

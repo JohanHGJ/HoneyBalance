@@ -152,26 +152,56 @@
     </div>
 
     <!-- Pagination -->
-    <div class="adm-pagination">
-      <span class="adm-pagination__info">
-        {{ totalUsers() }} usuario{{ totalUsers() !== 1 ? 's' : '' }} en total
-      </span>
-      <div class="adm-pagination__pages">
-        <button class="adm-page-btn" [disabled]="currentPage() === 1" (click)="setPage(currentPage() - 1)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
-            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </button>
-        @for (page of pageRange(); track page) {
-          <button class="adm-page-btn" [class.adm-page-btn--active]="currentPage() === page" (click)="setPage(page)">{{ page }}</button>
-        }
-        <button class="adm-page-btn" [disabled]="currentPage() === totalPages()" (click)="setPage(currentPage() + 1)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
-            <path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </button>
+    @if (totalPages() > 1) {
+      <div class="pagination-wrapper">
+        <div class="pagination-inner">
+          <p class="pagination-info">
+            Mostrando
+            <span class="pagination-number">{{ startIndex() + 1 }}</span>
+            a
+            <span class="pagination-number">{{ min(endIndex(), totalUsers()) }}</span>
+            de
+            <span class="pagination-number">{{ totalUsers() }}</span>
+            usuarios
+          </p>
+          <div class="pagination-controls">
+            <button
+              class="pagination-arrow"
+              [class.pagination-arrow--disabled]="currentPage() === 1"
+              [disabled]="currentPage() === 1"
+              (click)="goToPrev()"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+            <div class="pagination-numbers">
+              @for (page of pageNumbers(); track $index) {
+                @if (isEllipsis(page)) {
+                  <span class="pagination-ellipsis">...</span>
+                } @else {
+                  <button
+                    class="pagination-page"
+                    [class.pagination-page--active]="page === currentPage()"
+                    (click)="goToPage(+page)"
+                  >{{ page }}</button>
+                }
+              }
+            </div>
+            <button
+              class="pagination-arrow"
+              [class.pagination-arrow--disabled]="currentPage() === totalPages()"
+              [disabled]="currentPage() === totalPages()"
+              (click)="goToNext()"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+          </div>
+        </div>
       </div>
-    </div>
+    }
 
   }
 

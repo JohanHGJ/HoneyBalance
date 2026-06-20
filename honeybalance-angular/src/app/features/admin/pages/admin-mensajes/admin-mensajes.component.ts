@@ -75,7 +75,9 @@ export class AdminMensajesComponent implements OnInit {
   currentPage = signal(1);
   totalPages = signal(1);
   pageSize = 15;
-  pageRange = computed(() => Array.from({ length: this.totalPages() }, (_, i) => i + 1));
+  startIndex  = computed(() => (this.currentPage() - 1) * this.pageSize);
+  endIndex    = computed(() => this.startIndex() + this.pageSize);
+  pageNumbers = computed(() => this.getPageNumbers(this.currentPage(), this.totalPages()));
 
   filtroEstado = signal<FiltroEstado>('todos');
   loading = signal(false);
@@ -223,6 +225,21 @@ export class AdminMensajesComponent implements OnInit {
     if (page >= 1 && page <= this.totalPages()) {
       this.loadMensajes(page);
     }
+  }
+
+  goToPrev(): void { this.setPage(this.currentPage() - 1); }
+  goToNext(): void { this.setPage(this.currentPage() + 1); }
+  goToPage(page: number): void { this.setPage(page); }
+  isEllipsis(page: number | string): boolean { return page === '...'; }
+  min(a: number, b: number): number { return Math.min(a, b); }
+
+  getPageNumbers(currentPage: number, totalPages: number): (number | string)[] {
+    if (totalPages <= 7) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    if (currentPage <= 3)                    return [1, 2, 3, 4, '...', totalPages];
+    if (currentPage >= totalPages - 2)       return [1, '...', totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+    return [1, '...', currentPage - 1, currentPage, currentPage + 1, '...', totalPages];
   }
 
   getInitials = getInitials;

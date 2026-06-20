@@ -22,7 +22,8 @@ export class CacheInterceptor implements HttpInterceptor {
       return next.handle(req);
     }
 
-    const cached = this.cache.get(req.url);
+    const cacheKey = req.urlWithParams;
+    const cached = this.cache.get(cacheKey);
     if (cached && Date.now() < cached.expires) {
       return of(cached.response.clone());
     }
@@ -30,7 +31,7 @@ export class CacheInterceptor implements HttpInterceptor {
     return next.handle(req).pipe(
       tap((event) => {
         if (event instanceof HttpResponse) {
-          this.cache.set(req.url, { response: event, expires: Date.now() + CACHE_TTL_MS });
+          this.cache.set(cacheKey, { response: event, expires: Date.now() + CACHE_TTL_MS });
         }
       }),
     );
