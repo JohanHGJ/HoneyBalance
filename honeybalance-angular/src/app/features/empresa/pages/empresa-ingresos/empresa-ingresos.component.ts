@@ -12,7 +12,7 @@ const EMPTY_FORM: IngresoForm = { fecha: '', cliente: '', concepto: '', monto: '
 const ESTADOS: EstadoIngreso[] = ['cobrado', 'pendiente', 'cancelado'];
 
 function formatDate(iso: string): string {
-  try { return new Date(iso + 'T00:00:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  try { return new Date(iso + 'T00:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }); }
   catch { return iso; }
 }
 function badgeVariant(estado: EstadoIngreso): BadgeVariant {

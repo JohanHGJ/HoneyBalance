@@ -84,7 +84,7 @@ export class EmpresaStoreService {
     for (let i = 5; i >= 0; i--) {
       const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-      const label = d.toLocaleDateString('es-MX', { month: 'short' });
+      const label = d.toLocaleDateString('es-CO', { month: 'short' });
       meses.push({ mes: label, key });
     }
     return meses.map(({ mes, key }) => ({

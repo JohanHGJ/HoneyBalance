@@ -91,7 +91,7 @@ function fmtShort(n: number): string {
           <div class="fc-metric__body">
             <div class="fc-metric__label">Flujo neto</div>
             <div class="fc-metric__val" [class.fc-metric__val--ing]="netoMes() >= 0" [class.fc-metric__val--gas]="netoMes() < 0">
-              {{ netoMes() >= 0 ? '+' : '' }}{{ cfg.formatMonto(netoMes()) }}
+              {{ netoMes() >= 0 ? '+' : '-' }}{{ cfg.formatMonto(netoMes()) }}
             </div>
           </div>
         </div>

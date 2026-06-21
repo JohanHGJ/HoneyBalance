@@ -20,7 +20,7 @@ const ICON_DOLLAR    = 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2
 
 function formatDateShort(isoDate: string): string {
   try {
-    return new Date(isoDate + 'T00:00:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
+    return new Date(isoDate + 'T00:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
   } catch {
     return isoDate;
   }
@@ -509,7 +509,7 @@ export class EmpresaDashboardComponent implements AfterViewInit, OnDestroy {
   ICON_DOLLAR     = ICON_DOLLAR;
   formatDateShort = formatDateShort;
 
-  mesActual = new Date().toLocaleDateString('es-MX', { month: 'long', year: 'numeric' });
+  mesActual = new Date().toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
 
   hasData    = computed(() => this.store.ingresos().length > 0 || this.store.gastos().length > 0 || this.store.cuentas().length > 0);
   isPositive = computed(() => this.store.utilidadEsteMes() >= 0);

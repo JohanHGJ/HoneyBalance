@@ -476,8 +476,11 @@ export class VersionSwitcherComponent implements OnInit, OnDestroy {
       )
       .subscribe(() => {
         const url = this.router.url;
+        const mode = this.activeMode();
         this.isVisible.set(
-          url === '/' || url.startsWith('/dashboard') || url.startsWith('/empresa'),
+          mode === 'empresarial'
+            ? url === '/empresa'
+            : url === '/' || url.startsWith('/dashboard'),
         );
         if (!this.isVisible()) this.open.set(false);
         this.cdr.markForCheck();

@@ -43,7 +43,7 @@ type FiltroTab = 'todas' | FacturaEstado;
           <div class="fac-kpi__body">
             <span class="fac-kpi__label">Total Facturado</span>
             <span class="fac-kpi__value">{{ cfg.formatMonto(store.totalFacturado()) }}</span>
-            <span class="fac-kpi__count">{{ store.facturas().length }} facturas</span>
+            <span class="fac-kpi__count">{{ store.facturas().length }} {{ store.facturas().length === 1 ? 'factura' : 'facturas' }}</span>
           </div>
         </div>
 
@@ -56,7 +56,7 @@ type FiltroTab = 'todas' | FacturaEstado;
           <div class="fac-kpi__body">
             <span class="fac-kpi__label">Cobradas</span>
             <span class="fac-kpi__value">{{ cfg.formatMonto(totalPagadas()) }}</span>
-            <span class="fac-kpi__count">{{ store.facturasPagadas().length }} facturas</span>
+            <span class="fac-kpi__count">{{ store.facturasPagadas().length }} {{ store.facturasPagadas().length === 1 ? 'factura' : 'facturas' }}</span>
           </div>
         </div>
 
@@ -69,7 +69,7 @@ type FiltroTab = 'todas' | FacturaEstado;
           <div class="fac-kpi__body">
             <span class="fac-kpi__label">Pendientes</span>
             <span class="fac-kpi__value">{{ cfg.formatMonto(totalPendientes()) }}</span>
-            <span class="fac-kpi__count">{{ store.facturasPendientes().length }} facturas</span>
+            <span class="fac-kpi__count">{{ store.facturasPendientes().length }} {{ store.facturasPendientes().length === 1 ? 'factura' : 'facturas' }}</span>
           </div>
         </div>
 
@@ -82,7 +82,7 @@ type FiltroTab = 'todas' | FacturaEstado;
           <div class="fac-kpi__body">
             <span class="fac-kpi__label">Vencidas</span>
             <span class="fac-kpi__value">{{ cfg.formatMonto(totalVencidas()) }}</span>
-            <span class="fac-kpi__count">{{ store.facturasVencidas().length }} facturas</span>
+            <span class="fac-kpi__count">{{ store.facturasVencidas().length }} {{ store.facturasVencidas().length === 1 ? 'factura' : 'facturas' }}</span>
           </div>
         </div>
       </div>

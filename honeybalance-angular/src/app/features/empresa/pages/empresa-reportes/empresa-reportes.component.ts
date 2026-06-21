@@ -64,7 +64,7 @@ type Periodo = 6 | 12;
           <div class="rep-kpi__body">
             <div class="rep-kpi__label">Utilidad neta</div>
             <div class="rep-kpi__value" [class.rep-kpi__value--ing]="totalesP().neto >= 0" [class.rep-kpi__value--gas]="totalesP().neto < 0">
-              {{ totalesP().neto >= 0 ? '+' : '' }}{{ cfg.formatMonto(totalesP().neto) }}
+              {{ totalesP().neto >= 0 ? '+' : '-' }}{{ cfg.formatMonto(totalesP().neto) }}
             </div>
             <div class="rep-kpi__hint">Margen {{ totalesP().margen }}</div>
           </div>
@@ -377,8 +377,24 @@ export class EmpresaReportesComponent {
   periodo = signal<Periodo>(6);
 
   datosFiltrados = computed(() => {
-    const data = this.store.monthlyChartData();
-    return data.slice(-this.periodo());
+    const n = this.periodo();
+    const now = new Date();
+    const result: { mes: string; ingresos: number; gastos: number }[] = [];
+    for (let i = n - 1; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const label = d.toLocaleDateString('es-CO', { month: 'short' });
+      result.push({
+        mes: label,
+        ingresos: this.store.ingresos()
+          .filter(ing => ing.fecha.startsWith(key) && ing.estado === 'cobrado')
+          .reduce((s, ing) => s + ing.monto, 0),
+        gastos: this.store.gastos()
+          .filter(g => g.fecha.startsWith(key))
+          .reduce((s, g) => s + g.monto, 0),
+      });
+    }
+    return result;
   });
 
   totalesP = computed(() => {

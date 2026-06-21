@@ -25,7 +25,7 @@ const DEFAULT_NEGOCIO: NegocioConfig = {
   nombre: '',
   tipo: 'SAS',
   rfc: '',
-  pais: 'México',
+  pais: 'Colombia',
   ciudad: '',
   tel: '',
   web: '',
@@ -34,8 +34,8 @@ const DEFAULT_NEGOCIO: NegocioConfig = {
 };
 
 const DEFAULT_MONEDA: MonedaConfig = {
-  monedaSel: 'MXN',
-  localeSel: 'es-MX',
+  monedaSel: 'COP',
+  localeSel: 'es-CO',
   showCents: false,
   showSymbol: true,
 };

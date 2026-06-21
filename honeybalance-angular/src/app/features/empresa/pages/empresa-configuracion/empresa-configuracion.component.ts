@@ -102,15 +102,15 @@ const MONEDAS = [
                 </div>
                 <div class="cfg-field">
                   <label>País</label>
-                  <input [(ngModel)]="negocio.pais" placeholder="México" />
+                  <input [(ngModel)]="negocio.pais" placeholder="Colombia" />
                 </div>
                 <div class="cfg-field">
                   <label>Ciudad</label>
-                  <input [(ngModel)]="negocio.ciudad" placeholder="Ciudad de México" />
+                  <input [(ngModel)]="negocio.ciudad" placeholder="Bogotá" />
                 </div>
                 <div class="cfg-field">
                   <label>Teléfono</label>
-                  <input [(ngModel)]="negocio.tel" placeholder="+52 55 0000 0000" />
+                  <input [(ngModel)]="negocio.tel" placeholder="+57 300 000 0000" />
                 </div>
                 <div class="cfg-field">
                   <label>Sitio web</label>
@@ -506,9 +506,9 @@ export class EmpresaConfiguracionComponent implements OnInit {
   guardadoExito = signal(false);
 
   // Copia local del formulario (borrador hasta que el usuario guarda)
-  negocio: NegocioConfig = { nombre: '', tipo: 'SAS', rfc: '', pais: 'México', ciudad: '', tel: '', web: '', correo: '', desc: '' };
-  monedaSel = 'MXN';
-  localeSel = 'es-MX';
+  negocio: NegocioConfig = { nombre: '', tipo: 'SAS', rfc: '', pais: 'Colombia', ciudad: '', tel: '', web: '', correo: '', desc: '' };
+  monedaSel = 'COP';
+  localeSel = 'es-CO';
   showCents = false;
   showSymbol = true;
 
