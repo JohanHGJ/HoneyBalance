@@ -31,4 +31,8 @@ export class PresupuestoRepositoryService {
   limpiar(): void {
     this.storage.limpiar(this.moduloClave);
   }
+
+  obtenerConteos(): { predeterminada: number; personalizada: number; total: number } {
+    return this.storage.obtenerConteos(this.moduloClave);
+  }
 }

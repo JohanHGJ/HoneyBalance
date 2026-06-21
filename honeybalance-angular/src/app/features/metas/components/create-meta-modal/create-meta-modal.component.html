@@ -46,13 +46,14 @@
         <div class="field">
           <label class="field-label" for="montoObjetivo">Monto objetivo ($)</label>
           <input
-            type="number"
+            type="text"
+            inputmode="numeric"
+            appCurrencyInput
             id="montoObjetivo"
             formControlName="montoObjetivo"
             class="field-input"
             [class.field-input--error]="isFieldInvalid('montoObjetivo')"
-            placeholder="Ej: 35000"
-            min="1"
+            placeholder="0"
           />
           @if (isFieldInvalid('montoObjetivo')) {
             <span class="field-error">

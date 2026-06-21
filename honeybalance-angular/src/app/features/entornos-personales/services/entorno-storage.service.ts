@@ -304,6 +304,13 @@ export class EntornoStorageService implements OnDestroy {
     return this.getSyncStateSubject(clave).asObservable();
   }
 
+  obtenerConteos(clave: ModuloClave): { predeterminada: number; personalizada: number; total: number } {
+    const todos = this.obtenerRegistros(clave);
+    const predeterminada = todos.filter(r => !r.tipoPlantilla || r.tipoPlantilla === 'predeterminada').length;
+    const personalizada = todos.filter(r => r.tipoPlantilla === 'personalizada').length;
+    return { predeterminada, personalizada, total: todos.length };
+  }
+
   guardar(clave: ModuloClave, registro: RegistroGuardado): void {
     if (!this.habeasData.tieneConsentimiento()) {
       this.guardadosPendientesConsentimiento.push({ clave, registro });

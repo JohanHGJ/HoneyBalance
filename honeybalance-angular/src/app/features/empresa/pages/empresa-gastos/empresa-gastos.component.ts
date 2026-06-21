@@ -16,7 +16,7 @@ type GastoForm = { fecha: string; proveedor: string; concepto: string; monto: st
 const EMPTY_FORM: GastoForm = { fecha: '', proveedor: '', concepto: '', monto: '', categoria: 'Personal', cuentaId: '' };
 
 function formatDate(iso: string): string {
-  try { return new Date(iso + 'T00:00:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  try { return new Date(iso + 'T00:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }); }
   catch { return iso; }
 }
 
@@ -361,7 +361,8 @@ export class EmpresaGastosComponent implements AfterViewInit, OnDestroy {
   categorias  = CATEGORIAS_GASTO;
   formatDate  = formatDate;
 
-  private pieChart?: Chart;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private pieChart?: Chart<any>;
 
   summaryCards = computed(() => {
     const gastos = this.store.gastos();
@@ -370,7 +371,7 @@ export class EmpresaGastosComponent implements AfterViewInit, OnDestroy {
     return [
       { label: 'Total gastado',  value: this.cfg.formatMonto(total), color: 'var(--hb-e-danger)',   iconBg: 'rgba(244,63,94,0.12)' },
       { label: 'Mayor gasto',    value: this.cfg.formatMonto(max),   color: '#f59e0b',               iconBg: 'rgba(245,158,11,0.12)' },
-      { label: 'Categorías',     value: String(this.store.gastosCategoriasEsteMes().length || CATEGORIAS_GASTO.length), color: 'var(--hb-e-primary)', iconBg: 'rgba(var(--hb-e-primary-rgb),0.12)' },
+      { label: 'Categorías',     value: String(this.store.gastosCategoriasEsteMes().length), color: 'var(--hb-e-primary)', iconBg: 'rgba(var(--hb-e-primary-rgb),0.12)' },
       { label: 'Transacciones',  value: String(gastos.length), color: '#a855f7',               iconBg: 'rgba(168,85,247,0.12)' },
     ];
   });
@@ -407,6 +408,7 @@ export class EmpresaGastosComponent implements AfterViewInit, OnDestroy {
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        // @ts-ignore
         cutout: '62%',
         plugins: {
           legend: { display: false },
@@ -416,7 +418,7 @@ export class EmpresaGastosComponent implements AfterViewInit, OnDestroy {
             borderWidth: 1,
             titleColor: '#A1A1B5',
             bodyColor: '#F5F5F5',
-            callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed}%` },
+            callbacks: { label: (ctx: import('chart.js').TooltipItem<'doughnut'>) => ` ${ctx.label}: ${ctx.parsed}%` },
           },
         },
       },

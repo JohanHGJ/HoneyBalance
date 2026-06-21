@@ -5,69 +5,54 @@
 
 .stepper-list {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: center;
   list-style: none;
   padding: 0;
   margin: 0;
-  gap: 0;
 }
 
 .stepper-item {
   display: flex;
   align-items: center;
-  flex: 1;
-  position: relative;
-
-  &:last-child {
-    flex: 0 0 auto;
-  }
-}
-
-.step-button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 8px;
-  transition: opacity 0.2s ease;
-  color: inherit;
-  font-family: inherit;
-  outline: none;
-  white-space: nowrap;
-
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.45;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--hb-primary, #ffd8a9);
-    outline-offset: 2px;
-  }
 }
 
 .step-circle {
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   border: 2px solid var(--hb-border, rgba(255, 255, 255, 0.15));
   background: var(--hb-form-bg, rgba(255, 255, 255, 0.04));
-  color: var(--hb-text-faint, rgba(255, 255, 255, 0.4));
-  font-size: 0.8rem;
-  font-weight: 600;
+  color: var(--hb-text-faint, rgba(255, 255, 255, 0.35));
+  font-size: 0;
+  cursor: default;
+  padding: 0;
   transition: all 0.25s ease;
+  outline: none;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  &:not(:disabled) {
+    cursor: pointer;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--hb-primary, #ffd8a9);
+    outline-offset: 2px;
+  }
 
   .activo & {
     border-color: var(--hb-primary, #ffd8a9);
     background: var(--hb-primary-dim, rgba(255, 216, 169, 0.15));
     color: var(--hb-primary, #ffd8a9);
+    box-shadow: 0 0 0 3px rgba(255, 216, 169, 0.12);
   }
 
   .completado & {
@@ -78,58 +63,48 @@
 }
 
 .step-number {
-  line-height: 1;
-}
-
-.step-text {
-  display: flex;
-  flex-direction: column;
-  text-align: left;
-}
-
-.step-label {
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--hb-text-faint, rgba(255, 255, 255, 0.4));
-  transition: color 0.25s ease;
-
-  .activo & {
-    color: var(--hb-primary, #ffd8a9);
-  }
-
-  .completado & {
-    color: var(--hb-text-secondary, rgba(255, 255, 255, 0.7));
-  }
-}
-
-.step-desc {
   font-size: 0.7rem;
-  color: var(--hb-text-faint, rgba(255, 255, 255, 0.3));
-  margin-top: 2px;
+  font-weight: 700;
+  line-height: 1;
+  color: inherit;
 }
 
 .step-connector {
-  flex: 1;
+  width: 28px;
   height: 2px;
-  min-width: 24px;
-  margin: 0 8px;
+  flex-shrink: 0;
   background: var(--hb-border, rgba(255, 255, 255, 0.1));
   border-radius: 1px;
   transition: background 0.25s ease;
-  align-self: center;
-  margin-top: -16px;
 
   &.completado {
     background: rgba(16, 185, 129, 0.4);
   }
 }
 
-@media (max-width: 600px) {
-  .step-text {
-    display: none;
-  }
+.step-label-current {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+}
 
+.step-label-pos {
+  font-size: 0.7rem;
+  color: var(--hb-text-faint, rgba(255, 255, 255, 0.35));
+  font-weight: 500;
+}
+
+.step-label-name {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--hb-primary, #ffd8a9);
+}
+
+@media (max-width: 400px) {
   .step-connector {
-    margin-top: 0;
+    width: 18px;
   }
 }

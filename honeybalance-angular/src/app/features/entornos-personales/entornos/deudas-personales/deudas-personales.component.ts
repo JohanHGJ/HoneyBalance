@@ -95,14 +95,19 @@ export class DeudasPersonalesComponent {
   // --- UI state ---
   guardado = signal(false);
   editandoId = signal<string | null>(null);
-  registros = signal<RegistroGuardado[]>([]);
+  private get _tipoActivo(): 'predeterminada' | 'personalizada' {
+    return this.plantillaSvc.getSeleccionActiva('deudas');
+  }
+  private todosLosRegistros = signal<RegistroGuardado[]>([]);
+
+  registros = computed(() => this.todosLosRegistros());
 
   // --- Computed: can compare ---
   puedeComparar = computed(() => this.deudas().some((d) => d.saldo > 0 && d.pagoMinimo > 0));
 
   constructor() {
-    this.registros.set(this.storage.obtenerRegistros('deudas'));
-    this.storage.obtenerRegistros$('deudas').pipe(takeUntilDestroyed()).subscribe((r) => this.registros.set(r));
+    this.todosLosRegistros.set(this.storage.obtenerRegistros('deudas'));
+    this.storage.obtenerRegistros$('deudas').pipe(takeUntilDestroyed()).subscribe((r) => this.todosLosRegistros.set(r));
     this.aplicarPlantillaPersonalizada();
   }
 
@@ -228,6 +233,7 @@ export class DeudasPersonalesComponent {
         this.mejorEstrategia() === 'avalancha'
           ? 'Avalancha recomendada'
           : 'Bola de nieve recomendada',
+      tipoPlantilla: this._tipoActivo,
       datos: {
         deudas: this.deudas().filter((d) => d.saldo > 0),
         pagoExtra: this.pagoExtra(),

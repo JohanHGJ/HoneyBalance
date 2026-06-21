@@ -281,11 +281,16 @@ export class AhorroMetaComponent {
   });
 
   // --- History ---
-  registros = signal<RegistroGuardado[]>([]);
+  private get _tipoActivo(): 'predeterminada' | 'personalizada' {
+    return this.plantillaSvc.getSeleccionActiva('ahorro-meta');
+  }
+  private todosLosRegistros = signal<RegistroGuardado[]>([]);
+
+  registros = computed(() => this.todosLosRegistros());
 
   constructor() {
-    this.registros.set(this.storage.obtenerRegistros('ahorro-meta'));
-    this.storage.obtenerRegistros$('ahorro-meta').pipe(takeUntilDestroyed()).subscribe((r) => this.registros.set(r));
+    this.todosLosRegistros.set(this.storage.obtenerRegistros('ahorro-meta'));
+    this.storage.obtenerRegistros$('ahorro-meta').pipe(takeUntilDestroyed()).subscribe((r) => this.todosLosRegistros.set(r));
     this.aplicarPlantillaPersonalizada();
   }
 
@@ -326,6 +331,7 @@ export class AhorroMetaComponent {
       subtitulo: `${formatearMoneda(this.montoMeta())} en ${this.plazoMeses()} meses`,
       valorPrincipal: formatearMoneda(this.aporteMensualNecesario()),
       etiqueta: this.alcanzaMeta() ? 'Alcanzable' : 'Ajustar plan',
+      tipoPlantilla: this._tipoActivo,
       datos: {
         nombreMeta: this.nombreMeta(),
         montoMeta: this.montoMeta(),

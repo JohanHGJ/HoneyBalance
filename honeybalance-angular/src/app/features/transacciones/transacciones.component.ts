@@ -3,10 +3,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { trigger, transition, style, animate } from '@angular/animations';
-import { ScrollingModule } from '@angular/cdk/scrolling';
 
 import { AuthService } from '../../core/services/auth.service';
 import { HbIconComponent } from '../../shared/components/icon/hb-icon.component';
+import { CurrencyInputDirective } from '../entornos-personales/directives/currency-input.directive';
 import { ToastService } from '../../core/services/toast.service';
 import { User } from '../../core/models/auth.models';
 import {
@@ -87,10 +87,10 @@ const modalAnim = trigger('modalAnim', [
     FormsModule,
     ReactiveFormsModule,
     RouterModule,
-    ScrollingModule,
     DashboardSidebarComponent,
     DashboardHeaderComponent,
     HbIconComponent,
+    CurrencyInputDirective,
   ],
   templateUrl: './transacciones.component.html',
   styleUrl: './transacciones.component.scss',
@@ -141,6 +141,11 @@ export class TransaccionesComponent implements OnInit {
   /* ── Constants exposed to template ── */
   readonly CATEGORIAS = CATEGORIAS;
   readonly CATEGORIAS_FILTRO = CATEGORIAS_FILTRO;
+  readonly ITEMS_PER_PAGE = 10;
+
+  /* ── Pagination ── */
+  currentPage  = signal<number>(1);
+  animationKey = signal<string>('init');
 
   /* ── Computed ── */
   filtered = computed(() => {
@@ -164,6 +169,12 @@ export class TransaccionesComponent implements OnInit {
       .reduce((a, t) => a + t.monto, 0),
   );
   diferencia = computed(() => this.totalIngresos() - this.totalGastos());
+
+  totalPages     = computed(() => Math.max(1, Math.ceil(this.filtered().length / this.ITEMS_PER_PAGE)));
+  startIndex     = computed(() => (this.currentPage() - 1) * this.ITEMS_PER_PAGE);
+  endIndex       = computed(() => this.startIndex() + this.ITEMS_PER_PAGE);
+  paginatedItems = computed(() => this.filtered().slice(this.startIndex(), this.endIndex()));
+  pageNumbers    = computed(() => this.getPageNumbers(this.currentPage(), this.totalPages()));
 
   /* ── Lifecycle ── */
   ngOnInit(): void {
@@ -216,12 +227,15 @@ export class TransaccionesComponent implements OnInit {
   /* ── Filter actions ── */
   setSearch(v: string): void {
     this.search.set(v);
+    this.currentPage.set(1);
   }
   setCatFiltro(cat: string): void {
     this.catFiltro.set(cat);
+    this.currentPage.set(1);
   }
   setTipoFiltro(t: 'todos' | 'gasto' | 'ingreso'): void {
     this.tipoFiltro.set(t);
+    this.currentPage.set(1);
   }
 
   trackById(_: number, t: TransaccionResponseDto): number {
@@ -388,6 +402,40 @@ export class TransaccionesComponent implements OnInit {
       },
     });
   }
+
+  /* ── Pagination ── */
+  getPageNumbers(currentPage: number, totalPages: number): (number | string)[] {
+    const pages: (number | string)[] = [];
+    if (totalPages <= 7) {
+      for (let i = 1; i <= totalPages; i++) pages.push(i);
+      return pages;
+    }
+    if (currentPage <= 3)                   pages.push(1, 2, 3, 4, '...', totalPages);
+    else if (currentPage >= totalPages - 2) pages.push(1, '...', totalPages - 3, totalPages - 2, totalPages - 1, totalPages);
+    else                                    pages.push(1, '...', currentPage - 1, currentPage, currentPage + 1, '...', totalPages);
+    return pages;
+  }
+
+  goToPrev(): void {
+    const prev = Math.max(1, this.currentPage() - 1);
+    this.currentPage.set(prev);
+    this.animationKey.set(`page-${prev}-${Date.now()}`);
+  }
+
+  goToNext(): void {
+    const next = Math.min(this.totalPages(), this.currentPage() + 1);
+    this.currentPage.set(next);
+    this.animationKey.set(`page-${next}-${Date.now()}`);
+  }
+
+  goToPage(page: number): void {
+    this.currentPage.set(page);
+    this.animationKey.set(`page-${page}-${Date.now()}`);
+  }
+
+  isEllipsis(page: number | string): boolean { return page === '...'; }
+
+  min(a: number, b: number): number { return Math.min(a, b); }
 
   /* ── Utilities ── */
   getCatIcon(cat: string | undefined): string {

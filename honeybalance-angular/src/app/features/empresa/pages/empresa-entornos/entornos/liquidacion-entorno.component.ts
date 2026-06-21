@@ -208,35 +208,31 @@ interface LiqResultado {
             <div class="liq-res-rows">
               <div class="liq-res-row">
                 <span>Cesantías</span>
-                <span>{{ resultado()!.cesantias | currency: cfg.moneda().monedaSel : 'symbol' : '1.0-0' }}</span>
+                <span>{{ cfg.formatMonto(resultado()!.cesantias) }}</span>
               </div>
               <div class="liq-res-row">
                 <span>Intereses cesantías (12%)</span>
-                <span>{{
-                  resultado()!.interesesCesantias | currency: cfg.moneda().monedaSel : 'symbol' : '1.0-0'
-                }}</span>
+                <span>{{ cfg.formatMonto(resultado()!.interesesCesantias) }}</span>
               </div>
               <div class="liq-res-row">
                 <span>Prima de servicios</span>
-                <span>{{ resultado()!.prima | currency: cfg.moneda().monedaSel : 'symbol' : '1.0-0' }}</span>
+                <span>{{ cfg.formatMonto(resultado()!.prima) }}</span>
               </div>
               <div class="liq-res-row">
                 <span>Vacaciones pendientes</span>
-                <span>{{ resultado()!.vacaciones | currency: cfg.moneda().monedaSel : 'symbol' : '1.0-0' }}</span>
+                <span>{{ cfg.formatMonto(resultado()!.vacaciones) }}</span>
               </div>
               @if (resultado()!.indemnizacion > 0) {
                 <div class="liq-res-row liq-res-row--ind">
                   <span>Indemnización</span>
-                  <span>{{
-                    resultado()!.indemnizacion | currency: cfg.moneda().monedaSel : 'symbol' : '1.0-0'
-                  }}</span>
+                  <span>{{ cfg.formatMonto(resultado()!.indemnizacion) }}</span>
                 </div>
               }
             </div>
 
             <div class="liq-res-total">
               <span>Total liquidación</span>
-              <span>{{ resultado()!.total | currency: cfg.moneda().monedaSel : 'symbol' : '1.0-0' }}</span>
+              <span>{{ cfg.formatMonto(resultado()!.total) }}</span>
             </div>
 
             <!-- Acciones -->

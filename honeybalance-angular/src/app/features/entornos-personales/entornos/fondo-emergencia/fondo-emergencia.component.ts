@@ -131,7 +131,12 @@ export class FondoEmergenciaComponent {
   // UI state
   mostrarResultadoFinal = signal(false);
   guardado = signal(false);
-  registros = signal<RegistroGuardado[]>([]);
+  private get _tipoActivo(): 'predeterminada' | 'personalizada' {
+    return this.plantillaSvc.getSeleccionActiva('fondo-emergencia');
+  }
+  private todosLosRegistros = signal<RegistroGuardado[]>([]);
+
+  registros = computed(() => this.todosLosRegistros());
 
   reglasDeOro = [
     'Solo para emergencias reales (no viajes ni compras).',
@@ -141,8 +146,8 @@ export class FondoEmergenciaComponent {
   ];
 
   constructor() {
-    this.registros.set(this.storage.obtenerRegistros('fondo-emergencia'));
-    this.storage.obtenerRegistros$('fondo-emergencia').pipe(takeUntilDestroyed()).subscribe((r) => this.registros.set(r));
+    this.todosLosRegistros.set(this.storage.obtenerRegistros('fondo-emergencia'));
+    this.storage.obtenerRegistros$('fondo-emergencia').pipe(takeUntilDestroyed()).subscribe((r) => this.todosLosRegistros.set(r));
     this.aplicarPlantillaPersonalizada();
   }
 
@@ -184,6 +189,7 @@ export class FondoEmergenciaComponent {
       subtitulo: `${this.mesesRecomendados()} meses recomendados`,
       valorPrincipal: formatearMoneda(this.fondoIdeal()),
       etiqueta: this.progreso() >= 100 ? 'Completo' : `${Math.round(this.progreso())}% alcanzado`,
+      tipoPlantilla: this._tipoActivo,
       datos: {
         gastoMensual: this.gastoMensual(),
         mesesRecomendados: this.mesesRecomendados(),

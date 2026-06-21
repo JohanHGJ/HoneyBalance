@@ -1,52 +1,43 @@
 <nav class="stepper" aria-label="Progreso del formulario">
   <ol class="stepper-list">
     @for (paso of pasos(); track $index) {
-      @if ($index <= pasoActual()) {
-        <li
-          class="stepper-item"
-          [class.completado]="esCompletado($index)"
-          [class.activo]="esActivo($index)"
+      <li class="stepper-item" [class.completado]="esCompletado($index)" [class.activo]="esActivo($index)">
+        <button
+          class="step-circle"
+          type="button"
+          [attr.aria-label]="paso.etiqueta + ', paso ' + ($index + 1) + ' de ' + pasos().length"
+          [attr.aria-current]="esActivo($index) ? 'step' : null"
+          [disabled]="$index > pasoActual()"
+          (click)="onPasoClick($index)"
         >
-          <button
-            class="step-button"
-            type="button"
-            [attr.aria-current]="esActivo($index) ? 'step' : null"
-            [disabled]="$index > pasoActual()"
-            (click)="onPasoClick($index)"
-          >
-            <span class="step-circle">
-              @if (esCompletado($index)) {
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-              } @else {
-                <span class="step-number">{{ $index + 1 }}</span>
-              }
-            </span>
-
-            <span class="step-text">
-              <span class="step-label">{{ paso.etiqueta }}</span>
-              @if (paso.descripcion) {
-                <span class="step-desc">{{ paso.descripcion }}</span>
-              }
-            </span>
-          </button>
-
-          @if ($index < pasoActual()) {
-            <div class="step-connector completado"></div>
+          @if (esCompletado($index)) {
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          } @else {
+            <span class="step-number">{{ $index + 1 }}</span>
           }
-        </li>
-      }
+        </button>
+
+        @if ($index < pasos().length - 1) {
+          <div class="step-connector" [class.completado]="esCompletado($index)"></div>
+        }
+      </li>
     }
   </ol>
+
+  <p class="step-label-current">
+    <span class="step-label-pos">Paso {{ pasoActual() + 1 }} de {{ pasos().length }}</span>
+    <span class="step-label-name">{{ pasos()[pasoActual()].etiqueta }}</span>
+  </p>
 </nav>

@@ -8,12 +8,12 @@
     <div class="wz-body">
       <app-stepper [pasos]="pasos()" [pasoActual]="pasoActual()" (cambiarPaso)="irAPaso($event)" />
 
-      @switch (pasoActual()) {
+      @switch (stepContent()) {
 
-        @case (0) {
+        @case ('perfil') {
           <div class="wz-step-block">
             <h3 class="wz-step-titulo">¿Cuál es tu perfil financiero?</h3>
-            <p class="wz-step-desc">Selecciona el perfil que mejor describe tu situación. Esto preconfigurar la distribución ideal para ti.</p>
+            <p class="wz-step-desc">Selecciona el perfil que mejor describe tu situación. Esto preconfigurará la distribución ideal para ti.</p>
             <div class="wz-toggle-group">
               <button class="wz-toggle-btn" [class.active]="perfil() === 'asalariado'" (click)="elegirPerfil('asalariado')">Empleado / Asalariado</button>
               <button class="wz-toggle-btn" [class.active]="perfil() === 'freelancer'" (click)="elegirPerfil('freelancer')">Freelancer / Independiente</button>
@@ -25,7 +25,7 @@
               <div class="wz-distribucion-preview">
                 <span class="wz-dist-badge necesidades">{{ porcentajeNecesidades() }}% Necesidades</span>
                 <span class="wz-dist-sep">/</span>
-                <span class="wz-dist-badge deseos">{{ porcentajeDeseos() }}% Deseos</span>
+                <span class="wz-dist-badge deseos">{{ porcentajeDeseos() }}% Ocio</span>
                 <span class="wz-dist-sep">/</span>
                 <span class="wz-dist-badge ahorro">{{ porcentajeAhorro() }}% Ahorro</span>
               </div>
@@ -33,7 +33,7 @@
           </div>
         }
 
-        @case (1) {
+        @case ('ingresos') {
           <div class="wz-step-block">
             <h3 class="wz-step-titulo">¿De dónde provienen tus ingresos?</h3>
             <p class="wz-step-desc">Agrega las fuentes de ingreso que quieras rastrear en tu presupuesto mensual.</p>
@@ -47,7 +47,7 @@
                   (ngModelChange)="actualizarFuente(i, $event)"
                 />
                 @if (fuentesIngreso().length > 1) {
-                  <button type="button" class="wz-btn wz-btn--secondary" style="flex: 0 0 auto; padding: 11px 14px;" (click)="eliminarFuente(i)">Quitar</button>
+                  <button type="button" class="wz-btn wz-btn--secondary" style="flex: 0 0 auto; padding: 9px 12px;" (click)="eliminarFuente(i)">Quitar</button>
                 }
               </div>
             }
@@ -55,7 +55,28 @@
           </div>
         }
 
-        @case (2) {
+        @case ('distribucion') {
+          <div class="wz-step-block">
+            <h3 class="wz-step-titulo">Distribución personalizada</h3>
+            <p class="wz-step-desc">Define manualmente cómo dividir tus ingresos. Los tres porcentajes deben sumar exactamente 100%.</p>
+            <label class="wz-entorno-label">Necesidades (%)</label>
+            <input class="wz-entorno-input" type="number" min="0" max="100" step="1" [ngModel]="porcentajeNecesidades()" (ngModelChange)="porcentajeNecesidades.set($event)" />
+            <label class="wz-entorno-label">Ocio (%)</label>
+            <input class="wz-entorno-input" type="number" min="0" max="100" step="1" [ngModel]="porcentajeDeseos()" (ngModelChange)="porcentajeDeseos.set($event)" />
+            <label class="wz-entorno-label">Ahorro (%)</label>
+            <input class="wz-entorno-input" type="number" min="0" max="100" step="1" [ngModel]="porcentajeAhorro()" (ngModelChange)="porcentajeAhorro.set($event)" />
+            <div class="wz-total-row" [class.valid]="totalDistribucionPersonalizada() === 100" [class.invalid]="totalDistribucionPersonalizada() !== 100">
+              <span>Total: {{ totalDistribucionPersonalizada() }}%</span>
+              @if (totalDistribucionPersonalizada() !== 100) {
+                <span class="wz-total-error">Debe sumar 100%</span>
+              } @else {
+                <span class="wz-total-ok">✓ Listo</span>
+              }
+            </div>
+          </div>
+        }
+
+        @case ('necesidades') {
           <div class="wz-step-block">
             <h3 class="wz-step-titulo">Necesidades ({{ porcentajeNecesidades() }}%)</h3>
             <p class="wz-step-desc">Selecciona las categorías que forman parte de tus gastos esenciales: vivienda, alimentación, servicios básicos, etc.</p>
@@ -68,9 +89,9 @@
           </div>
         }
 
-        @case (3) {
+        @case ('ocio') {
           <div class="wz-step-block">
-            <h3 class="wz-step-titulo">Deseos ({{ porcentajeDeseos() }}%)</h3>
+            <h3 class="wz-step-titulo">Ocio ({{ porcentajeDeseos() }}%)</h3>
             <p class="wz-step-desc">Selecciona las categorías de gastos no esenciales: entretenimiento, restaurantes, ropa, hobbies, etc.</p>
             <div class="wz-toggle-group">
               @for (s of subcategoriasDeseos(); track s.id) {
@@ -81,7 +102,7 @@
           </div>
         }
 
-        @case (4) {
+        @case ('ahorro') {
           <div class="wz-step-block">
             <h3 class="wz-step-titulo">Ahorro e inversión ({{ porcentajeAhorro() }}%)</h3>
             <p class="wz-step-desc">Selecciona tus categorías de ahorro: fondo de emergencia, metas, inversiones, planes de retiro, etc.</p>
@@ -91,27 +112,6 @@
               }
             </div>
             <p class="wz-hint">El ahorro sistemático es la clave del bienestar financiero a largo plazo.</p>
-          </div>
-        }
-
-        @case (5) {
-          <div class="wz-step-block">
-            <h3 class="wz-step-titulo">Distribución personalizada</h3>
-            <p class="wz-step-desc">Define manualmente cómo dividir tus ingresos. Los tres porcentajes deben sumar exactamente 100%.</p>
-            <label class="wz-entorno-label">Necesidades (%)</label>
-            <input class="wz-entorno-input" type="number" min="0" max="100" step="1" [ngModel]="porcentajeNecesidades()" (ngModelChange)="porcentajeNecesidades.set($event)" />
-            <label class="wz-entorno-label">Deseos (%)</label>
-            <input class="wz-entorno-input" type="number" min="0" max="100" step="1" [ngModel]="porcentajeDeseos()" (ngModelChange)="porcentajeDeseos.set($event)" />
-            <label class="wz-entorno-label">Ahorro (%)</label>
-            <input class="wz-entorno-input" type="number" min="0" max="100" step="1" [ngModel]="porcentajeAhorro()" (ngModelChange)="porcentajeAhorro.set($event)" />
-            <div class="wz-total-row" [class.valid]="totalDistribucionPersonalizada() === 100" [class.invalid]="totalDistribucionPersonalizada() !== 100">
-              <span>Total: {{ totalDistribucionPersonalizada() }}%</span>
-              @if (totalDistribucionPersonalizada() !== 100) {
-                <span class="wz-total-error">Debe sumar 100%</span>
-              } @else {
-                <span class="wz-total-ok">✓ Listo</span>
-              }
-            </div>
           </div>
         }
 
@@ -130,4 +130,3 @@
     </div>
   </div>
 </div>
-

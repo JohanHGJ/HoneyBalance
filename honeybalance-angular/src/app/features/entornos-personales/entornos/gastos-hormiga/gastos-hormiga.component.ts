@@ -93,7 +93,12 @@ export class GastosHormigaComponent {
   mostrarResultados = signal(false);
   guardado = signal(false);
   editandoId = signal<string | null>(null);
-  registros = signal<RegistroGuardado[]>([]);
+  private get _tipoActivo(): 'predeterminada' | 'personalizada' {
+    return this.plantillaSvc.getSeleccionActiva('gastos-hormiga');
+  }
+  private todosLosRegistros = signal<RegistroGuardado[]>([]);
+
+  registros = computed(() => this.todosLosRegistros());
 
   // --- All active expenses computed ---
   gastosActivos = computed<GastoActivo[]>(() => {
@@ -169,8 +174,8 @@ export class GastosHormigaComponent {
   presetsActivos = computed(() => this.presets().filter((p) => p.activo).length);
 
   constructor() {
-    this.registros.set(this.storage.obtenerRegistros('gastos-hormiga'));
-    this.storage.obtenerRegistros$('gastos-hormiga').pipe(takeUntilDestroyed()).subscribe((r) => this.registros.set(r));
+    this.todosLosRegistros.set(this.storage.obtenerRegistros('gastos-hormiga'));
+    this.storage.obtenerRegistros$('gastos-hormiga').pipe(takeUntilDestroyed()).subscribe((r) => this.todosLosRegistros.set(r));
     this.aplicarPlantillaPersonalizada();
   }
 
@@ -309,6 +314,7 @@ export class GastosHormigaComponent {
           : this.porcentajeIngreso() > 5
             ? 'Impacto medio'
             : 'Impacto bajo',
+      tipoPlantilla: this._tipoActivo,
       datos: {
         presetsActivos: this.presets()
           .filter((p) => p.activo)

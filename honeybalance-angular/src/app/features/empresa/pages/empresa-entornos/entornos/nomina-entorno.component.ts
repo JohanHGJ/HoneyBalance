@@ -307,9 +307,7 @@ const AUX_TRANSPORTE = 200_000;
               </div>
               <div class="nom-res-neto-wrap">
                 <span class="nom-res-neto-label">Neto a pagar</span>
-                <span class="nom-res-neto-val">{{
-                  resultado()!.neto | currency: cfg.moneda().monedaSel : 'symbol' : '1.0-0'
-                }}</span>
+                <span class="nom-res-neto-val">{{ cfg.formatMonto(resultado()!.neto) }}</span>
               </div>
             </div>
 
@@ -317,31 +315,29 @@ const AUX_TRANSPORTE = 200_000;
             <div class="nom-res-rows">
               <div class="nom-res-row">
                 <span>Salario proporcional</span>
-                <span>{{ resultado()!.salarioBase | currency: cfg.moneda().monedaSel : 'symbol' : '1.0-0' }}</span>
+                <span>{{ cfg.formatMonto(resultado()!.salarioBase) }}</span>
               </div>
               @if (resultado()!.auxilioTransporte > 0) {
                 <div class="nom-res-row">
                   <span>Auxilio de transporte</span>
-                  <span>{{
-                    resultado()!.auxilioTransporte | currency: cfg.moneda().monedaSel : 'symbol' : '1.0-0'
-                  }}</span>
+                  <span>{{ cfg.formatMonto(resultado()!.auxilioTransporte) }}</span>
                 </div>
               }
               @if (inp.bonos > 0) {
                 <div class="nom-res-row">
                   <span>Bonos</span
-                  ><span>{{ inp.bonos | currency: cfg.moneda().monedaSel : 'symbol' : '1.0-0' }}</span>
+                  ><span>{{ cfg.formatMonto(inp.bonos) }}</span>
                 </div>
               }
               @if (inp.comisiones > 0) {
                 <div class="nom-res-row">
                   <span>Comisiones</span
-                  ><span>{{ inp.comisiones | currency: cfg.moneda().monedaSel : 'symbol' : '1.0-0' }}</span>
+                  ><span>{{ cfg.formatMonto(inp.comisiones) }}</span>
                 </div>
               }
               <div class="nom-res-row nom-res-row--total">
                 <span>Total devengado</span>
-                <span>{{ resultado()!.devengado | currency: cfg.moneda().monedaSel : 'symbol' : '1.0-0' }}</span>
+                <span>{{ cfg.formatMonto(resultado()!.devengado) }}</span>
               </div>
             </div>
 
@@ -349,42 +345,41 @@ const AUX_TRANSPORTE = 200_000;
             <div class="nom-res-rows">
               <div class="nom-res-row nom-res-row--neg">
                 <span>Salud (4%)</span>
-                <span>− {{ resultado()!.salud | currency: cfg.moneda().monedaSel : 'symbol' : '1.0-0' }}</span>
+                <span>− {{ cfg.formatMonto(resultado()!.salud) }}</span>
               </div>
               <div class="nom-res-row nom-res-row--neg">
                 <span>Pensión (4%)</span>
-                <span>− {{ resultado()!.pension | currency: cfg.moneda().monedaSel : 'symbol' : '1.0-0' }}</span>
+                <span>− {{ cfg.formatMonto(resultado()!.pension) }}</span>
               </div>
               @if (inp.embargo > 0) {
                 <div class="nom-res-row nom-res-row--neg">
                   <span>Embargo</span
-                  ><span>− {{ inp.embargo | currency: cfg.moneda().monedaSel : 'symbol' : '1.0-0' }}</span>
+                  ><span>− {{ cfg.formatMonto(inp.embargo) }}</span>
                 </div>
               }
               @if (inp.prestamo > 0) {
                 <div class="nom-res-row nom-res-row--neg">
                   <span>Préstamo</span
-                  ><span>− {{ inp.prestamo | currency: cfg.moneda().monedaSel : 'symbol' : '1.0-0' }}</span>
+                  ><span>− {{ cfg.formatMonto(inp.prestamo) }}</span>
                 </div>
               }
               @if (inp.anticipos > 0) {
                 <div class="nom-res-row nom-res-row--neg">
                   <span>Anticipos</span
-                  ><span>− {{ inp.anticipos | currency: cfg.moneda().monedaSel : 'symbol' : '1.0-0' }}</span>
+                  ><span>− {{ cfg.formatMonto(inp.anticipos) }}</span>
                 </div>
               }
               <div class="nom-res-row nom-res-row--total">
                 <span>Total deducciones</span>
                 <span
-                  >−
-                  {{ resultado()!.totalDeducciones | currency: cfg.moneda().monedaSel : 'symbol' : '1.0-0' }}</span
+                  >− {{ cfg.formatMonto(resultado()!.totalDeducciones) }}</span
                 >
               </div>
             </div>
 
             <div class="nom-res-neto-final">
               <span>Neto a pagar</span>
-              <span>{{ resultado()!.neto | currency: cfg.moneda().monedaSel : 'symbol' : '1.0-0' }}</span>
+              <span>{{ cfg.formatMonto(resultado()!.neto) }}</span>
             </div>
 
             <!-- Acciones -->

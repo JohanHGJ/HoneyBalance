@@ -5,5 +5,6 @@ export interface RegistroGuardado {
   subtitulo?: string;
   valorPrincipal: string;
   etiqueta?: string;
+  tipoPlantilla?: 'predeterminada' | 'personalizada';
   datos: Record<string, unknown>;
 }

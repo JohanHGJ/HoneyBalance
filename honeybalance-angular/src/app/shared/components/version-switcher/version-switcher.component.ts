@@ -135,7 +135,7 @@ type VistaMode = 'personal' | 'empresarial';
                   >
                 </div>
                 @if (activeMode() === 'personal') {
-                  <span class="vs-badge vs-badge--active">V2</span>
+                  <span class="vs-badge vs-badge--active">V1</span>
                   <span class="vs-dot"></span>
                 } @else {
                   <svg
@@ -202,7 +202,6 @@ type VistaMode = 'personal' | 'empresarial';
             <span class="vs-toggle-name">{{
               activeMode() === 'personal' ? 'Personal' : 'Empresarial'
             }}</span>
-            <span class="vs-toggle-badge">V2</span>
           </div>
           <!-- Chevron -->
           <svg
@@ -477,8 +476,11 @@ export class VersionSwitcherComponent implements OnInit, OnDestroy {
       )
       .subscribe(() => {
         const url = this.router.url;
+        const mode = this.activeMode();
         this.isVisible.set(
-          url === '/' || url.startsWith('/dashboard') || url.startsWith('/empresa'),
+          mode === 'empresarial'
+            ? url === '/empresa'
+            : url === '/' || url.startsWith('/dashboard'),
         );
         if (!this.isVisible()) this.open.set(false);
         this.cdr.markForCheck();

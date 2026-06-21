@@ -298,9 +298,10 @@
   margin: 0;
 }
 
-/* Virtual scroll viewport */
-.mg-virtual-scroll {
-  height: min(600px, 65vh);
+/* Lista de movimientos */
+.mg-list {
+  display: flex;
+  flex-direction: column;
 }
 
 .mg-row {
@@ -409,6 +410,114 @@
 }
 
 /* Confirm delete */
+/* Indicador de página en el section header */
+.mg-section-page {
+  font-size: 0.8rem;
+  color: var(--hb-text-secondary, #a1a1b5);
+}
+
+/* ─── Paginación ─── */
+.mg-pagination-wrapper {
+  margin: 1.5rem 20px 20px;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--hb-input-border, rgba(255, 216, 169, 0.2));
+}
+
+.mg-pagination-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.mg-pagination-info {
+  font-size: 0.875rem;
+  color: var(--hb-text-secondary, #a1a1b5);
+}
+
+.mg-pagination-number {
+  font-weight: 500;
+  color: var(--hb-text, #e8e8f0);
+}
+
+.mg-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mg-pagination-arrow {
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--hb-input-border, rgba(255, 216, 169, 0.25));
+  background: var(--hb-bg, #000);
+  color: var(--hb-text-secondary, #a1a1b5);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+
+  svg { width: 1.25rem; height: 1.25rem; }
+
+  &:hover {
+    background: var(--hb-primary-subtle, rgba(255, 216, 169, 0.08));
+    color: var(--hb-text, #e8e8f0);
+  }
+
+  &--disabled,
+  &:disabled {
+    background: var(--hb-bg, rgba(0, 0, 0, 0.3));
+    border-color: var(--hb-border, rgba(255, 216, 169, 0.15));
+    color: var(--hb-text-muted, #6b6b7b);
+    cursor: not-allowed;
+    pointer-events: none;
+
+    &:hover {
+      background: var(--hb-bg, rgba(0, 0, 0, 0.3));
+      color: var(--hb-text-muted, #6b6b7b);
+    }
+  }
+}
+
+.mg-pagination-numbers {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.mg-pagination-page {
+  min-width: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--hb-input-border, rgba(255, 216, 169, 0.25));
+  background: var(--hb-bg, #000);
+  color: var(--hb-text-secondary, #a1a1b5);
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+
+  &:hover {
+    background: var(--hb-primary-subtle, rgba(255, 216, 169, 0.1));
+    border-color: rgba(255, 216, 169, 0.4);
+    color: var(--hb-text, #e8e8f0);
+  }
+
+  &--active {
+    background: var(--hb-primary-subtle, rgba(255, 216, 169, 0.1));
+    border-color: rgba(255, 216, 169, 0.4);
+    color: var(--hb-text, #e8e8f0);
+  }
+}
+
+.mg-pagination-ellipsis {
+  padding: 0.5rem 0.75rem;
+  color: var(--hb-text-muted, #6b6b7b);
+  user-select: none;
+}
+
 .mg-confirm-delete {
   display: flex;
   align-items: center;
