@@ -147,21 +147,3 @@ export interface EntornoPersonalResponseDto {
   fechaActualizacion: string;
 }
 
-// Onboarding
-export interface OnboardingStepDto {
-  id: string;
-  label: string;
-  description: string;
-  completed: boolean;
-  locked: boolean;
-  href: string | null;
-}
-
-export interface OnboardingStatusDto {
-  dismissed: boolean;
-  completedCount: number;
-  totalSteps: number;
-  currentStep: number;
-  entornoId: number | null;
-  steps: OnboardingStepDto[];
-}
