@@ -15,6 +15,8 @@ import { LayoutStateService } from '../../core/services/layout-state.service';
 import { trigger, transition, style, animate } from '@angular/animations';
 import { MiResumenComponent } from './components/mi-resumen/mi-resumen.component';
 import { VersionSwitcherComponent } from '../../shared/components/version-switcher/version-switcher.component';
+import { TourOverlayComponent } from '../onboarding/tour-overlay.component';
+import { TourService } from '../onboarding/tour.service';
 
 const contentFade = trigger('contentFade', [
   transition(':enter', [
@@ -38,6 +40,7 @@ const contentFade = trigger('contentFade', [
     DashboardHeaderComponent,
     MiResumenComponent,
     VersionSwitcherComponent,
+    TourOverlayComponent,
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
@@ -50,6 +53,7 @@ export class DashboardComponent implements OnInit {
   private configService = inject(ConfiguracionesUsuarioService);
   private layoutState = inject(LayoutStateService);
   private destroyRef = inject(DestroyRef);
+  private tourService = inject(TourService);
 
   user = signal<User | null>(null);
   sidebarCollapsed = this.layoutState.sidebarCollapsed;
@@ -103,6 +107,8 @@ export class DashboardComponent implements OnInit {
       ? (parts[0][0] + parts[1][0]).toUpperCase()
       : name.substring(0, 2).toUpperCase();
   }
+
+  reabrirOnboarding(): void { this.tourService.restartTour(); }
 
   onThemeClick(): void {}
   onLanguageClick(): void {}
