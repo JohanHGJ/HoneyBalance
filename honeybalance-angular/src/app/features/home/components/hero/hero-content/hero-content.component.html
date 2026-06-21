@@ -4,48 +4,47 @@
 
       <!-- Título y descripción centrados -->
       <div class="space-y-4">
-        <h1 class="text-[#F9F9F9] leading-tight font-demo animate-blur-reveal">
-          Finanzas simples, decisiones inteligentes
+        <h1 class="text-[#F9F9F9] leading-[1.1] font-ranade text-[clamp(2rem,4vw,3.5rem)] tracking-[-0.03em]">
+          <app-text-effect
+            text="Finanzas simples,&#10;decisiones inteligentes"
+            per="line"
+            preset="slide"
+            [delay]="0.1"
+            [stagger]="0.7"
+          />
         </h1>
         <p class="text-[#F9F9F9] opacity-80 max-w-2xl mx-auto section-description animate-hero-subtitle">
-          Organiza tus ingresos, gastos e inventario con facilidad. HoneyBalance simplifica tus
-          números para que te enfoques en crecer.
+          Registra cada peso, visualiza tus patrones y alcanza tus metas de ahorro — todo en un solo lugar.
         </p>
       </div>
 
       <div class="flex flex-col sm:flex-row gap-4 justify-center animate-hero-buttons">
-        <!-- Botón Usar ahora -->
-        <div class="hover-lift-scale">
-          <button
-            (click)="registerClick.emit()"
-            class="inline-flex items-center justify-center gap-2 bg-[#FFD8A9] text-[#0F0F0F] border-2 border-[#FFD8A9] hover:bg-transparent hover:text-[#FFD8A9] transition-colors duration-200 px-8 py-3 rounded-lg text-base font-medium group"
+        <button
+          (click)="registerClick.emit()"
+          class="hover-lift-scale inline-flex items-center justify-center gap-2 bg-[#FFD8A9] text-[#0F0F0F] border-2 border-[#FFD8A9] hover:bg-transparent hover:text-[#FFD8A9] transition-colors duration-200 px-8 py-3 rounded-lg text-base font-medium group"
+        >
+          Usar ahora
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            class="w-4 h-4 group-hover:translate-x-1 transition-transform"
           >
-            Usar ahora
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              class="w-4 h-4 group-hover:translate-x-1 transition-transform"
-            >
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
-          </button>
-        </div>
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </button>
 
-        <!-- Botón Ver cómo funciona -->
-        <div class="hover-lift">
-          <button
-            (click)="scrollToHowItWorks()"
-            class="inline-flex items-center justify-center border-2 border-[#FFD8A9] text-[#FFD8A9] hover:bg-[#FFD8A9] hover:text-[#0F0F0F] transition-colors duration-200 px-8 py-3 rounded-lg text-base font-medium"
-          >
-            Ver cómo funciona
-          </button>
-        </div>
+        <button
+          (click)="scrollToHowItWorks()"
+          class="hover-lift inline-flex items-center justify-center border-2 border-[#FFD8A9] text-[#FFD8A9] hover:bg-[#FFD8A9] hover:text-[#0F0F0F] transition-colors duration-200 px-8 py-3 rounded-lg text-base font-medium"
+        >
+          Ver cómo funciona
+        </button>
       </div>
 
     </div>

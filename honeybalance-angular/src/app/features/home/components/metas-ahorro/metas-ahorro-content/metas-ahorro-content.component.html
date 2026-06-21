@@ -1,6 +1,5 @@
 <section
-  class="relative min-h-screen flex items-center py-24 overflow-hidden"
-  style="border-top: 1px solid rgba(255, 255, 255, 0.05)"
+  class="section-divider relative min-h-screen flex items-center py-24 overflow-hidden"
   appInViewport
   [appInViewportThreshold]="0.1"
   [appInViewportOnce]="true"
@@ -34,30 +33,30 @@
         <div #progressArea class="bg-[#111] border border-white/5 rounded-xl p-4 mb-4">
           <div class="grid grid-cols-2 gap-x-6 gap-y-3 mb-4">
             <div>
-              <p class="text-[10px] text-gray-500 uppercase tracking-wider mb-0.5">Total ahorrado</p>
+              <p class="text-[11px] text-gray-500 uppercase tracking-wider mb-0.5">Total ahorrado</p>
               <p class="text-[#22c55e] font-bold text-base">${{ totalSaved | number: '1.0-0' }}</p>
             </div>
             <div>
-              <p class="text-[10px] text-gray-500 uppercase tracking-wider mb-0.5">Objetivo total</p>
+              <p class="text-[11px] text-gray-500 uppercase tracking-wider mb-0.5">Objetivo total</p>
               <p class="text-white font-bold text-base">${{ totalTarget | number: '1.0-0' }}</p>
             </div>
             <div>
-              <p class="text-[10px] text-gray-500 uppercase tracking-wider mb-0.5">Por completar</p>
+              <p class="text-[11px] text-gray-500 uppercase tracking-wider mb-0.5">Por completar</p>
               <p class="text-white font-bold text-base">${{ (totalTarget - totalSaved) | number: '1.0-0' }}</p>
             </div>
             <div>
-              <p class="text-[10px] text-gray-500 uppercase tracking-wider mb-0.5">Completadas</p>
+              <p class="text-[11px] text-gray-500 uppercase tracking-wider mb-0.5">Completadas</p>
               <p class="text-[#3b82f6] font-bold text-base">0 / {{ goals.length }}</p>
             </div>
           </div>
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <span class="text-gray-500 text-[10px]">Progreso global</span>
-              <span class="text-white text-[10px] font-medium">{{ totalProgress.toFixed(0) }}%</span>
+              <span class="text-gray-500 text-[11px]">Progreso global</span>
+              <span class="text-white text-[11px] font-medium">{{ totalProgress.toFixed(0) }}%</span>
             </div>
             <div class="h-2 bg-[#222] rounded-full overflow-hidden">
               <div
-                class="progress-fill h-full rounded-full bg-gradient-to-r from-[#22c55e] to-[#4ade80]"
+                class="progress-fill h-full rounded-full bg-[#22c55e]"
                 [class.animate]="animateProgressBars"
                 [style.--progress]="totalProgress.toFixed(1) + '%'"
               ></div>
@@ -116,11 +115,11 @@
               <!-- Amounts row -->
               <div class="flex items-center justify-between mb-2">
                 <div>
-                  <p class="text-gray-500 text-[10px] uppercase tracking-wider">Ahorrado</p>
+                  <p class="text-gray-500 text-[11px] uppercase tracking-wider">Ahorrado</p>
                   <p class="text-white font-bold text-sm">${{ goal.current | number: '1.0-0' }}</p>
                 </div>
                 <div class="text-right">
-                  <p class="text-gray-500 text-[10px] uppercase tracking-wider">Objetivo</p>
+                  <p class="text-gray-500 text-[11px] uppercase tracking-wider">Objetivo</p>
                   <p class="text-white font-bold text-sm">${{ goal.target | number: '1.0-0' }}</p>
                 </div>
               </div>
@@ -137,8 +136,8 @@
 
               <!-- Percent & remaining -->
               <div class="flex items-center justify-between mb-3">
-                <span class="text-[#f6c667] text-[10px] font-medium">{{ goalPercent(goal) }}% completado</span>
-                <span class="text-red-400 text-[10px]">${{ (goal.target - goal.current) | number: '1.0-0' }} restante</span>
+                <span class="text-[#f6c667] text-[11px] font-medium">{{ goalPercent(goal) }}% completado</span>
+                <span class="text-red-400 text-[11px]">${{ (goal.target - goal.current) | number: '1.0-0' }} restante</span>
               </div>
 
               <!-- Action buttons -->
@@ -170,7 +169,7 @@
 
     <!-- ===== MARKETING TEXT (right on desktop) ===== -->
     <div class="order-1 lg:order-2">
-      <h2 class="text-3xl md:text-5xl font-bold text-white mb-4 section-heading">
+      <h2 class="text-3xl md:text-5xl font-bold text-white mb-4 font-demo section-heading">
         Metas de <span class="text-[#f6c667]">Ahorro</span>
       </h2>
       <p class="text-base md:text-lg text-gray-400 leading-relaxed mb-8 section-desc">
@@ -179,30 +178,94 @@
       </p>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <div class="border-l-2 border-[#f6c667] pl-4 feature-item" [style.--index]="0">
-          <h4 class="text-white font-semibold text-sm mb-1">Proyección Automática</h4>
-          <p class="text-gray-400 text-sm leading-relaxed">
-            Te decimos cuándo alcanzarás tu meta basándonos en tu ritmo actual de ahorro.
-          </p>
+        <div class="flex gap-3 feature-item" [style.--index]="0">
+          <div class="w-8 h-8 rounded-full bg-[#f6c667]/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <svg class="w-4 h-4 text-[#f6c667]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M23 6l-9.5 9.5-5-5L1 18" />
+            </svg>
+          </div>
+          <div>
+            <h4 class="text-white font-semibold text-sm mb-1">Proyección Automática</h4>
+            <p class="text-gray-400 text-sm leading-relaxed">
+              Te decimos cuándo alcanzarás tu meta basándonos en tu ritmo actual de ahorro.
+            </p>
+          </div>
         </div>
-        <div class="border-l-2 border-[#22c55e] pl-4 feature-item" [style.--index]="1">
-          <h4 class="text-white font-semibold text-sm mb-1">Aportes Flexibles</h4>
-          <p class="text-gray-400 text-sm leading-relaxed">
-            Aporta o retira manualmente cuando tengas excedentes o lo necesites.
-          </p>
+        <div class="flex gap-3 feature-item" [style.--index]="1">
+          <div class="w-8 h-8 rounded-full bg-[#f6c667]/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <svg class="w-4 h-4 text-[#f6c667]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8M8 12h8" />
+            </svg>
+          </div>
+          <div>
+            <h4 class="text-white font-semibold text-sm mb-1">Aportes Flexibles</h4>
+            <p class="text-gray-400 text-sm leading-relaxed">
+              Aporta o retira manualmente cuando tengas excedentes o lo necesites.
+            </p>
+          </div>
         </div>
-        <div class="border-l-2 border-[#3b82f6] pl-4 feature-item" [style.--index]="2">
-          <h4 class="text-white font-semibold text-sm mb-1">Progreso Visual</h4>
-          <p class="text-gray-400 text-sm leading-relaxed">
-            Barras de progreso en tiempo real para cada meta y un indicador global de avance.
-          </p>
+        <div class="flex gap-3 feature-item" [style.--index]="2">
+          <div class="w-8 h-8 rounded-full bg-[#f6c667]/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <svg class="w-4 h-4 text-[#f6c667]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18 20V10M12 20V4M6 20v-6" />
+            </svg>
+          </div>
+          <div>
+            <h4 class="text-white font-semibold text-sm mb-1">Progreso Visual</h4>
+            <p class="text-gray-400 text-sm leading-relaxed">
+              Barras de progreso en tiempo real para cada meta y un indicador global de avance.
+            </p>
+          </div>
         </div>
-        <div class="border-l-2 border-[#a855f7] pl-4 feature-item" [style.--index]="3">
-          <h4 class="text-white font-semibold text-sm mb-1">Sin Límite de Metas</h4>
-          <p class="text-gray-400 text-sm leading-relaxed">
-            Crea todas las metas que necesites: vacaciones, emergencia, tecnología y más.
-          </p>
+        <div class="flex gap-3 feature-item" [style.--index]="3">
+          <div class="w-8 h-8 rounded-full bg-[#f6c667]/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <svg class="w-4 h-4 text-[#f6c667]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 12c-2-2.5-4-4-6-4a4 4 0 000 8c2 0 4-1.5 6-4zm0 0c2 2.5 4 4 6 4a4 4 0 000-8c-2 0-4 1.5-6 4z" />
+            </svg>
+          </div>
+          <div>
+            <h4 class="text-white font-semibold text-sm mb-1">Sin Límite de Metas</h4>
+            <p class="text-gray-400 text-sm leading-relaxed">
+              Crea todas las metas que necesites: vacaciones, emergencia, tecnología y más.
+            </p>
+          </div>
         </div>
+      </div>
+
+      <!-- Mobile preview panel -->
+      <div class="mt-8 lg:hidden rounded-xl border border-white/10 bg-[#0a0a0a] p-4">
+        <div class="flex items-center justify-between mb-3">
+          <p class="text-white text-xs font-semibold">Vista previa</p>
+          <span class="text-[11px] text-gray-600 bg-[#111] px-2 py-0.5 rounded-full border border-white/5">Solo escritorio</span>
+        </div>
+        <!-- Stats row -->
+        <div class="grid grid-cols-2 gap-2 mb-3">
+          <div>
+            <p class="text-[10px] text-gray-500 mb-0.5">Total ahorrado</p>
+            <p class="text-[#22c55e] font-bold text-sm">${{ totalSaved | number: '1.0-0' }}</p>
+          </div>
+          <div>
+            <p class="text-[10px] text-gray-500 mb-0.5">Objetivo total</p>
+            <p class="text-white font-bold text-sm">${{ totalTarget | number: '1.0-0' }}</p>
+          </div>
+        </div>
+        <!-- Global progress -->
+        <div class="h-1.5 bg-[#222] rounded-full overflow-hidden mb-3">
+          <div class="h-full rounded-full bg-[#22c55e]" [style.width]="totalProgress.toFixed(0) + '%'"></div>
+        </div>
+        <!-- Goal preview -->
+        @for (goal of goals.slice(0, 2); track goal.id) {
+          <div class="flex items-center justify-between py-2 border-t border-white/5">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-6 h-6 rounded flex items-center justify-center text-[10px] font-bold flex-shrink-0"
+                [style.background]="goal.color + '20'" [style.color]="goal.color">
+                {{ goalInitial(goal) }}
+              </div>
+              <span class="text-white text-xs truncate">{{ goal.name }}</span>
+            </div>
+            <span class="text-[#f6c667] text-[11px] font-medium flex-shrink-0 ml-2">{{ goalPercent(goal) }}%</span>
+          </div>
+        }
       </div>
     </div>
   </div>

@@ -106,12 +106,12 @@ button {
 }
 
 .animate-hero-subtitle {
-  animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
+  animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.4s both;
   will-change: transform, opacity;
 }
 
 .animate-hero-buttons {
-  animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.8s both;
+  animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.9s both;
   will-change: transform, opacity;
 }
 

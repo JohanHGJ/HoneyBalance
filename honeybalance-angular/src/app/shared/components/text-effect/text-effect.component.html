@@ -1,0 +1,17 @@
+@if (trigger()) {
+  <span
+    class="text-effect-container"
+    [class.per-line]="per() === 'line'"
+    [attr.aria-label]="text()"
+    role="text"
+  >
+    @for (segment of segments(); track $index) {
+      <span
+        [class]="segmentClass()"
+        [style.animation-delay.s]="getDelay($index)"
+        aria-hidden="true"
+        (animationend)="onSegmentAnimationEnd()"
+      >{{ segment }}</span>
+    }
+  </span>
+}

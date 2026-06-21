@@ -1,7 +1,6 @@
 <section
   id="entornos"
-  class="relative min-h-screen flex flex-col items-center py-24 overflow-hidden"
-  style="border-top: 1px solid rgba(255, 255, 255, 0.05)"
+  class="section-divider relative min-h-screen flex flex-col items-center py-24 overflow-hidden"
   appInViewport
   [appInViewportThreshold]="0.1"
   [appInViewportOnce]="true"
@@ -10,9 +9,9 @@
 
     <!-- SECTION HEADER -->
     <div class="text-center mb-12">
-      <h1 class="text-3xl md:text-5xl font-bold text-white mb-4 section-heading">
+      <h2 class="text-3xl md:text-5xl font-bold text-white mb-4 font-demo section-heading">
         Entornos <span class="text-[#f6c667]">Personales</span>
-      </h1>
+      </h2>
       <p class="text-gray-400 text-base md:text-lg max-w-2xl mx-auto leading-relaxed section-desc">
         Explora las herramientas financieras. Regístrate para acceder a toda la funcionalidad.
       </p>
@@ -25,12 +24,12 @@
       <div class="flex lg:flex-col gap-2 lg:w-72 overflow-x-auto lg:overflow-x-visible pb-2 lg:pb-0 flex-shrink-0">
         @for (tool of sidebarTools; track tool.id) {
           <button
-            class="tool-btn flex items-center gap-3 px-4 py-3.5 rounded-xl border transition-all duration-200 text-left flex-shrink-0 lg:flex-shrink w-full"
+            class="tool-btn flex items-center gap-3 px-3 lg:px-4 py-3 lg:py-3.5 rounded-xl border transition-all duration-200 text-left flex-shrink-0 lg:flex-shrink lg:w-full"
             [class.tool-btn--active]="selectedTool() === tool.id"
             (click)="selectTool(tool.id)"
           >
             <div
-              class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
+              class="w-8 h-8 lg:w-9 lg:h-9 rounded-lg flex items-center justify-center flex-shrink-0"
               [style.background]="tool.bgColor"
             >
               @if (tool.iconType === 'calculator') {
@@ -75,7 +74,7 @@
             </div>
             <div class="min-w-0 hidden sm:block">
               <p class="text-sm font-medium leading-tight truncate" [class.text-white]="selectedTool() === tool.id" [class.text-gray-400]="selectedTool() !== tool.id">{{ tool.name }}</p>
-              <p class="text-[10px] text-gray-600 leading-tight mt-0.5 truncate">{{ tool.desc }}</p>
+              <p class="text-[11px] text-gray-600 leading-tight mt-0.5 truncate">{{ tool.desc }}</p>
             </div>
           </button>
         }

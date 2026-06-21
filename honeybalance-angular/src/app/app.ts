@@ -3,7 +3,6 @@ import { devLog } from './core/utils/logger.util';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
 import { HeaderComponent } from './layout/header/header.component';
-import { FooterComponent } from './layout/footer/footer.component';
 import { MatDialogModule } from '@angular/material/dialog';
 import { filter } from 'rxjs';
 import { AuthService } from './core/services/auth.service';
@@ -12,7 +11,7 @@ import { ThemeService } from './core/services/theme.service';
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, HeaderComponent, FooterComponent, MatDialogModule],
+  imports: [RouterOutlet, HeaderComponent, MatDialogModule],
   templateUrl: './app.html',
 })
 export class App implements OnInit {
