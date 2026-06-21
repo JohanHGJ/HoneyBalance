@@ -14,8 +14,6 @@ import { fadeInUp } from '../../shared/animations';
 import { LayoutStateService } from '../../core/services/layout-state.service';
 import { trigger, transition, style, animate } from '@angular/animations';
 import { MiResumenComponent } from './components/mi-resumen/mi-resumen.component';
-import { TourService } from './tour/tour.service';
-import { TourOverlayComponent } from './tour/tour-overlay.component';
 import { VersionSwitcherComponent } from '../../shared/components/version-switcher/version-switcher.component';
 
 const contentFade = trigger('contentFade', [
@@ -39,7 +37,6 @@ const contentFade = trigger('contentFade', [
     DashboardSidebarComponent,
     DashboardHeaderComponent,
     MiResumenComponent,
-    TourOverlayComponent,
     VersionSwitcherComponent,
   ],
   templateUrl: './dashboard.component.html',
@@ -52,7 +49,6 @@ export class DashboardComponent implements OnInit {
   private router = inject(Router);
   private configService = inject(ConfiguracionesUsuarioService);
   private layoutState = inject(LayoutStateService);
-  private tourService = inject(TourService);
   private destroyRef = inject(DestroyRef);
 
   user = signal<User | null>(null);
@@ -89,12 +85,6 @@ export class DashboardComponent implements OnInit {
 
     const savedAvatar = this.configService.obtenerAvatar();
     if (savedAvatar) this.userAvatar.set(savedAvatar);
-
-    // Iniciar tour de bienvenida solo la primera vez por usuario
-    const userId = this.authService.getCurrentUserId();
-    if (userId !== null) {
-      this.tourService.checkFirstVisit(userId);
-    }
   }
 
   onSidebarToggle(collapsed: boolean): void {

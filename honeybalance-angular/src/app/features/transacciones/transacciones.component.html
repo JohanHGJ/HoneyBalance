@@ -135,6 +135,9 @@
           <div>
             <p class="mg-section-title">{{ filtered().length }} movimientos</p>
           </div>
+          @if (totalPages() > 1) {
+            <span class="mg-section-page">Página {{ currentPage() }} de {{ totalPages() }}</span>
+          }
         </div>
 
         <!-- Loading -->
@@ -154,77 +157,133 @@
           </div>
         }
 
-        <!-- Lista de movimientos con virtual scroll -->
+        <!-- Lista de movimientos -->
         @if (!loading() && filtered().length > 0) {
-          <cdk-virtual-scroll-viewport itemSize="68" class="mg-virtual-scroll">
-            <div
-              *cdkVirtualFor="let t of filtered(); trackBy: trackById"
-              class="mg-row"
-            >
-              <!-- A) Ícono de categoría -->
-              <div
-                class="mg-row-icon"
-                [style.background]="
-                  t.tipo === 'gasto' ? 'rgba(244,63,94,0.15)' : 'rgba(16,185,129,0.15)'
-                "
-                [style.color]="t.tipo === 'gasto' ? '#F43F5E' : '#10B981'"
-              >
-                <hb-icon [name]="getCatIcon(t.categoria)" [size]="16"></hb-icon>
-              </div>
+          <div class="mg-list">
+            @for (t of paginatedItems(); track t.transaccionId) {
+              <div class="mg-row">
+                <!-- A) Ícono de categoría -->
+                <div
+                  class="mg-row-icon"
+                  [style.background]="
+                    t.tipo === 'gasto' ? 'rgba(244,63,94,0.15)' : 'rgba(16,185,129,0.15)'
+                  "
+                  [style.color]="t.tipo === 'gasto' ? '#F43F5E' : '#10B981'"
+                >
+                  <hb-icon [name]="getCatIcon(t.categoria)" [size]="16"></hb-icon>
+                </div>
 
-              <!-- B) Info -->
-              <div class="mg-row-info">
-                <span class="mg-row-desc">{{ t.nombre }}</span>
-                <div class="mg-row-meta">
-                  <span class="mg-row-date">{{ t.fecha }}</span>
-                  <span class="mg-row-sep">·</span>
-                  <span
-                    class="mg-row-badge"
-                    [style.background]="
-                      t.tipo === 'gasto' ? 'rgba(244,63,94,0.15)' : 'rgba(16,185,129,0.15)'
-                    "
-                    [style.color]="t.tipo === 'gasto' ? '#F43F5E' : '#10B981'"
-                    >{{ t.categoria }}</span
-                  >
+                <!-- B) Info -->
+                <div class="mg-row-info">
+                  <span class="mg-row-desc">{{ t.nombre }}</span>
+                  <div class="mg-row-meta">
+                    <span class="mg-row-date">{{ t.fecha }}</span>
+                    <span class="mg-row-sep">·</span>
+                    <span
+                      class="mg-row-badge"
+                      [style.background]="
+                        t.tipo === 'gasto' ? 'rgba(244,63,94,0.15)' : 'rgba(16,185,129,0.15)'
+                      "
+                      [style.color]="t.tipo === 'gasto' ? '#F43F5E' : '#10B981'"
+                      >{{ t.categoria }}</span
+                    >
+                  </div>
+                </div>
+
+                <!-- C) Monto -->
+                <span
+                  class="mg-row-monto"
+                  [style.color]="t.tipo === 'gasto' ? '#F43F5E' : '#10B981'"
+                  >{{ formatMontoDisplay(t) }}</span
+                >
+
+                <!-- D) Acciones -->
+                <div class="mg-row-actions">
+                  @if (confirmDeleteId() !== t.transaccionId) {
+                    <button
+                      class="mg-action-btn mg-action-btn--edit"
+                      title="Editar movimiento"
+                      (click)="openEdit(t)"
+                    >
+                      <hb-icon name="pencil" [size]="13"></hb-icon>
+                    </button>
+                    <button
+                      class="mg-action-btn mg-action-btn--delete"
+                      title="Eliminar movimiento"
+                      (click)="startDelete(t.transaccionId)"
+                    >
+                      <hb-icon name="trash-2" [size]="13"></hb-icon>
+                    </button>
+                  } @else {
+                    <div class="mg-confirm-delete">
+                      <span class="mg-confirm-text">¿Eliminar?</span>
+                      <button class="mg-confirm-yes" (click)="confirmDelete(t.transaccionId)">
+                        Sí
+                      </button>
+                      <button class="mg-confirm-no" (click)="cancelDelete()">No</button>
+                    </div>
+                  }
                 </div>
               </div>
+            }
+          </div>
 
-              <!-- C) Monto -->
-              <span
-                class="mg-row-monto"
-                [style.color]="t.tipo === 'gasto' ? '#F43F5E' : '#10B981'"
-                >{{ formatMontoDisplay(t) }}</span
-              >
+          <!-- Paginación -->
+          @if (totalPages() > 1) {
+            <div class="mg-pagination-wrapper">
+              <div class="mg-pagination-inner">
+                <p class="mg-pagination-info">
+                  Mostrando
+                  <span class="mg-pagination-number">{{ startIndex() + 1 }}</span>
+                  a
+                  <span class="mg-pagination-number">{{ min(endIndex(), filtered().length) }}</span>
+                  de
+                  <span class="mg-pagination-number">{{ filtered().length }}</span>
+                  movimientos
+                </p>
 
-              <!-- D) Acciones -->
-              <div class="mg-row-actions">
-                @if (confirmDeleteId() !== t.transaccionId) {
+                <div class="mg-pagination-controls">
                   <button
-                    class="mg-action-btn mg-action-btn--edit"
-                    title="Editar movimiento"
-                    (click)="openEdit(t)"
+                    class="mg-pagination-arrow"
+                    [class.mg-pagination-arrow--disabled]="currentPage() === 1"
+                    [disabled]="currentPage() === 1"
+                    (click)="goToPrev()"
                   >
-                    <hb-icon name="pencil" [size]="13"></hb-icon>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="15 18 9 12 15 6" />
+                    </svg>
                   </button>
-                  <button
-                    class="mg-action-btn mg-action-btn--delete"
-                    title="Eliminar movimiento"
-                    (click)="startDelete(t.transaccionId)"
-                  >
-                    <hb-icon name="trash-2" [size]="13"></hb-icon>
-                  </button>
-                } @else {
-                  <div class="mg-confirm-delete">
-                    <span class="mg-confirm-text">¿Eliminar?</span>
-                    <button class="mg-confirm-yes" (click)="confirmDelete(t.transaccionId)">
-                      Sí
-                    </button>
-                    <button class="mg-confirm-no" (click)="cancelDelete()">No</button>
+
+                  <div class="mg-pagination-numbers">
+                    @for (page of pageNumbers(); track $index) {
+                      @if (isEllipsis(page)) {
+                        <span class="mg-pagination-ellipsis">...</span>
+                      } @else {
+                        <button
+                          class="mg-pagination-page"
+                          [class.mg-pagination-page--active]="page === currentPage()"
+                          (click)="goToPage(+page)"
+                        >
+                          {{ page }}
+                        </button>
+                      }
+                    }
                   </div>
-                }
+
+                  <button
+                    class="mg-pagination-arrow"
+                    [class.mg-pagination-arrow--disabled]="currentPage() === totalPages()"
+                    [disabled]="currentPage() === totalPages()"
+                    (click)="goToNext()"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </button>
+                </div>
               </div>
             </div>
-          </cdk-virtual-scroll-viewport>
+          }
         }
       </div>
       <!-- /section card -->
@@ -299,10 +358,11 @@
           <input
             class="mg-input"
             [class.mg-input--error]="isAddFieldInvalid('monto')"
-            type="number"
-            placeholder="Ej: 820"
+            type="text"
+            inputmode="numeric"
+            appCurrencyInput
+            placeholder="0"
             formControlName="monto"
-            min="0.01"
           />
           @if (isAddFieldInvalid('monto')) {
             <span class="mg-error">
@@ -440,10 +500,11 @@
             <input
               class="mg-input"
               [class.mg-input--error]="isEditFieldInvalid('monto')"
-              type="number"
-              placeholder="Ej: 820"
+              type="text"
+              inputmode="numeric"
+              appCurrencyInput
+              placeholder="0"
               formControlName="monto"
-              min="0.01"
             />
             @if (isEditFieldInvalid('monto')) {
               <span class="mg-error">

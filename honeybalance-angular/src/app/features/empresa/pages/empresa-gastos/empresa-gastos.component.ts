@@ -361,7 +361,8 @@ export class EmpresaGastosComponent implements AfterViewInit, OnDestroy {
   categorias  = CATEGORIAS_GASTO;
   formatDate  = formatDate;
 
-  private pieChart?: Chart;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private pieChart?: Chart<any>;
 
   summaryCards = computed(() => {
     const gastos = this.store.gastos();
@@ -407,6 +408,7 @@ export class EmpresaGastosComponent implements AfterViewInit, OnDestroy {
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        // @ts-ignore
         cutout: '62%',
         plugins: {
           legend: { display: false },
@@ -416,7 +418,7 @@ export class EmpresaGastosComponent implements AfterViewInit, OnDestroy {
             borderWidth: 1,
             titleColor: '#A1A1B5',
             bodyColor: '#F5F5F5',
-            callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed}%` },
+            callbacks: { label: (ctx: import('chart.js').TooltipItem<'doughnut'>) => ` ${ctx.label}: ${ctx.parsed}%` },
           },
         },
       },

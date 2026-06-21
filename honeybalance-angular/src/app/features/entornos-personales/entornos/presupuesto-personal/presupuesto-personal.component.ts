@@ -131,12 +131,16 @@ export class PresupuestoPersonalComponent {
   mostrarResumen = signal(false);
   guardado = signal(false);
   editandoId = signal<string | null>(null);
+  private get _tipoActivo(): 'predeterminada' | 'personalizada' {
+    return this.plantillaSvc.getSeleccionActiva('presupuesto');
+  }
+  private todosLosRegistros = signal<RegistroGuardado[]>([]);
 
-  registros = signal<RegistroGuardado[]>([]);
+  registros = computed(() => this.todosLosRegistros());
 
   constructor() {
-    this.registros.set(this.presupuestoRepo.obtenerRegistros());
-    this.presupuestoRepo.obtenerRegistros$().pipe(takeUntilDestroyed()).subscribe((r) => this.registros.set(r));
+    this.todosLosRegistros.set(this.presupuestoRepo.obtenerRegistros());
+    this.presupuestoRepo.obtenerRegistros$().pipe(takeUntilDestroyed()).subscribe((r) => this.todosLosRegistros.set(r));
     this.aplicarPlantillaPersonalizada();
   }
 
@@ -209,6 +213,7 @@ export class PresupuestoPersonalComponent {
       subtitulo: formatearMoneda(this.ingresoTotal()) + ' de ingreso',
       valorPrincipal: formatearMoneda(this.sobrante()),
       etiqueta: this.sobrante() >= 0 ? 'Equilibrado' : 'Excedido',
+      tipoPlantilla: this._tipoActivo,
       datos: datos as unknown as Record<string, unknown>,
     };
 

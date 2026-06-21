@@ -1,4 +1,4 @@
-import {
+﻿import {
   Component,
   ElementRef,
   EventEmitter,
@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CurrencyInputDirective } from '../../../entornos-personales/directives/currency-input.directive';
 import { MetasService } from '../../services/metas.service';
 import { Meta, MetaCategoriaInfo, CATEGORIAS_META } from '../../models/meta.model';
 import { trigger, state, style, animate, transition } from '@angular/animations';
@@ -18,7 +19,7 @@ import { trigger, state, style, animate, transition } from '@angular/animations'
 @Component({
   selector: 'app-create-meta-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, CurrencyInputDirective],
   templateUrl: './create-meta-modal.component.html',
   styleUrl: './create-meta-modal.component.scss',
   animations: [

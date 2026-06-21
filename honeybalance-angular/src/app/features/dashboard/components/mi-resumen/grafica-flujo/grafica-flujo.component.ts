@@ -260,7 +260,6 @@ function ymLabel(ym: number): string {
           <!-- Panel header -->
           <div class="gf-detail-header">
             <div class="gf-detail-title-row">
-              <span class="gf-detail-emoji">📅</span>
               <span class="gf-detail-title">{{ pt.mes }}</span>
               @if (isHistoricalMonth()) {
                 <span class="gf-hist-badge">Historico</span>

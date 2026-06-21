@@ -534,8 +534,10 @@ export class EmpresaDashboardComponent implements AfterViewInit, OnDestroy {
 
   alertasUrgentes = computed(() => this.alertas().filter(a => a.urgent).length);
 
-  private barChart?: Chart;
-  private donutChart?: Chart;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private barChart?: Chart<any>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private donutChart?: Chart<any>;
 
   ngAfterViewInit(): void {
     this.buildBarChart();
@@ -623,6 +625,7 @@ export class EmpresaDashboardComponent implements AfterViewInit, OnDestroy {
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        // @ts-ignore
         cutout: '62%',
         plugins: {
           legend: { display: false },
@@ -633,7 +636,7 @@ export class EmpresaDashboardComponent implements AfterViewInit, OnDestroy {
             titleColor: '#A1A1B5',
             bodyColor: '#F5F5F5',
             callbacks: {
-              label: ctx => ` ${ctx.label}: ${ctx.parsed}%`,
+              label: (ctx: import('chart.js').TooltipItem<'doughnut'>) => ` ${ctx.label}: ${ctx.parsed}%`,
             },
           },
         },

@@ -95,12 +95,17 @@ export class SuscripcionesComponent {
   esGastoAlto = computed(() => this.porcentajeIngreso() > this.umbralAlertaPorcentaje());
 
   // Historial
-  registros = signal<RegistroGuardado[]>([]);
   guardado = signal(false);
+  private get _tipoActivo(): 'predeterminada' | 'personalizada' {
+    return this.plantillaSvc.getSeleccionActiva('suscripciones');
+  }
+  private todosLosRegistros = signal<RegistroGuardado[]>([]);
+
+  registros = computed(() => this.todosLosRegistros());
 
   constructor() {
-    this.registros.set(this.storage.obtenerRegistros('suscripciones'));
-    this.storage.obtenerRegistros$('suscripciones').pipe(takeUntilDestroyed()).subscribe((r) => this.registros.set(r));
+    this.todosLosRegistros.set(this.storage.obtenerRegistros('suscripciones'));
+    this.storage.obtenerRegistros$('suscripciones').pipe(takeUntilDestroyed()).subscribe((r) => this.todosLosRegistros.set(r));
     this.aplicarPlantillaPersonalizada();
   }
 
@@ -182,6 +187,7 @@ export class SuscripcionesComponent {
       subtitulo: `${this.cantidadActivas()} suscripciones activas`,
       valorPrincipal: formatearMoneda(this.totalMensual()) + '/mes',
       etiqueta: this.esGastoAlto() ? 'Alto' : 'Normal',
+      tipoPlantilla: this._tipoActivo,
       datos: {
         suscripciones: this.suscripciones(),
         totalMensual: this.totalMensual(),
