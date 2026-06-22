@@ -94,14 +94,24 @@ export class EntornosHubComponent implements OnInit, OnDestroy {
   userAvatar = signal<string | null>(null);
   sidebarCollapsed = this.layoutState.sidebarCollapsed;
 
-  // -- Items del sidebar --
-  sidebarItems: SidebarItem[] = [
+  private readonly BASE_SIDEBAR_ITEMS: SidebarItem[] = [
     { id: 'overview', label: 'Dashboard', icon: 'layout-dashboard', route: '/dashboard' },
     { id: 'transactions', label: 'Mis Gastos', icon: 'receipt', route: '/dashboard/transacciones' },
     { id: 'goals', label: 'Ahorro', icon: 'target', route: '/dashboard/ahorro' },
     { id: 'entornos', label: 'Entornos', icon: 'compass', route: '/dashboard/entornos' },
     { id: 'settings', label: 'Configuración', icon: 'settings', route: '/dashboard/settings' },
   ];
+
+  private readonly ADMIN_SIDEBAR_ITEM: SidebarItem = {
+    id: 'admin', label: 'Admin', icon: 'shield', route: '/admin',
+  };
+
+  sidebarItems = computed<SidebarItem[]>(() => {
+    const u = this.user() as any;
+    return u?.rol === 'SuperAdmin' || u?.rol === 'Administrador'
+      ? [...this.BASE_SIDEBAR_ITEMS, this.ADMIN_SIDEBAR_ITEM]
+      : this.BASE_SIDEBAR_ITEMS;
+  });
 
   // -- Modulos --
   readonly MODULOS = MODULOS;
@@ -162,11 +172,29 @@ export class EntornosHubComponent implements OnInit, OnDestroy {
     this.habeasDataService.solicitudConsentimiento$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.mostrarConsentimientoHabeasData.set(true));
+
+    this.habeasDataService.bloqueadoPorRechazo$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.toast.error(
+          'Debes aceptar el tratamiento de datos personales para guardar registros. Ve a Configuración o recarga la página para revisarlo.',
+          'Guardado bloqueado',
+        );
+      });
   }
 
   onAceptarHabeasData(): void {
     this.habeasDataService.aceptar();
     this.mostrarConsentimientoHabeasData.set(false);
+  }
+
+  onRechazarHabeasData(): void {
+    this.habeasDataService.rechazar();
+    this.mostrarConsentimientoHabeasData.set(false);
+    this.toast.warning(
+      'No podrás guardar registros en ningún entorno hasta que aceptes el tratamiento de datos.',
+      'Datos no aceptados',
+    );
   }
 
   ngOnDestroy(): void {}

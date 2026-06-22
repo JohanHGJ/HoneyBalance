@@ -47,6 +47,10 @@ export class EntornoStorageService implements OnDestroy {
       }
     });
 
+    this.habeasData.bloqueadoPorRechazo$.subscribe(() => {
+      this.guardadosPendientesConsentimiento = [];
+    });
+
     this.storageListener = (event: StorageEvent) => {
       if (!event.key || !event.key.includes('entorno_')) return;
 

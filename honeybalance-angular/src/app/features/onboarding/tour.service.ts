@@ -94,6 +94,7 @@ export class TourService {
     this.showIntro.set(false);
     this.showDone.set(false);
     this.currentStepIndex.set(-1);
+    this.driveTriggerCount.set(0);
     if (completed) {
       localStorage.setItem('hb-v1-onboarded', 'true');
       document.dispatchEvent(new CustomEvent('hb:tour-ended'));

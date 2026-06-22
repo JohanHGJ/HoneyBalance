@@ -82,7 +82,11 @@ export class DashboardComponent implements OnInit {
     this.authService.getUser().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (user: any) => {
         this.user.set(user);
-        if (!user) this.router.navigate(['/']);
+        if (!user) {
+          this.router.navigate(['/']);
+        } else {
+          this.tourService.start();
+        }
       },
       error: () => this.router.navigate(['/']),
     });

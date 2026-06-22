@@ -1,4 +1,5 @@
 import { Component, output } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 
 /**
@@ -9,6 +10,7 @@ import { trigger, state, style, transition, animate } from '@angular/animations'
 @Component({
   selector: 'app-consentimiento-habeas-data',
   standalone: true,
+  imports: [CommonModule],
   animations: [
     trigger('modalAnim', [
       state('in', style({ opacity: 1, transform: 'scale(1) translateY(0)' })),
@@ -48,12 +50,14 @@ import { trigger, state, style, transition, animate } from '@angular/animations'
             <p class="hd-text">
               HoneyBalance recopila y procesa los datos financieros que ingresas en los entornos
               personales (ingresos, deudas, metas de ahorro, suscripciones, entre otros) únicamente
-              para ofrecerte las funcionalidades de la aplicación. Puedes retirar este consentimiento
-              en cualquier momento desde la configuración de tu cuenta.
+              para ofrecerte las funcionalidades de la aplicación.
             </p>
           </div>
 
           <div class="hd-actions">
+            <button type="button" (click)="onRechazar()" class="hd-btn hd-btn--reject">
+              No acepto
+            </button>
             <button type="button" (click)="onAceptar()" class="hd-btn hd-btn--accept">
               Acepto el tratamiento de mis datos
             </button>
@@ -135,6 +139,7 @@ import { trigger, state, style, transition, animate } from '@angular/animations'
     }
     .hd-actions {
       display: flex;
+      gap: 10px;
       width: 100%;
       margin-top: 4px;
     }
@@ -148,6 +153,18 @@ import { trigger, state, style, transition, animate } from '@angular/animations'
       font-family: inherit;
       transition: all 0.15s;
     }
+    .hd-btn--reject {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--hb-text-secondary, #a1a1b5);
+      flex: 0 0 auto;
+      padding: 11px 20px;
+    }
+    .hd-btn--reject:hover {
+      border-color: rgba(255, 80, 80, 0.4);
+      color: #ff6b6b;
+      background: rgba(255, 80, 80, 0.06);
+    }
     .hd-btn--accept {
       background: var(--hb-primary, #ffd8a9);
       border: 1px solid var(--hb-primary, #ffd8a9);
@@ -160,10 +177,15 @@ import { trigger, state, style, transition, animate } from '@angular/animations'
 })
 export class ConsentimientoHabeasDataComponent {
   aceptado = output<void>();
+  rechazado = output<void>();
 
   closing = false;
 
   onAceptar(): void {
     this.aceptado.emit();
+  }
+
+  onRechazar(): void {
+    this.rechazado.emit();
   }
 }

@@ -12,7 +12,7 @@
  * @see ConfiguracionesUsuarioService para detalles de integración
  */
 
-import { Component, OnInit, OnDestroy, inject, signal, ViewChild, ElementRef, ChangeDetectionStrategy, ChangeDetectorRef, effect } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal, computed, ViewChild, ElementRef, ChangeDetectionStrategy, ChangeDetectorRef, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
@@ -40,6 +40,7 @@ import { MetasService } from '../metas/services/metas.service';
 import { Meta } from '../metas/models/meta.model';
 import { TransaccionesService } from '../transacciones/services/transacciones.service';
 import { TourService } from '../onboarding/tour.service';
+import { HabeasDataService } from '../entornos-personales/services/habeas-data.service';
 
 // Interfaces para las secciones de configuración
 interface SettingsSection {
@@ -89,6 +90,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private metasService = inject(MetasService);
   private transaccionesService = inject(TransaccionesService);
   private tourService = inject(TourService);
+  private habeasDataService = inject(HabeasDataService);
   private cdr = inject(ChangeDetectorRef);
   private destroy$ = new Subject<void>();
   private layoutState = inject(LayoutStateService);
@@ -128,14 +130,24 @@ export class SettingsComponent implements OnInit, OnDestroy {
   // ID de configuración del backend (si existe)
   private configId: number | null = null;
 
-  // Sidebar items - Menú de navegación lateral (con settings activo)
-  sidebarItems: SidebarItem[] = [
+  private readonly BASE_SIDEBAR_ITEMS: SidebarItem[] = [
     { id: 'overview', label: 'Dashboard', icon: 'layout-dashboard', route: '/dashboard' },
     { id: 'transactions', label: 'Mis Gastos', icon: 'receipt', route: '/dashboard/transacciones' },
     { id: 'goals', label: 'Ahorro', icon: 'target', route: '/dashboard/ahorro' },
     { id: 'entornos', label: 'Entornos', icon: 'compass', route: '/dashboard/entornos' },
     { id: 'settings', label: 'Configuración', icon: 'settings', route: '/dashboard/settings' },
   ];
+
+  private readonly ADMIN_SIDEBAR_ITEM: SidebarItem = {
+    id: 'admin', label: 'Admin', icon: 'shield', route: '/admin',
+  };
+
+  sidebarItems = computed<SidebarItem[]>(() => {
+    const u = this.user() as any;
+    return u?.rol === 'SuperAdmin' || u?.rol === 'Administrador'
+      ? [...this.BASE_SIDEBAR_ITEMS, this.ADMIN_SIDEBAR_ITEM]
+      : this.BASE_SIDEBAR_ITEMS;
+  });
 
   // Secciones del menú de configuración
   settingsSections: SettingsSection[] = [
@@ -213,6 +225,27 @@ export class SettingsComponent implements OnInit, OnDestroy {
     progresoMetas: [true],
     metasProximas: [true],
   });
+
+  // ========================
+  // Habeas Data
+  // ========================
+  private habeasDataRefresh = signal(0);
+
+  readonly habeasDataEstado = computed<'aceptado' | 'rechazado' | 'pendiente'>(() => {
+    this.habeasDataRefresh();
+    if (this.habeasDataService.tieneConsentimiento()) return 'aceptado';
+    if (this.habeasDataService.haRechazado()) return 'rechazado';
+    return 'pendiente';
+  });
+
+  aceptarHabeasData(): void {
+    this.habeasDataService.aceptar();
+    this.habeasDataRefresh.update(v => v + 1);
+    this.toast.success(
+      'Ya puedes guardar registros en todos los entornos personales.',
+      'Tratamiento de datos aceptado',
+    );
+  }
 
   ngOnInit(): void {
     this.loadUserData();

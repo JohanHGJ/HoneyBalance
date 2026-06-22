@@ -67,6 +67,17 @@ export class CurrencyInputDirective implements ControlValueAccessor, OnDestroy {
     this.removeErrorEl();
   }
 
+  @HostListener('keydown', ['$event'])
+  onKeyDown(event: KeyboardEvent): void {
+    if (
+      event.ctrlKey || event.metaKey || event.altKey ||
+      ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab', 'Home', 'End'].includes(event.key)
+    ) return;
+    if (/^\d$/.test(event.key) && this.countDigits(this.el.value) >= 15) {
+      event.preventDefault();
+    }
+  }
+
   @HostListener('focus')
   onFocus(): void {
     setTimeout(() => this.el.select());

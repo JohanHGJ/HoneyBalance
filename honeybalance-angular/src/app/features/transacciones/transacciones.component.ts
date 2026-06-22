@@ -110,13 +110,24 @@ export class TransaccionesComponent implements OnInit {
   userAvatar = signal<string | null>(null);
   sidebarCollapsed = this.layoutState.sidebarCollapsed;
 
-  sidebarItems: SidebarItem[] = [
+  private readonly BASE_SIDEBAR_ITEMS: SidebarItem[] = [
     { id: 'overview', label: 'Dashboard', icon: 'layout-dashboard', route: '/dashboard' },
     { id: 'transactions', label: 'Mis Gastos', icon: 'receipt', route: '/dashboard/transacciones' },
     { id: 'goals', label: 'Ahorro', icon: 'target', route: '/dashboard/ahorro' },
     { id: 'entornos', label: 'Entornos', icon: 'compass', route: '/dashboard/entornos' },
     { id: 'settings', label: 'Configuración', icon: 'settings', route: '/dashboard/settings' },
   ];
+
+  private readonly ADMIN_SIDEBAR_ITEM: SidebarItem = {
+    id: 'admin', label: 'Admin', icon: 'shield', route: '/admin',
+  };
+
+  sidebarItems = computed<SidebarItem[]>(() => {
+    const u = this.user() as any;
+    return u?.rol === 'SuperAdmin' || u?.rol === 'Administrador'
+      ? [...this.BASE_SIDEBAR_ITEMS, this.ADMIN_SIDEBAR_ITEM]
+      : this.BASE_SIDEBAR_ITEMS;
+  });
 
   /* ── Data ── */
   lista = this.transaccionesStore.transacciones;

@@ -44,7 +44,7 @@ export class DashboardHeaderComponent {
 
   // Inputs
   userName = input<string>('');
-  userRole = input<string>('Administrador');
+  userRole = input<string>('Usuario');
   userAvatar = input<string | null>(null);
   userInitials = input<string>('UH');
   /** Etiqueta del módulo activo mostrada bajo el logo: 'Personal' | 'Empresarial' */

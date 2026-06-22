@@ -2,7 +2,7 @@
   <!-- Sidebar de navegación -->
   <app-dashboard-sidebar
     [collapsed]="sidebarCollapsed()"
-    [items]="sidebarItems"
+    [items]="sidebarItems()"
     (onToggle)="onSidebarToggle($event)"
     (onLogout)="onLogout()"
   ></app-dashboard-sidebar>
@@ -11,7 +11,7 @@
   <div class="dashboard-main" [class.sidebar-collapsed]="sidebarCollapsed()">
     <app-dashboard-header
       [userName]="user()?.nombreCompleto || user()?.name || 'Usuario HoneyBalance'"
-      [userRole]="'Administrador'"
+      [userRole]="$any(user())?.rol || 'Usuario'"
       [userAvatar]="userAvatar()"
       [userInitials]="getInitials(user()?.nombreCompleto || user()?.name || user()?.email || 'U')"
       (onThemeClick)="onThemeClick()"
@@ -194,7 +194,7 @@
 }
 
 @if (mostrarConsentimientoHabeasData()) {
-  <app-consentimiento-habeas-data (aceptado)="onAceptarHabeasData()" />
+  <app-consentimiento-habeas-data (aceptado)="onAceptarHabeasData()" (rechazado)="onRechazarHabeasData()" />
 }
 
 @if (moduloSelectorDef()) {

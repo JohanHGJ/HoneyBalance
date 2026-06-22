@@ -14,7 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { Meta, MetaCategoria, CATEGORIAS_META } from '../../models/meta.model';
-import { NumbersOnlyDirective } from '../../../../shared/directives/numbers-only.directive';
+import { CurrencyInputDirective } from '../../../entornos-personales/directives/currency-input.directive';
 
 interface EditFormData {
   nombre: string;
@@ -27,7 +27,7 @@ interface EditFormData {
 @Component({
   selector: 'app-edit-meta-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, NumbersOnlyDirective, MatSelectModule],
+  imports: [CommonModule, FormsModule, CurrencyInputDirective, MatSelectModule],
   templateUrl: './edit-meta-modal.component.html',
   styleUrl: './edit-meta-modal.component.scss',
   animations: [
@@ -120,6 +120,10 @@ export class EditMetaModalComponent implements OnInit, AfterViewInit, OnDestroy 
     return new Intl.NumberFormat('es-CO').format(value);
   }
 
+  isMontoValido(): boolean {
+    return this.formData.montoObjetivo > 0 && this.formData.montoObjetivo >= this.formData.montoActual;
+  }
+
   hasChanges(): boolean {
     if (!this.originalData) return false;
     return (
@@ -163,15 +167,4 @@ export class EditMetaModalComponent implements OnInit, AfterViewInit, OnDestroy 
     setTimeout(() => this.closed.emit(), 200);
   }
 
-  incrementMontoObjetivo(inputElement: HTMLInputElement): void {
-    const step = parseFloat(inputElement.step) || 1000;
-    this.formData.montoObjetivo = (this.formData.montoObjetivo || 0) + step;
-  }
-
-  decrementMontoObjetivo(inputElement: HTMLInputElement): void {
-    const step = parseFloat(inputElement.step) || 1000;
-    const min = this.formData.montoActual || 0;
-    const newValue = (this.formData.montoObjetivo || 0) - step;
-    this.formData.montoObjetivo = newValue < min ? min : newValue;
-  }
 }

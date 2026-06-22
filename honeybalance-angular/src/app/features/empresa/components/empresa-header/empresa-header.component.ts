@@ -1,6 +1,7 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EmpresaConfigService } from '../../services/empresa-config.service';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-empresa-header',
@@ -31,7 +32,7 @@ import { EmpresaConfigService } from '../../services/empresa-config.service';
         </div>
         <div class="empresa-header__user-info">
           <span class="empresa-header__user-name">{{ cfg.nombreEmpresa() }}</span>
-          <span class="empresa-header__user-role">Administrador</span>
+          <span class="empresa-header__user-role">{{ userRole() }}</span>
         </div>
       </div>
     </header>
@@ -151,4 +152,13 @@ import { EmpresaConfigService } from '../../services/empresa-config.service';
 })
 export class EmpresaHeaderComponent {
   readonly cfg = inject(EmpresaConfigService);
+  private auth = inject(AuthService);
+
+  readonly userRole = computed(() => {
+    const user = this.auth.getCurrentUser() as any;
+    const rol = user?.rol ?? user?.role;
+    if (rol === 'SuperAdmin') return 'SuperAdmin';
+    if (rol === 'Administrador') return 'Administrador';
+    return 'Usuario';
+  });
 }

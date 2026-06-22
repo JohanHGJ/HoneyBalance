@@ -110,6 +110,20 @@
   }
 }
 
+/* Botones desactivados (idioma, notificaciones — próximamente) */
+.icon-button--disabled,
+.icon-button[disabled] {
+  opacity: 0.38;
+  cursor: not-allowed;
+  pointer-events: none;
+
+  &:hover {
+    background: var(--hb-surface-active, #0D0D0D);
+    border-color: var(--hb-border, rgba(255, 255, 255, 0.06));
+    color: var(--hb-text-secondary, #A1A1B5);
+  }
+}
+
 /* El toggle de tema resalta el color primario para que se distinga */
 .theme-toggle-btn {
   color: var(--hb-primary, #FFD8A9);

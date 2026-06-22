@@ -123,13 +123,24 @@ declare const grecaptcha: {
                 {{ showPassword ? 'Ocultar' : 'Mostrar' }}
               </button>
             </div>
-            <p
-              *ngIf="password?.invalid && (password?.dirty || password?.touched)"
-              class="text-[#EBA94E] text-xs mt-1.5 flex items-center gap-1"
-            >
-              <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
-              Mínimo 8 caracteres, una mayúscula, un número y un símbolo
-            </p>
+            <div *ngIf="showPwdHints" class="mt-2 grid grid-cols-2 gap-1">
+              <span class="flex items-center gap-1 text-xs" [class.text-[#4ADE80]]="pwdReqLength" [class.text-[#F9F9F9]/40]="!pwdReqLength">
+                <span class="inline-block w-1.5 h-1.5 rounded-full" [class.bg-[#4ADE80]]="pwdReqLength" [class.bg-[#F9F9F9]/30]="!pwdReqLength"></span>
+                Mín. 8 caracteres
+              </span>
+              <span class="flex items-center gap-1 text-xs" [class.text-[#4ADE80]]="pwdReqUpper" [class.text-[#F9F9F9]/40]="!pwdReqUpper">
+                <span class="inline-block w-1.5 h-1.5 rounded-full" [class.bg-[#4ADE80]]="pwdReqUpper" [class.bg-[#F9F9F9]/30]="!pwdReqUpper"></span>
+                Una mayúscula
+              </span>
+              <span class="flex items-center gap-1 text-xs" [class.text-[#4ADE80]]="pwdReqNumber" [class.text-[#F9F9F9]/40]="!pwdReqNumber">
+                <span class="inline-block w-1.5 h-1.5 rounded-full" [class.bg-[#4ADE80]]="pwdReqNumber" [class.bg-[#F9F9F9]/30]="!pwdReqNumber"></span>
+                Un número
+              </span>
+              <span class="flex items-center gap-1 text-xs" [class.text-[#4ADE80]]="pwdReqSymbol" [class.text-[#F9F9F9]/40]="!pwdReqSymbol">
+                <span class="inline-block w-1.5 h-1.5 rounded-full" [class.bg-[#4ADE80]]="pwdReqSymbol" [class.bg-[#F9F9F9]/30]="!pwdReqSymbol"></span>
+                Un símbolo
+              </span>
+            </div>
           </div>
 
           <div>
@@ -217,7 +228,11 @@ export class RegisterModalComponent implements AfterViewInit, OnDestroy {
   registerForm = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(2)]],
     email: ['', [Validators.required, emailValidator()]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
+    password: ['', [
+      Validators.required,
+      Validators.minLength(8),
+      Validators.pattern(/^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()\-_=+\[\]{}|;:,.<>?/\\'"~`]).{8,}$/),
+    ]],
     confirm: ['', [Validators.required, Validators.minLength(8)]],
   });
 
@@ -240,6 +255,12 @@ export class RegisterModalComponent implements AfterViewInit, OnDestroy {
     const c = this.confirm?.value;
     return p && c && p !== c;
   }
+
+  get pwdReqLength()  { return (this.password?.value?.length ?? 0) >= 8; }
+  get pwdReqUpper()   { return /[A-Z]/.test(this.password?.value ?? ''); }
+  get pwdReqNumber()  { return /\d/.test(this.password?.value ?? ''); }
+  get pwdReqSymbol()  { return /[!@#$%^&*()\-_=+\[\]{}|;:,.<>?/\\'"~`]/.test(this.password?.value ?? ''); }
+  get showPwdHints()  { return this.password?.dirty || this.password?.touched; }
 
   ngAfterViewInit(): void {
     this.zone.runOutsideAngular(() => this.initCaptcha());
