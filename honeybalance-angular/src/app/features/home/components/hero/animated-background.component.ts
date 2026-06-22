@@ -7,7 +7,6 @@ import {
   AfterViewInit,
   ViewChild,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 
 interface Particle {
   x: number;
@@ -41,7 +40,6 @@ interface DataLine {
   selector: 'app-animated-background',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule],
   template: `
     <canvas
       #canvas
@@ -96,7 +94,7 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
   private frameToggle = false;
   private gridCache: Map<string, Particle[]> = new Map();
   // Adaptive counts — mobile check happens before init
-  private PARTICLE_COUNT = 110;
+  private PARTICLE_COUNT = 70;
   private LINE_COUNT = 9;
 
   ngAfterViewInit(): void {
@@ -106,7 +104,7 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
 
     // Detect mobile via pointer/hover (more reliable than hardwareConcurrency)
     this.isMobile = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
-    this.PARTICLE_COUNT = this.isMobile ? 58 : 110;
+    this.PARTICLE_COUNT = this.isMobile ? 40 : 70;
     this.LINE_COUNT = this.isMobile ? 4 : 9;
 
     this.resizeCanvas();

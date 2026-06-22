@@ -1,20 +1,20 @@
-import { Component, EventEmitter, Output, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, signal, ChangeDetectionStrategy, output } from '@angular/core';
 import { ScrollService } from '../../../../../core/services/scroll.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TextEffectComponent } from '../../../../../shared/components/text-effect/text-effect.component';
 
 @Component({
   selector: 'app-hero-content',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule],
+  imports: [TextEffectComponent],
   templateUrl: './hero-content.component.html',
   styleUrls: ['./hero-content.component.scss'],
 })
 export class HeroContentComponent {
   private scroll = inject(ScrollService);
 
-  @Output() registerClick = new EventEmitter<void>();
+  registerClick = output<void>();
 
   readonly contentOpacity = signal(1);
 

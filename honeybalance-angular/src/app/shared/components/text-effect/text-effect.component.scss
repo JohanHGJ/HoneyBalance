@@ -1,0 +1,67 @@
+:host {
+  display: inline;
+}
+
+.text-effect-container {
+  display: inline;
+
+  &.per-line {
+    display: block;
+  }
+}
+
+.text-effect-item {
+  display: inline-block;
+  white-space: pre;
+  opacity: 0;
+  animation-duration: 0.5s;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.per-line .text-effect-item {
+  display: block;
+  white-space: normal;
+}
+
+.preset-fade  { animation-name: te-fade; }
+.preset-blur  { animation-name: te-blur; animation-duration: 0.8s; }
+.preset-scale { animation-name: te-scale; }
+.preset-slide { animation-name: te-slide; }
+.preset-shake { animation-name: te-shake; }
+
+@keyframes te-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes te-blur {
+  from { opacity: 0; filter: blur(12px); transform: translateY(6px); }
+  to   { opacity: 1; filter: blur(0);    transform: translateY(0); }
+}
+
+@keyframes te-scale {
+  from { opacity: 0; transform: scale(0.6); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes te-slide {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes te-shake {
+  0%   { opacity: 0; transform: translateX(0); }
+  20%  { opacity: 1; transform: translateX(-5px); }
+  40%  { transform: translateX(5px); }
+  60%  { transform: translateX(-5px); }
+  80%  { transform: translateX(5px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-effect-item {
+    animation: none;
+    opacity: 1;
+  }
+}

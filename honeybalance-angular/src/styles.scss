@@ -29,9 +29,25 @@
 @font-face {
   font-family: 'letra';
   src: url('/Fonts/Agenor.otf') format('opentype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'StackSans';
+  src: url('/Fonts/StackSansHeadline-VariableFont_wght.ttf') format('truetype');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Ranade';
+  src: url('/Fonts/Ranade-Regular.otf') format('opentype');
   font-weight: normal;
   font-style: normal;
-  font-display: optional;
+  font-display: swap;
 }
 
 /* ===== VARIABLES CSS - MODO CLARO ===== */
@@ -265,6 +281,18 @@ p {
 
 .font-demo {
   font-family: 'letra';
+}
+
+.font-stack {
+  font-family: 'StackSans', sans-serif;
+}
+
+.font-ranade {
+  font-family: 'Ranade', sans-serif;
+}
+
+.section-divider {
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 /* ===== TOKENS MÓDULO EMPRESARIAL (Figma HoneyBalance) ===== */

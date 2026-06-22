@@ -1,5 +1,4 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import {
   HeroComponent,
   GastosDemoComponent,
@@ -7,21 +6,20 @@ import {
   EntornosComponent,
 } from './components';
 import { AnimatedBackgroundComponent } from './components/hero/animated-background.component';
+import { LandingFooterComponent } from './components/landing-footer/landing-footer.component';
 
 @Component({
   selector: 'app-home',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    CommonModule,
     AnimatedBackgroundComponent,
     HeroComponent,
     GastosDemoComponent,
     MetasAhorroComponent,
     EntornosComponent,
+    LandingFooterComponent,
   ],
   templateUrl: './home.component.html',
 })
-export class HomeComponent {
-  constructor() {}
-}
+export class HomeComponent {}
