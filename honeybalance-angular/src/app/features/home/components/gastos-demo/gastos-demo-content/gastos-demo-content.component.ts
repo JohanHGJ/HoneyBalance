@@ -76,6 +76,13 @@ export class GastosDemoContentComponent implements OnDestroy {
     return '$' + Math.abs(amount).toLocaleString('en-US');
   }
 
+  formatCompact(amount: number): string {
+    const abs = Math.abs(amount);
+    if (abs >= 1_000_000) return '$' + (abs / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'M';
+    if (abs >= 1_000) return '$' + (abs / 1_000).toFixed(0) + 'K';
+    return '$' + abs;
+  }
+
   ngOnDestroy(): void {
     if (this.toastTimer) clearTimeout(this.toastTimer);
   }
