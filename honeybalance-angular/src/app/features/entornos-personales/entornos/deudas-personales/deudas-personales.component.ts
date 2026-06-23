@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { EntornoStorageService } from '../../services/entorno-storage.service';
-import { TasaUsuraService } from '../../services/tasa-usura.service';
+import { validarTasa } from '../../services/tasa-usura.service';
 import { RegistroGuardado } from '../../models/registro-guardado.model';
 import { ResultadoSimulacion, TipoDeuda } from '../../models/deuda.model';
 import { HistorialPanelComponent } from '../../components/historial-panel/historial-panel.component';
@@ -53,7 +53,6 @@ export const TIPOS_DEUDA: { value: TipoDeuda; label: string }[] = [
 export class DeudasPersonalesComponent {
   private storage = inject(EntornoStorageService);
   private exportPdf = inject(ExportPdfService);
-  private tasaUsura = inject(TasaUsuraService);
   private plantillaSvc = inject(PlantillaPersonalizadaService);
 
   esPredeterminada = computed(() => this.plantillaSvc.getSeleccionActiva('deudas') === 'predeterminada');
@@ -74,7 +73,7 @@ export class DeudasPersonalesComponent {
       .map((d, i) => ({
         index: i,
         nombre: d.nombre || `Deuda ${i + 1}`,
-        validacion: this.tasaUsura.validarTasa(d.tasaMensual * 12, d.tipoDeuda),
+        validacion: validarTasa(d.tasaMensual * 12, d.tipoDeuda),
       }))
       .filter((a) => !a.validacion.valida),
   );

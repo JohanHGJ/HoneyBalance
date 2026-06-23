@@ -75,7 +75,7 @@
             <div class="preset-detalles" @fadeSlide>
               <div class="preset-inputs">
                 <div class="campo-mini">
-                  <label class="label-mini">Monto ($)</label>
+                  <label class="label-mini">Monto ({{ currencySymbol() }})</label>
                   <input
                     class="input-mini"
                     type="text"
@@ -128,7 +128,7 @@
                 />
               </div>
               <div class="campo-custom campo-small">
-                <label class="label-mini">Monto ($)</label>
+                <label class="label-mini">Monto ({{ currencySymbol() }})</label>
                 <input
                   class="input-mini"
                   type="text"

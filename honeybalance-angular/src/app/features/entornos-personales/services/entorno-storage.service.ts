@@ -71,12 +71,16 @@ export class EntornoStorageService implements OnDestroy {
     // Clear sync cache and subjects when user logs out
     this.authService.state$.subscribe((state) => {
       if (!state.isAuthenticated) {
-        this.subjects.clear();
-        this.syncStates.clear();
-        this.backendSnapshotLoaded = false;
-        this.backendSnapshotLoading = false;
+        this.resetAll();
       }
     });
+  }
+
+  resetAll(): void {
+    this.subjects.clear();
+    this.syncStates.clear();
+    this.backendSnapshotLoaded = false;
+    this.backendSnapshotLoading = false;
   }
 
   ngOnDestroy(): void {

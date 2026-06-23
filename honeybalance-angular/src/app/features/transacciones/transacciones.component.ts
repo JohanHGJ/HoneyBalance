@@ -16,6 +16,7 @@ import {
 import { DashboardHeaderComponent } from '../../shared/components/dashboard-header/dashboard-header';
 import { LayoutStateService } from '../../core/services/layout-state.service';
 import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
+import { UserPreferencesService } from '../../core/services/user-preferences.service';
 import { TransaccionesStoreService } from './services/transacciones-store.service';
 import {
   TransaccionResponseDto,
@@ -102,6 +103,7 @@ export class TransaccionesComponent implements OnInit {
   private router = inject(Router);
   private layoutState = inject(LayoutStateService);
   private configService = inject(ConfiguracionesUsuarioService);
+  private prefs = inject(UserPreferencesService);
   private transaccionesStore = inject(TransaccionesStoreService);
   private toast = inject(ToastService);
   private fb = inject(FormBuilder);
@@ -454,12 +456,7 @@ export class TransaccionesComponent implements OnInit {
   }
 
   formatCurrency(amount: number): string {
-    return new Intl.NumberFormat('es-MX', {
-      style: 'currency',
-      currency: 'MXN',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(Math.abs(amount));
+    return this.prefs.formatCurrency(Math.abs(amount));
   }
 
   formatMontoDisplay(t: TransaccionResponseDto): string {

@@ -1,6 +1,6 @@
 <section
   id="entornos"
-  class="section-divider relative min-h-screen flex flex-col items-center py-24 overflow-hidden"
+  class="section-divider relative flex flex-col items-center py-16 md:py-24 overflow-hidden"
   appInViewport
   [appInViewportThreshold]="0.1"
   [appInViewportOnce]="true"
@@ -8,7 +8,7 @@
   <div class="relative z-10 w-full max-w-6xl mx-auto px-6 flex flex-col flex-1">
 
     <!-- SECTION HEADER -->
-    <div class="text-center mb-12">
+    <div class="text-center mb-8 md:mb-12">
       <h2 class="text-3xl md:text-5xl font-bold text-white mb-4 font-demo section-heading">
         Entornos <span class="text-[#f6c667]">Personales</span>
       </h2>
@@ -125,7 +125,7 @@
                   </svg>
                   <span class="text-[10px] font-bold text-[#f6c667]">50%</span>
                   <span class="text-[10px] text-gray-400">Necesidades</span>
-                  <span class="text-sm font-bold text-white">{{ formatCLP(presupuestoNecesidades()) }}</span>
+                  <span class="text-[10px] font-bold text-white w-full text-center block">{{ formatCLP(presupuestoNecesidades()) }}</span>
                 </button>
                 <button
                   class="pillar-btn"
@@ -137,7 +137,7 @@
                   </svg>
                   <span class="text-[10px] font-bold text-[#22c55e]">30%</span>
                   <span class="text-[10px] text-gray-400">Deseos</span>
-                  <span class="text-sm font-bold text-white">{{ formatCLP(presupuestoDeseos()) }}</span>
+                  <span class="text-[10px] font-bold text-white w-full text-center block">{{ formatCLP(presupuestoDeseos()) }}</span>
                 </button>
                 <button
                   class="pillar-btn"
@@ -149,7 +149,7 @@
                   </svg>
                   <span class="text-[10px] font-bold text-[#3b82f6]">20%</span>
                   <span class="text-[10px] text-gray-400">Ahorro</span>
-                  <span class="text-sm font-bold text-white">{{ formatCLP(presupuestoAhorro()) }}</span>
+                  <span class="text-[10px] font-bold text-white w-full text-center block">{{ formatCLP(presupuestoAhorro()) }}</span>
                 </button>
               </div>
 
@@ -251,18 +251,18 @@
                 <div class="bg-[#111] border border-[#f6c667]/20 rounded-xl p-4 mb-4">
                   <p class="text-gray-400 text-xs mb-2">Necesitas ahorrar cada mes</p>
                   <p class="text-[#f6c667] text-3xl font-bold">{{ formatCLP(ahorroAporteMensual()) }}</p>
-                  <div class="mt-3 pt-3 border-t border-white/5 grid grid-cols-3 gap-3">
+                  <div class="mt-3 pt-3 border-t border-white/5 grid grid-cols-3 gap-2">
                     <div>
                       <p class="text-[10px] text-gray-500 mb-0.5">Meta</p>
-                      <p class="text-white text-sm font-semibold">{{ formatCLP(ahorroMeta()) }}</p>
+                      <p class="text-white text-xs font-semibold truncate">{{ formatCLP(ahorroMeta()) }}</p>
                     </div>
                     <div>
                       <p class="text-[10px] text-gray-500 mb-0.5">Plazo</p>
-                      <p class="text-white text-sm font-semibold">{{ formatMeses(ahorroMeses()) }}</p>
+                      <p class="text-white text-xs font-semibold truncate">{{ formatMeses(ahorroMeses()) }}</p>
                     </div>
                     <div>
                       <p class="text-[10px] text-gray-500 mb-0.5">Interés ganado</p>
-                      <p class="text-[#22c55e] text-sm font-semibold">{{ formatCLP(ahorroInteresTotal()) }}</p>
+                      <p class="text-[#22c55e] text-xs font-semibold truncate">{{ formatCLP(ahorroInteresTotal()) }}</p>
                     </div>
                   </div>
                 </div>

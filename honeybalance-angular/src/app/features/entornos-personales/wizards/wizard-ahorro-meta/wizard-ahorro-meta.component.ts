@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { StepperComponent, PasoStepper } from '../../components/stepper/stepper.component';
 import { PlantillaPersonalizadaService } from '../../services/plantilla-personalizada.service';
 import { PlantillaConfigAhorroMeta } from '../../models/plantilla-config.model';
-import { TasaUsuraService } from '../../services/tasa-usura.service';
+import { validarTasa } from '../../services/tasa-usura.service';
 
 const TASA_Y_PLAZO_SUGERIDOS: Record<
   Exclude<PlantillaConfigAhorroMeta['tipoAhorro'], 'personalizado'>,
@@ -25,7 +25,6 @@ const TASA_Y_PLAZO_SUGERIDOS: Record<
 })
 export class WizardAhorroMetaComponent {
   private plantillaSvc = inject(PlantillaPersonalizadaService);
-  private tasaUsura = inject(TasaUsuraService);
 
   guardado = output<void>();
   cancelado = output<void>();
@@ -65,7 +64,7 @@ export class WizardAhorroMetaComponent {
   }
 
   alertaUsura(): string | null {
-    const validacion = this.tasaUsura.validarTasa(this.tasaRendimientoDefault());
+    const validacion = validarTasa(this.tasaRendimientoDefault());
     return validacion.valida ? null : validacion.mensaje ?? null;
   }
 

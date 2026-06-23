@@ -460,9 +460,7 @@ export class ConfiguracionesUsuarioService {
    */
   limpiarDatosLocales(): boolean {
     try {
-      Object.values(STORAGE_KEYS).forEach((key) => {
-        this.userStorage.removeItem(key);
-      });
+      this.userStorage.clearUserData();
       this.configLocalSubject.next({
         ...CONFIGURACION_LOCAL_DEFAULT,
         ultimaActualizacion: new Date().toISOString(),

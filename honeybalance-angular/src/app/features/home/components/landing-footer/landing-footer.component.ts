@@ -37,7 +37,7 @@ import { LogoComponent } from '../../../../shared/components/logo/logo.component
     }
   `],
   template: `
-    <footer id="footer" class="relative z-10 pt-14 pb-8 px-6">
+    <footer id="footer" class="relative z-10 pt-14 pb-8 px-6 overflow-x-hidden">
       <div class="footer-glow"></div>
 
       <div class="max-w-6xl mx-auto">
