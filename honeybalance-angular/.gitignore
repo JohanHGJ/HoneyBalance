@@ -6,6 +6,11 @@
 /out-tsc
 /bazel-out
 
+.claude/
+img/
+Fonts/
+docs/
+
 # Node
 /node_modules
 npm-debug.log
