@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { EntornoStorageService } from '../../services/entorno-storage.service';
-import { IpcService } from '../../services/ipc.service';
+import { valorReal } from '../../services/ipc.service';
 import { RegistroGuardado } from '../../models/registro-guardado.model';
 import { HistorialPanelComponent } from '../../components/historial-panel/historial-panel.component';
 import { InfoBannerComponent } from '../../components/info-banner/info-banner.component';
@@ -12,7 +12,8 @@ import { DisclaimerFinancieroComponent } from '../../components/disclaimer-finan
 import { PlantillaPersonalizadaService } from '../../services/plantilla-personalizada.service';
 import { PlantillaConfigGastosHormiga } from '../../models/plantilla-config.model';
 import { GASTOS_HORMIGA_PRESETS } from '../../constants/gastos-hormiga.presets';
-import { generarId, fechaHoy, formatearMoneda } from '../../utils/format.util';
+import { generarId, fechaHoy } from '../../utils/format.util';
+import { UserPreferencesService } from '../../../../core/services/user-preferences.service';
 import { ExportPdfService } from '../../services/export-pdf.service';
 import { serializeGastos } from '../../services/pdf-serializers';
 import { fadeSlide, staggerFade, barGrow } from '../../animations/entornos-animations';
@@ -58,8 +59,9 @@ interface GastoActivo {
 })
 export class GastosHormigaComponent {
   private storage = inject(EntornoStorageService);
+  private prefs = inject(UserPreferencesService);
+  readonly currencySymbol = computed(() => this.prefs.currencySymbol());
   private exportPdf = inject(ExportPdfService);
-  private ipc = inject(IpcService);
   private plantillaSvc = inject(PlantillaPersonalizadaService);
 
   esPredeterminada = computed(() => this.plantillaSvc.getSeleccionActiva('gastos-hormiga') === 'predeterminada');
@@ -161,9 +163,9 @@ export class GastosHormigaComponent {
   costoOportunidadReal = computed(() => {
     const co = this.costoOportunidad();
     return {
-      anos5: this.ipc.valorReal(co.anos5, 5 * 12),
-      anos10: this.ipc.valorReal(co.anos10, 10 * 12),
-      anos20: this.ipc.valorReal(co.anos20, 20 * 12),
+      anos5: valorReal(co.anos5, 5 * 12),
+      anos10: valorReal(co.anos10, 10 * 12),
+      anos20: valorReal(co.anos20, 20 * 12),
     };
   });
 
@@ -286,7 +288,7 @@ export class GastosHormigaComponent {
 
   // --- Format helpers ---
   formatCurrency(value: number): string {
-    return formatearMoneda(value);
+    return this.prefs.formatCurrency(value);
   }
 
   formatPorcentaje(value: number): string {
@@ -307,7 +309,7 @@ export class GastosHormigaComponent {
       fecha: fechaHoy(),
       titulo: 'Gastos Hormiga',
       subtitulo: `${this.gastosActivos().length} gastos identificados`,
-      valorPrincipal: formatearMoneda(this.totalMensual()),
+      valorPrincipal: this.prefs.formatCurrency(this.totalMensual()),
       etiqueta:
         this.porcentajeIngreso() > 15
           ? 'Impacto alto'

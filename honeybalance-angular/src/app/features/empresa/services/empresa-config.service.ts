@@ -106,6 +106,12 @@ export class EmpresaConfigService {
     } catch {}
   }
 
+  resetear(): void {
+    localStorage.removeItem(STORAGE_KEY);
+    this._negocio.set({ ...DEFAULT_NEGOCIO });
+    this._moneda.set({ ...DEFAULT_MONEDA });
+  }
+
   private persistir(): void {
     try {
       localStorage.setItem(

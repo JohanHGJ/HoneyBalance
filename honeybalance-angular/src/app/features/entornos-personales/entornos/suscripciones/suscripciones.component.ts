@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { EntornoStorageService } from '../../services/entorno-storage.service';
-import { TrmService } from '../../services/trm.service';
+import { TRM_DEFAULT, convertirUsdACop } from '../../services/trm.service';
 import { RegistroGuardado } from '../../models/registro-guardado.model';
 import { Suscripcion, FrecuenciaSuscripcion, MonedaSuscripcion } from '../../models/suscripcion.model';
 import { HistorialPanelComponent } from '../../components/historial-panel/historial-panel.component';
@@ -37,7 +37,6 @@ import { fadeSlide, staggerFade, collapse } from '../../animations/entornos-anim
 export class SuscripcionesComponent {
   private storage = inject(EntornoStorageService);
   private exportPdf = inject(ExportPdfService);
-  private trm = inject(TrmService);
   private plantillaSvc = inject(PlantillaPersonalizadaService);
 
   esPredeterminada = computed(() => this.plantillaSvc.getSeleccionActiva('suscripciones') === 'predeterminada');
@@ -64,7 +63,7 @@ export class SuscripcionesComponent {
   customCategoria = signal('Otro');
   customMoneda = signal<MonedaSuscripcion>('COP');
 
-  readonly trmActual = this.trm.trmActual();
+  readonly trmActual = TRM_DEFAULT;
 
   // Presets
   presets = SUSCRIPCIONES_PRESETS;
@@ -175,7 +174,7 @@ export class SuscripcionesComponent {
   }
 
   costoMensualizado(s: Suscripcion): number {
-    const montoCop = s.moneda === 'USD' ? this.trm.convertirUsdACop(s.monto) : s.monto;
+    const montoCop = s.moneda === 'USD' ? convertirUsdACop(s.monto) : s.monto;
     return s.frecuencia === 'anual' ? montoCop / 12 : montoCop;
   }
 

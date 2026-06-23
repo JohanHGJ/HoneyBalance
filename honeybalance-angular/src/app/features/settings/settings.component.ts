@@ -41,6 +41,7 @@ import { Meta } from '../metas/models/meta.model';
 import { TransaccionesService } from '../transacciones/services/transacciones.service';
 import { TourService } from '../onboarding/tour.service';
 import { HabeasDataService } from '../entornos-personales/services/habeas-data.service';
+import { EmpresaConfigService } from '../empresa/services/empresa-config.service';
 
 // Interfaces para las secciones de configuración
 interface SettingsSection {
@@ -91,6 +92,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private transaccionesService = inject(TransaccionesService);
   private tourService = inject(TourService);
   private habeasDataService = inject(HabeasDataService);
+  private empresaConfig = inject(EmpresaConfigService);
   private cdr = inject(ChangeDetectorRef);
   private destroy$ = new Subject<void>();
   private layoutState = inject(LayoutStateService);
@@ -780,6 +782,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
       return;
     }
 
+    this.empresaConfig.resetear();
+    localStorage.removeItem('hb-transacciones-sync-ts');
+    this.entornoStorage.resetAll();
     this.cargarConfiguracionCompleta(); // Recargar desde backend si está disponible
     this.showNotification('Datos locales eliminados');
   }

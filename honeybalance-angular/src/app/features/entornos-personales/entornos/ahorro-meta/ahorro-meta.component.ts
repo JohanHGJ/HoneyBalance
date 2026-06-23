@@ -7,8 +7,8 @@ import { ChartOptions } from 'chart.js';
 
 import { ThemeService } from '../../../../core/services/theme.service';
 import { EntornoStorageService } from '../../services/entorno-storage.service';
-import { TasaUsuraService } from '../../services/tasa-usura.service';
-import { IpcService } from '../../services/ipc.service';
+import { validarTasa } from '../../services/tasa-usura.service';
+import { valorReal } from '../../services/ipc.service';
 import { RegistroGuardado } from '../../models/registro-guardado.model';
 import { PuntoProyeccion } from '../../models/ahorro-meta.model';
 import { HistorialPanelComponent } from '../../components/historial-panel/historial-panel.component';
@@ -18,7 +18,7 @@ import { DisclaimerFinancieroComponent } from '../../components/disclaimer-finan
 import { PlantillaPersonalizadaService } from '../../services/plantilla-personalizada.service';
 import { PlantillaConfigAhorroMeta } from '../../models/plantilla-config.model';
 import { UserPreferencesService } from '../../../../core/services/user-preferences.service';
-import { generarId, fechaHoy, formatearMoneda } from '../../utils/format.util';
+import { generarId, fechaHoy } from '../../utils/format.util';
 import { ExportPdfService } from '../../services/export-pdf.service';
 import { serializeAhorroMeta } from '../../services/pdf-serializers';
 import { calcularProyeccionAhorro } from '../../utils/interest.util';
@@ -46,11 +46,10 @@ export class AhorroMetaComponent {
   private prefs = inject(UserPreferencesService);
   private exportPdf = inject(ExportPdfService);
   private themeService = inject(ThemeService);
-  private tasaUsura = inject(TasaUsuraService);
-  private ipc = inject(IpcService);
   private plantillaSvc = inject(PlantillaPersonalizadaService);
 
   esPredeterminada = computed(() => this.plantillaSvc.getSeleccionActiva('ahorro-meta') === 'predeterminada');
+  readonly currencySymbol = computed(() => this.prefs.currencySymbol());
 
   // --- Plantilla personalizada ---
   mostrarGraficoPlantilla = signal(true);
@@ -141,7 +140,7 @@ export class AhorroMetaComponent {
     return ultimo.totalReal ?? ultimo.total;
   });
 
-  alertaUsura = computed(() => this.tasaUsura.validarTasa(this.tasaRendimiento()));
+  alertaUsura = computed(() => validarTasa(this.tasaRendimiento()));
 
   // --- Chart data (ng2-charts) ---
   chartData = computed(() => {
@@ -195,6 +194,7 @@ export class AhorroMetaComponent {
 
   chartOptions = computed<ChartOptions<'line'>>(() => {
     const isDark = this.themeService.isDark();
+    this.prefs.currency(); // track signal so chart re-computes on currency change
     const textColor = isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.55)';
     const gridColor = isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.06)';
     const tooltipBg = isDark ? 'rgba(10,10,10,0.92)' : 'rgba(255,255,255,0.97)';
@@ -229,7 +229,7 @@ export class AhorroMetaComponent {
         callbacks: {
           label: (ctx: any) => {
             const value = ctx.parsed?.y ?? 0;
-            return ` ${ctx.dataset.label}: ${formatearMoneda(value)}`;
+            return ` ${ctx.dataset.label}: ${this.prefs.formatCurrency(value)}`;
           },
         },
       },
@@ -272,7 +272,7 @@ export class AhorroMetaComponent {
         ticks: {
           color: textColor,
           font: { size: 11 },
-          callback: (value: any) => formatearMoneda(value),
+          callback: (value: any) => this.prefs.formatCurrency(value),
         },
         grid: { color: gridColor },
       },
@@ -317,7 +317,7 @@ export class AhorroMetaComponent {
       this.plazoMeses(),
     );
 
-    const proyConValorReal = proy.map((p) => ({ ...p, totalReal: this.ipc.valorReal(p.total, p.mes) }));
+    const proyConValorReal = proy.map((p) => ({ ...p, totalReal: valorReal(p.total, p.mes) }));
     this.proyeccion.set(proyConValorReal);
     this.mostrarResultados.set(true);
   }
@@ -328,8 +328,8 @@ export class AhorroMetaComponent {
       id: this.editandoId() ?? generarId(),
       fecha: fechaHoy(),
       titulo: this.nombreMeta() || 'Meta de ahorro',
-      subtitulo: `${formatearMoneda(this.montoMeta())} en ${this.plazoMeses()} meses`,
-      valorPrincipal: formatearMoneda(this.aporteMensualNecesario()),
+      subtitulo: `${this.prefs.formatCurrency(this.montoMeta())} en ${this.plazoMeses()} meses`,
+      valorPrincipal: this.prefs.formatCurrency(this.aporteMensualNecesario()),
       etiqueta: this.alcanzaMeta() ? 'Alcanzable' : 'Ajustar plan',
       tipoPlantilla: this._tipoActivo,
       datos: {
@@ -391,7 +391,7 @@ export class AhorroMetaComponent {
 
   // --- Format helpers ---
   formatCurrency(value: number): string {
-    return formatearMoneda(value);
+    return this.prefs.formatCurrency(value);
   }
 
   async exportarPdf(datos?: Record<string, unknown>): Promise<void> {
