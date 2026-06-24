@@ -104,7 +104,7 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
 
     // Detect mobile via pointer/hover (more reliable than hardwareConcurrency)
     this.isMobile = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
-    this.PARTICLE_COUNT = this.isMobile ? 40 : 70;
+    this.PARTICLE_COUNT = this.isMobile ? 65 : 130;
     this.LINE_COUNT = this.isMobile ? 4 : 9;
 
     this.resizeCanvas();
