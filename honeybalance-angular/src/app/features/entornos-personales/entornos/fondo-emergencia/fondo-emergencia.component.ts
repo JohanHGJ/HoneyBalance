@@ -115,8 +115,12 @@ export class FondoEmergenciaComponent {
   mesesParaAlcanzar = computed(() => {
     const faltante = this.fondoIdeal() - this.ahorroActual();
     if (faltante <= 0) return 0;
-    if (this.aporteMensual() <= 0) return 0;
-    return Math.ceil(faltante / this.aporteMensual());
+    const aporte = this.aporteMensual();
+    if (aporte <= 0) return 0;
+    const r = this.tasaRendimiento() / 100;
+    if (r <= 0) return Math.ceil(faltante / aporte);
+    // FV annuity inverse: meses = log(1 + faltante*r/aporte) / log(1+r)
+    return Math.ceil(Math.log(1 + (faltante * r) / aporte) / Math.log(1 + r));
   });
 
   // Distribution with amounts

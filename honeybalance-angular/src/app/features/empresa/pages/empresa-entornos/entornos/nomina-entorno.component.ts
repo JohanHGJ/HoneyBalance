@@ -949,7 +949,7 @@ export class NominaEntornoComponent {
     const diasEfectivos = Math.max(dias - ausencias, 0);
 
     const salarioBase = (salario / 30) * diasEfectivos;
-    const heValorHora = salario / 240;
+    const heValorHora = salario / 200; // ponytail: Ley 2101/2021 redujo jornada a 46h/semana ≈ 200h/mes
     const valorHEd = heValorHora * 1.25 * (+this.inp.heExtra || 0);
     const valorHEn = heValorHora * 1.75 * (+this.inp.heNocturnas || 0);
     const valorHEf = heValorHora * 2.5 * (+this.inp.heFestivas || 0);
@@ -961,8 +961,9 @@ export class NominaEntornoComponent {
 
     const devengado =
       salarioBase + valorHEd + valorHEn + valorHEf + bonos + comisiones + auxilioTransporte;
-    const salud = Math.round(salarioBase * 0.04);
-    const pension = Math.round(salarioBase * 0.04);
+    const ibc = devengado - auxilioTransporte; // IBC excluye auxilio de transporte
+    const salud = Math.round(ibc * 0.04);
+    const pension = Math.round(ibc * 0.04);
     const embargo = +this.inp.embargo || 0;
     const prestamo = +this.inp.prestamo || 0;
     const anticipos = +this.inp.anticipos || 0;

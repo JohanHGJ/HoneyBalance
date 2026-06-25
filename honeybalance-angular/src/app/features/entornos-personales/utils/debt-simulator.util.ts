@@ -1,21 +1,15 @@
 import { Deuda, EstrategiaDeuda, PasoDeuda, ResultadoSimulacion } from '../models/deuda.model';
 import { redondear } from './format.util';
 
-const MAX_MESES = 600; // 50 años máximo de simulación
+const MAX_MESES = 600;
 
-/**
- * Simula la eliminación de deudas usando la estrategia seleccionada.
- * @param deudas Lista de deudas con saldo, tasa y pago mínimo
- * @param pagoMensualTotal Monto total disponible por mes para pagar deudas
- * @param estrategia 'avalancha' (mayor tasa primero) o 'bola-de-nieve' (menor saldo primero)
- */
 export function simularEliminacionDeuda(
   deudas: Deuda[],
   pagoMensualTotal: number,
   estrategia: EstrategiaDeuda,
 ): ResultadoSimulacion {
   if (deudas.length === 0) {
-    return { planPago: [], mesesTotal: 0, totalIntereses: 0, totalPagado: 0 };
+    return { planPago: [], mesesTotal: 0, totalIntereses: 0, totalPagado: 0, primeraDeudaLiquidadaEnMes: 0 };
   }
 
   const sumaMinimos = deudas.reduce((sum, d) => sum + d.pagoMinimo, 0);
@@ -23,17 +17,25 @@ export function simularEliminacionDeuda(
     pagoMensualTotal = sumaMinimos;
   }
 
-  // Clonar saldos para no mutar los originales
+  // ponytail: orden fijo desde el inicio — avalancha por tasa (estable), bola de nieve por saldo original
+  const prioridad = deudas
+    .map((_, i) => i)
+    .sort((a, b) =>
+      estrategia === 'avalancha'
+        ? deudas[b].tasaAnual - deudas[a].tasaAnual
+        : deudas[a].saldo - deudas[b].saldo,
+    );
+
   const saldos = deudas.map((d) => d.saldo);
   const planPago: PasoDeuda[] = [];
   let totalIntereses = 0;
   let totalPagado = 0;
   let mes = 0;
+  let primeraDeudaLiquidadaEnMes = 0;
 
   while (saldos.some((s) => s > 0.01) && mes < MAX_MESES) {
     mes++;
 
-    // Aplicar interés mensual a cada deuda
     for (let i = 0; i < saldos.length; i++) {
       if (saldos[i] > 0) {
         const interesMes = saldos[i] * (deudas[i].tasaAnual / 100 / 12);
@@ -42,51 +44,36 @@ export function simularEliminacionDeuda(
       }
     }
 
-    // Ordenar índices según estrategia para asignar el pago extra
-    const indices = deudas.map((_, i) => i).filter((i) => saldos[i] > 0);
-
-    if (estrategia === 'avalancha') {
-      indices.sort((a, b) => deudas[b].tasaAnual - deudas[a].tasaAnual);
-    } else {
-      indices.sort((a, b) => saldos[a] - saldos[b]);
-    }
-
+    const activos = prioridad.filter((i) => saldos[i] > 0);
     let disponible = pagoMensualTotal;
-    const pagosDelMes: { nombre: string; pago: number; saldoRestante: number }[] = [];
+    const pagos = new Map<number, { nombre: string; pago: number; saldoRestante: number }>();
 
-    // Pagar mínimos primero
-    for (const i of indices) {
+    for (const i of activos) {
       const pagoMinimo = Math.min(deudas[i].pagoMinimo, saldos[i]);
       saldos[i] -= pagoMinimo;
       disponible -= pagoMinimo;
-      pagosDelMes.push({
-        nombre: deudas[i].nombre,
-        pago: pagoMinimo,
-        saldoRestante: saldos[i],
-      });
+      pagos.set(i, { nombre: deudas[i].nombre, pago: pagoMinimo, saldoRestante: saldos[i] });
     }
 
-    // Asignar excedente según prioridad de la estrategia
-    for (const i of indices) {
+    for (const i of activos) {
       if (disponible <= 0 || saldos[i] <= 0) continue;
-
-      const pagoExtra = Math.min(disponible, saldos[i]);
-      saldos[i] -= pagoExtra;
-      disponible -= pagoExtra;
-
-      const pagoExistente = pagosDelMes.find((p) => p.nombre === deudas[i].nombre);
-      if (pagoExistente) {
-        pagoExistente.pago += pagoExtra;
-        pagoExistente.saldoRestante = saldos[i];
-      }
+      const extra = Math.min(disponible, saldos[i]);
+      saldos[i] -= extra;
+      disponible -= extra;
+      const p = pagos.get(i)!;
+      p.pago += extra;
+      p.saldoRestante = saldos[i];
     }
 
-    const pagadoEsteMes = pagosDelMes.reduce((sum, p) => sum + p.pago, 0);
-    totalPagado += pagadoEsteMes;
+    totalPagado += [...pagos.values()].reduce((sum, p) => sum + p.pago, 0);
+
+    if (primeraDeudaLiquidadaEnMes === 0 && saldos.some((s) => s <= 0.01)) {
+      primeraDeudaLiquidadaEnMes = mes;
+    }
 
     planPago.push({
       mes,
-      pagos: pagosDelMes.map((p) => ({
+      pagos: [...pagos.values()].map((p) => ({
         nombre: p.nombre,
         pago: redondear(p.pago),
         saldoRestante: redondear(Math.max(0, p.saldoRestante)),
@@ -100,5 +87,6 @@ export function simularEliminacionDeuda(
     mesesTotal: mes,
     totalIntereses: redondear(totalIntereses),
     totalPagado: redondear(totalPagado),
+    primeraDeudaLiquidadaEnMes,
   };
 }

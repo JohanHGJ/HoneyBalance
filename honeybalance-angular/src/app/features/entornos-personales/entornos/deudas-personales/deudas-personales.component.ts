@@ -73,7 +73,7 @@ export class DeudasPersonalesComponent {
       .map((d, i) => ({
         index: i,
         nombre: d.nombre || `Deuda ${i + 1}`,
-        validacion: validarTasa(d.tasaMensual * 12, d.tipoDeuda),
+        validacion: validarTasa((Math.pow(1 + d.tasaMensual / 100, 12) - 1) * 100, d.tipoDeuda),
       }))
       .filter((a) => !a.validacion.valida),
   );
@@ -215,6 +215,39 @@ export class DeudasPersonalesComponent {
     if (!av || !bn) return 0;
     return Math.abs(av.totalIntereses - bn.totalIntereses);
   }
+
+  recomendacion = computed((): {
+    tipo: 'unica' | 'misma-tasa' | 'mismo-orden' | 'divergen';
+    ganador: 'avalancha' | 'bola-de-nieve' | null;
+    ahorroIntereses: number;
+    mesesVentajaBN: number;
+  } | null => {
+    const av = this.resultadoAvalancha();
+    const bn = this.resultadoBolaNieve();
+    if (!av || !bn) return null;
+
+    const deudas = this.deudas().filter((d) => d.saldo > 0);
+
+    if (deudas.length <= 1) {
+      return { tipo: 'unica', ganador: null, ahorroIntereses: 0, mesesVentajaBN: 0 };
+    }
+
+    const ahorroIntereses = Math.abs(av.totalIntereses - bn.totalIntereses);
+    // mesesVentajaBN > 0: snowball liquida la primera deuda N meses antes que avalanche
+    const mesesVentajaBN = av.primeraDeudaLiquidadaEnMes - bn.primeraDeudaLiquidadaEnMes;
+
+    if (av.totalIntereses === bn.totalIntereses) {
+      const mismasTasas = deudas.every((d) => d.tasaMensual === deudas[0].tasaMensual);
+      return { tipo: mismasTasas ? 'misma-tasa' : 'mismo-orden', ganador: null, ahorroIntereses: 0, mesesVentajaBN };
+    }
+
+    return {
+      tipo: 'divergen',
+      ganador: av.totalIntereses < bn.totalIntereses ? 'avalancha' : 'bola-de-nieve',
+      ahorroIntereses,
+      mesesVentajaBN,
+    };
+  });
 
   // --- Save ---
   guardarResultado(): void {

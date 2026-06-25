@@ -1564,7 +1564,7 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
     await new Promise<void>((res) => {
       logoImg.onload = () => res();
       logoImg.onerror = () => res();
-      logoImg.src = '/logo.webp';
+      logoImg.src = '/logo-landing.webp';
     });
 
     const data = this.chartData();

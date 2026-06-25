@@ -9,7 +9,7 @@ import { HistorialPanelComponent } from '../../../../entornos-personales/compone
 import { RegistroGuardado } from '../../../../entornos-personales/models/registro-guardado.model';
 import { PdfSection } from '../../../../entornos-personales/models/pdf.model';
 
-type TipoTasa = 'mensual_nominal' | 'anual_nominal' | 'anual_efectiva';
+type TipoTasa = 'mensual_efectiva' | 'anual_nominal' | 'anual_efectiva'; // ponytail: mensual_efectiva = usuario ingresa tasa mensual directa, sin conversión
 
 interface CreditoInp {
   capital: number;
@@ -28,7 +28,7 @@ interface CreditoResultado {
 
 function tasaMensual(tasa: number, tipo: TipoTasa): number {
   const r = tasa / 100;
-  if (tipo === 'mensual_nominal') return r;
+  if (tipo === 'mensual_efectiva') return r;
   if (tipo === 'anual_nominal') return r / 12;
   // anual efectiva → mensual efectiva
   return Math.pow(1 + r, 1 / 12) - 1;
@@ -116,7 +116,7 @@ function tasaMensual(tasa: number, tipo: TipoTasa): number {
             <div class="cred-field">
               <label class="cred-label">Tipo de tasa</label>
               <select class="cred-input" [(ngModel)]="inp.tipoTasa">
-                <option value="mensual_nominal">Mensual nominal</option>
+                <option value="mensual_efectiva">Mensual efectiva</option>
                 <option value="anual_nominal">Anual nominal</option>
                 <option value="anual_efectiva">Anual efectiva</option>
               </select>
@@ -607,7 +607,7 @@ export class CreditoEntornoComponent {
   inp: CreditoInp = {
     capital: 0,
     tasa: 0,
-    tipoTasa: 'mensual_nominal',
+    tipoTasa: 'mensual_efectiva',
     plazo: 12,
     tipo: 'frances',
   };

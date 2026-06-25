@@ -27,6 +27,7 @@ export interface ResultadoSimulacion {
   mesesTotal: number;
   totalIntereses: number;
   totalPagado: number;
+  primeraDeudaLiquidadaEnMes: number;
 }
 
 export interface DatosDeudas {

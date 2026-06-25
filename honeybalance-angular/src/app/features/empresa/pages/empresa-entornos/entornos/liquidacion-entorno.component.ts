@@ -751,7 +751,7 @@ export class LiquidacionEntornoComponent {
 
     const diasVacPendientes = Math.max(
       0,
-      Math.round(diasTrabajados / 24) - (+this.inp.vacacionesDisfrutadas || 0),
+      Math.round((diasTrabajados * 15) / 365) - (+this.inp.vacacionesDisfrutadas || 0),
     );
     const vacaciones = Math.round((salario / 30) * diasVacPendientes);
 

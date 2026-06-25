@@ -211,32 +211,59 @@
   <!-- Results Section -->
   @if (mostrarResultados() && resultadoAvalancha() && resultadoBolaNieve()) {
     <div class="seccion-resultados" @fadeSlide>
-      <!-- Strategy recommendation -->
-      @if (mejorEstrategia() !== 'empate' && !estrategiaUnica()) {
-        <div class="recomendacion-banner">
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#10B981"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-            <polyline points="22 4 12 14.01 9 11.01" />
-          </svg>
-          <span>
-            @if (mejorEstrategia() === 'avalancha') {
-              El metodo <strong>Avalancha</strong> te ahorra
-              <strong>{{ formatCurrency(ahorroEntrante()) }}</strong> en intereses
-            } @else {
-              El metodo <strong>Bola de Nieve</strong> te ahorra
-              <strong>{{ formatCurrency(ahorroEntrante()) }}</strong> en intereses
-            }
-          </span>
-        </div>
+      <!-- Recomendación inteligente -->
+      @if (!estrategiaUnica() && recomendacion()) {
+        @let rec = recomendacion()!;
+
+        <!-- Una sola deuda -->
+        @if (rec.tipo === 'unica') {
+          <div class="recomendacion-banner rec-neutral">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span>Con una sola deuda ambas estrategias son equivalentes — no hay redistribución posible. Añade más deudas para ver cuál estrategia te conviene.</span>
+          </div>
+        }
+
+        <!-- Mismo resultado: tasas iguales -->
+        @if (rec.tipo === 'misma-tasa') {
+          <div class="recomendacion-banner rec-neutral">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span>Todas tus deudas tienen la misma tasa de interés, por lo que ambas estrategias producen el mismo resultado. <strong>Recomendamos Bola de Nieve</strong>: paga primero la deuda más pequeña y obtén victorias rápidas que mantienen la motivación.</span>
+          </div>
+        }
+
+        <!-- Mismo resultado: mismo orden natural -->
+        @if (rec.tipo === 'mismo-orden') {
+          <div class="recomendacion-banner rec-neutral">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span>La deuda con mayor tasa también tiene el saldo más pequeño, por lo que ambas estrategias priorizan el mismo objetivo. El resultado es idéntico. <strong>Recomendamos Avalancha</strong> como práctica matemáticamente óptima.</span>
+          </div>
+        }
+
+        <!-- Estrategias divergen -->
+        @if (rec.tipo === 'divergen') {
+          <div class="recomendacion-banner">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <div style="display:flex; flex-direction:column; gap:4px;">
+              <span>
+                @if (rec.ganador === 'avalancha') {
+                  <strong>Avalancha</strong> te ahorra <strong>{{ formatCurrency(rec.ahorroIntereses) }}</strong> en intereses totales.
+                } @else {
+                  <strong>Bola de Nieve</strong> genera menor costo total de intereses.
+                }
+                @if (rec.mesesVentajaBN > 0) {
+                  Bola de Nieve liquida tu primera deuda <strong>{{ rec.mesesVentajaBN }} {{ rec.mesesVentajaBN === 1 ? 'mes' : 'meses' }} antes</strong>.
+                }
+              </span>
+              <span style="font-size:0.82em; opacity:0.8;">
+                @if (rec.ganador === 'avalancha') {
+                  Elige <strong>Avalancha</strong> si priorizas pagar menos intereses. Elige <strong>Bola de Nieve</strong> si necesitas victorias rápidas para mantener la motivación.
+                } @else {
+                  Elige <strong>Bola de Nieve</strong> para optimizar el costo total. Avalancha puede ser mejor si prefieres liquidar deudas grandes primero.
+                }
+              </span>
+            </div>
+          </div>
+        }
       }
 
       <!-- Side-by-side strategy cards -->

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import type { jsPDF } from 'jspdf';
 import { ModuloClave } from '../models/modulo-def.model';
+import { LOGO_BASE64 } from '../constants/logo-base64';
 import {
   PdfSection,
   PdfHeaderData,
@@ -14,8 +15,6 @@ import {
   PdfDividerData,
   PdfTwoColumnKpiData,
 } from '../models/pdf.model';
-import { LOGO_BASE64 } from '../constants/logo-base64';
-
 type RGB = [number, number, number];
 type PdfExportClave = ModuloClave | 'settings' | string;
 
@@ -64,12 +63,12 @@ const MINIMAL_COLORS = {
   pageBg: [255, 255, 255] as RGB,
   text: [17, 24, 39] as RGB,
   textSecondary: [75, 85, 99] as RGB,
-  textMuted: [107, 114, 128] as RGB,
-  heading: [31, 41, 55] as RGB,
+  textMuted: [120, 120, 128] as RGB,
+  heading: [17, 24, 39] as RGB,
   border: [209, 213, 219] as RGB,
   divider: [229, 231, 235] as RGB,
   cardBg: [255, 255, 255] as RGB,
-  cardAccent: [235, 169, 78] as RGB,
+  cardAccent: [235, 169, 78] as RGB,  // solo para progress bar fill
   rowAlt: [249, 250, 251] as RGB,
   tableHeaderBg: [243, 244, 246] as RGB,
 };
@@ -79,9 +78,11 @@ export class ExportPdfService {
   private cursorY = MARGIN;
   private currentModuleName = '';
   private isMinimalStyle = true;
+  private readonly logoDataUrl = LOGO_BASE64;
 
   async exportSnapshotToPdf(clave: PdfExportClave, sections: PdfSection[]): Promise<void> {
     const { jsPDF } = await import('jspdf');
+    const logoDataUrl = this.logoDataUrl;
     const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
     this.cursorY = MARGIN;
@@ -90,10 +91,10 @@ export class ExportPdfService {
     this.renderBackground(doc);
 
     for (const section of sections) {
-      this.renderSection(doc, section);
+      this.renderSection(doc, section, logoDataUrl);
     }
 
-    this.renderFooter(doc);
+    this.renderFooter(doc, logoDataUrl);
 
     const fecha = new Date().toISOString().split('T')[0];
     doc.save(`honeybalance-${clave}-${fecha}.pdf`);
@@ -134,9 +135,6 @@ export class ExportPdfService {
     if (this.isMinimalStyle) {
       doc.setFillColor(...MINIMAL_COLORS.pageBg);
       doc.rect(0, 0, PAGE_WIDTH, PAGE_HEIGHT, 'F');
-      doc.setDrawColor(...MINIMAL_COLORS.divider);
-      doc.setLineWidth(0.2);
-      doc.line(MARGIN, MARGIN - 6, PAGE_WIDTH - MARGIN, MARGIN - 6);
       return;
     }
 
@@ -172,10 +170,10 @@ export class ExportPdfService {
 
   // ── Section dispatcher ──────────────────────────────────────────────
 
-  private renderSection(doc: jsPDF, section: PdfSection): void {
+  private renderSection(doc: jsPDF, section: PdfSection, logoDataUrl: string | null = null): void {
     switch (section.type) {
       case 'header':
-        this.renderHeader(doc, section.data as PdfHeaderData);
+        this.renderHeader(doc, section.data as PdfHeaderData, logoDataUrl);
         break;
       case 'kpi-row':
         this.renderKpiRow(doc, section.data as PdfKpiRowData);
@@ -209,33 +207,43 @@ export class ExportPdfService {
 
   // ── Header ──────────────────────────────────────────────────────────
 
-  private renderHeader(doc: jsPDF, data: PdfHeaderData): void {
+  private renderHeader(doc: jsPDF, data: PdfHeaderData, logoDataUrl: string | null = null): void {
     if (this.isMinimalStyle) {
-      this.checkPageBreak(doc, 28);
+      // Drop shape in PNG is taller than wide (~0.86 ratio); wider box makes it look round
+      const logoW = 25;
+      const logoH = 18;
+      const blockH = 22;
+      const textX = MARGIN + logoW + 4;
+      const logoY = this.cursorY + (blockH - logoH) / 2;  // vertically centered
+
+      this.checkPageBreak(doc, blockH + 10);
       this.currentModuleName = data.entornoNombre;
 
-      const logoSize = 8;
-      try {
-        doc.addImage(LOGO_BASE64, 'PNG', MARGIN, this.cursorY + 1, logoSize, logoSize);
-      } catch {
-        doc.setDrawColor(...MINIMAL_COLORS.border);
-        doc.setLineWidth(0.2);
-        doc.rect(MARGIN, this.cursorY + 1, logoSize, logoSize);
+      if (logoDataUrl) {
+        try {
+          doc.addImage(logoDataUrl, 'PNG', MARGIN, logoY, logoW, logoH);
+        } catch { /* skip */ }
       }
 
-      const textX = MARGIN + logoSize + 3;
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(17);
-      doc.setTextColor(...MINIMAL_COLORS.heading);
-      doc.text(data.entornoNombre, textX, this.cursorY + 7);
-
+      // Date — top right
       doc.setFont('helvetica', 'normal');
-      doc.setFontSize(9);
+      doc.setFontSize(8);
       doc.setTextColor(...MINIMAL_COLORS.textSecondary);
-      doc.text('Informe personal de HoneyBalance', textX, this.cursorY + 13);
-      doc.text(data.fecha, PAGE_WIDTH - MARGIN, this.cursorY + 7, { align: 'right' });
+      doc.text(data.fecha, PAGE_WIDTH - MARGIN, this.cursorY + 5, { align: 'right' });
 
-      this.cursorY += 18;
+      // Title — vertically centered in logo block
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(18);
+      doc.setTextColor(...MINIMAL_COLORS.heading);
+      doc.text(data.entornoNombre, textX, this.cursorY + 11);
+
+      // Subtitle — below title
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(...MINIMAL_COLORS.textSecondary);
+      doc.text('Informe personal de HoneyBalance', textX, this.cursorY + 18);
+
+      this.cursorY += blockH;
       doc.setDrawColor(...MINIMAL_COLORS.divider);
       doc.setLineWidth(0.2);
       doc.line(MARGIN, this.cursorY, PAGE_WIDTH - MARGIN, this.cursorY);
@@ -249,9 +257,18 @@ export class ExportPdfService {
     this.currentModuleName = data.entornoNombre;
 
     // Logo
-    try {
-      doc.addImage(LOGO_BASE64, 'PNG', MARGIN, this.cursorY, logoSize, logoSize);
-    } catch {
+    if (logoDataUrl) {
+      try {
+        doc.addImage(logoDataUrl, 'PNG', MARGIN, this.cursorY, logoSize, logoSize);
+      } catch {
+        doc.setFillColor(...COLORS.gold);
+        doc.roundedRect(MARGIN, this.cursorY, logoSize, logoSize, 3, 3, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8);
+        doc.setTextColor(...COLORS.pageBg);
+        doc.text('HB', MARGIN + logoSize / 2, this.cursorY + 8, { align: 'center' });
+      }
+    } else {
       doc.setFillColor(...COLORS.gold);
       doc.roundedRect(MARGIN, this.cursorY, logoSize, logoSize, 3, 3, 'F');
       doc.setFont('helvetica', 'bold');
@@ -301,31 +318,36 @@ export class ExportPdfService {
   private renderKpiRow(doc: jsPDF, data: PdfKpiRowData): void {
     if (this.isMinimalStyle) {
       const count = data.items.length;
-      const gap = 4;
-      const cardWidth = (CONTENT_WIDTH - (count - 1) * gap) / count;
-      const cardHeight = 21;
+      const itemWidth = CONTENT_WIDTH / count;
+      const blockH = 20;
 
-      this.checkPageBreak(doc, cardHeight + 5);
+      this.checkPageBreak(doc, blockH + 6);
 
       data.items.forEach((item, i) => {
-        const x = MARGIN + i * (cardWidth + gap);
-        doc.setFillColor(...MINIMAL_COLORS.cardBg);
-        doc.setDrawColor(...MINIMAL_COLORS.border);
-        doc.setLineWidth(0.2);
-        doc.roundedRect(x, this.cursorY, cardWidth, cardHeight, 2, 2, 'FD');
+        const x = MARGIN + i * itemWidth;
 
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(7.5);
         doc.setTextColor(...MINIMAL_COLORS.textMuted);
-        doc.text(item.label, x + 3.5, this.cursorY + 7);
+        doc.text(item.label, x + 3, this.cursorY + 5);
 
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(11.5);
-        doc.setTextColor(...(item.highlight ? MINIMAL_COLORS.cardAccent : MINIMAL_COLORS.text));
-        doc.text(item.value, x + 3.5, this.cursorY + 15);
+        doc.setFontSize(12);
+        doc.setTextColor(...MINIMAL_COLORS.text);
+        doc.text(item.value, x + 3, this.cursorY + 13);
+
+        if (i < count - 1) {
+          doc.setDrawColor(...MINIMAL_COLORS.divider);
+          doc.setLineWidth(0.2);
+          doc.line(MARGIN + (i + 1) * itemWidth, this.cursorY + 1, MARGIN + (i + 1) * itemWidth, this.cursorY + 16);
+        }
       });
 
-      this.cursorY += cardHeight + 5;
+      doc.setDrawColor(...MINIMAL_COLORS.divider);
+      doc.setLineWidth(0.2);
+      doc.line(MARGIN, this.cursorY + blockH, PAGE_WIDTH - MARGIN, this.cursorY + blockH);
+
+      this.cursorY += blockH + 6;
       return;
     }
 
@@ -667,38 +689,32 @@ export class ExportPdfService {
 
   private renderSummaryBox(doc: jsPDF, data: PdfSummaryBoxData): void {
     if (this.isMinimalStyle) {
-      const boxHeight = data.description ? 26 : 20;
-      this.checkPageBreak(doc, boxHeight + 5);
+      const boxHeight = data.description ? 22 : 16;
+      this.checkPageBreak(doc, boxHeight + 4);
 
-      const variantColor = this.getVariantColor(data.variant);
-      doc.setFillColor(...MINIMAL_COLORS.cardBg);
-      doc.setDrawColor(...MINIMAL_COLORS.border);
-      doc.setLineWidth(0.2);
-      doc.roundedRect(MARGIN, this.cursorY, CONTENT_WIDTH, boxHeight, 2, 2, 'FD');
-
-      doc.setDrawColor(...variantColor);
-      doc.setLineWidth(0.7);
-      doc.line(MARGIN + 2.5, this.cursorY + 3, MARGIN + 2.5, this.cursorY + boxHeight - 3);
+      doc.setDrawColor(...MINIMAL_COLORS.divider);
+      doc.setLineWidth(0.5);
+      doc.line(MARGIN + 1, this.cursorY + 2, MARGIN + 1, this.cursorY + boxHeight - 2);
 
       const textX = MARGIN + 5.5;
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8);
-      doc.setTextColor(...MINIMAL_COLORS.textSecondary);
-      doc.text(data.label, textX, this.cursorY + 8);
+      doc.setTextColor(...MINIMAL_COLORS.textMuted);
+      doc.text(data.label, textX, this.cursorY + 6);
 
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(11);
       doc.setTextColor(...MINIMAL_COLORS.text);
-      doc.text(data.value, textX, this.cursorY + 15);
+      doc.text(data.value, textX, this.cursorY + 13);
 
       if (data.description) {
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(7.5);
         doc.setTextColor(...MINIMAL_COLORS.textMuted);
-        doc.text(data.description, textX, this.cursorY + 21);
+        doc.text(data.description, textX, this.cursorY + 19);
       }
 
-      this.cursorY += boxHeight + 5;
+      this.cursorY += boxHeight + 4;
       return;
     }
 
@@ -944,41 +960,41 @@ export class ExportPdfService {
 
   private renderTwoColumnKpi(doc: jsPDF, data: PdfTwoColumnKpiData): void {
     if (this.isMinimalStyle) {
-      const gap = 5;
+      const gap = 10;
       const colWidth = (CONTENT_WIDTH - gap) / 2;
       const itemHeight = 8;
       const maxItems = Math.max(data.left.items.length, data.right.items.length);
-      const cardHeight = 12 + maxItems * itemHeight + 4;
+      const blockHeight = 10 + maxItems * itemHeight;
 
-      this.checkPageBreak(doc, cardHeight + 6);
+      this.checkPageBreak(doc, blockHeight + 6);
       [data.left, data.right].forEach((col, idx) => {
         const x = MARGIN + idx * (colWidth + gap);
-        doc.setFillColor(...MINIMAL_COLORS.cardBg);
-        doc.setDrawColor(...MINIMAL_COLORS.border);
-        doc.setLineWidth(0.2);
-        doc.roundedRect(x, this.cursorY, colWidth, cardHeight, 2, 2, 'FD');
 
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(9);
+        doc.setFontSize(9.5);
         doc.setTextColor(...MINIMAL_COLORS.heading);
-        doc.text(col.title, x + 3, this.cursorY + 6);
+        doc.text(col.title, x, this.cursorY + 6);
 
-        let innerY = this.cursorY + 10;
+        doc.setDrawColor(...MINIMAL_COLORS.divider);
+        doc.setLineWidth(0.2);
+        doc.line(x, this.cursorY + 8, x + colWidth, this.cursorY + 8);
+
+        let innerY = this.cursorY + 15;
         col.items.forEach((item) => {
           doc.setFont('helvetica', 'normal');
           doc.setFontSize(7.5);
           doc.setTextColor(...MINIMAL_COLORS.textMuted);
-          doc.text(item.label, x + 3, innerY);
+          doc.text(item.label, x, innerY);
 
           doc.setFont('helvetica', 'bold');
           doc.setFontSize(7.8);
           doc.setTextColor(...MINIMAL_COLORS.text);
-          doc.text(item.value, x + colWidth - 3, innerY, { align: 'right' });
+          doc.text(item.value, x + colWidth, innerY, { align: 'right' });
           innerY += itemHeight;
         });
       });
 
-      this.cursorY += cardHeight + 6;
+      this.cursorY += blockHeight + 6;
       return;
     }
 
@@ -1053,9 +1069,12 @@ export class ExportPdfService {
 
   // ── Footer ──────────────────────────────────────────────────────────
 
-  private renderFooter(doc: jsPDF): void {
+  private renderFooter(doc: jsPDF, logoDataUrl: string | null = null): void {
+    const totalPages = doc.getNumberOfPages();
+    const logoMiniSize = 5;
+
     if (this.isMinimalStyle) {
-      const totalPages = doc.getNumberOfPages();
+      const logoSz = 5;
       for (let i = 1; i <= totalPages; i++) {
         doc.setPage(i);
         const footerY = PAGE_HEIGHT - FOOTER_HEIGHT;
@@ -1064,19 +1083,22 @@ export class ExportPdfService {
         doc.setLineWidth(0.2);
         doc.line(MARGIN, footerY, PAGE_WIDTH - MARGIN, footerY);
 
+        if (logoDataUrl) {
+          try {
+            doc.addImage(logoDataUrl, 'PNG', MARGIN, footerY + 3, logoSz, logoSz);
+          } catch { /* skip */ }
+        }
+
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(7);
         doc.setTextColor(...MINIMAL_COLORS.textMuted);
-        doc.text('HoneyBalance · Resumen privado', MARGIN, footerY + 6.5);
-        doc.text(`Pagina ${i} de ${totalPages}`, PAGE_WIDTH - MARGIN, footerY + 6.5, {
+        doc.text('HoneyBalance · Resumen privado', MARGIN + logoSz + 2, footerY + 6.5);
+        doc.text(`Página ${i} de ${totalPages}`, PAGE_WIDTH - MARGIN, footerY + 6.5, {
           align: 'right',
         });
       }
       return;
     }
-
-    const totalPages = doc.getNumberOfPages();
-    const logoMiniSize = 5;
 
     for (let i = 1; i <= totalPages; i++) {
       doc.setPage(i);
@@ -1092,10 +1114,10 @@ export class ExportPdfService {
       doc.line(MARGIN, footerY, MARGIN + 30, footerY);
 
       // Logo mini
-      try {
-        doc.addImage(LOGO_BASE64, 'PNG', MARGIN, footerY + 3, logoMiniSize, logoMiniSize);
-      } catch {
-        // Skip if logo fails
+      if (logoDataUrl) {
+        try {
+          doc.addImage(logoDataUrl, 'PNG', MARGIN, footerY + 3, logoMiniSize, logoMiniSize);
+        } catch { /* skip */ }
       }
 
       // "HoneyBalance" in gold

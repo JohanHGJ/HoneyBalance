@@ -7,7 +7,6 @@ import { ChartOptions } from 'chart.js';
 
 import { ThemeService } from '../../../../core/services/theme.service';
 import { EntornoStorageService } from '../../services/entorno-storage.service';
-import { validarTasa } from '../../services/tasa-usura.service';
 import { valorReal } from '../../services/ipc.service';
 import { RegistroGuardado } from '../../models/registro-guardado.model';
 import { PuntoProyeccion } from '../../models/ahorro-meta.model';
@@ -140,7 +139,7 @@ export class AhorroMetaComponent {
     return ultimo.totalReal ?? ultimo.total;
   });
 
-  alertaUsura = computed(() => validarTasa(this.tasaRendimiento()));
+  alertaTasaAlta = computed(() => this.tasaRendimiento() > 36); // >3% mensual = inusual para ahorro
 
   // --- Chart data (ng2-charts) ---
   chartData = computed(() => {

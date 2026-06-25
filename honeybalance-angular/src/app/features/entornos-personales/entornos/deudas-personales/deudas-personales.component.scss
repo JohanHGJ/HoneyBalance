@@ -262,7 +262,7 @@
 
 .recomendacion-banner {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   background: rgba(16, 185, 129, 0.08);
   border: 1px solid rgba(16, 185, 129, 0.2);
@@ -273,6 +273,22 @@
 
   strong {
     color: #10b981;
+  }
+
+  &.rec-neutral {
+    background: rgba(148, 163, 184, 0.06);
+    border-color: rgba(148, 163, 184, 0.25);
+    color: var(--hb-text-secondary);
+
+    strong {
+      color: var(--hb-text-primary);
+    }
+
+    svg {
+      color: var(--hb-text-secondary);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
   }
 }
 

@@ -29,9 +29,9 @@
 
   <app-disclaimer-financiero />
 
-  @if (!alertaUsura().valida) {
+  @if (alertaTasaAlta()) {
     <app-info-banner>
-      <strong>Atención — Tasa de usura:</strong> {{ alertaUsura().mensaje }}
+      <strong>Tasa inusualmente alta:</strong> Una tasa anual mayor al 36% es poco común en instrumentos de ahorro convencionales. Verifica que el valor sea correcto.
     </app-info-banner>
   }
 

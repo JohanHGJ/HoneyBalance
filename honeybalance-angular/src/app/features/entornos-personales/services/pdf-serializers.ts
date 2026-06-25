@@ -205,7 +205,7 @@ export function serializeDeudas(datos: Datos): PdfSection[] {
   ];
 
   if (avalancha && bolaNieve) {
-    const mejorAvalancha = avalancha.totalIntereses <= bolaNieve.totalIntereses;
+    const mejorAvalancha = avalancha.totalIntereses < bolaNieve.totalIntereses;
 
     sections.push({ type: 'divider', data: { label: 'Comparacion de estrategias' } });
     sections.push({
