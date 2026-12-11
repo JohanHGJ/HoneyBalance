@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { AfterViewInit, Component, NgZone, inject } from '@angular/core';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -8,6 +8,13 @@ import { ToastService } from '../../../core/services/toast.service';
 import { MensajesContactoService } from '../../../core/services/mensajes-contacto.service';
 import { finalize } from 'rxjs/operators';
 import { emailValidator, getEmailError } from '../../../shared/validators/email.validator';
+import { TokenService } from '../../../core/services/token.service';
+import { environment } from '../../../../environments/environment';
+
+declare const grecaptcha: {
+  render: (container: string | HTMLElement, options: object) => number;
+  reset: (widgetId?: number) => void;
+};
 
 @Component({
   selector: 'app-contact-modal',
@@ -107,6 +114,18 @@ import { emailValidator, getEmailError } from '../../../shared/validators/email.
             </p>
           </div>
 
+          <div *ngIf="requiereCaptcha" class="flex flex-col items-center gap-2 pt-1">
+            <div
+              id="hb-recaptcha-contacto"
+              class="overflow-hidden rounded-lg"
+              style="min-height: 78px;"
+            ></div>
+            <p *ngIf="captchaError" class="text-[#EBA94E] text-xs flex items-center gap-1 self-start">
+              <span class="inline-block w-1 h-1 rounded-full bg-[#EBA94E]"></span>
+              Debes completar el reCAPTCHA para continuar
+            </p>
+          </div>
+
           <button
             type="submit"
             [disabled]="contactForm.invalid || loading"
@@ -125,11 +144,18 @@ import { emailValidator, getEmailError } from '../../../shared/validators/email.
     </div>
   `,
 })
-export class ContactModalComponent {
+export class ContactModalComponent implements AfterViewInit {
   private fb = inject(FormBuilder);
   private dialogRef = inject(MatDialogRef<ContactModalComponent>);
   private toastService = inject(ToastService);
   private mensajesContactoService = inject(MensajesContactoService);
+  private zone = inject(NgZone);
+
+  // La API solo exige reCAPTCHA a quien escribe sin sesión iniciada.
+  readonly requiereCaptcha = !inject(TokenService).isTokenValid();
+  captchaToken: string | null = null;
+  captchaError = false;
+  private captchaWidgetId: number | null = null;
 
   contactForm = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(2)]],
@@ -149,6 +175,44 @@ export class ContactModalComponent {
   }
   get message() {
     return this.contactForm.get('message');
+  }
+
+  ngAfterViewInit(): void {
+    if (this.requiereCaptcha) {
+      this.zone.runOutsideAngular(() => this.initCaptcha());
+    }
+  }
+
+  private initCaptcha(): void {
+    const tryRender = () => {
+      const container = document.getElementById('hb-recaptcha-contacto');
+      if (!container) return;
+
+      if (typeof grecaptcha !== 'undefined' && grecaptcha.render) {
+        const limpiar = () => this.zone.run(() => (this.captchaToken = null));
+        this.captchaWidgetId = grecaptcha.render(container, {
+          sitekey: environment.recaptchaSiteKey,
+          theme: 'dark',
+          callback: (token: string) =>
+            this.zone.run(() => {
+              this.captchaToken = token;
+              this.captchaError = false;
+            }),
+          'expired-callback': limpiar,
+          'error-callback': limpiar,
+        });
+      } else {
+        setTimeout(tryRender, 300);
+      }
+    };
+    setTimeout(tryRender, 100);
+  }
+
+  private reiniciarCaptcha(): void {
+    if (this.captchaWidgetId !== null && typeof grecaptcha !== 'undefined') {
+      grecaptcha.reset(this.captchaWidgetId);
+    }
+    this.captchaToken = null;
   }
 
   onSubmit() {
@@ -171,12 +235,18 @@ export class ContactModalComponent {
       return;
     }
 
+    if (this.requiereCaptcha && !this.captchaToken) {
+      this.captchaError = true;
+      return;
+    }
+
     this.loading = true;
     this.mensajesContactoService
       .crear({
         nombre: (this.contactForm.get('name')?.value as string) ?? '',
         email: (this.contactForm.get('email')?.value as string) ?? '',
         mensaje: (this.contactForm.get('message')?.value as string) ?? '',
+        recaptchaToken: this.captchaToken ?? undefined,
       })
       .pipe(finalize(() => (this.loading = false)))
       .subscribe({
@@ -191,6 +261,8 @@ export class ContactModalComponent {
 
           if (err.status === 400) {
             errorMessage = err.error?.mensaje || 'Datos del mensaje inválidos';
+          } else if (err.status === 429) {
+            errorMessage = 'Enviaste varios mensajes seguidos. Intenta de nuevo en unos minutos';
           } else if (err.status === 500) {
             errorMessage = 'Error del servidor. Por favor, intenta más tarde';
           } else if (err.error?.message) {
@@ -202,6 +274,7 @@ export class ContactModalComponent {
           this.toastService.error(errorMessage);
           console.error('Error al enviar mensaje:', err);
           this.contactForm.markAllAsTouched();
+          this.reiniciarCaptcha();
         },
       });
   }

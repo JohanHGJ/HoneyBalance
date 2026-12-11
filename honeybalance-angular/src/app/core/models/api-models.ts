@@ -4,6 +4,7 @@ export interface MensajeContacto {
   email: string;
   mensaje: string;
   fechaEnvio?: string;
+  recaptchaToken?: string;
 }
 
 // ============================================
