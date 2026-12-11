@@ -50,6 +50,15 @@ const STORAGE_KEYS = {
   NOTIFICATIONS: 'notifications',
 } as const;
 
+/** Solo un error de red o del servidor indica que la API no está disponible; un 4xx es una respuesta válida. */
+function esFalloDeServidor(error: HttpErrorResponse): boolean {
+  return error.status === 0 || error.status >= 500;
+}
+
+function mensajeDeError(error: HttpErrorResponse, porDefecto: string): string {
+  return error.error?.mensaje ?? error.error?.message ?? porDefecto;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ConfiguracionesUsuarioService {
   private http = inject(HttpClient);
@@ -116,7 +125,7 @@ export class ConfiguracionesUsuarioService {
         this.sincronizarDesdeBackend(config);
       }),
       catchError((error: HttpErrorResponse) => {
-        this.backendDisponible.set(false);
+        this.backendDisponible.set(!esFalloDeServidor(error));
 
         if (error.status === 404) {
           devLog('[ConfigService] 📝 Usuario sin configuración en backend, usando local');
@@ -148,6 +157,11 @@ export class ConfiguracionesUsuarioService {
       }),
       catchError((error: HttpErrorResponse) => {
         console.error('[ConfigService] ❌ Error al crear configuración:', error);
+        if (!esFalloDeServidor(error)) {
+          this.ultimoError.set('Error al guardar configuración');
+          this.toast.error(mensajeDeError(error, 'No se pudo guardar la configuración'));
+          return throwError(() => error);
+        }
         this.backendDisponible.set(false);
         this.ultimoError.set('Error al guardar configuración');
 
@@ -192,6 +206,11 @@ export class ConfiguracionesUsuarioService {
       }),
       catchError((error: HttpErrorResponse) => {
         console.error('[ConfigService] ❌ Error al actualizar configuración:', error);
+        if (!esFalloDeServidor(error)) {
+          this.ultimoError.set('Error al actualizar configuración');
+          this.toast.error(mensajeDeError(error, 'No se pudo actualizar la configuración'));
+          return throwError(() => error);
+        }
         this.backendDisponible.set(false);
         this.ultimoError.set('Error al actualizar configuración');
 
