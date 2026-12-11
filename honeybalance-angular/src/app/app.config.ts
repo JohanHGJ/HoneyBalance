@@ -9,7 +9,6 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { provideToastr } from 'ngx-toastr';
 import { provideHttpClient, withInterceptorsFromDi, withFetch, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthInterceptor } from './core/interceptors/auth.interceptor';
-import { CacheInterceptor } from './core/interceptors/cache.interceptor';
 import { provideCharts } from 'ng2-charts';
 import {
   LineController, LineElement, PointElement,
@@ -49,8 +48,6 @@ export const appConfig: ApplicationConfig = {
     }),
     // Interceptor para adjuntar token Bearer
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
-    // Caché TTL de 2 min para GET requests
-    { provide: HTTP_INTERCEPTORS, useClass: CacheInterceptor, multi: true },
     provideClientHydration(withEventReplay()),
   ],
 };
