@@ -8,6 +8,7 @@ import { EmpresaConfigService } from '../../../services/empresa-config.service';
 import { HistorialPanelComponent } from '../../../../entornos-personales/components/historial-panel/historial-panel.component';
 import { RegistroGuardado } from '../../../../entornos-personales/models/registro-guardado.model';
 import { PdfSection } from '../../../../entornos-personales/models/pdf.model';
+import { COLOMBIA_LABORAL, TOPE_AUXILIO_TRANSPORTE } from '../../../../../core/constants/colombia-laboral';
 
 interface NominaInput {
   nombre: string;
@@ -39,8 +40,8 @@ interface NominaResultado {
   neto: number;
 }
 
-const SMMLV = 1_423_500;
-const AUX_TRANSPORTE = 200_000;
+const SMMLV = COLOMBIA_LABORAL.smmlv;
+const AUX_TRANSPORTE = COLOMBIA_LABORAL.auxilioTransporte;
 
 @Component({
   selector: 'app-nomina-entorno',
@@ -89,8 +90,8 @@ const AUX_TRANSPORTE = 200_000;
           <line x1="12" y1="16" x2="12.01" y2="16" />
         </svg>
         <span
-          >Basado en valores <strong>Colombia 2026</strong>: SMMLV $1.423.500 · Aux. transporte
-          $200.000 · Salud y pensión empleado 4% c/u.</span
+          >Basado en valores <strong>Colombia {{ laboral.anio }}</strong>: SMMLV {{ cop(laboral.smmlv) }} · Aux. transporte
+          {{ cop(laboral.auxilioTransporte) }} · Salud y pensión empleado 4% c/u.</span
         >
       </div>
 
@@ -804,6 +805,8 @@ export class NominaEntornoComponent {
   cfg = inject(EmpresaConfigService);
 
   readonly SMMLV = SMMLV;
+  readonly laboral = COLOMBIA_LABORAL;
+  readonly cop = (valor: number) => '$' + valor.toLocaleString('es-CO');
   registros = signal<RegistroGuardado[]>([]);
   guardadoExitoso = signal(false);
   editandoId = signal<string | null>(null);
@@ -957,7 +960,7 @@ export class NominaEntornoComponent {
     const comisiones = +this.inp.comisiones || 0;
 
     const auxilioTransporte =
-      salario <= SMMLV * 2 ? Math.round((AUX_TRANSPORTE / 30) * diasEfectivos) : 0;
+      salario <= TOPE_AUXILIO_TRANSPORTE ? Math.round((AUX_TRANSPORTE / 30) * diasEfectivos) : 0;
 
     const devengado =
       salarioBase + valorHEd + valorHEn + valorHEf + bonos + comisiones + auxilioTransporte;

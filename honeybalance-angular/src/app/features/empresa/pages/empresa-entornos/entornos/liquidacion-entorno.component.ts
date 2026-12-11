@@ -8,6 +8,7 @@ import { EmpresaConfigService } from '../../../services/empresa-config.service';
 import { HistorialPanelComponent } from '../../../../entornos-personales/components/historial-panel/historial-panel.component';
 import { RegistroGuardado } from '../../../../entornos-personales/models/registro-guardado.model';
 import { PdfSection } from '../../../../entornos-personales/models/pdf.model';
+import { COLOMBIA_LABORAL } from '../../../../../core/constants/colombia-laboral';
 
 interface LiqInp {
   nombre: string;
@@ -131,7 +132,7 @@ interface LiqResultado {
               [(ngModel)]="inp.salario"
               type="number"
               min="0"
-              placeholder="1423500"
+              [placeholder]="laboral.smmlv"
             />
           </div>
 
@@ -619,6 +620,7 @@ export class LiquidacionEntornoComponent {
   private entornoStorage = inject(EntornoStorageService);
   private exportPdfSvc = inject(ExportPdfService);
   cfg = inject(EmpresaConfigService);
+  readonly laboral = COLOMBIA_LABORAL;
 
   registros = signal<RegistroGuardado[]>([]);
   guardadoExitoso = signal(false);
@@ -742,7 +744,7 @@ export class LiquidacionEntornoComponent {
     const msDay = 86_400_000;
     const diasTrabajados = Math.max(0, Math.round((fin.getTime() - inicio.getTime()) / msDay));
     const anyosTrabajados = diasTrabajados / 365;
-    const salario = +this.inp.salario || 1_423_500;
+    const salario = +this.inp.salario || COLOMBIA_LABORAL.smmlv;
 
     const cesantias = Math.round((salario * diasTrabajados) / 360);
     const interesesCesantias = Math.round(cesantias * 0.12 * (diasTrabajados / 360));
