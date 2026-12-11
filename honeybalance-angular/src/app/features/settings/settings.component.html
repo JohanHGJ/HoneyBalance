@@ -93,7 +93,9 @@
                   </div>
                   <div>
                     <h3 class="preference-title">Moneda</h3>
-                    <p class="preference-desc">Selecciona la moneda para mostrar tus finanzas</p>
+                    <p class="preference-desc">
+                      Cambia solo el formato de los montos. Los valores se guardan en la moneda en que los registras y no se convierten.
+                    </p>
                   </div>
                 </div>
                 <mat-select
@@ -202,31 +204,59 @@
                   </svg>
                 </div>
                 <div class="security-info">
-                  <h3>Cambiar contraseña</h3>
-                  <p>Actualiza tu contraseña regularmente para mayor seguridad</p>
+                  <h3>Contraseña</h3>
+                  @if (tienePassword()) {
+                    <p>Actualiza tu contraseña regularmente para mayor seguridad</p>
+                  } @else {
+                    <p>Tu cuenta inicia sesión con Google, así que no tiene contraseña en HoneyBalance.</p>
+                  }
                 </div>
-                <button class="btn-outline" (click)="openChangePasswordModal()">Cambiar</button>
+                @if (tienePassword()) {
+                  <button class="btn-outline" (click)="openChangePasswordModal()">Cambiar</button>
+                }
               </div>
 
-              <!-- Autenticación de dos factores -->
-              <div class="security-card">
-                <div class="security-icon">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                    ></path>
-                  </svg>
-                </div>
-                <div class="security-info">
-                  <h3>Autenticación de dos factores</h3>
-                  <p>Añade una capa extra de seguridad a tu cuenta</p>
-                  <span class="security-badge badge-inactive">Desactivado</span>
-                </div>
-                <button class="btn-outline" (click)="setup2FA()">Configurar</button>
+            </div>
+
+            <div class="sesiones">
+              <div class="sesiones-encabezado">
+                <h3>Inicios de sesión recientes</h3>
+                @if (sesionesEstado() === 'error') {
+                  <button class="btn-outline" (click)="cargarSesiones()">Reintentar</button>
+                }
               </div>
+              @switch (sesionesEstado()) {
+                @case ('cargando') {
+                  <p class="sesiones-vacio">Cargando...</p>
+                }
+                @case ('error') {
+                  <p class="sesiones-vacio">No se pudo cargar el historial.</p>
+                }
+                @case ('listo') {
+                  @if (sesiones().length === 0) {
+                    <p class="sesiones-vacio">No hay inicios de sesión registrados.</p>
+                  } @else {
+                    <ul class="sesiones-lista">
+                      @for (sesion of sesiones(); track sesion.sesionId) {
+                        <li class="sesion">
+                          <div>
+                            <p class="sesion-dispositivo">{{ dispositivoSesion(sesion.userAgent) }}</p>
+                            <p class="sesion-detalle">
+                              {{ fechaSesion(sesion.fechaCreacion) }}
+                              @if (sesion.ipaddress) {
+                                · IP {{ sesion.ipaddress }}
+                              }
+                            </p>
+                          </div>
+                          @if (sesion.activa) {
+                            <span class="security-badge badge-active">Activa</span>
+                          }
+                        </li>
+                      }
+                    </ul>
+                  }
+                }
+              }
             </div>
 
             <!-- Zona de peligro -->

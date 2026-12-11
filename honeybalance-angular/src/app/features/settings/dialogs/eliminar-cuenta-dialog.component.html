@@ -1,0 +1,28 @@
+<div class="dialogo">
+  <h2 class="dialogo-titulo">Eliminar cuenta</h2>
+  <p class="dialogo-texto">
+    Se borrarán de forma permanente tus transacciones, metas, entornos, configuración y sesiones.
+    Los mensajes que enviaste a soporte se conservan sin asociarse a tu cuenta. Esta acción no se puede deshacer.
+  </p>
+
+  <form [formGroup]="form" (ngSubmit)="eliminar()">
+    @if (data.tienePassword) {
+      <div class="campo">
+        <label for="ec-password">Contraseña</label>
+        <input id="ec-password" type="password" formControlName="password" autocomplete="current-password" />
+      </div>
+    }
+
+    <div class="campo">
+      <label for="ec-confirmacion">Escribe ELIMINAR para confirmar</label>
+      <input id="ec-confirmacion" type="text" formControlName="confirmacion" autocomplete="off" />
+    </div>
+
+    <div class="acciones">
+      <button type="button" class="boton boton-secundario" (click)="cerrar()" [disabled]="eliminando()">Cancelar</button>
+      <button type="submit" class="boton boton-peligro" [disabled]="!puedeEliminar() || eliminando()">
+        {{ eliminando() ? 'Eliminando...' : 'Eliminar cuenta' }}
+      </button>
+    </div>
+  </form>
+</div>

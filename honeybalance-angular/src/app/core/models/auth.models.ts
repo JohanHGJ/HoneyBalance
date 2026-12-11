@@ -25,6 +25,7 @@ export interface LoginResponse {
     email: string;
     fechaRegistro: string;
     rol: UserRole;
+    tienePassword?: boolean;
   };
 }
 
@@ -38,6 +39,16 @@ export interface RegisterRequest {
 export interface ChangePasswordRequest {
   passwordActual: string;
   passwordNueva: string;
+  confirmarPasswordNueva: string;
+}
+
+export interface SesionUsuario {
+  sesionId: number;
+  fechaCreacion: string | null;
+  fechaExpiracion: string;
+  ipaddress: string | null;
+  userAgent: string | null;
+  activa: boolean | null;
 }
 
 export interface ForgotPasswordRequest {

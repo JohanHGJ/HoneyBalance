@@ -8,7 +8,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { LoginModalComponent } from '../modals/login-modal/login-modal.component';
 import { RegisterModalComponent } from '../modals/register-modal/register-modal.component';
 import { ContactModalComponent } from '../modals/contact-modal/contact-modal.component';
-import { ChangePasswordModalComponent } from '../modals/change-password-modal/change-password-modal.component';
+import { CambiarPasswordDialogComponent } from '../../features/settings/dialogs/cambiar-password-dialog.component';
 import { ScrollService } from '../../core/services/scroll.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
@@ -118,7 +118,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   onChangePassword(): void {
-    this.modalService.openChangePassword(ChangePasswordModalComponent);
+    this.modalService.openChangePassword(CambiarPasswordDialogComponent);
     this.isMobileMenuOpen.set(false);
   }
 

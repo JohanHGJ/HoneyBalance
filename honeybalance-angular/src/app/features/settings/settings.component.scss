@@ -857,6 +857,65 @@
 /* ========================
    Zona de Peligro
    ======================== */
+.sesiones {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(var(--hb-primary-rgb, 255 216 169), 0.12);
+}
+
+.sesiones-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+
+  h3 {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--hb-text, #F9F9F9);
+  }
+}
+
+.sesiones-vacio {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--hb-text-secondary, rgba(249, 249, 249, 0.50));
+}
+
+.sesiones-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 18rem;
+  overflow-y: auto;
+}
+
+.sesion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.625rem 0;
+  border-top: 1px solid var(--hb-border, rgba(255, 255, 255, 0.06));
+
+  &:first-child {
+    border-top: none;
+  }
+}
+
+.sesion-dispositivo {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--hb-text, #F9F9F9);
+}
+
+.sesion-detalle {
+  margin: 0.125rem 0 0;
+  font-size: 0.75rem;
+  color: var(--hb-text-secondary, rgba(249, 249, 249, 0.50));
+}
+
 .danger-zone {
   margin-top: 2rem;
   padding-top: 1.5rem;

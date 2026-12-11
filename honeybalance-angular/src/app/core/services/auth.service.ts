@@ -10,6 +10,7 @@ import {
   LoginResponse,
   RegisterRequest,
   ChangePasswordRequest,
+  SesionUsuario,
   ResetPasswordRequest,
   GoogleLoginRequest,
 } from '../models/auth.models';
@@ -381,6 +382,19 @@ export class AuthService {
       tap(() => {}),
       catchError(this.handleError.bind(this)),
     );
+  }
+
+  /** Borra la cuenta y todos sus datos en la API. La contraseña solo se exige si la cuenta la tiene. */
+  eliminarCuenta(password?: string): Observable<void> {
+    return this.http
+      .delete<void>(`${this.API_URL}/cuenta`, { body: { password: password ?? null } })
+      .pipe(catchError(this.handleError.bind(this)));
+  }
+
+  obtenerSesiones(): Observable<SesionUsuario[]> {
+    return this.http
+      .get<SesionUsuario[]>(`${environment.apiBase}/Sesiones`)
+      .pipe(catchError(this.handleError.bind(this)));
   }
 
   /**

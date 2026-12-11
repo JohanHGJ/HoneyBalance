@@ -6,8 +6,8 @@
  * - Perfil: GET/PUT /api/ConfiguracionesUsuario/usuario/{id}
  * - Preferencias: PUT /api/ConfiguracionesUsuario/{id}
  * - Notificaciones: Solo localStorage (backend no soporta)
- * - Seguridad: Informativo (usar /auth/cambiar-password)
- * - Privacidad: DELETE /api/ConfiguracionesUsuario/{id} + localStorage
+ * - Seguridad: POST /api/auth/cambiar-password, GET /api/Sesiones, DELETE /api/auth/cuenta
+ * - Privacidad: localStorage
  *
  * @see ConfiguracionesUsuarioService para detalles de integración
  */
@@ -16,6 +16,7 @@ import { Component, OnInit, OnDestroy, inject, signal, computed, ViewChild, Elem
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
+import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { ThemeService } from '../../core/services/theme.service';
 import { Subject, catchError, firstValueFrom, of, takeUntil } from 'rxjs';
@@ -24,6 +25,12 @@ import { ConfiguracionesUsuarioService } from '../../core/services/configuracion
 import { ToastService } from '../../core/services/toast.service';
 import { ConfiguracionLocal } from '../../core/models/configuracion-usuario.model';
 import { TransaccionResponseDto } from '../../core/models/api-models';
+import { SesionUsuario } from '../../core/models/auth.models';
+import { CambiarPasswordDialogComponent } from './dialogs/cambiar-password-dialog.component';
+import {
+  EliminarCuentaDialogComponent,
+  EliminarCuentaDialogData,
+} from './dialogs/eliminar-cuenta-dialog.component';
 import {
   DashboardSidebarComponent,
   SidebarItem,
@@ -42,6 +49,11 @@ import { TransaccionesService } from '../transacciones/services/transacciones.se
 import { TourService } from '../onboarding/tour.service';
 import { HabeasDataService } from '../entornos-personales/services/habeas-data.service';
 import { EmpresaConfigService } from '../empresa/services/empresa-config.service';
+
+const FORMATO_FECHA_SESION = new Intl.DateTimeFormat('es-CO', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+});
 
 // Interfaces para las secciones de configuración
 interface SettingsSection {
@@ -96,6 +108,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
   private destroy$ = new Subject<void>();
   private layoutState = inject(LayoutStateService);
+  private dialog = inject(MatDialog);
 
   constructor() {
     // Keep preferencesForm.tema in sync with ThemeService whenever the theme changes
@@ -131,6 +144,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   // ID de configuración del backend (si existe)
   private configId: number | null = null;
+
+  // Las cuentas creadas con Google no tienen contraseña; se asume que sí mientras la API no responda.
+  readonly tienePassword = signal(true);
+  readonly sesiones = signal<SesionUsuario[]>([]);
+  readonly sesionesEstado = signal<'sin-cargar' | 'cargando' | 'listo' | 'error'>('sin-cargar');
 
   private readonly BASE_SIDEBAR_ITEMS: SidebarItem[] = [
     { id: 'overview', label: 'Dashboard', icon: 'layout-dashboard', route: '/dashboard' },
@@ -251,6 +269,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadUserData();
+    this.cargarTipoDeAcceso();
     // Primero cargar configuración local (siempre actualizada)
     this.cargarConfiguracionLocal();
     // Luego intentar sincronizar con backend (no sobrescribe si local es más reciente)
@@ -402,6 +421,67 @@ export class SettingsComponent implements OnInit, OnDestroy {
    */
   selectSection(sectionId: string): void {
     this.activeSection.set(sectionId);
+    if (sectionId === 'security' && this.sesionesEstado() === 'sin-cargar') {
+      this.cargarSesiones();
+    }
+  }
+
+  private cargarTipoDeAcceso(): void {
+    this.auth
+      .getMe()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (usuario) => this.tienePassword.set(usuario?.tienePassword !== false),
+        error: () => this.tienePassword.set(true),
+      });
+  }
+
+  cargarSesiones(): void {
+    this.sesionesEstado.set('cargando');
+    this.auth
+      .obtenerSesiones()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (sesiones) => {
+          this.sesiones.set(sesiones);
+          this.sesionesEstado.set('listo');
+        },
+        error: () => this.sesionesEstado.set('error'),
+      });
+  }
+
+  /** La API guarda las fechas en UTC sin zona; se marcan como UTC para mostrarlas en la hora local. */
+  fechaSesion(fecha: string | null): string {
+    if (!fecha) return 'Fecha no registrada';
+    const utc = new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(fecha) ? fecha : `${fecha}Z`);
+    return FORMATO_FECHA_SESION.format(utc);
+  }
+
+  dispositivoSesion(userAgent: string | null): string {
+    if (!userAgent) return 'Dispositivo no registrado';
+    const navegador = /Edg\//.test(userAgent)
+      ? 'Edge'
+      : /OPR\/|Opera/.test(userAgent)
+        ? 'Opera'
+        : /Chrome\//.test(userAgent)
+          ? 'Chrome'
+          : /Firefox\//.test(userAgent)
+            ? 'Firefox'
+            : /Safari\//.test(userAgent)
+              ? 'Safari'
+              : 'Navegador';
+    const sistema = /Windows/.test(userAgent)
+      ? 'Windows'
+      : /Android/.test(userAgent)
+        ? 'Android'
+        : /iPhone|iPad|iOS/.test(userAgent)
+          ? 'iOS'
+          : /Mac OS X|Macintosh/.test(userAgent)
+            ? 'macOS'
+            : /Linux/.test(userAgent)
+              ? 'Linux'
+              : '';
+    return sistema ? `${navegador} en ${sistema}` : navegador;
   }
 
   /**
@@ -530,63 +610,41 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.showNotification('Notificaciones actualizadas');
   }
 
-  /**
-   * Abre el modal de cambio de contraseña
-   * NOTA: Usa endpoint /auth/cambiar-password (no ConfiguracionesUsuario)
-   */
   openChangePasswordModal(): void {
-    // TODO: Implementar modal usando AuthService.changePassword()
-    this.toast.info('Función próximamente disponible', 'Cambio de contraseña');
+    if (!this.tienePassword()) return;
+    this.dialog.open(CambiarPasswordDialogComponent, {
+      width: '440px',
+      maxWidth: '95vw',
+      panelClass: 'custom-dialog-container',
+      autoFocus: 'first-tabbable',
+    });
   }
 
-  /**
-   * Configura la autenticación de dos factores
-   * NOTA: Backend no soporta 2FA actualmente
-   */
-  setup2FA(): void {
-    this.toast.info('Requiere configuración adicional en el servidor', '2FA no disponible');
-  }
-
-  /**
-   * Elimina la cuenta del usuario
-   * NOTA: Elimina configuración del backend + datos locales
-   */
   deleteAccount(): void {
-    if (
-      confirm('¿Estás seguro de que deseas eliminar tu cuenta? Esta acción no se puede deshacer.')
-    ) {
-      // Eliminar configuración del backend si existe
-      if (this.configId) {
-        this.configService
-          .eliminarConfiguracion(this.configId)
-          .pipe(takeUntil(this.destroy$))
-          .subscribe({
-            next: () => {
-              this.limpiarYCerrarSesion();
-            },
-            error: () => {
-              // Si falla el backend, al menos limpiar local
-              this.limpiarYCerrarSesion();
-            },
-          });
-      } else {
-        this.limpiarYCerrarSesion();
-      }
-    }
+    this.dialog
+      .open<EliminarCuentaDialogComponent, EliminarCuentaDialogData, boolean>(
+        EliminarCuentaDialogComponent,
+        {
+          width: '460px',
+          maxWidth: '95vw',
+          panelClass: 'custom-dialog-container',
+          autoFocus: 'first-tabbable',
+          data: { tienePassword: this.tienePassword() },
+        },
+      )
+      .afterClosed()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((eliminada) => {
+        if (eliminada) this.limpiarYCerrarSesion();
+      });
   }
 
-  /**
-   * Limpia datos locales y cierra sesión
-   */
   private limpiarYCerrarSesion(): void {
-    const limpio = this.configService.limpiarDatosLocales();
-    if (!limpio) {
-      this.toast.warning(
-        'No se pudieron eliminar todos los datos locales, pero la sesión se cerrará.',
-      );
-    } else {
-      this.toast.success('Datos eliminados correctamente');
-    }
+    this.configService.limpiarDatosLocales();
+    this.empresaConfig.resetear();
+    this.entornoStorage.resetAll();
+    localStorage.removeItem('hb-transacciones-sync-ts');
+    this.toast.success('Tu cuenta y tus datos fueron eliminados');
     this.auth.logout();
     this.router.navigate(['/']);
   }
@@ -787,14 +845,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.entornoStorage.resetAll();
     this.cargarConfiguracionCompleta(); // Recargar desde backend si está disponible
     this.showNotification('Datos locales eliminados');
-  }
-
-  /**
-   * Muestra el historial de actividad
-   * NOTA: Backend no tiene endpoint para esto
-   */
-  viewActivityLog(): void {
-    this.toast.info('Funcionalidad pendiente de implementación en el servidor', 'Historial');
   }
 
   openReportModal(): void {
