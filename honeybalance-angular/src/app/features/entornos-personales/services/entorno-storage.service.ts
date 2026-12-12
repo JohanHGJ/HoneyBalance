@@ -1,3 +1,4 @@
+import { ToastService } from '../../../core/services/toast.service';
 import { Injectable, inject, OnDestroy } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { UserStorageService } from '../../../core/services/user-storage.service';
@@ -27,6 +28,13 @@ export class EntornoStorageService implements OnDestroy {
   private authService = inject(AuthService);
   private entornosApi = inject(EntornosApiService);
   private habeasData = inject(HabeasDataService);
+  private toast = inject(ToastService);
+
+  private avisarRechazo(err: { status?: number }): void {
+    if (err?.status === 400) {
+      this.toast.error('El servidor rechazó este registro; quedó guardado solo en este dispositivo.');
+    }
+  }
 
   private subjects = new Map<ModuloClave, BehaviorSubject<RegistroGuardado[]>>();
   private syncStates = new Map<
@@ -346,6 +354,7 @@ export class EntornoStorageService implements OnDestroy {
         },
         error: (err) => {
           console.error(`[EntornoStorage] Error saving ${clave} to backend:`, err);
+          this.avisarRechazo(err);
         },
       });
     }
@@ -374,6 +383,7 @@ export class EntornoStorageService implements OnDestroy {
           this.entornosApi.actualizar(entornoId, this.registroToUpdateDto(registro)).subscribe({
             error: (err) => {
               console.error(`[EntornoStorage] Error updating ${clave}/${id}:`, err);
+              this.avisarRechazo(err);
             },
           });
         }

@@ -15,8 +15,7 @@ import { PlantillaPersonalizadaService } from '../../services/plantilla-personal
 import { PlantillaConfigDeudas } from '../../models/plantilla-config.model';
 import { simularEliminacionDeuda } from '../../utils/debt-simulator.util';
 import { generarId, fechaHoy, formatearMoneda } from '../../utils/format.util';
-import { ExportPdfService } from '../../services/export-pdf.service';
-import { serializeDeudas } from '../../services/pdf-serializers';
+import { FormatoReporte, ReportesService } from '../../../../core/services/reportes.service';
 import { fadeSlide, staggerFade } from '../../animations/entornos-animations';
 
 interface DeudaFormItem {
@@ -52,7 +51,7 @@ export const TIPOS_DEUDA: { value: TipoDeuda; label: string }[] = [
 })
 export class DeudasPersonalesComponent {
   private storage = inject(EntornoStorageService);
-  private exportPdf = inject(ExportPdfService);
+  protected readonly reportes = inject(ReportesService);
   private plantillaSvc = inject(PlantillaPersonalizadaService);
 
   esPredeterminada = computed(() => this.plantillaSvc.getSeleccionActiva('deudas') === 'predeterminada');
@@ -317,7 +316,7 @@ export class DeudasPersonalesComponent {
     this.storage.limpiar('deudas');
   }
 
-  async exportarPdf(datos?: Record<string, unknown>): Promise<void> {
+  async exportar(formato: FormatoReporte, datos?: Record<string, unknown>): Promise<void> {
     const av = this.resultadoAvalancha();
     const bn = this.resultadoBolaNieve();
     const d = datos ?? {
@@ -327,8 +326,7 @@ export class DeudasPersonalesComponent {
       avalancha: av ? { meses: av.mesesTotal, totalIntereses: av.totalIntereses, totalPagado: av.totalPagado } : undefined,
       bolaNieve: bn ? { meses: bn.mesesTotal, totalIntereses: bn.totalIntereses, totalPagado: bn.totalPagado } : undefined,
     };
-    const sections = serializeDeudas(d);
-    await this.exportPdf.exportSnapshotToPdf('deudas', sections);
+    await this.reportes.descargarEntorno('deudas', formato, d);
   }
 
   resetFormulario(): void {

@@ -36,7 +36,7 @@ export class ReportModalComponent {
   private readonly cdr = inject(ChangeDetectorRef);
 
   reportForm = this.fb.group({
-    name: ['', Validators.required],
+    name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(255)]],
     type: [null as string | null, Validators.required],
     description: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(1000)]],
   });

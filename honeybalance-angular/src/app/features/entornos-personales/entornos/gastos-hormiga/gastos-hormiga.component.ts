@@ -14,8 +14,7 @@ import { PlantillaConfigGastosHormiga } from '../../models/plantilla-config.mode
 import { GASTOS_HORMIGA_PRESETS } from '../../constants/gastos-hormiga.presets';
 import { generarId, fechaHoy } from '../../utils/format.util';
 import { UserPreferencesService } from '../../../../core/services/user-preferences.service';
-import { ExportPdfService } from '../../services/export-pdf.service';
-import { serializeGastos } from '../../services/pdf-serializers';
+import { FormatoReporte, ReportesService } from '../../../../core/services/reportes.service';
 import { fadeSlide, staggerFade, barGrow } from '../../animations/entornos-animations';
 import { CurrencyInputDirective } from '../../directives/currency-input.directive';
 
@@ -61,7 +60,7 @@ export class GastosHormigaComponent {
   private storage = inject(EntornoStorageService);
   private prefs = inject(UserPreferencesService);
   readonly currencySymbol = computed(() => this.prefs.currencySymbol());
-  private exportPdf = inject(ExportPdfService);
+  protected readonly reportes = inject(ReportesService);
   private plantillaSvc = inject(PlantillaPersonalizadaService);
 
   esPredeterminada = computed(() => this.plantillaSvc.getSeleccionActiva('gastos-hormiga') === 'predeterminada');
@@ -407,7 +406,7 @@ export class GastosHormigaComponent {
     this.storage.limpiar('gastos-hormiga');
   }
 
-  async exportarPdf(datos?: Record<string, unknown>): Promise<void> {
+  async exportar(formato: FormatoReporte, datos?: Record<string, unknown>): Promise<void> {
     const d = datos ?? ({
       presetsActivos: this.presets()
         .filter((p) => p.activo)
@@ -424,8 +423,7 @@ export class GastosHormigaComponent {
         anos20: Math.round(this.costoOportunidad().anos20),
       },
     } as unknown as Record<string, unknown>);
-    const sections = serializeGastos(d);
-    await this.exportPdf.exportSnapshotToPdf('gastos-hormiga', sections);
+    await this.reportes.descargarEntorno('gastos-hormiga', formato, d);
   }
 
   resetFormulario(): void {

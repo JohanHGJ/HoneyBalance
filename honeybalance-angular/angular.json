@@ -44,11 +44,6 @@
               "src/styles.scss"
             ],
             "allowedCommonJsDependencies": [
-              "canvg",
-              "html2canvas",
-              "rgbcolor",
-              "raf",
-              "core-js",
               "@iconify/icons-lucide/bug",
               "@iconify/icons-lucide/mail",
               "@iconify/icons-lucide/chevron-down",

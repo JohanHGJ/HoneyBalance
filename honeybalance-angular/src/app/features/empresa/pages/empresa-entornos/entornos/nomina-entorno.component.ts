@@ -3,11 +3,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EntornoStorageService } from '../../../../entornos-personales/services/entorno-storage.service';
-import { ExportPdfService } from '../../../../entornos-personales/services/export-pdf.service';
+import { FormatoReporte, ReportesService } from '../../../../../core/services/reportes.service';
 import { EmpresaConfigService } from '../../../services/empresa-config.service';
 import { HistorialPanelComponent } from '../../../../entornos-personales/components/historial-panel/historial-panel.component';
 import { RegistroGuardado } from '../../../../entornos-personales/models/registro-guardado.model';
-import { PdfSection } from '../../../../entornos-personales/models/pdf.model';
 import { COLOMBIA_LABORAL, TOPE_AUXILIO_TRANSPORTE } from '../../../../../core/constants/colombia-laboral';
 
 interface NominaInput {
@@ -53,7 +52,7 @@ const AUX_TRANSPORTE = COLOMBIA_LABORAL.auxilioTransporte;
 })
 export class NominaEntornoComponent {
   private entornoStorage = inject(EntornoStorageService);
-  private exportPdfSvc = inject(ExportPdfService);
+  protected readonly reportes = inject(ReportesService);
   cfg = inject(EmpresaConfigService);
 
   readonly SMMLV = SMMLV;
@@ -135,65 +134,10 @@ export class NominaEntornoComponent {
     this.entornoStorage.limpiar('emp-nomina');
   }
 
-  async exportarPdf(datos?: Record<string, unknown>): Promise<void> {
-    const r = datos ? (datos['resultado'] as NominaResultado) : this.resultado();
-    const i = datos ? (datos['inp'] as NominaInput) : this.inp;
-    if (!r) return;
-    const rows: string[][] = [['Salario proporcional', this.cfg.formatMonto(r.salarioBase)]];
-    if (r.auxilioTransporte > 0) rows.push(['Auxilio de transporte', this.cfg.formatMonto(r.auxilioTransporte)]);
-    if (i.bonos > 0) rows.push(['Bonos', this.cfg.formatMonto(i.bonos)]);
-    if (i.comisiones > 0) rows.push(['Comisiones', this.cfg.formatMonto(i.comisiones)]);
-    const dedsRows: string[][] = [
-      ['Salud (4%)', this.cfg.formatMonto(r.salud)],
-      ['Pensión (4%)', this.cfg.formatMonto(r.pension)],
-    ];
-    if (i.embargo > 0) dedsRows.push(['Embargo', this.cfg.formatMonto(i.embargo)]);
-    if (i.prestamo > 0) dedsRows.push(['Préstamo empresa', this.cfg.formatMonto(i.prestamo)]);
-    if (i.anticipos > 0) dedsRows.push(['Anticipos', this.cfg.formatMonto(i.anticipos)]);
-    const sections: PdfSection[] = [
-      {
-        type: 'header',
-        data: {
-          entornoNombre: 'Liquidador de Nómina',
-          producto: 'HoneyBalance Empresarial',
-          fecha: new Date().toLocaleDateString('es-CO'),
-        },
-      },
-      {
-        type: 'text-block',
-        data: {
-          text: `${i.nombre || 'Empleado'} · ${i.cargo || '—'} · Contrato ${i.tipoContrato}`,
-          style: 'subtitle',
-        },
-      },
-      {
-        type: 'kpi-row',
-        data: {
-          items: [
-            { label: 'Total Devengado', value: this.cfg.formatMonto(r.devengado), highlight: true },
-            { label: 'Total Deducciones', value: this.cfg.formatMonto(r.totalDeducciones) },
-            { label: 'Neto a Pagar', value: this.cfg.formatMonto(r.neto), highlight: true },
-          ],
-        },
-      },
-      { type: 'divider', data: { label: 'Ingresos' } },
-      { type: 'table', data: { headers: ['Concepto', 'Monto'], rows, columnWidths: [70, 30] } },
-      { type: 'divider', data: { label: 'Deducciones empleado' } },
-      {
-        type: 'table',
-        data: { headers: ['Concepto', 'Monto'], rows: dedsRows, columnWidths: [70, 30] },
-      },
-      {
-        type: 'summary-box',
-        data: {
-          label: 'Neto a Pagar',
-          value: this.cfg.formatMonto(r.neto),
-          variant: 'positive',
-          description: `Deducciones: ${this.cfg.formatMonto(r.totalDeducciones)} · Devengado: ${this.cfg.formatMonto(r.devengado)}`,
-        },
-      },
-    ];
-    await this.exportPdfSvc.exportSnapshotToPdf('emp-nomina', sections);
+  async exportar(formato: FormatoReporte, datos?: Record<string, unknown>): Promise<void> {
+    const resultado = this.resultado();
+    if (!datos && !resultado) return;
+    await this.reportes.descargarEntorno('emp-nomina', formato, datos ?? { inp: { ...this.inp }, resultado });
   }
 
   calcular() {

@@ -19,8 +19,7 @@ import {
 } from '../../models/fondo-emergencia.model';
 import { CurrencyInputDirective } from '../../directives/currency-input.directive';
 import { DisclaimerFinancieroComponent } from '../../components/disclaimer-financiero/disclaimer-financiero.component';
-import { ExportPdfService } from '../../services/export-pdf.service';
-import { serializeFondo } from '../../services/pdf-serializers';
+import { FormatoReporte, ReportesService } from '../../../../core/services/reportes.service';
 import { PlantillaPersonalizadaService } from '../../services/plantilla-personalizada.service';
 import { PlantillaConfigFondoEmergencia } from '../../models/plantilla-config.model';
 
@@ -43,7 +42,7 @@ import { PlantillaConfigFondoEmergencia } from '../../models/plantilla-config.mo
 })
 export class FondoEmergenciaComponent {
   private storage = inject(EntornoStorageService);
-  private exportPdf = inject(ExportPdfService);
+  protected readonly reportes = inject(ReportesService);
   private plantillaSvc = inject(PlantillaPersonalizadaService);
 
   esPredeterminada = computed(() => this.plantillaSvc.getSeleccionActiva('fondo-emergencia') === 'predeterminada');
@@ -235,7 +234,7 @@ export class FondoEmergenciaComponent {
     this.storage.limpiar('fondo-emergencia');
   }
 
-  async exportarPdf(datos?: Record<string, unknown>): Promise<void> {
+  async exportar(formato: FormatoReporte, datos?: Record<string, unknown>): Promise<void> {
     const d = datos ?? {
       gastoMensual: this.gastoMensual(),
       mesesRecomendados: this.mesesRecomendados(),
@@ -248,8 +247,7 @@ export class FondoEmergenciaComponent {
       estabilidad: this.estabilidad(),
       dependientes: this.dependientes(),
     };
-    const sections = serializeFondo(d);
-    await this.exportPdf.exportSnapshotToPdf('fondo-emergencia', sections);
+    await this.reportes.descargarEntorno('fondo-emergencia', formato, d);
   }
 
   formatCurrency(value: number): string {

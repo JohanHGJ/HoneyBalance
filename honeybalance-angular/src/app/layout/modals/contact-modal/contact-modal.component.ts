@@ -50,8 +50,8 @@ export class ContactModalComponent implements AfterViewInit {
   private captchaWidgetId: number | null = null;
 
   contactForm = this.fb.group({
-    name: ['', [Validators.required, Validators.minLength(2)]],
-    email: ['', [Validators.required, emailValidator()]],
+    name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(255)]],
+    email: ['', [Validators.required, emailValidator(), Validators.maxLength(255)]],
     message: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(500)]],
   });
 

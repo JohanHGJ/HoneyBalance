@@ -3,11 +3,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EntornoStorageService } from '../../../../entornos-personales/services/entorno-storage.service';
-import { ExportPdfService } from '../../../../entornos-personales/services/export-pdf.service';
+import { FormatoReporte, ReportesService } from '../../../../../core/services/reportes.service';
 import { EmpresaConfigService } from '../../../services/empresa-config.service';
 import { HistorialPanelComponent } from '../../../../entornos-personales/components/historial-panel/historial-panel.component';
 import { RegistroGuardado } from '../../../../entornos-personales/models/registro-guardado.model';
-import { PdfSection } from '../../../../entornos-personales/models/pdf.model';
 import { COLOMBIA_LABORAL } from '../../../../../core/constants/colombia-laboral';
 
 interface LiqInp {
@@ -44,7 +43,7 @@ interface LiqResultado {
 })
 export class LiquidacionEntornoComponent {
   private entornoStorage = inject(EntornoStorageService);
-  private exportPdfSvc = inject(ExportPdfService);
+  protected readonly reportes = inject(ReportesService);
   cfg = inject(EmpresaConfigService);
   readonly laboral = COLOMBIA_LABORAL;
 
@@ -116,51 +115,10 @@ export class LiquidacionEntornoComponent {
     this.entornoStorage.limpiar('emp-liquidacion');
   }
 
-  async exportarPdf(datos?: Record<string, unknown>): Promise<void> {
-    const r = datos ? (datos['resultado'] as LiqResultado) : this.resultado();
-    const i = datos ? (datos['inp'] as LiqInp) : this.inp;
-    if (!r) return;
-    const rows: string[][] = [
-      ['Cesantías', this.cfg.formatMonto(r.cesantias)],
-      ['Intereses cesantías (12%)', this.cfg.formatMonto(r.interesesCesantias)],
-      ['Prima de servicios', this.cfg.formatMonto(r.prima)],
-      ['Vacaciones pendientes', this.cfg.formatMonto(r.vacaciones)],
-    ];
-    if (r.indemnizacion > 0) rows.push(['Indemnización', this.cfg.formatMonto(r.indemnizacion)]);
-    const sections: PdfSection[] = [
-      {
-        type: 'header',
-        data: {
-          entornoNombre: 'Liquidación Laboral',
-          producto: 'HoneyBalance Empresarial',
-          fecha: new Date().toLocaleDateString('es-CO'),
-        },
-      },
-      {
-        type: 'text-block',
-        data: {
-          text: `${i.nombre || 'Empleado'} · ${r.diasTrabajados} días laborados · ${i.motivo.replace(/_/g, ' ')}`,
-          style: 'subtitle',
-        },
-      },
-      {
-        type: 'kpi-row',
-        data: {
-          items: [
-            { label: 'Días laborados', value: String(r.diasTrabajados) },
-            { label: 'Años trabajados', value: r.anyosTrabajados.toFixed(2) },
-            { label: 'Total liquidación', value: this.cfg.formatMonto(r.total), highlight: true },
-          ],
-        },
-      },
-      { type: 'divider', data: { label: 'Conceptos de liquidación' } },
-      { type: 'table', data: { headers: ['Concepto', 'Monto'], rows, columnWidths: [70, 30] } },
-      {
-        type: 'summary-box',
-        data: { label: 'Total Liquidación', value: this.cfg.formatMonto(r.total), variant: 'positive' },
-      },
-    ];
-    await this.exportPdfSvc.exportSnapshotToPdf('emp-liquidacion', sections);
+  async exportar(formato: FormatoReporte, datos?: Record<string, unknown>): Promise<void> {
+    const resultado = this.resultado();
+    if (!datos && !resultado) return;
+    await this.reportes.descargarEntorno('emp-liquidacion', formato, datos ?? { inp: { ...this.inp }, resultado });
   }
 
   calcular() {

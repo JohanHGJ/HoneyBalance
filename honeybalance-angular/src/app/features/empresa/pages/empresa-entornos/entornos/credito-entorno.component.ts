@@ -3,11 +3,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EntornoStorageService } from '../../../../entornos-personales/services/entorno-storage.service';
-import { ExportPdfService } from '../../../../entornos-personales/services/export-pdf.service';
+import { FormatoReporte, ReportesService } from '../../../../../core/services/reportes.service';
 import { EmpresaConfigService } from '../../../services/empresa-config.service';
 import { HistorialPanelComponent } from '../../../../entornos-personales/components/historial-panel/historial-panel.component';
 import { RegistroGuardado } from '../../../../entornos-personales/models/registro-guardado.model';
-import { PdfSection } from '../../../../entornos-personales/models/pdf.model';
 
 type TipoTasa = 'mensual_efectiva' | 'anual_nominal' | 'anual_efectiva'; // ponytail: mensual_efectiva = usuario ingresa tasa mensual directa, sin conversión
 
@@ -44,7 +43,7 @@ function tasaMensual(tasa: number, tipo: TipoTasa): number {
 })
 export class CreditoEntornoComponent {
   private entornoStorage = inject(EntornoStorageService);
-  private exportPdfSvc = inject(ExportPdfService);
+  protected readonly reportes = inject(ReportesService);
 
   readonly Math = Math;
   registros = signal<RegistroGuardado[]>([]);
@@ -114,62 +113,10 @@ export class CreditoEntornoComponent {
     this.entornoStorage.limpiar('emp-credito');
   }
 
-  async exportarPdf(datos?: Record<string, unknown>): Promise<void> {
-    const r = datos ? (datos['resultado'] as CreditoResultado) : this.resultado();
-    const i = datos ? (datos['inp'] as CreditoInp) : this.inp;
-    if (!r) return;
-    const tablaRows = r.tabla
-      .slice(0, 12)
-      .map((row) => [
-        String(row.mes),
-        this.fmtC(row.cuota),
-        this.fmtC(row.capital),
-        this.fmtC(row.interes),
-        this.fmtC(row.saldo),
-      ]);
-    const sections: PdfSection[] = [
-      {
-        type: 'header',
-        data: {
-          entornoNombre: 'Simulador de Crédito',
-          producto: 'HoneyBalance Empresarial',
-          fecha: new Date().toLocaleDateString('es-CO'),
-        },
-      },
-      {
-        type: 'text-block',
-        data: {
-          text: `Sistema ${i.tipo === 'frances' ? 'Francés' : 'Alemán'} · Capital: ${this.fmtC(i.capital)} · ${i.plazo} meses · Tasa: ${i.tasa}% ${i.tipoTasa.replace(/_/g, ' ')}`,
-          style: 'subtitle',
-        },
-      },
-      {
-        type: 'kpi-row',
-        data: {
-          items: [
-            {
-              label: i.tipo === 'frances' ? 'Cuota fija' : 'Primera cuota',
-              value: this.fmtC(r.cuota),
-            },
-            { label: 'Interés total', value: this.fmtC(r.interesTotal) },
-            { label: 'Total a pagar', value: this.fmtC(r.montoTotal), highlight: true },
-          ],
-        },
-      },
-      {
-        type: 'divider',
-        data: { label: `Tabla de amortización (primeras ${tablaRows.length} cuotas)` },
-      },
-      {
-        type: 'table',
-        data: {
-          headers: ['Mes', 'Cuota', 'Capital', 'Interés', 'Saldo'],
-          rows: tablaRows,
-          columnWidths: [10, 22, 22, 22, 24],
-        },
-      },
-    ];
-    await this.exportPdfSvc.exportSnapshotToPdf('emp-credito', sections);
+  async exportar(formato: FormatoReporte, datos?: Record<string, unknown>): Promise<void> {
+    const resultado = this.resultado();
+    if (!datos && !resultado) return;
+    await this.reportes.descargarEntorno('emp-credito', formato, datos ?? { inp: { ...this.inp }, resultado });
   }
 
   calcular() {

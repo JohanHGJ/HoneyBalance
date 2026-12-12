@@ -3,11 +3,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EntornoStorageService } from '../../../../entornos-personales/services/entorno-storage.service';
-import { ExportPdfService } from '../../../../entornos-personales/services/export-pdf.service';
+import { FormatoReporte, ReportesService } from '../../../../../core/services/reportes.service';
 import { EmpresaConfigService } from '../../../services/empresa-config.service';
 import { HistorialPanelComponent } from '../../../../entornos-personales/components/historial-panel/historial-panel.component';
 import { RegistroGuardado } from '../../../../entornos-personales/models/registro-guardado.model';
-import { PdfSection } from '../../../../entornos-personales/models/pdf.model';
 
 interface ItemCotizacion {
   descripcion: string;
@@ -29,7 +28,7 @@ type CotTab = 'formulario' | 'preview';
 })
 export class CotizacionEntornoComponent {
   private entornoStorage = inject(EntornoStorageService);
-  private exportPdfSvc = inject(ExportPdfService);
+  protected readonly reportes = inject(ReportesService);
   private cfg = inject(EmpresaConfigService);
 
   tab = signal<CotTab>('formulario');
@@ -153,75 +152,25 @@ export class CotizacionEntornoComponent {
     this.entornoStorage.limpiar('emp-cotizacion');
   }
 
-  async exportarPdf(dados?: Record<string, unknown>): Promise<void> {
-    const d = dados ?? null;
-    const items: ItemCotizacion[] = d ? (d['items'] as ItemCotizacion[]) : this.items();
-    const res = d
-      ? (d['resultado'] as Record<string, number>)
-      : {
+  async exportar(formato: FormatoReporte, datos?: Record<string, unknown>): Promise<void> {
+    await this.reportes.descargarEntorno(
+      'emp-cotizacion',
+      formato,
+      datos ?? {
+        numeroCotizacion: this.numeroCotizacion,
+        emisorNombre: this.emisorNombre,
+        clienteNombre: this.clienteNombre,
+        clienteNit: this.clienteNit,
+        iva: this.iva,
+        items: this.items(),
+        resultado: {
           subtotal: this.subtotal(),
           totalDescuento: this.totalDescuento(),
           baseIva: this.baseIva(),
           montoIva: this.montoIva(),
           total: this.total(),
-        };
-    const emisorNombre = d ? (d['emisorNombre'] as string) : this.emisorNombre;
-    const clienteNombre = d ? (d['clienteNombre'] as string) : this.clienteNombre;
-    const clienteNit = d ? (d['clienteNit'] as string) : this.clienteNit;
-    const numeroCotizacion = d ? (d['numeroCotizacion'] as string) : this.numeroCotizacion;
-    const ivaVal = d ? (d['iva'] as number) : this.iva;
-
-    const sections: PdfSection[] = [
-      {
-        type: 'header',
-        data: {
-          entornoNombre: `Cotización #${numeroCotizacion || '001'}`,
-          producto: 'HoneyBalance Empresarial',
-          fecha: new Date().toLocaleDateString('es-CO'),
         },
       },
-      {
-        type: 'text-block',
-        data: {
-          text: `Emisor: ${emisorNombre || 'Mi Empresa'} · Cliente: ${clienteNombre || '—'}${clienteNit ? ' · NIT ' + clienteNit : ''}`,
-          style: 'subtitle',
-        },
-      },
-      {
-        type: 'kpi-row',
-        data: {
-          items: [
-            { label: 'Subtotal', value: this.cfg.formatMonto(res['subtotal']), highlight: false },
-            { label: 'Descuentos', value: this.cfg.formatMonto(res['totalDescuento']) },
-            { label: 'Total', value: this.cfg.formatMonto(res['total']), highlight: true },
-          ],
-        },
-      },
-      { type: 'divider', data: { label: 'Ítems' } },
-      {
-        type: 'table',
-        data: {
-          headers: ['Descripción', 'Cant.', 'P. Unit.', 'Desc.', 'Total'],
-          rows: items.map((i) => [
-            i.descripcion || '—',
-            String(i.cantidad),
-            this.cfg.formatMonto(i.precioUnitario),
-            i.descuento > 0 ? i.descuento + '%' : '—',
-            this.cfg.formatMonto(i.cantidad * i.precioUnitario * (1 - (i.descuento || 0) / 100)),
-          ]),
-          columnWidths: [40, 10, 20, 10, 20],
-        },
-      },
-      {
-        type: 'summary-box',
-        data: {
-          label: 'Total Cotización',
-          value: this.cfg.formatMonto(res['total']),
-          variant: 'positive',
-          description: `Base IVA: ${this.cfg.formatMonto(res['baseIva'])} · IVA (${ivaVal}%): ${this.cfg.formatMonto(res['montoIva'])}`,
-        },
-      },
-    ];
-    await this.exportPdfSvc.exportSnapshotToPdf('emp-cotizacion', sections);
+    );
   }
 }

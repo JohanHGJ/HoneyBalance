@@ -12,6 +12,8 @@
                   (click)="periodo.set(6)">Últimos 6 meses</button>
           <button class="rep-period-btn" [class.rep-period-btn--active]="periodo() === 12"
                   (click)="periodo.set(12)">Últimos 12 meses</button>
+          <button class="rep-period-btn" (click)="exportar('pdf')" [disabled]="reportes.generando()">Exportar PDF</button>
+          <button class="rep-period-btn" (click)="exportar('xlsx')" [disabled]="reportes.generando()">Exportar Excel</button>
         </div>
       </div>
 

@@ -312,9 +312,10 @@
                 </div>
                 <div class="privacy-info">
                   <h3>Exportar mis datos</h3>
-                  <p>Descarga un PDF con el resumen general de tu información</p>
+                  <p>Descarga en PDF o Excel todos los datos de tu cuenta</p>
                 </div>
-                <button class="btn-outline" (click)="exportData()">Exportar PDF</button>
+                <button class="btn-outline" (click)="exportData('pdf')" [disabled]="reportes.generando()">Exportar PDF</button>
+                <button class="btn-outline" (click)="exportData('xlsx')" [disabled]="reportes.generando()">Exportar Excel</button>
               </div>
 
               <div class="privacy-card">

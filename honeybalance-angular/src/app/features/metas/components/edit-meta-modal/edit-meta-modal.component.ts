@@ -123,7 +123,11 @@ export class EditMetaModalComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   isMontoValido(): boolean {
-    return this.formData.montoObjetivo > 0 && this.formData.montoObjetivo >= this.formData.montoActual;
+    return (
+      this.formData.montoObjetivo > 0 &&
+      this.formData.montoObjetivo <= 999_999_999.99 &&
+      this.formData.montoObjetivo >= this.formData.montoActual
+    );
   }
 
   hasChanges(): boolean {

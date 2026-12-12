@@ -28,10 +28,18 @@
           <h1 class="mg-page-title">Mis Gastos</h1>
           <p class="mg-page-subtitle">Registro de todos tus movimientos personales</p>
         </div>
-        <button class="mg-btn-add" (click)="openAdd()">
-          <hb-icon name="plus" [size]="15"></hb-icon>
-          Agregar movimiento
-        </button>
+        <div class="flex flex-wrap gap-2">
+          <button class="mg-btn-add" (click)="exportar('pdf')" [disabled]="reportes.generando()" title="Movimientos de este año en PDF">
+            Exportar PDF
+          </button>
+          <button class="mg-btn-add" (click)="exportar('xlsx')" [disabled]="reportes.generando()" title="Movimientos de este año en Excel">
+            Exportar Excel
+          </button>
+          <button class="mg-btn-add" (click)="openAdd()">
+            <hb-icon name="plus" [size]="15"></hb-icon>
+            Agregar movimiento
+          </button>
+        </div>
       </div>
 
       <!-- B. TARJETAS DE RESUMEN -->
@@ -393,6 +401,8 @@
             class="mg-input"
             [class.mg-input--error]="isAddFieldInvalid('fecha')"
             type="date"
+            min="2000-01-01"
+            max="2100-12-31"
             formControlName="fecha"
           />
           @if (isAddFieldInvalid('fecha')) {
@@ -533,6 +543,8 @@
               class="mg-input"
               [class.mg-input--error]="isEditFieldInvalid('fecha')"
               type="date"
+              min="2000-01-01"
+              max="2100-12-31"
               formControlName="fecha"
             />
             @if (isEditFieldInvalid('fecha')) {

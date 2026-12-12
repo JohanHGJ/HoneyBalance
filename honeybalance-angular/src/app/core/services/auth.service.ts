@@ -263,7 +263,7 @@ export class AuthService {
         for (const tx of localTxs) {
           const tipo = tx.monto >= 0 ? 'ingreso' : 'gasto';
           const dto = {
-            nombre: tx.descripcion || 'Sin descripción',
+            nombre: (tx.descripcion || 'Sin descripción').slice(0, 200),
             monto: Math.abs(tx.monto),
             tipo: tipo as 'ingreso' | 'gasto',
             fecha: tx.fecha,

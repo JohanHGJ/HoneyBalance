@@ -227,9 +227,10 @@ export class MetasService {
       montoObjetivo: data.montoObjetivo,
       montoActual: data.montoInicial || 0,
       usuarioId,
-      fechaObjetivo: data.fechaObjetivo,
+      fechaObjetivo: data.fechaObjetivo || undefined,
       color: data.color || categoriaInfo.color,
       icono: categoriaInfo.icono,
+      categoria: data.categoria,
       prioridad: data.prioridad,
     };
 
@@ -294,7 +295,8 @@ export class MetasService {
         descripcion: metaActualizada.descripcion,
         montoObjetivo: metaActualizada.montoObjetivo,
         montoActual: metaActualizada.montoActual,
-        fechaObjetivo: metaActualizada.fechaObjetivo,
+        fechaObjetivo: metaActualizada.fechaObjetivo || undefined,
+        categoria: metaActualizada.categoria,
         color: metaActualizada.color,
         icono: metaActualizada.icono,
         prioridad: metaActualizada.prioridad,

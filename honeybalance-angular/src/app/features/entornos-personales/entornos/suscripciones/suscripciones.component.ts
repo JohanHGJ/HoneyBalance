@@ -12,8 +12,7 @@ import { DisclaimerFinancieroComponent } from '../../components/disclaimer-finan
 import { PlantillaPersonalizadaService } from '../../services/plantilla-personalizada.service';
 import { PlantillaConfigSuscripciones } from '../../models/plantilla-config.model';
 import { CurrencyInputDirective } from '../../directives/currency-input.directive';
-import { ExportPdfService } from '../../services/export-pdf.service';
-import { serializeSuscripciones } from '../../services/pdf-serializers';
+import { FormatoReporte, ReportesService } from '../../../../core/services/reportes.service';
 import { SUSCRIPCIONES_PRESETS, PresetSuscripcion } from '../../constants/suscripciones.presets';
 import { generarId, fechaHoy, formatearMoneda } from '../../utils/format.util';
 import { fadeSlide, staggerFade, collapse } from '../../animations/entornos-animations';
@@ -36,7 +35,7 @@ import { fadeSlide, staggerFade, collapse } from '../../animations/entornos-anim
 })
 export class SuscripcionesComponent {
   private storage = inject(EntornoStorageService);
-  private exportPdf = inject(ExportPdfService);
+  protected readonly reportes = inject(ReportesService);
   private plantillaSvc = inject(PlantillaPersonalizadaService);
 
   esPredeterminada = computed(() => this.plantillaSvc.getSeleccionActiva('suscripciones') === 'predeterminada');
@@ -214,7 +213,7 @@ export class SuscripcionesComponent {
     this.storage.limpiar('suscripciones');
   }
 
-  async exportarPdf(datos?: Record<string, unknown>): Promise<void> {
+  async exportar(formato: FormatoReporte, datos?: Record<string, unknown>): Promise<void> {
     const d = datos ?? {
       suscripciones: this.suscripciones(),
       totalMensual: this.totalMensual(),
@@ -223,8 +222,7 @@ export class SuscripcionesComponent {
       ingresoMensual: this.ingresoMensual(),
       porcentajeIngreso: this.porcentajeIngreso(),
     };
-    const sections = serializeSuscripciones(d);
-    await this.exportPdf.exportSnapshotToPdf('suscripciones', sections);
+    await this.reportes.descargarEntorno('suscripciones', formato, d);
   }
 
   formatCurrency(value: number): string {

@@ -26,6 +26,7 @@ import { CreateMetaModalComponent } from './components/create-meta-modal/create-
 import { EditMetaModalComponent } from './components/edit-meta-modal/edit-meta-modal.component';
 import { DeleteMetaModalComponent } from './components/delete-meta-modal/delete-meta-modal.component';
 import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
+import { ReportesService } from '../../core/services/reportes.service';
 import { ToastService } from '../../core/services/toast.service';
 import { DashboardHeaderComponent } from '../../shared/components/dashboard-header/dashboard-header';
 import { LayoutStateService } from '../../core/services/layout-state.service';
@@ -108,6 +109,7 @@ export class MetasComponent implements OnInit {
   private toast = inject(ToastService);
   private layoutState = inject(LayoutStateService);
   private destroyRef = inject(DestroyRef);
+  protected readonly reportes = inject(ReportesService);
 
   user = signal<StoredUser | null>(null);
   userAvatar = signal<string | null>(null);

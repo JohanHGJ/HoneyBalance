@@ -19,8 +19,7 @@ import { PlantillaPersonalizadaService } from '../../services/plantilla-personal
 import { PlantillaConfigPresupuesto } from '../../models/plantilla-config.model';
 import { CurrencyInputDirective } from '../../directives/currency-input.directive';
 import { generarId, fechaHoy, formatearMoneda } from '../../utils/format.util';
-import { ExportPdfService } from '../../services/export-pdf.service';
-import { serializePresupuesto } from '../../services/pdf-serializers';
+import { FormatoReporte, ReportesService } from '../../../../core/services/reportes.service';
 import { fadeSlide, barGrow, staggerFade } from '../../animations/entornos-animations';
 import { PresupuestoRepositoryService } from '../../services/presupuesto-repository.service';
 
@@ -42,7 +41,7 @@ import { PresupuestoRepositoryService } from '../../services/presupuesto-reposit
 })
 export class PresupuestoPersonalComponent {
   private presupuestoRepo = inject(PresupuestoRepositoryService);
-  private exportPdf = inject(ExportPdfService);
+  protected readonly reportes = inject(ReportesService);
   private plantillaSvc = inject(PlantillaPersonalizadaService);
 
   esPredeterminada = computed(() => this.plantillaSvc.getSeleccionActiva('presupuesto') === 'predeterminada');
@@ -250,10 +249,9 @@ export class PresupuestoPersonalComponent {
     this.presupuestoRepo.limpiar();
   }
 
-  async exportarPdf(datos?: Record<string, unknown>): Promise<void> {
+  async exportar(formato: FormatoReporte, datos?: Record<string, unknown>): Promise<void> {
     const d = datos ?? (this.guardarPresupuestoDatos() as unknown as Record<string, unknown>);
-    const sections = serializePresupuesto(d);
-    await this.exportPdf.exportSnapshotToPdf('presupuesto', sections);
+    await this.reportes.descargarEntorno('presupuesto', formato, d);
   }
 
   private guardarPresupuestoDatos(): DatosPresupuesto {

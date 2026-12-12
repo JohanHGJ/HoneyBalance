@@ -12,6 +12,7 @@
   ChangeDetectorRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { fechaEnRango, MONTO_MAX } from '../../../../shared/validators/fecha.validator';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CurrencyInputDirective } from '../../../entornos-personales/directives/currency-input.directive';
 import { MetasService } from '../../services/metas.service';
@@ -91,9 +92,9 @@ export class CreateMetaModalComponent implements OnInit, AfterViewInit, OnDestro
   private initForm(): void {
     this.form = this.fb.group({
       nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(60)]],
-      montoObjetivo: [null, [Validators.required, Validators.min(1)]],
+      montoObjetivo: [null, [Validators.required, Validators.min(1), Validators.max(MONTO_MAX)]],
       descripcion: [''],
-      fechaObjetivo: [''],
+      fechaObjetivo: ['', fechaEnRango],
       color: ['#FFD8A9', Validators.required],
       categoria: ['ahorro', Validators.required],
     });

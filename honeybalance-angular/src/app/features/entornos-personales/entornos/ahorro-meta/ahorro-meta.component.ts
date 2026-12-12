@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -18,8 +18,7 @@ import { PlantillaPersonalizadaService } from '../../services/plantilla-personal
 import { PlantillaConfigAhorroMeta } from '../../models/plantilla-config.model';
 import { UserPreferencesService } from '../../../../core/services/user-preferences.service';
 import { generarId, fechaHoy } from '../../utils/format.util';
-import { ExportPdfService } from '../../services/export-pdf.service';
-import { serializeAhorroMeta } from '../../services/pdf-serializers';
+import { FormatoReporte, ReportesService } from '../../../../core/services/reportes.service';
 import { calcularProyeccionAhorro } from '../../utils/interest.util';
 import { fadeSlide, staggerFade } from '../../animations/entornos-animations';
 
@@ -44,7 +43,7 @@ import { fadeSlide, staggerFade } from '../../animations/entornos-animations';
 export class AhorroMetaComponent {
   private storage = inject(EntornoStorageService);
   private prefs = inject(UserPreferencesService);
-  private exportPdf = inject(ExportPdfService);
+  protected readonly reportes = inject(ReportesService);
   private themeService = inject(ThemeService);
   private plantillaSvc = inject(PlantillaPersonalizadaService);
 
@@ -54,8 +53,6 @@ export class AhorroMetaComponent {
   // Plantilla personalizada
   mostrarGraficoPlantilla = signal(true);
   mostrarHitosPlantilla = signal(true);
-
-  @ViewChild(BaseChartDirective) chartDirective?: BaseChartDirective;
 
   // Inputs del formulario
   nombreMeta = signal('');
@@ -401,7 +398,7 @@ export class AhorroMetaComponent {
     return this.prefs.formatCurrency(value);
   }
 
-  async exportarPdf(datos?: Record<string, unknown>): Promise<void> {
+  async exportar(formato: FormatoReporte, datos?: Record<string, unknown>): Promise<void> {
     const d = datos ?? {
       nombreMeta: this.nombreMeta(),
       montoMeta: this.montoMeta(),
@@ -413,8 +410,6 @@ export class AhorroMetaComponent {
       totalFinalProyectado: this.totalFinalProyectado(),
       interesGanado: this.interesGanado(),
     };
-    const sections = serializeAhorroMeta(d);
-    const chartCanvas = this.chartDirective?.chart?.canvas;
-    await this.exportPdf.exportModuleToPdf('ahorro-meta', sections, chartCanvas);
+    await this.reportes.descargarEntorno('ahorro-meta', formato, d);
   }
 }

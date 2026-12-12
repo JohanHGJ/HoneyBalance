@@ -1,6 +1,7 @@
 import { Component, inject, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EmpresaStoreService } from '../../services/empresa-store.service';
+import { FormatoReporte, ReportesService } from '../../../../core/services/reportes.service';
 import { EmpresaConfigService } from '../../services/empresa-config.service';
 
 type Periodo = 6 | 12;
@@ -16,6 +17,14 @@ type Periodo = 6 | 12;
 export class EmpresaReportesComponent {
   store   = inject(EmpresaStoreService);
   cfg     = inject(EmpresaConfigService);
+  protected readonly reportes = inject(ReportesService);
+
+  exportar(formato: FormatoReporte): Promise<void> {
+    const hoy = new Date();
+    const inicio = new Date(hoy.getFullYear(), hoy.getMonth() - this.periodo() + 1, 1);
+    const fecha = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return this.reportes.descargar('empresa', formato, { desde: fecha(inicio), hasta: fecha(hoy) });
+  }
   periodo = signal<Periodo>(6);
 
   datosFiltrados = computed(() => {

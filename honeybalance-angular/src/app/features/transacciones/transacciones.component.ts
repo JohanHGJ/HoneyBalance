@@ -7,6 +7,8 @@ import { trigger, transition, style, animate } from '@angular/animations';
 import { AuthService } from '../../core/services/auth.service';
 import { HbIconComponent } from '../../shared/components/icon/hb-icon.component';
 import { CurrencyInputDirective } from '../entornos-personales/directives/currency-input.directive';
+import { FormatoReporte, ReportesService } from '../../core/services/reportes.service';
+import { fechaEnRango, MONTO_MAX } from '../../shared/validators/fecha.validator';
 import { ToastService } from '../../core/services/toast.service';
 import { StoredUser } from '../../core/models/auth.models';
 import {
@@ -107,6 +109,12 @@ export class TransaccionesComponent implements OnInit {
   private transaccionesStore = inject(TransaccionesStoreService);
   private toast = inject(ToastService);
   private fb = inject(FormBuilder);
+  protected readonly reportes = inject(ReportesService);
+
+  exportar(formato: FormatoReporte): Promise<void> {
+    const anio = new Date().getFullYear();
+    return this.reportes.descargar('transacciones', formato, { desde: `${anio}-01-01`, hasta: `${anio}-12-31` });
+  }
 
   user = signal<StoredUser | null>(null);
   userAvatar = signal<string | null>(null);
@@ -259,10 +267,10 @@ export class TransaccionesComponent implements OnInit {
   private initAddForm(): void {
     this.addForm = this.fb.group({
       nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(60)]],
-      monto: [null, [Validators.required, Validators.min(0.01)]],
+      monto: [null, [Validators.required, Validators.min(0.01), Validators.max(MONTO_MAX)]],
       tipo: ['gasto', Validators.required],
       categoria: ['Alimentación', Validators.required],
-      fecha: ['', Validators.required],
+      fecha: ['', [Validators.required, fechaEnRango]],
     });
   }
 
@@ -327,10 +335,10 @@ export class TransaccionesComponent implements OnInit {
   private initEditForm(): void {
     this.editForm = this.fb.group({
       nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(60)]],
-      monto: [null, [Validators.required, Validators.min(0.01)]],
+      monto: [null, [Validators.required, Validators.min(0.01), Validators.max(MONTO_MAX)]],
       tipo: ['gasto', Validators.required],
       categoria: ['Alimentación', Validators.required],
-      fecha: ['', Validators.required],
+      fecha: ['', [Validators.required, fechaEnRango]],
     });
   }
 

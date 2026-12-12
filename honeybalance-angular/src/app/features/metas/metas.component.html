@@ -33,6 +33,9 @@
           <h1 class="metas-page-title">Metas de Ahorro</h1>
           <p class="metas-page-subtitle">Guarda con propósito, avanza con intención</p>
         </div>
+        <div class="flex flex-wrap gap-2">
+        <button class="btn-nueva-meta" (click)="reportes.descargar('metas', 'pdf')" [disabled]="reportes.generando()">Exportar PDF</button>
+        <button class="btn-nueva-meta" (click)="reportes.descargar('metas', 'xlsx')" [disabled]="reportes.generando()">Exportar Excel</button>
         <button class="btn-nueva-meta" (click)="openCreateModal()">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -44,6 +47,7 @@
           </svg>
           Nueva meta
         </button>
+        </div>
       </div>
 
       <!-- ② Panel Resumen Global -->

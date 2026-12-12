@@ -121,6 +121,7 @@
             [(ngModel)]="formData.fechaObjetivo"
             required
             [min]="minDate"
+            max="2100-12-31"
             #fechaObjetivoInput="ngModel"
           />
           @if (fechaObjetivoInput.invalid && fechaObjetivoInput.touched) {

@@ -14,6 +14,7 @@ export interface MetaAhorroCreateDto {
   descripcion?: string;
   montoObjetivo: number;
   montoActual?: number;
+  categoria?: string;
   usuarioId: number;
   fechaObjetivo?: string;
   color?: string;
@@ -26,6 +27,7 @@ export interface MetaAhorroUpdateDto {
   descripcion?: string;
   montoObjetivo: number;
   montoActual?: number;
+  categoria?: string;
   fechaObjetivo?: string;
   color?: string;
   icono?: string;
