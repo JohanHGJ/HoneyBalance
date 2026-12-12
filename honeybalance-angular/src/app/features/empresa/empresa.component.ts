@@ -1,8 +1,9 @@
-import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { DashboardHeaderComponent } from '../../shared/components/dashboard-header/dashboard-header';
 import { EmpresaSidebarComponent } from './components/empresa-sidebar/empresa-sidebar.component';
 import { VersionSwitcherComponent } from '../../shared/components/version-switcher/version-switcher.component';
+import { EmpresaStoreService } from './services/empresa-store.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -70,6 +71,10 @@ import { VersionSwitcherComponent } from '../../shared/components/version-switch
 })
 export class EmpresaComponent {
   sidebarCollapsed = signal(false);
+
+  constructor() {
+    inject(EmpresaStoreService).cargar();
+  }
 
   onSidebarToggle(collapsed: boolean): void {
     this.sidebarCollapsed.set(collapsed);
