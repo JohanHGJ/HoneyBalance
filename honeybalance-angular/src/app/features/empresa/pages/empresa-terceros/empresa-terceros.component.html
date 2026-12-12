@@ -1,0 +1,175 @@
+<div class="eter">
+  <div class="eter__header">
+    <div>
+      <h1 class="eter__title">Terceros</h1>
+      <p class="eter__sub">Clientes y proveedores con su identificación tributaria</p>
+    </div>
+    <button class="eter__add-btn" (click)="abrir()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      Nuevo Tercero
+    </button>
+  </div>
+
+  <app-empresa-section-card
+    title="Lista de Terceros"
+    [subtitle]="store.terceros().length + ' registro' + (store.terceros().length !== 1 ? 's' : '')"
+  >
+    @if (store.terceros().length === 0) {
+      <div class="eter__empty">
+        <div class="eter__empty-title">Aún no hay terceros registrados</div>
+        <div class="eter__empty-sub">
+          Regístralos para asociarlos a ingresos, gastos y facturas: sus calidades tributarias definen las retenciones.
+        </div>
+      </div>
+    } @else {
+      <div class="eter__table-head">
+        <div>Nombre</div>
+        <div>Documento</div>
+        <div>Rol</div>
+        <div>Calidades tributarias</div>
+        <div>Contacto</div>
+        <div></div>
+      </div>
+      @for (t of store.terceros(); track t.id) {
+        <div class="eter__table-row">
+          <div class="eter__nombre">{{ t.nombre }}</div>
+          <div class="eter__doc">{{ documentoDe(t) }}</div>
+          <div><app-empresa-badge variant="muted">{{ nombreRol(t.rol) }}</app-empresa-badge></div>
+          <div class="eter__sec">{{ calidadesDe(t) || 'Ninguna' }}</div>
+          <div class="eter__sec">
+            {{ t.municipio }}
+            @if (t.correo) { <div>{{ t.correo }}</div> }
+            @if (t.telefono) { <div>{{ t.telefono }}</div> }
+          </div>
+          <div class="eter__btns">
+            <button class="eter__icon-btn" title="Editar" (click)="abrir(t)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
+            <button class="eter__icon-btn eter__icon-btn--danger" title="Eliminar" (click)="pedirEliminar(t)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
+          </div>
+        </div>
+      }
+    }
+  </app-empresa-section-card>
+
+  @if (modal()) {
+    <div class="eter__backdrop" (click)="cerrar()">
+      <div class="eter__modal" (click)="$event.stopPropagation()">
+        <div class="eter__modal-header">
+          <h2>{{ editando() ? 'Editar Tercero' : 'Nuevo Tercero' }}</h2>
+          <button class="eter__modal-close" (click)="cerrar()">×</button>
+        </div>
+        <div class="eter__modal-body">
+          <div class="eter__field">
+            <label for="eter-nombre">Nombre o razón social</label>
+            <input id="eter-nombre" class="eter__input" [(ngModel)]="form.nombre" maxlength="150" />
+          </div>
+          <div class="eter__grid">
+            <div class="eter__field">
+              <label for="eter-tipo-doc">Tipo de documento</label>
+              <select id="eter-tipo-doc" class="eter__input" [(ngModel)]="form.tipoDocumento">
+                @for (d of tiposDocumento; track d.codigo) {
+                  <option [value]="d.codigo">{{ d.codigo }} · {{ d.nombre }}</option>
+                }
+              </select>
+            </div>
+            <div class="eter__field">
+              <label for="eter-numero">Número de documento</label>
+              <input id="eter-numero" class="eter__input" [(ngModel)]="form.numeroDocumento" maxlength="20" />
+            </div>
+          </div>
+          @if (form.tipoDocumento === '31') {
+            <span class="eter__hint">
+              NIT sin puntos, guion ni dígito de verificación: el dígito lo calcula el servidor al guardar.
+              @if (editando()?.digitoVerificacion != null && editando()?.numeroDocumento === form.numeroDocumento) {
+                Dígito de verificación actual: <strong>{{ editando()?.digitoVerificacion }}</strong>.
+              }
+            </span>
+          }
+          <div class="eter__grid">
+            <div class="eter__field">
+              <label for="eter-rol">Rol</label>
+              <select id="eter-rol" class="eter__input" [(ngModel)]="form.rol">
+                @for (r of roles; track r.valor) {
+                  <option [value]="r.valor">{{ r.nombre }}</option>
+                }
+              </select>
+            </div>
+            <div class="eter__field">
+              <label for="eter-persona">Tipo de persona</label>
+              <select id="eter-persona" class="eter__input" [(ngModel)]="form.tipoPersona">
+                <option value="">Según el documento</option>
+                <option value="natural">Natural</option>
+                <option value="juridica">Jurídica</option>
+              </select>
+            </div>
+          </div>
+
+          <fieldset class="eter__checks">
+            <legend>Calidades tributarias</legend>
+            @for (c of calidades; track c.campo) {
+              <label class="eter__check">
+                <input type="checkbox" [(ngModel)]="form[c.campo]" />
+                {{ c.nombre }}
+              </label>
+            }
+          </fieldset>
+
+          <div class="eter__grid">
+            <div class="eter__field">
+              <label for="eter-municipio">Municipio</label>
+              <input id="eter-municipio" class="eter__input" [(ngModel)]="form.municipio" maxlength="80" />
+            </div>
+            <div class="eter__field">
+              <label for="eter-telefono">Teléfono</label>
+              <input id="eter-telefono" class="eter__input" [(ngModel)]="form.telefono" maxlength="30" />
+            </div>
+            <div class="eter__field">
+              <label for="eter-correo">Correo</label>
+              <input id="eter-correo" type="email" class="eter__input" [(ngModel)]="form.correo" maxlength="150" />
+            </div>
+            <div class="eter__field">
+              <label for="eter-direccion">Dirección</label>
+              <input id="eter-direccion" class="eter__input" [(ngModel)]="form.direccion" maxlength="200" />
+            </div>
+          </div>
+
+          @if (error(); as mensaje) {
+            <div class="eter__error" role="alert">{{ mensaje }}</div>
+          }
+          <div class="eter__modal-actions">
+            <button class="eter__btn-sec" (click)="cerrar()">Cancelar</button>
+            <button class="eter__btn-primary" (click)="guardar()" [disabled]="guardando() || !form.nombre.trim() || !form.numeroDocumento.trim()">
+              {{ editando() ? 'Guardar cambios' : 'Crear Tercero' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (porEliminar(); as t) {
+    <div class="eter__backdrop" (click)="porEliminar.set(null)">
+      <div class="eter__modal eter__modal--sm" (click)="$event.stopPropagation()">
+        <div class="eter__modal-header">
+          <h2>Eliminar Tercero</h2>
+          <button class="eter__modal-close" (click)="porEliminar.set(null)">×</button>
+        </div>
+        <div class="eter__modal-body">
+          <p class="eter__confirm">
+            ¿Eliminar a <strong>{{ t.nombre }}</strong>? Sus ingresos, gastos y facturas conservan el nombre, pero dejan de estar vinculados.
+          </p>
+          @if (error(); as mensaje) {
+            <div class="eter__error" role="alert">{{ mensaje }}</div>
+          }
+          <div class="eter__modal-actions">
+            <button class="eter__btn-sec" (click)="porEliminar.set(null)">Cancelar</button>
+            <button class="eter__btn-danger" (click)="eliminar()">Sí, eliminar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

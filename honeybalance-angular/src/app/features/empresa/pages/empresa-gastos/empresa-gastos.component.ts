@@ -9,6 +9,9 @@ import { EmpresaStoreService } from '../../services/empresa-store.service';
 import { EmpresaConfigService } from '../../services/empresa-config.service';
 import { EmpresaSectionCardComponent } from '../../components/empresa-section-card/empresa-section-card.component';
 import { Gasto, CATEGORIAS_GASTO, CategoriaGasto, COLORES_CATEGORIA } from '../../models/empresa.models';
+import { EmpresaImpuestosFormComponent } from '../../components/empresa-impuestos-form/empresa-impuestos-form.component';
+import { EmpresaImpuestosDetalleComponent } from '../../components/empresa-impuestos-detalle.component';
+import { IMPUESTOS_VACIO, ImpuestosForm, camposTributarios, formularioDe } from '../../utils/impuestos';
 
 Chart.register(...registerables);
 
@@ -23,7 +26,7 @@ function formatDate(iso: string): string {
 @Component({
   selector: 'app-empresa-gastos',
   standalone: true,
-  imports: [CommonModule, FormsModule, EmpresaSectionCardComponent],
+  imports: [CommonModule, FormsModule, EmpresaSectionCardComponent, EmpresaImpuestosFormComponent, EmpresaImpuestosDetalleComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './empresa-gastos.component.html',
   styleUrl: './empresa-gastos.component.scss',
@@ -39,6 +42,7 @@ export class EmpresaGastosComponent implements AfterViewInit, OnDestroy {
   search      = '';
   filterCat   = '';
   form        = signal<GastoForm>({ ...EMPTY_FORM });
+  impuestos   = signal<ImpuestosForm>({ ...IMPUESTOS_VACIO });
   categorias  = CATEGORIAS_GASTO;
   formatDate  = formatDate;
 
@@ -105,11 +109,12 @@ export class EmpresaGastosComponent implements AfterViewInit, OnDestroy {
     });
   }
 
-  openModal(): void { this.editId.set(null); this.form.set({ ...EMPTY_FORM }); this.showModal.set(true); }
+  openModal(): void { this.editId.set(null); this.form.set({ ...EMPTY_FORM }); this.impuestos.set({ ...IMPUESTOS_VACIO }); this.showModal.set(true); }
 
   openEdit(g: Gasto): void {
     this.editId.set(g.id);
     this.form.set({ fecha: g.fecha, proveedor: g.proveedor, concepto: g.concepto, monto: String(g.monto), categoria: g.categoria, cuentaId: g.cuentaId });
+    this.impuestos.set(formularioDe(g));
     this.showModal.set(true);
   }
 
@@ -117,8 +122,11 @@ export class EmpresaGastosComponent implements AfterViewInit, OnDestroy {
 
   save(): void {
     const f = this.form();
-    if (!f.proveedor.trim() || !f.concepto.trim() || !f.monto || !f.fecha) return;
-    const data = { fecha: f.fecha, proveedor: f.proveedor, concepto: f.concepto, monto: parseFloat(f.monto), categoria: f.categoria, cuentaId: f.cuentaId };
+    const impuestos = camposTributarios(this.impuestos());
+    // Igual que el servidor: sin nombre escrito, el registro lleva el del tercero.
+    const proveedor = f.proveedor.trim() ? f.proveedor : this.store.terceros().find(t => t.id === impuestos.terceroId)?.nombre ?? '';
+    if (!proveedor || !f.concepto.trim() || (!f.monto && impuestos.base == null) || !f.fecha) return;
+    const data = { fecha: f.fecha, proveedor, concepto: f.concepto, monto: impuestos.base ?? parseFloat(f.monto), categoria: f.categoria, cuentaId: f.cuentaId, ...impuestos };
     if (this.editId()) { this.store.updateGasto(this.editId()!, data); }
     else               { this.store.addGasto(data); }
     this.closeModal();

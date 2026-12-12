@@ -278,3 +278,71 @@
         }
       }
     
+
+      /* Perfil tributario y empresas */
+      .cfg-note {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--hb-e-text-muted);
+      }
+      .cfg-doc {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--hb-e-text);
+        font-variant-numeric: tabular-nums;
+      }
+      .cfg-error {
+        background: var(--hb-e-danger-dim);
+        border: 1px solid rgba(244, 63, 94, 0.3);
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-size: 13px;
+        color: var(--hb-e-danger);
+      }
+      .cfg-emp-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 6px;
+      }
+      .cfg-emp-confirm {
+        font-size: 12px;
+        color: var(--hb-e-text-sec);
+      }
+      .cfg-btn-link {
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--hb-e-border);
+        background: transparent;
+        color: var(--hb-e-text-sec);
+        font-size: 12px;
+        font-weight: 600;
+        font-family: 'Inter', sans-serif;
+        cursor: pointer;
+        &:hover {
+          background: var(--hb-e-surface-active);
+          color: var(--hb-e-text);
+        }
+        &--danger {
+          border-color: rgba(244, 63, 94, 0.2);
+          color: var(--hb-e-danger);
+          &:hover {
+            background: var(--hb-e-danger-dim);
+            color: var(--hb-e-danger);
+          }
+        }
+      }
+      .cfg-emp-nueva {
+        display: flex;
+        align-items: flex-end;
+        gap: 12px;
+        .cfg-field {
+          flex: 1;
+        }
+        .cfg-btn-save:disabled {
+          opacity: 0.4;
+          cursor: not-allowed;
+        }
+      }

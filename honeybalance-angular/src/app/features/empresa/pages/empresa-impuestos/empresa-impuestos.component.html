@@ -1,0 +1,114 @@
+<div class="eimpu">
+  <div class="eimpu__header">
+    <div>
+      <h1 class="eimpu__title">Impuestos</h1>
+      <p class="eimpu__sub">Resumen estimado del periodo y obligaciones de la empresa</p>
+    </div>
+    <form class="eimpu__periodo" (ngSubmit)="consultar()">
+      <label>
+        Desde
+        <input type="date" name="desde" [(ngModel)]="desde" />
+      </label>
+      <label>
+        Hasta
+        <input type="date" name="hasta" [(ngModel)]="hasta" />
+      </label>
+      <button type="submit" class="eimpu__btn" [disabled]="consultando()">Consultar</button>
+    </form>
+  </div>
+
+  @if (error(); as mensaje) {
+    <div class="eimpu__error" role="alert">{{ mensaje }}</div>
+  }
+
+  @if (store.impuestos(); as r) {
+    <div class="eimpu__kpis">
+      <div class="eimpu__kpi">
+        <div class="eimpu__kpi-label">IVA generado</div>
+        <div class="eimpu__kpi-value">{{ cfg.formatMonto(r.ivaGenerado) }}</div>
+        <div class="eimpu__kpi-hint">En ingresos no cancelados</div>
+      </div>
+      <div class="eimpu__kpi">
+        <div class="eimpu__kpi-label">IVA descontable</div>
+        <div class="eimpu__kpi-value">{{ cfg.formatMonto(r.ivaDescontable) }}</div>
+        <div class="eimpu__kpi-hint">En gastos</div>
+      </div>
+      <div class="eimpu__kpi">
+        <div class="eimpu__kpi-label">{{ r.saldoIva >= 0 ? 'Saldo de IVA a pagar' : 'Saldo de IVA a favor' }}</div>
+        <div class="eimpu__kpi-value eimpu__kpi-value--pri">{{ cfg.formatMonto(r.saldoIva) }}</div>
+        <div class="eimpu__kpi-hint">Generado menos descontable</div>
+      </div>
+    </div>
+
+    <div class="eimpu__card">
+      <div class="eimpu__card-head">
+        <div class="eimpu__card-title">Retenciones del periodo</div>
+        <div class="eimpu__card-sub">Del {{ r.desde }} al {{ r.hasta }}</div>
+      </div>
+      <table class="eimpu__table">
+        <thead>
+          <tr>
+            <th></th>
+            <th class="eimpu__r">Retefuente</th>
+            <th class="eimpu__r">ReteIVA</th>
+            <th class="eimpu__r">ReteICA</th>
+            <th class="eimpu__r">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="eimpu__fila-nombre">Practicadas</div>
+              <div class="eimpu__fila-sub">Las que la empresa retuvo en sus gastos</div>
+            </td>
+            <td class="eimpu__r">{{ cfg.formatMonto(r.retencionesPracticadas.reteFuente) }}</td>
+            <td class="eimpu__r">{{ cfg.formatMonto(r.retencionesPracticadas.reteIva) }}</td>
+            <td class="eimpu__r">{{ cfg.formatMonto(r.retencionesPracticadas.reteIca) }}</td>
+            <td class="eimpu__r eimpu__total">{{ cfg.formatMonto(r.retencionesPracticadas.total) }}</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="eimpu__fila-nombre">A favor</div>
+              <div class="eimpu__fila-sub">Las que le retuvieron a la empresa en sus ingresos</div>
+            </td>
+            <td class="eimpu__r">{{ cfg.formatMonto(r.retencionesAFavor.reteFuente) }}</td>
+            <td class="eimpu__r">{{ cfg.formatMonto(r.retencionesAFavor.reteIva) }}</td>
+            <td class="eimpu__r">{{ cfg.formatMonto(r.retencionesAFavor.reteIca) }}</td>
+            <td class="eimpu__r eimpu__total">{{ cfg.formatMonto(r.retencionesAFavor.total) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  } @else if (!consultando() && !error()) {
+    <div class="eimpu__card eimpu__vacio">Sin resumen de impuestos para mostrar.</div>
+  }
+
+  <div class="eimpu__card">
+    <div class="eimpu__card-head">
+      <div class="eimpu__card-title">Obligaciones de la empresa</div>
+      <div class="eimpu__card-sub">Según el perfil tributario guardado en Configuración</div>
+    </div>
+    @if (store.obligaciones().length === 0) {
+      <div class="eimpu__vacio">Sin obligaciones para mostrar.</div>
+    } @else {
+      @for (o of store.obligaciones(); track o.clave) {
+        <div class="eimpu__obligacion" [class.eimpu__obligacion--no]="!o.aplica">
+          <div class="eimpu__obligacion-info">
+            <div class="eimpu__fila-nombre">{{ o.nombre }}</div>
+            <div class="eimpu__fila-sub">{{ o.motivo }}</div>
+          </div>
+          <div class="eimpu__obligacion-per">{{ o.periodicidad }}</div>
+          <app-empresa-badge [variant]="o.aplica ? 'primary' : 'muted'">{{ o.aplica ? 'Aplica' : 'No aplica' }}</app-empresa-badge>
+        </div>
+      }
+    }
+  </div>
+
+  <p class="eimpu__aviso">
+    @if (uvt(); as valor) {
+      UVT vigente: {{ cfg.formatMonto(valor) }}.
+    }
+    Estos valores son estimaciones a partir de los registros del módulo y no reemplazan a un contador ni a la declaración.
+    Las obligaciones son una guía, no un calendario oficial. La tarifa del ICA y de la reteICA depende del municipio.
+  </p>
+</div>

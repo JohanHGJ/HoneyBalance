@@ -23,7 +23,7 @@ export class EmpresaReportesComponent {
     const hoy = new Date();
     const inicio = new Date(hoy.getFullYear(), hoy.getMonth() - this.periodo() + 1, 1);
     const fecha = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    return this.reportes.descargar('empresa', formato, { desde: fecha(inicio), hasta: fecha(hoy) });
+    return this.reportes.descargar('empresa', formato, { desde: fecha(inicio), hasta: fecha(hoy), empresa: this.store.empresaId() ?? undefined });
   }
   periodo = signal<Periodo>(6);
 

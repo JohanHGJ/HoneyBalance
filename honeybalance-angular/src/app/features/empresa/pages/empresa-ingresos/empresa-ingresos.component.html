@@ -86,7 +86,7 @@
             <div class="eingresos__table-row">
               <div class="eingresos__table-date">{{ formatDate(row.fecha) }}</div>
               <div class="eingresos__table-cliente">{{ row.cliente }}</div>
-              <div class="eingresos__table-concepto">{{ row.concepto }}</div>
+              <div class="eingresos__table-concepto">{{ row.concepto }}<app-empresa-impuestos-detalle [m]="row" [neto]="row.monto" /></div>
               <div class="eingresos__table-monto">+{{ cfg.formatMonto(row.monto) }}</div>
               <div>
                 <app-empresa-badge [variant]="badgeVariant(row.estado)">{{ row.estado }}</app-empresa-badge>
@@ -115,7 +115,7 @@
             <div class="eingresos__modal-body">
               <div class="eingresos__field"><label>¿Quién te pagó?</label><input [(ngModel)]="form().cliente" placeholder="Nombre del cliente" class="eingresos__input"/></div>
               <div class="eingresos__field"><label>¿Por qué concepto?</label><input [(ngModel)]="form().concepto" placeholder="Ej: Servicio, Venta, Consultoría..." class="eingresos__input"/></div>
-              <div class="eingresos__field"><label>¿Cuánto recibiste?</label><input [(ngModel)]="form().monto" type="number" placeholder="0.00" class="eingresos__input"/></div>
+              <div class="eingresos__field"><label>¿Cuánto recibiste?</label><input [(ngModel)]="form().monto" type="number" placeholder="0.00" class="eingresos__input" [disabled]="impuestos().abierto && impuestos().base != null"/></div>
               <div class="eingresos__field"><label>Fecha</label><input [(ngModel)]="form().fecha" type="date" class="eingresos__input"/></div>
               <div class="eingresos__field">
                 <label>Estado</label>
@@ -132,6 +132,7 @@
                   </select>
                 </div>
               }
+              <app-empresa-impuestos-form [(form)]="impuestos" [fecha]="form().fecha" />
               <div class="eingresos__modal-actions">
                 <button class="eingresos__btn-sec" (click)="closeModal()">Cancelar</button>
                 <button class="eingresos__btn-success" (click)="save()">{{ editId() ? 'Guardar Cambios' : 'Guardar Ingreso' }}</button>

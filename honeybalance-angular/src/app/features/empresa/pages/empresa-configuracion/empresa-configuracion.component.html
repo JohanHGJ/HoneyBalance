@@ -12,7 +12,7 @@
             <button
               class="cfg-nav-item"
               [class.cfg-nav-item--active]="tabActivo() === tab.key"
-              (click)="tabActivo.set(tab.key)"
+              (click)="abrirTab(tab.key)"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -106,6 +106,135 @@
               <div class="cfg-actions">
                 <button class="cfg-btn-save" (click)="guardarNegocio()">Guardar cambios</button>
               </div>
+            </div>
+          }
+
+          @if (tabActivo() === 'tributario') {
+            <div class="cfg-section">
+              <div class="cfg-grid-2">
+                <div class="cfg-field">
+                  <label for="cfg-persona">Tipo de persona</label>
+                  <select id="cfg-persona" [(ngModel)]="negocio.tipoPersona">
+                    <option value="natural">Natural</option>
+                    <option value="juridica">Jurídica</option>
+                  </select>
+                </div>
+                <div class="cfg-field">
+                  <label for="cfg-tipo-doc">Tipo de documento</label>
+                  <select id="cfg-tipo-doc" [(ngModel)]="negocio.tipoDocumento">
+                    @for (d of tiposDocumento; track d.codigo) {
+                      <option [value]="d.codigo">{{ d.codigo }} · {{ d.nombre }}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+
+              <div class="cfg-preview-money">
+                <span class="cfg-preview-label">Documento registrado en Mi Negocio</span>
+                <span class="cfg-doc">
+                  {{ cfgSvc.negocio().rfc || 'Sin documento'
+                  }}{{ cfgSvc.negocio().digitoVerificacion != null ? '-' + cfgSvc.negocio().digitoVerificacion : '' }}
+                </span>
+              </div>
+              <p class="cfg-note">El dígito de verificación de un NIT lo calcula el servidor al guardar.</p>
+
+              <div class="cfg-toggles">
+                @for (c of calidades; track c.campo) {
+                  <div class="cfg-toggle-row">
+                    <div>
+                      <div class="cfg-toggle-label">{{ c.nombre }}</div>
+                      <div class="cfg-toggle-sub">{{ c.detalle }}</div>
+                    </div>
+                    <button
+                      class="cfg-toggle-btn"
+                      role="switch"
+                      [attr.aria-checked]="!!negocio[c.campo]"
+                      [attr.aria-label]="c.nombre"
+                      [class.cfg-toggle-btn--on]="negocio[c.campo]"
+                      (click)="negocio[c.campo] = !negocio[c.campo]"
+                    >
+                      <span class="cfg-toggle-knob"></span>
+                    </button>
+                  </div>
+                }
+              </div>
+
+              <div class="cfg-grid-2">
+                <div class="cfg-field">
+                  <label for="cfg-municipio">Municipio</label>
+                  <input id="cfg-municipio" [(ngModel)]="negocio.municipio" maxlength="80" />
+                </div>
+                <div class="cfg-field">
+                  <label for="cfg-ica">Tarifa de ICA, por mil</label>
+                  <input id="cfg-ica" type="number" min="0" max="100" step="0.01" [(ngModel)]="negocio.tarifaIcaPorMil" />
+                </div>
+                <div class="cfg-field">
+                  <label for="cfg-plazo">Plazo de pago de las facturas, en días</label>
+                  <input id="cfg-plazo" type="number" min="1" max="365" [(ngModel)]="negocio.plazoPagoDias" />
+                </div>
+              </div>
+              <p class="cfg-note">
+                La tarifa de ICA depende del municipio y de la actividad. La Ley 2024 de 2020 limita el plazo de pago a 45 días
+                calendario. Este perfil sirve para estimar impuestos y obligaciones: no reemplaza a un contador.
+              </p>
+
+              @if (guardadoExito()) {
+                <div class="cfg-success-toast">✓ Cambios guardados correctamente</div>
+              }
+              <div class="cfg-actions">
+                <button class="cfg-btn-save" (click)="guardarNegocio()">Guardar cambios</button>
+              </div>
+            </div>
+          }
+
+          @if (tabActivo() === 'empresas') {
+            <div class="cfg-section">
+              @if (store.empresas().length === 0) {
+                <p class="cfg-note">Aún no hay empresas guardadas. La primera se crea al registrar cualquier dato, o aquí mismo.</p>
+              }
+              <div class="cfg-toggles">
+                @for (e of store.empresas(); track e.id) {
+                  <div class="cfg-toggle-row">
+                    <div>
+                      <div class="cfg-toggle-label">{{ e.nombre || 'Sin nombre' }}</div>
+                      <div class="cfg-toggle-sub">
+                        {{ abierta(e) ? 'Abierta ahora' : '' }}{{ abierta(e) && e.predeterminada ? ' · ' : '' }}{{ e.predeterminada ? 'Predeterminada' : '' }}
+                      </div>
+                    </div>
+                    <div class="cfg-emp-actions">
+                      @if (porEliminar()?.id === e.id) {
+                        <span class="cfg-emp-confirm">Se borran sus cuentas, terceros y registros.</span>
+                        <button class="cfg-btn-link cfg-btn-link--danger" (click)="eliminarEmpresa()">Sí, eliminar</button>
+                        <button class="cfg-btn-link" (click)="porEliminar.set(null)">Cancelar</button>
+                      } @else {
+                        @if (!abierta(e)) {
+                          <button class="cfg-btn-link" (click)="abrirEmpresa(e)">Abrir</button>
+                        }
+                        @if (!e.predeterminada) {
+                          <button class="cfg-btn-link" (click)="predeterminar(e)">Predeterminar</button>
+                          <button class="cfg-btn-link cfg-btn-link--danger" (click)="pedirEliminar(e)">Eliminar</button>
+                        }
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+
+              @if (errorEmpresas(); as mensaje) {
+                <div class="cfg-error" role="alert">{{ mensaje }}</div>
+              }
+
+              <form class="cfg-emp-nueva" (ngSubmit)="crearEmpresa()">
+                <div class="cfg-field">
+                  <label for="cfg-nueva-empresa">Nueva empresa</label>
+                  <input id="cfg-nueva-empresa" name="nuevaEmpresa" [(ngModel)]="nuevaEmpresa" maxlength="150" placeholder="Nombre de la empresa" />
+                </div>
+                <button type="submit" class="cfg-btn-save" [disabled]="!nuevaEmpresa.trim()">Crear empresa</button>
+              </form>
+              <p class="cfg-note">
+                Cada empresa tiene sus propias cuentas, terceros, ingresos, gastos y facturas. La predeterminada es la que se abre
+                al entrar desde otro dispositivo.
+              </p>
             </div>
           }
 

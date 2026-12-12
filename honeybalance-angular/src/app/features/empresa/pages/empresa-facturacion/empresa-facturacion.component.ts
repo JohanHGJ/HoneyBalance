@@ -7,6 +7,9 @@ import { EmpresaStoreService } from '../../services/empresa-store.service';
 import { EmpresaConfigService } from '../../services/empresa-config.service';
 import { EmpresaBadgeComponent, BadgeVariant } from '../../components/empresa-badge/empresa-badge.component';
 import { Factura, FacturaEstado } from '../../models/empresa.models';
+import { EmpresaImpuestosFormComponent } from '../../components/empresa-impuestos-form/empresa-impuestos-form.component';
+import { EmpresaImpuestosDetalleComponent } from '../../components/empresa-impuestos-detalle.component';
+import { IMPUESTOS_VACIO, ImpuestosForm, camposTributarios, formularioDe } from '../../utils/impuestos';
 
 type FiltroTab = 'todas' | FacturaEstado;
 
@@ -14,7 +17,7 @@ type FiltroTab = 'todas' | FacturaEstado;
   selector: 'app-empresa-facturacion',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, EmpresaBadgeComponent],
+  imports: [CommonModule, FormsModule, EmpresaBadgeComponent, EmpresaImpuestosFormComponent, EmpresaImpuestosDetalleComponent],
   templateUrl: './empresa-facturacion.component.html',
   styleUrl: './empresa-facturacion.component.scss',
 })
@@ -31,6 +34,7 @@ export class EmpresaFacturacionComponent {
   editando        = signal<Factura | null>(null);
   facturaSeleccionada = signal<Factura | null>(null);
   cuentaCobroId   = '';
+  impuestos       = signal<ImpuestosForm>({ ...IMPUESTOS_VACIO });
 
   form = {
     cliente:     '',
@@ -75,8 +79,9 @@ export class EmpresaFacturacionComponent {
   });
 
   formularioValido() {
-    return this.form.cliente.trim() && this.form.concepto.trim() &&
-           this.form.monto > 0 && this.form.fecha && this.form.vencimiento;
+    const impuestos = camposTributarios(this.impuestos());
+    return (this.form.cliente.trim() || impuestos.terceroId) && this.form.concepto.trim() &&
+           (this.form.monto > 0 || impuestos.base != null) && this.form.fecha;
   }
 
   badgeVariant(estado: FacturaEstado): BadgeVariant {
@@ -108,6 +113,7 @@ export class EmpresaFacturacionComponent {
         vencimiento: factura.vencimiento,
         estado:      factura.estado,
       };
+      this.impuestos.set(formularioDe(factura));
     } else {
       this.editando.set(null);
       this.form = {
@@ -118,6 +124,7 @@ export class EmpresaFacturacionComponent {
         vencimiento: '',
         estado:      'pendiente',
       };
+      this.impuestos.set({ ...IMPUESTOS_VACIO });
     }
     this.modalVisible.set(true);
   }
@@ -126,13 +133,16 @@ export class EmpresaFacturacionComponent {
 
   guardar() {
     if (!this.formularioValido()) return;
+    const impuestos = camposTributarios(this.impuestos());
     const data = {
-      cliente:     this.form.cliente.trim(),
+      // Igual que el servidor: sin nombre escrito, el registro lleva el del tercero.
+      cliente:     this.form.cliente.trim() || (this.store.terceros().find(t => t.id === impuestos.terceroId)?.nombre ?? ''),
       concepto:    this.form.concepto.trim(),
-      monto:       +this.form.monto,
+      monto:       impuestos.base ?? +this.form.monto,
       fecha:       this.form.fecha,
       vencimiento: this.form.vencimiento,
       estado:      this.form.estado,
+      ...impuestos,
     };
     const editando = this.editando();
     if (editando) {

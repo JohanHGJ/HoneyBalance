@@ -1,8 +1,9 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import { ToastService } from '../../../core/services/toast.service';
 import { UserStorageService } from '../../../core/services/user-storage.service';
+import { TipoPersona } from '../models/empresa.models';
 
 export interface NegocioConfig {
   nombre: string;
@@ -14,6 +15,20 @@ export interface NegocioConfig {
   web: string;
   correo: string;
   desc: string;
+  // Perfil tributario. Opcional: lo que este navegador no ha recibido del servidor no se envía,
+  // y el servidor conserva lo que tenía guardado.
+  tipoPersona?: TipoPersona;
+  tipoDocumento?: string;
+  /** Lo calcula el servidor a partir del NIT; nunca se envía. */
+  digitoVerificacion?: number | null;
+  responsableIva?: boolean;
+  regimenSimple?: boolean;
+  agenteRetencion?: boolean;
+  granContribuyente?: boolean;
+  autorretenedor?: boolean;
+  municipio?: string;
+  tarifaIcaPorMil?: number | null;
+  plazoPagoDias?: number | null;
 }
 
 export interface MonedaConfig {
@@ -29,6 +44,7 @@ export interface ConfiguracionEmpresa {
 }
 
 const KEY_CONFIG = 'empresa_config';
+const KEY_EMPRESA = 'empresa_activa';
 /** Clave anterior, compartida por todos los usuarios del navegador. Solo se lee para subirla al servidor. */
 const KEY_ANTERIOR = 'honeybalance_empresa_config';
 
@@ -51,6 +67,12 @@ const DEFAULT_MONEDA: MonedaConfig = {
   showSymbol: true,
 };
 
+/** Mensaje de una respuesta de error de la API: el de la regla de negocio o el primero de validación. */
+export function mensajeDeError(error: unknown): string | undefined {
+  const respuesta = (error as HttpErrorResponse)?.error;
+  return respuesta?.mensaje ?? Object.values<string[]>(respuesta?.errors ?? {})[0]?.[0];
+}
+
 @Injectable({ providedIn: 'root' })
 export class EmpresaConfigService {
   private readonly http = inject(HttpClient);
@@ -61,8 +83,12 @@ export class EmpresaConfigService {
   private readonly _negocio = signal<NegocioConfig>({ ...DEFAULT_NEGOCIO });
   private readonly _moneda = signal<MonedaConfig>({ ...DEFAULT_MONEDA });
 
+  private readonly _empresaElegida = signal<string | null>(null);
+
   readonly negocio = this._negocio.asReadonly();
   readonly moneda = this._moneda.asReadonly();
+  /** Empresa que eligió el usuario; sin ella la API trabaja sobre la predeterminada. */
+  readonly empresaElegida = this._empresaElegida.asReadonly();
 
   readonly nombreEmpresa = computed(() => this._negocio().nombre || 'Mi Empresa');
 
@@ -78,6 +104,12 @@ export class EmpresaConfigService {
 
   constructor() {
     this.cargarCopiaLocal();
+  }
+
+  elegirEmpresa(id: string | null): void {
+    this._empresaElegida.set(id);
+    if (id) this.storage.setItem(KEY_EMPRESA, id);
+    else this.storage.removeItem(KEY_EMPRESA);
   }
 
   updateNegocio(data: Partial<NegocioConfig>): void {
@@ -139,6 +171,14 @@ export class EmpresaConfigService {
     const cfg = this.storage.getItem<Partial<ConfiguracionEmpresa>>(KEY_CONFIG) ?? this.configuracionAnterior();
     this._negocio.set({ ...DEFAULT_NEGOCIO, ...cfg?.negocio });
     this._moneda.set({ ...DEFAULT_MONEDA, ...cfg?.moneda });
+    this._empresaElegida.set(this.storage.getItem<string>(KEY_EMPRESA));
+  }
+
+  /** La copia local era de otra empresa: se deja de mostrar hasta que responda el servidor. */
+  descartarCopia(): void {
+    this.storage.removeItem(KEY_CONFIG);
+    this._negocio.set({ ...DEFAULT_NEGOCIO });
+    this._moneda.set({ ...DEFAULT_MONEDA });
   }
 
   /** Borra la copia de este navegador; la configuración guardada en el servidor no cambia. */
@@ -160,9 +200,22 @@ export class EmpresaConfigService {
     this.guardadoPendiente = true;
     queueMicrotask(() => {
       this.guardadoPendiente = false;
+      const { digitoVerificacion, ...negocio } = this._negocio();
+      const empresa = this._empresaElegida();
       this.http
-        .put(`${environment.apiBase}/Empresa/configuracion`, { negocio: this._negocio(), moneda: this._moneda() })
-        .subscribe({ error: () => this.toast.error('No se pudo guardar la configuración de la empresa.') });
+        .put<Partial<ConfiguracionEmpresa>>(
+          `${environment.apiBase}/Empresa/configuracion`,
+          { negocio, moneda: this._moneda() },
+          { params: empresa ? { empresa } : {} },
+        )
+        .subscribe({
+          next: guardada => {
+            this._negocio.update(n => ({ ...n, digitoVerificacion: guardada?.negocio?.digitoVerificacion }));
+            this.persistir();
+          },
+          error: (error: unknown) =>
+            this.toast.error(mensajeDeError(error) ?? 'No se pudo guardar la configuración de la empresa.'),
+        });
     });
   }
 }

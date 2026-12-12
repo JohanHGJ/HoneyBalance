@@ -125,7 +125,7 @@
             <div class="egastos__table-row">
               <div class="egastos__table-date">{{ formatDate(row.fecha) }}</div>
               <div class="egastos__table-proveedor">{{ row.proveedor }}</div>
-              <div class="egastos__table-concepto">{{ row.concepto }}</div>
+              <div class="egastos__table-concepto">{{ row.concepto }}<app-empresa-impuestos-detalle [m]="row" [neto]="row.monto" /></div>
               <div>
                 <span class="egastos__cat-tag" [style.background]="colorOf(row.categoria) + '22'" [style.color]="colorOf(row.categoria)">
                   {{ row.categoria }}
@@ -156,7 +156,7 @@
             <div class="egastos__modal-body">
               <div class="egastos__field"><label>¿A quién le pagaste?</label><input [(ngModel)]="form().proveedor" placeholder="Nombre del proveedor" class="egastos__input"/></div>
               <div class="egastos__field"><label>¿Para qué fue el gasto?</label><input [(ngModel)]="form().concepto" placeholder="Ej: Renta, Publicidad..." class="egastos__input"/></div>
-              <div class="egastos__field"><label>¿Cuánto pagaste?</label><input [(ngModel)]="form().monto" type="number" placeholder="0.00" class="egastos__input"/></div>
+              <div class="egastos__field"><label>¿Cuánto pagaste?</label><input [(ngModel)]="form().monto" type="number" placeholder="0.00" class="egastos__input" [disabled]="impuestos().abierto && impuestos().base != null"/></div>
               <div class="egastos__field"><label>¿Cuándo fue?</label><input [(ngModel)]="form().fecha" type="date" class="egastos__input"/></div>
               <div class="egastos__field">
                 <label>Categoría</label>
@@ -173,6 +173,7 @@
                   </select>
                 </div>
               }
+              <app-empresa-impuestos-form [(form)]="impuestos" [fecha]="form().fecha" [esGasto]="true" />
               <div class="egastos__modal-actions">
                 <button class="egastos__btn-sec" (click)="closeModal()">Cancelar</button>
                 <button class="egastos__btn-danger-solid" (click)="save()">{{ editId() ? 'Guardar Cambios' : 'Guardar Gasto' }}</button>

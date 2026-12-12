@@ -6,6 +6,9 @@ import { EmpresaConfigService } from '../../services/empresa-config.service';
 import { EmpresaSectionCardComponent } from '../../components/empresa-section-card/empresa-section-card.component';
 import { EmpresaBadgeComponent, BadgeVariant } from '../../components/empresa-badge/empresa-badge.component';
 import { Ingreso, EstadoIngreso } from '../../models/empresa.models';
+import { EmpresaImpuestosFormComponent } from '../../components/empresa-impuestos-form/empresa-impuestos-form.component';
+import { EmpresaImpuestosDetalleComponent } from '../../components/empresa-impuestos-detalle.component';
+import { IMPUESTOS_VACIO, ImpuestosForm, camposTributarios, formularioDe } from '../../utils/impuestos';
 
 type IngresoForm = { fecha: string; cliente: string; concepto: string; monto: string; estado: EstadoIngreso; cuentaId: string };
 const EMPTY_FORM: IngresoForm = { fecha: '', cliente: '', concepto: '', monto: '', estado: 'cobrado', cuentaId: '' };
@@ -22,7 +25,7 @@ function badgeVariant(estado: EstadoIngreso): BadgeVariant {
 @Component({
   selector: 'app-empresa-ingresos',
   standalone: true,
-  imports: [CommonModule, FormsModule, EmpresaSectionCardComponent, EmpresaBadgeComponent],
+  imports: [CommonModule, FormsModule, EmpresaSectionCardComponent, EmpresaBadgeComponent, EmpresaImpuestosFormComponent, EmpresaImpuestosDetalleComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './empresa-ingresos.component.html',
   styleUrl: './empresa-ingresos.component.scss',
@@ -36,6 +39,7 @@ export class EmpresaIngresosComponent {
   search       = '';
   filterEstado = '';
   form         = signal<IngresoForm>({ ...EMPTY_FORM });
+  impuestos    = signal<ImpuestosForm>({ ...IMPUESTOS_VACIO });
   estados      = ESTADOS;
   formatDate   = formatDate;
   badgeVariant = badgeVariant;
@@ -62,11 +66,12 @@ export class EmpresaIngresosComponent {
     });
   });
 
-  openModal(): void { this.editId.set(null); this.form.set({ ...EMPTY_FORM }); this.showModal.set(true); }
+  openModal(): void { this.editId.set(null); this.form.set({ ...EMPTY_FORM }); this.impuestos.set({ ...IMPUESTOS_VACIO }); this.showModal.set(true); }
 
   openEdit(i: Ingreso): void {
     this.editId.set(i.id);
     this.form.set({ fecha: i.fecha, cliente: i.cliente, concepto: i.concepto, monto: String(i.monto), estado: i.estado, cuentaId: i.cuentaId });
+    this.impuestos.set(formularioDe(i));
     this.showModal.set(true);
   }
 
@@ -74,8 +79,11 @@ export class EmpresaIngresosComponent {
 
   save(): void {
     const f = this.form();
-    if (!f.cliente.trim() || !f.concepto.trim() || !f.monto || !f.fecha) return;
-    const data = { fecha: f.fecha, cliente: f.cliente, concepto: f.concepto, monto: parseFloat(f.monto), estado: f.estado, cuentaId: f.cuentaId };
+    const impuestos = camposTributarios(this.impuestos());
+    // Igual que el servidor: sin nombre escrito, el registro lleva el del tercero.
+    const cliente = f.cliente.trim() ? f.cliente : this.store.terceros().find(t => t.id === impuestos.terceroId)?.nombre ?? '';
+    if (!cliente || !f.concepto.trim() || (!f.monto && impuestos.base == null) || !f.fecha) return;
+    const data = { fecha: f.fecha, cliente, concepto: f.concepto, monto: impuestos.base ?? parseFloat(f.monto), estado: f.estado, cuentaId: f.cuentaId, ...impuestos };
     if (this.editId()) { this.store.updateIngreso(this.editId()!, data); }
     else               { this.store.addIngreso(data); }
     this.closeModal();

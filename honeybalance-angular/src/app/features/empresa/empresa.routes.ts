@@ -56,6 +56,20 @@ export const EMPRESA_ROUTES: Routes = [
           ),
       },
       {
+        path: 'terceros',
+        loadComponent: () =>
+          import('./pages/empresa-terceros/empresa-terceros.component').then(
+            m => m.EmpresaTercerosComponent,
+          ),
+      },
+      {
+        path: 'impuestos',
+        loadComponent: () =>
+          import('./pages/empresa-impuestos/empresa-impuestos.component').then(
+            m => m.EmpresaImpuestosComponent,
+          ),
+      },
+      {
         path: 'entornos',
         loadComponent: () =>
           import('./pages/empresa-entornos/empresa-entornos.component').then(

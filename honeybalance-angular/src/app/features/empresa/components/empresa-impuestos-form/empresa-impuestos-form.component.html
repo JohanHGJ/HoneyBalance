@@ -1,0 +1,115 @@
+<div class="eimp">
+  <button
+    type="button"
+    class="eimp__toggle"
+    [attr.aria-expanded]="form().abierto"
+    (click)="cambiar('abierto', !form().abierto)"
+  >
+    <span>Impuestos <span class="eimp__opcional">opcional</span></span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" [class.eimp__chevron--abierto]="form().abierto">
+      <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+
+  @if (form().abierto) {
+    <div class="eimp__body">
+      <div class="eimp__field">
+        <label for="eimp-tercero">{{ esGasto() ? 'Proveedor (tercero)' : 'Cliente (tercero)' }}</label>
+        <select id="eimp-tercero" class="eimp__input" [ngModel]="form().terceroId" (ngModelChange)="cambiar('terceroId', $event)">
+          <option value="">Sin tercero</option>
+          @for (t of terceros(); track t.id) {
+            <option [value]="t.id">{{ t.nombre }} · {{ documentoDe(t) }}</option>
+          }
+        </select>
+        @if (terceros().length === 0) {
+          <span class="eimp__hint">Aún no hay terceros. Se crean en <a routerLink="/empresa/terceros">Terceros</a>.</span>
+        }
+      </div>
+
+      <div class="eimp__field">
+        <label for="eimp-base">Base, antes de impuestos</label>
+        <input
+          id="eimp-base"
+          type="number"
+          min="0"
+          placeholder="0"
+          class="eimp__input"
+          [ngModel]="form().base"
+          (ngModelChange)="cambiar('base', $event)"
+        />
+        <span class="eimp__hint">Con base, el monto del registro pasa a ser el neto: base más IVA menos retenciones.</span>
+      </div>
+
+      <div class="eimp__row">
+        <div class="eimp__field">
+          <label for="eimp-clase">IVA</label>
+          <select id="eimp-clase" class="eimp__input" [ngModel]="form().claseIva" (ngModelChange)="cambiarClase($event)">
+            @for (c of clasesIva; track c.valor) {
+              <option [value]="c.valor">{{ c.nombre }}</option>
+            }
+          </select>
+        </div>
+        @if (form().claseIva === 'gravado') {
+          <div class="eimp__field">
+            <label for="eimp-tarifa">Tarifa de IVA</label>
+            <select id="eimp-tarifa" class="eimp__input" [ngModel]="form().tarifaIva" (ngModelChange)="cambiar('tarifaIva', $event)">
+              @for (t of tarifasIva; track t) {
+                <option [ngValue]="t">{{ t }} %</option>
+              }
+            </select>
+          </div>
+        }
+      </div>
+
+      <div class="eimp__field">
+        <label for="eimp-concepto">Retención en la fuente</label>
+        <select
+          id="eimp-concepto"
+          class="eimp__input"
+          [ngModel]="form().conceptoRetencion"
+          (ngModelChange)="cambiar('conceptoRetencion', $event)"
+        >
+          <option value="">No aplica</option>
+          @for (c of conceptos(); track c.clave) {
+            <option [value]="c.clave">{{ c.nombre }}</option>
+          }
+        </select>
+        @if (concepto(); as c) {
+          <span class="eimp__hint">
+            Declarante {{ c.tarifaDeclarante }} %, no declarante {{ c.tarifaNoDeclarante }} %.
+            @if (c.baseMinima != null) {
+              Aplica desde una base de {{ cfg.formatMonto(c.baseMinima) }} ({{ c.baseUvt }} UVT).
+            }
+          </span>
+        } @else if (conceptos().length === 0) {
+          <span class="eimp__hint">No hay conceptos de retención vigentes para la fecha del registro.</span>
+        }
+      </div>
+
+      <label class="eimp__check">
+        <input type="checkbox" [ngModel]="form().aplicaReteIva" (ngModelChange)="cambiar('aplicaReteIva', $event)" />
+        Aplicar retención de IVA (reteIVA)
+      </label>
+
+      <div class="eimp__field">
+        <label for="eimp-ica">Tarifa de reteICA, por mil</label>
+        <input
+          id="eimp-ica"
+          type="number"
+          min="0"
+          max="100"
+          step="0.01"
+          placeholder="Sin reteICA"
+          class="eimp__input"
+          [ngModel]="form().tarifaReteIcaPorMil"
+          (ngModelChange)="cambiar('tarifaReteIcaPorMil', $event)"
+        />
+        <span class="eimp__hint">La tarifa de reteICA depende del municipio y de la actividad.</span>
+      </div>
+
+      <p class="eimp__nota">
+        El IVA, las retenciones y el neto los calcula el servidor al guardar. Son estimaciones y no reemplazan a un contador.
+      </p>
+    </div>
+  }
+</div>

@@ -6,6 +6,7 @@
         <div>
           <h1 class="fac-title">Facturación</h1>
           <p class="fac-sub">Emite, controla y cobra tus facturas</p>
+          <p class="fac-aviso">Control interno: estas facturas no son factura electrónica ni tienen validez ante la DIAN.</p>
         </div>
         <button class="fac-btn-add" (click)="abrirModal()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
@@ -105,10 +106,17 @@
                 <tr [class.fac-row--vencida]="f.estado === 'vencida'">
                   <td class="fac-col-num">{{ f.numero }}</td>
                   <td class="fac-col-cliente">{{ f.cliente }}</td>
-                  <td class="fac-col-concepto">{{ f.concepto }}</td>
+                  <td class="fac-col-concepto">{{ f.concepto }}<app-empresa-impuestos-detalle [m]="f" [neto]="f.monto" /></td>
                   <td class="fac-col-monto">{{ cfg.formatMonto(f.monto) }}</td>
                   <td class="fac-col-fecha">{{ f.fecha }}</td>
-                  <td class="fac-col-fecha">{{ f.vencimiento }}</td>
+                  <td class="fac-col-fecha">
+                    {{ f.vencimiento }}
+                    @if (f.excedePlazoLegal) {
+                      <span class="fac-plazo" title="La Ley 2024 de 2020 fija un plazo máximo de 45 días calendario para el pago de facturas.">
+                        Plazo de {{ f.diasPlazo }} días: supera los 45 de la Ley 2024 de 2020
+                      </span>
+                    }
+                  </td>
                   <td>
                     <app-empresa-badge [variant]="badgeVariant(f.estado)">
                       {{ estadoLabel(f.estado) }}
@@ -177,7 +185,7 @@
             </div>
             <div class="fac-field">
               <label>Monto</label>
-              <input [(ngModel)]="form.monto" type="number" min="0" placeholder="0.00" />
+              <input [(ngModel)]="form.monto" type="number" min="0" placeholder="0.00" [disabled]="impuestos().abierto && impuestos().base != null" />
             </div>
             <div class="fac-field-row">
               <div class="fac-field">
@@ -189,6 +197,7 @@
                 <input [(ngModel)]="form.vencimiento" type="date" />
               </div>
             </div>
+            <span class="fac-hint">Sin vencimiento se usa el plazo de pago de la empresa. La Ley 2024 de 2020 lo limita a 45 días calendario.</span>
             <div class="fac-field">
               <label>Estado</label>
               <select [(ngModel)]="form.estado">
@@ -197,6 +206,7 @@
                 <option value="vencida">Vencida</option>
               </select>
             </div>
+            <app-empresa-impuestos-form [(form)]="impuestos" [fecha]="form.fecha" />
           </div>
           <div class="fac-modal__foot">
             <button class="fac-btn-sec" (click)="cerrarModal()">Cancelar</button>

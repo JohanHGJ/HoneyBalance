@@ -11,6 +11,7 @@ export interface FiltrosReporte {
   desde?: string;
   hasta?: string;
   id?: number;
+  empresa?: string;
 }
 
 @Injectable({ providedIn: 'root' })
