@@ -296,7 +296,7 @@ export class DeudasPersonalesComponent {
 
   // Handlers del historial
   onEditar(registro: RegistroGuardado): void {
-    const datos = registro.datos as Record<string, any>;
+    const datos = registro.datos as { deudas?: DeudaFormItem[]; pagoExtra?: number };
     if (datos['deudas']) {
       this.deudas.set(
         (datos['deudas'] as DeudaFormItem[]).map((d) => ({ ...d, tipoDeuda: d.tipoDeuda ?? 'consumo' })),

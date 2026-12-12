@@ -1,0 +1,70 @@
+
+    <div class="entornos-page">
+      @if (!moduloActivo()) {
+        <!-- Hub grid -->
+        <div class="ent-header">
+          <h1 class="ent-title">Entornos Empresariales</h1>
+          <p class="ent-sub">Calculadoras y herramientas especializadas para tu negocio</p>
+        </div>
+
+        <div class="ent-grid">
+          @for (e of entornos; track e.id) {
+            @if (!e.locked) {
+              <div class="ent-card" [style.--acc]="e.color" (click)="moduloActivo.set(e.id)">
+                <div class="ent-card__top-row">
+                  <div class="ent-card__icon"
+                       [style.background]="'rgba(' + hexToRgb(e.color) + ',0.12)'"
+                       [style.borderColor]="'rgba(' + hexToRgb(e.color) + ',0.3)'"
+                       [style.color]="e.color">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="20" height="20">
+                      <path [attr.d]="e.icon" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                  <div class="ent-card__arrow" [style.color]="e.color">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                      <path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                </div>
+                <div class="ent-card__title">{{ e.titulo }}</div>
+                <div class="ent-card__desc">{{ e.desc }}</div>
+              </div>
+            } @else {
+              <div class="ent-card ent-card--locked">
+                <div class="ent-card__top-row">
+                  <div class="ent-card__icon" style="background: rgba(100,116,139,0.10); border-color: rgba(100,116,139,0.2); color: #64748b">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="20" height="20">
+                      <path [attr.d]="e.icon" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                </div>
+                <div class="ent-card__title">{{ e.titulo }}</div>
+                <div class="ent-card__desc">{{ e.desc }}</div>
+                <div style="margin-top: 10px">
+                  <span class="ent-badge-soon">Próximamente</span>
+                </div>
+              </div>
+            }
+          }
+        </div>
+      } @else {
+        <!-- Módulo activo — cada herramienta gestiona su propio header -->
+        <div class="ent-topbar">
+          <button class="ent-back-btn" (click)="moduloActivo.set(null)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+              <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Ver todos los módulos
+          </button>
+        </div>
+
+        <div class="ent-tool-canvas">
+          @if (moduloActivo() === 'nomina')      { <app-nomina-entorno /> }
+          @if (moduloActivo() === 'liquidacion') { <app-liquidacion-entorno /> }
+          @if (moduloActivo() === 'credito')     { <app-credito-entorno /> }
+          @if (moduloActivo() === 'cotizacion')  { <app-cotizacion-entorno /> }
+          @if (moduloActivo() === 'flujocaja')   { <app-flujo-caja-entorno /> }
+        </div>
+      }
+    </div>
+  

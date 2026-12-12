@@ -11,10 +11,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, EMPTY, switchMap, tap, catchError, map } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
 import { AdminUsersService } from '../../services/admin-users.service';
 import { AuthService } from '../../../../core/services/auth.service';
-import { environment } from '../../../../../environments/environment';
 
 type UsuariosTab = 'usuarios' | 'roles';
 type RoleId = 'SuperAdmin' | 'Administrador' | 'Usuario';
@@ -120,7 +118,6 @@ function formatDate(iso: string): string {
 })
 export class AdminUsuariosComponent implements OnInit {
   private adminUsersService = inject(AdminUsersService);
-  private http = inject(HttpClient);
   private destroyRef = inject(DestroyRef);
   authService = inject(AuthService);
 
@@ -292,7 +289,7 @@ export class AdminUsuariosComponent implements OnInit {
     this.modalSaving.set(true);
     this.modalError.set('');
 
-    this.http.post<{ token: string }>(`${environment.apiBase}/auth/login`, { email, password })
+    this.adminUsersService.verificarPassword(email, password)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => this.doRoleChange(user, newRole),

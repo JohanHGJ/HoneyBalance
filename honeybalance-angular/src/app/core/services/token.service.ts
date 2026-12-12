@@ -1,13 +1,5 @@
 import { Injectable } from '@angular/core';
-import { JwtPayload } from '../models/auth.models';
-
-// Tipo mínimo para datos de usuario almacenados
-interface StoredUser {
-  usuarioId?: number;
-  nombreCompleto?: string;
-  email?: string;
-  [key: string]: any;
-}
+import { JwtPayload, StoredUser } from '../models/auth.models';
 
 @Injectable({
   providedIn: 'root',

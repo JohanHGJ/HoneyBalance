@@ -1,0 +1,284 @@
+
+    <div class="facturacion-page">
+
+      <!-- Header -->
+      <div class="fac-header">
+        <div>
+          <h1 class="fac-title">Facturación</h1>
+          <p class="fac-sub">Emite, controla y cobra tus facturas</p>
+        </div>
+        <button class="fac-btn-add" (click)="abrirModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+          </svg>
+          Nueva Factura
+        </button>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="fac-kpis">
+        <div class="fac-kpi fac-kpi--primary">
+          <div class="fac-kpi__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="22" height="22">
+              <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="fac-kpi__body">
+            <span class="fac-kpi__label">Total Facturado</span>
+            <span class="fac-kpi__value">{{ cfg.formatMonto(store.totalFacturado()) }}</span>
+            <span class="fac-kpi__count">{{ store.facturas().length }} {{ store.facturas().length === 1 ? 'factura' : 'facturas' }}</span>
+          </div>
+        </div>
+
+        <div class="fac-kpi fac-kpi--success">
+          <div class="fac-kpi__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="22" height="22">
+              <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="fac-kpi__body">
+            <span class="fac-kpi__label">Cobradas</span>
+            <span class="fac-kpi__value">{{ cfg.formatMonto(totalPagadas()) }}</span>
+            <span class="fac-kpi__count">{{ store.facturasPagadas().length }} {{ store.facturasPagadas().length === 1 ? 'factura' : 'facturas' }}</span>
+          </div>
+        </div>
+
+        <div class="fac-kpi fac-kpi--warning">
+          <div class="fac-kpi__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="22" height="22">
+              <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="fac-kpi__body">
+            <span class="fac-kpi__label">Pendientes</span>
+            <span class="fac-kpi__value">{{ cfg.formatMonto(totalPendientes()) }}</span>
+            <span class="fac-kpi__count">{{ store.facturasPendientes().length }} {{ store.facturasPendientes().length === 1 ? 'factura' : 'facturas' }}</span>
+          </div>
+        </div>
+
+        <div class="fac-kpi fac-kpi--danger">
+          <div class="fac-kpi__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="22" height="22">
+              <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="fac-kpi__body">
+            <span class="fac-kpi__label">Vencidas</span>
+            <span class="fac-kpi__value">{{ cfg.formatMonto(totalVencidas()) }}</span>
+            <span class="fac-kpi__count">{{ store.facturasVencidas().length }} {{ store.facturasVencidas().length === 1 ? 'factura' : 'facturas' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="fac-filters">
+        <div class="fac-tabs">
+          @for (tab of tabs; track tab.key) {
+            <button class="fac-tab" [class.fac-tab--active]="filtroActivo() === tab.key"
+                    (click)="filtroActivo.set(tab.key)">
+              {{ tab.label }}{{ tab.count() > 0 ? ' (' + tab.count() + ')' : '' }}
+            </button>
+          }
+        </div>
+        <input class="fac-search" type="text" placeholder="Buscar factura..."
+               [(ngModel)]="busqueda" />
+      </div>
+
+      <!-- Table -->
+      @if (facturasFiltradas().length > 0) {
+        <div class="fac-table-wrap">
+          <table class="fac-table">
+            <thead>
+              <tr>
+                <th>N°</th>
+                <th>Cliente</th>
+                <th>Concepto</th>
+                <th>Monto</th>
+                <th>Emisión</th>
+                <th>Vencimiento</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (f of facturasFiltradas(); track f.id) {
+                <tr [class.fac-row--vencida]="f.estado === 'vencida'">
+                  <td class="fac-col-num">{{ f.numero }}</td>
+                  <td class="fac-col-cliente">{{ f.cliente }}</td>
+                  <td class="fac-col-concepto">{{ f.concepto }}</td>
+                  <td class="fac-col-monto">{{ cfg.formatMonto(f.monto) }}</td>
+                  <td class="fac-col-fecha">{{ f.fecha }}</td>
+                  <td class="fac-col-fecha">{{ f.vencimiento }}</td>
+                  <td>
+                    <app-empresa-badge [variant]="badgeVariant(f.estado)">
+                      {{ estadoLabel(f.estado) }}
+                    </app-empresa-badge>
+                  </td>
+                  <td class="fac-col-actions">
+                    @if (f.estado !== 'pagada') {
+                      <button class="fac-action fac-action--cobro" title="Registrar cobro"
+                              (click)="abrirCobro(f)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
+                          <path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                      </button>
+                    }
+                    <button class="fac-action fac-action--edit" title="Editar"
+                            (click)="abrirModal(f)">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
+                        <path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </button>
+                    <button class="fac-action fac-action--del" title="Eliminar"
+                            (click)="abrirEliminar(f)">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
+                        <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="fac-empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48">
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <p>No hay facturas{{ filtroActivo() !== 'todas' ? ' ' + filtroActivo() + 's' : '' }}</p>
+          @if (filtroActivo() === 'todas') {
+            <button class="fac-btn-add" (click)="abrirModal()">Crear primera factura</button>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Modal Agregar/Editar -->
+    @if (modalVisible()) {
+      <div class="fac-overlay" (click)="cerrarModal()">
+        <div class="fac-modal" (click)="$event.stopPropagation()">
+          <div class="fac-modal__head">
+            <h2>{{ editando() ? 'Editar Factura' : 'Nueva Factura' }}</h2>
+            <button class="fac-modal__close" (click)="cerrarModal()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <path d="M6 18L18 6M6 6l12 12" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="fac-modal__body">
+            <div class="fac-field">
+              <label>Cliente</label>
+              <input [(ngModel)]="form.cliente" placeholder="Nombre del cliente" />
+            </div>
+            <div class="fac-field">
+              <label>Concepto</label>
+              <input [(ngModel)]="form.concepto" placeholder="Descripción del servicio" />
+            </div>
+            <div class="fac-field">
+              <label>Monto</label>
+              <input [(ngModel)]="form.monto" type="number" min="0" placeholder="0.00" />
+            </div>
+            <div class="fac-field-row">
+              <div class="fac-field">
+                <label>Fecha de emisión</label>
+                <input [(ngModel)]="form.fecha" type="date" />
+              </div>
+              <div class="fac-field">
+                <label>Fecha de vencimiento</label>
+                <input [(ngModel)]="form.vencimiento" type="date" />
+              </div>
+            </div>
+            <div class="fac-field">
+              <label>Estado</label>
+              <select [(ngModel)]="form.estado">
+                <option value="pendiente">Pendiente</option>
+                <option value="pagada">Pagada</option>
+                <option value="vencida">Vencida</option>
+              </select>
+            </div>
+          </div>
+          <div class="fac-modal__foot">
+            <button class="fac-btn-sec" (click)="cerrarModal()">Cancelar</button>
+            <button class="fac-btn-add" (click)="guardar()" [disabled]="!formularioValido()">
+              {{ editando() ? 'Guardar cambios' : 'Crear factura' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Modal Registrar Cobro -->
+    @if (cobroVisible()) {
+      <div class="fac-overlay" (click)="cerrarCobro()">
+        <div class="fac-modal fac-modal--sm" (click)="$event.stopPropagation()">
+          <div class="fac-modal__head">
+            <h2>Registrar Cobro</h2>
+            <button class="fac-modal__close" (click)="cerrarCobro()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <path d="M6 18L18 6M6 6l12 12" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="fac-modal__body">
+            @if (facturaSeleccionada(); as f) {
+              <div class="fac-cobro-info">
+                <div class="fac-cobro-row">
+                  <span>Factura</span><strong>{{ f.numero }}</strong>
+                </div>
+                <div class="fac-cobro-row">
+                  <span>Cliente</span><strong>{{ f.cliente }}</strong>
+                </div>
+                <div class="fac-cobro-row">
+                  <span>Monto</span>
+                  <strong class="fac-cobro-monto">{{ cfg.formatMonto(f.monto) }}</strong>
+                </div>
+              </div>
+            }
+            <div class="fac-field">
+              <label>Acreditar en cuenta</label>
+              <select [(ngModel)]="cuentaCobroId">
+                <option value="">— Sin acreditar —</option>
+                @for (c of store.cuentas(); track c.id) {
+                  <option [value]="c.id">{{ c.nombre }} ({{ c.banco }})</option>
+                }
+              </select>
+            </div>
+          </div>
+          <div class="fac-modal__foot">
+            <button class="fac-btn-sec" (click)="cerrarCobro()">Cancelar</button>
+            <button class="fac-btn-success" (click)="confirmarCobro()">
+              Confirmar cobro
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Modal Eliminar -->
+    @if (eliminarVisible()) {
+      <div class="fac-overlay" (click)="cerrarEliminar()">
+        <div class="fac-modal fac-modal--sm" (click)="$event.stopPropagation()">
+          <div class="fac-modal__head">
+            <h2>Eliminar Factura</h2>
+            <button class="fac-modal__close" (click)="cerrarEliminar()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <path d="M6 18L18 6M6 6l12 12" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="fac-modal__body">
+            <p class="fac-del-txt">
+              ¿Eliminar la factura <strong>{{ facturaSeleccionada()?.numero }}</strong>
+              de <strong>{{ facturaSeleccionada()?.cliente }}</strong>?
+              Esta acción no se puede deshacer.
+            </p>
+          </div>
+          <div class="fac-modal__foot">
+            <button class="fac-btn-sec" (click)="cerrarEliminar()">Cancelar</button>
+            <button class="fac-btn-danger" (click)="confirmarEliminar()">Eliminar</button>
+          </div>
+        </div>
+      </div>
+    }
+  

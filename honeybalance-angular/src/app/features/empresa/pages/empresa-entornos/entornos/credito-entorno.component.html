@@ -1,0 +1,250 @@
+
+    <div class="cred-page">
+      <!-- ① Cabecera del módulo -->
+      <div class="cred-page-header">
+        <div class="cred-module-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            width="22"
+            height="22"
+          >
+            <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
+            <line x1="1" y1="10" x2="23" y2="10" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="cred-module-title">Simulador de Crédito</h2>
+          <p class="cred-module-sub">
+            Tabla de amortización francesa y alemana con conversión de tasas
+          </p>
+        </div>
+      </div>
+
+      <!-- ② Banner informativo -->
+      <div class="cred-info-banner">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          width="15"
+          height="15"
+          class="cred-banner-icon"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <span
+          >Sistema <strong>Francés</strong>: cuota fija. Sistema <strong>Alemán</strong>: capital
+          constante, cuota decrece. La tasa se convierte automáticamente a mensual efectiva.</span
+        >
+      </div>
+
+      <!-- ③ Layout -->
+      <div class="cred-layout">
+        @if (!resultado()) {
+          <!-- Formulario -->
+          <div class="cred-form-card">
+          <div class="cred-field">
+            <label class="cred-label">Capital del crédito</label>
+            <input
+              class="cred-input"
+              [(ngModel)]="inp.capital"
+              type="number"
+              min="0"
+              placeholder="0"
+            />
+          </div>
+
+          <div class="cred-row-2">
+            <div class="cred-field">
+              <label class="cred-label">Tasa (%)</label>
+              <input
+                class="cred-input"
+                [(ngModel)]="inp.tasa"
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+              />
+            </div>
+            <div class="cred-field">
+              <label class="cred-label">Tipo de tasa</label>
+              <select class="cred-input" [(ngModel)]="inp.tipoTasa">
+                <option value="mensual_efectiva">Mensual efectiva</option>
+                <option value="anual_nominal">Anual nominal</option>
+                <option value="anual_efectiva">Anual efectiva</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="cred-row-2">
+            <div class="cred-field">
+              <label class="cred-label">Plazo (meses)</label>
+              <input
+                class="cred-input"
+                [(ngModel)]="inp.plazo"
+                type="number"
+                min="1"
+                placeholder="12"
+              />
+            </div>
+            <div class="cred-field">
+              <label class="cred-label">Sistema de amortización</label>
+              <select class="cred-input" [(ngModel)]="inp.tipo">
+                <option value="frances">Francés (cuota fija)</option>
+                <option value="aleman">Alemán (capital fijo)</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="cred-btn-calc" (click)="calcular()">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              width="16"
+              height="16"
+            >
+              <rect x="4" y="2" width="16" height="20" rx="2" />
+              <line x1="8" y1="6" x2="16" y2="6" />
+              <line x1="8" y1="10" x2="10" y2="10" />
+              <line x1="14" y1="10" x2="16" y2="10" />
+              <line x1="8" y1="14" x2="10" y2="14" />
+              <line x1="14" y1="14" x2="16" y2="14" />
+              <line x1="8" y1="18" x2="10" y2="18" />
+              <line x1="14" y1="18" x2="16" y2="18" />
+            </svg>
+            Calcular amortización
+          </button>
+          </div>
+        }
+
+        <!-- Resultado -->
+        @if (resultado()) {
+          <div class="cred-resultado">
+            <div class="cred-kpis">
+              <div class="cred-kpi">
+                <span class="cred-kpi-label">{{
+                  inp.tipo === 'frances' ? 'Cuota fija' : 'Primera cuota'
+                }}</span>
+                <span class="cred-kpi-val">{{
+                  resultado()!.cuota | currency: '$' : 'symbol' : '1.0-0'
+                }}</span>
+              </div>
+              <div class="cred-kpi">
+                <span class="cred-kpi-label">Interés total</span>
+                <span class="cred-kpi-val cred-kpi-val--neg">{{
+                  resultado()!.interesTotal | currency: '$' : 'symbol' : '1.0-0'
+                }}</span>
+              </div>
+              <div class="cred-kpi">
+                <span class="cred-kpi-label">Total a pagar</span>
+                <span class="cred-kpi-val">{{
+                  resultado()!.montoTotal | currency: '$' : 'symbol' : '1.0-0'
+                }}</span>
+              </div>
+            </div>
+
+            <div class="cred-tabla-title">
+              Tabla de amortización (primeras {{ Math.min(12, resultado()!.tabla.length) }} cuotas)
+            </div>
+            <div class="cred-table-wrap">
+              <table class="cred-table">
+                <thead>
+                  <tr>
+                    <th>Mes</th>
+                    <th>Cuota</th>
+                    <th>Capital</th>
+                    <th>Interés</th>
+                    <th>Saldo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of resultado()!.tabla.slice(0, 12); track row.mes) {
+                    <tr>
+                      <td>{{ row.mes }}</td>
+                      <td>{{ row.cuota | currency: '$' : 'symbol' : '1.0-0' }}</td>
+                      <td>{{ row.capital | currency: '$' : 'symbol' : '1.0-0' }}</td>
+                      <td class="cred-td-int">
+                        {{ row.interes | currency: '$' : 'symbol' : '1.0-0' }}
+                      </td>
+                      <td>{{ row.saldo | currency: '$' : 'symbol' : '1.0-0' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Acciones -->
+            <div class="cred-actions">
+              <button class="cred-btn-back" (click)="volverAEditar()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                  <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Editar datos
+              </button>
+              <button class="cred-btn-save" (click)="guardar()">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  width="14"
+                  height="14"
+                >
+                  <path
+                    d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <polyline points="17 21 17 13 7 13 7 21" />
+                  <polyline points="7 3 7 8 15 8" />
+                </svg>
+                {{
+                  guardadoExitoso()
+                    ? '¡Guardado!'
+                    : editandoId()
+                      ? 'Actualizar'
+                      : 'Guardar resultado'
+                }}
+              </button>
+              <button class="cred-btn-pdf" (click)="exportarPdf()">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  width="14"
+                  height="14"
+                >
+                  <path
+                    d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+                Exportar PDF
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (registros().length > 0) {
+        <app-historial-panel
+          [registros]="registros()"
+          (editar)="cargarDesdeRegistro($event)"
+          (eliminar)="onEliminar($event)"
+          (exportar)="exportarPdf($event.datos)"
+          (limpiar)="onLimpiar()"
+        />
+      }
+    </div>
+  

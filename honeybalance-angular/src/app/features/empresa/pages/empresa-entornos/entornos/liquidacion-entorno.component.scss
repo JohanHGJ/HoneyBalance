@@ -1,0 +1,302 @@
+
+      :host {
+        display: block;
+      }
+      .liq-page {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        font-family: 'Inter', sans-serif;
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 24px 0;
+      }
+
+      /* Cabecera */
+      .liq-page-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .liq-module-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        flex-shrink: 0;
+        background: rgba(249, 115, 22, 0.12);
+        border: 1px solid rgba(249, 115, 22, 0.25);
+        color: #f97316;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .liq-module-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--hb-e-text);
+        margin: 0 0 4px;
+      }
+      .liq-module-sub {
+        font-size: 14px;
+        color: var(--hb-e-text-muted);
+        margin: 0;
+        line-height: 1.5;
+      }
+
+      /* Banner */
+      .liq-info-banner {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px 16px;
+        border-radius: 10px;
+        background: rgba(var(--hb-primary-rgb), 0.05);
+        border: 1px solid rgba(var(--hb-primary-rgb), 0.15);
+        font-size: 13px;
+        color: var(--hb-e-text-sec);
+        line-height: 1.5;
+        strong {
+          color: var(--hb-e-text);
+        }
+      }
+      .liq-banner-icon {
+        color: var(--hb-primary);
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      /* Layout */
+      .liq-layout {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+
+      .liq-form-card {
+        background: var(--hb-e-surface);
+        border: 1px solid var(--hb-e-card-border);
+        border-radius: 14px;
+        padding: 20px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .liq-row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .liq-row-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 14px;
+      }
+      .liq-field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .liq-label {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--hb-e-text-muted);
+      }
+      .liq-input {
+        padding: 12px 16px;
+        border-radius: 10px;
+        border: 1px solid var(--hb-e-border);
+        background: var(--hb-e-surface-active);
+        color: var(--hb-e-text);
+        font-size: 14px;
+        font-family: 'Inter', sans-serif;
+        outline: none;
+        width: 100%;
+        box-sizing: border-box;
+        transition: border-color 200ms ease, box-shadow 200ms ease, background 200ms ease;
+        &:focus {
+          border-color: rgba(249, 115, 22, 0.5);
+          box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.08);
+        }
+        &::placeholder {
+          color: var(--hb-e-text-muted);
+        }
+        option {
+          background: var(--hb-e-surface);
+        }
+      }
+
+      .liq-btn-calc {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 4px;
+        padding: 12px 20px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #f97316, #ea6d14);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        font-family: 'Inter', sans-serif;
+        border: none;
+        cursor: pointer;
+        width: 100%;
+        transition: opacity 0.15s;
+        &:hover {
+          opacity: 0.88;
+        }
+      }
+
+      /* Resultado */
+      .liq-resultado {
+        background: var(--hb-e-surface);
+        border: 1px solid var(--hb-e-card-border);
+        border-radius: 14px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .liq-res-emp {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--hb-e-text);
+      }
+      .liq-res-meta {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 14px;
+        background: var(--hb-e-bg);
+        border-radius: 10px;
+        border: 1px solid var(--hb-e-border);
+        font-size: 13px;
+        color: var(--hb-e-text-sec);
+        strong {
+          color: var(--hb-e-text);
+        }
+      }
+      .liq-res-section {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--hb-e-text-muted);
+        margin: 0;
+      }
+      .liq-res-rows {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .liq-res-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        color: var(--hb-e-text-sec);
+        span:last-child {
+          font-weight: 500;
+          color: var(--hb-e-text);
+        }
+        &--ind span:last-child {
+          color: #f97316;
+        }
+      }
+      .liq-res-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 4px;
+        padding: 14px 16px;
+        background: rgba(249, 115, 22, 0.08);
+        border: 1px solid rgba(249, 115, 22, 0.25);
+        border-radius: 10px;
+        span:first-child {
+          font-size: 13px;
+          font-weight: 600;
+          color: #f97316;
+        }
+        span:last-child {
+          font-size: 20px;
+          font-weight: 700;
+          color: #f97316;
+        }
+      }
+
+      .liq-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 14px;
+      }
+      .liq-btn-back {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 10px 16px;
+        border-radius: 9px;
+        border: 1px solid var(--hb-e-border);
+        background: transparent;
+        color: var(--hb-e-text-sec);
+        font-size: 13px;
+        font-weight: 600;
+        font-family: 'Inter', sans-serif;
+        cursor: pointer;
+        transition: background 0.15s;
+        &:hover {
+          background: var(--hb-e-surface-active);
+          color: var(--hb-e-text);
+        }
+      }
+      .liq-btn-save {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 10px 16px;
+        border-radius: 9px;
+        border: 1px solid rgba(249, 115, 22, 0.35);
+        background: rgba(249, 115, 22, 0.1);
+        color: #f97316;
+        font-size: 13px;
+        font-weight: 600;
+        font-family: 'Inter', sans-serif;
+        cursor: pointer;
+        transition: background 0.15s;
+        &:hover {
+          background: rgba(249, 115, 22, 0.18);
+        }
+      }
+      .liq-btn-pdf {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 10px 16px;
+        border-radius: 9px;
+        border: 1px solid rgba(var(--hb-primary-rgb), 0.25);
+        background: rgba(var(--hb-primary-rgb), 0.07);
+        color: var(--hb-primary);
+        font-size: 13px;
+        font-weight: 600;
+        font-family: 'Inter', sans-serif;
+        cursor: pointer;
+        transition: background 0.15s;
+        &:hover {
+          background: rgba(var(--hb-primary-rgb), 0.13);
+        }
+      }
+
+      @media (max-width: 900px) {
+        .liq-row-3,
+        .liq-row-2 {
+          grid-template-columns: 1fr;
+        }
+        .liq-actions {
+          flex-direction: column;
+        }
+      }
+    

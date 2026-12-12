@@ -1,0 +1,59 @@
+
+    <div class="del-overlay" (click)="closeModal()">
+      <div
+        [@modalAnim]="closing ? 'out' : 'in'"
+        class="del-panel"
+        (click)="$event.stopPropagation()"
+      >
+        <!-- Header -->
+        <div class="del-header">
+          <h2 class="del-title">Eliminar Meta</h2>
+          <button type="button" (click)="closeModal(); $event.stopPropagation()" aria-label="Cerrar" class="del-close">×</button>
+        </div>
+
+        <!-- Body -->
+        <div class="del-body">
+          <!-- Trash icon -->
+          <div class="del-icon-wrap">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="28" height="28">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+              </path>
+            </svg>
+          </div>
+
+          <p class="del-subtitle">Esta acción no se puede deshacer</p>
+
+          <!-- Meta Info -->
+          <div class="del-info-card">
+            <div class="del-info-row">
+              <span class="del-info-key">Nombre:</span>
+              <span class="del-info-val">{{ meta().nombre }}</span>
+            </div>
+            <div class="del-info-row">
+              <span class="del-info-key">Monto Actual:</span>
+              <span class="del-info-val del-info-val--gold">{{ formatCurrency(meta().montoActual) }}</span>
+            </div>
+            <div class="del-info-row">
+              <span class="del-info-key">Monto Objetivo:</span>
+              <span class="del-info-val">{{ formatCurrency(meta().montoObjetivo) }}</span>
+            </div>
+            <div class="del-info-row">
+              <span class="del-info-key">Progreso:</span>
+              <span class="del-info-val del-info-val--gold">{{ getProgreso() | number: '1.0-0' }}%</span>
+            </div>
+          </div>
+
+          <!-- Botones -->
+          <div class="del-actions">
+            <button type="button" (click)="closeModal()" class="del-btn del-btn--cancel">
+              Cancelar
+            </button>
+            <button type="button" (click)="confirmed.emit()" class="del-btn del-btn--danger">
+              Eliminar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, signal, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, DestroyRef, signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { trigger, transition, style, animate } from '@angular/animations';
@@ -6,8 +6,7 @@ import { LogoComponent } from '../../shared/components/logo/logo.component';
 import { ModalService } from '../../core/services/modal.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ScrollService } from '../../core/services/scroll.service';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { Subscription } from 'rxjs';
+import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-header',
@@ -37,6 +36,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   private scrollService = inject(ScrollService);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private destroyRef = inject(DestroyRef);
 
   // Señales reactivas de estado
   isScrolled = toSignal(this.scrollService.scrolled$, { initialValue: false });
@@ -45,16 +45,15 @@ export class HeaderComponent implements OnInit, OnDestroy {
   userName = signal<string>('');
   mobileOnlyNotice = signal(false);
 
-  private authSubscription?: Subscription;
   private mobileNoticeTimer?: ReturnType<typeof setTimeout>;
 
   ngOnInit(): void {
     // Suscribirse al estado de autenticación (tipado explícito)
-    this.authSubscription = this.authService.state$.subscribe(
-      (state: { isAuthenticated: boolean; token: string | null; user: any }) => {
+    this.authService.state$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(
+      (state) => {
         this.isAuthenticated.set(state.isAuthenticated);
         if (state.user) {
-          this.userName.set(state.user.nombreCompleto || state.user.email);
+          this.userName.set(state.user.nombreCompleto || state.user.email || '');
         } else {
           this.userName.set('');
         }
@@ -63,7 +62,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.authSubscription?.unsubscribe();
     if (this.mobileNoticeTimer) clearTimeout(this.mobileNoticeTimer);
   }
 

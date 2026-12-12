@@ -1,0 +1,122 @@
+
+    :host { display: block; }
+    .fc-page { display: flex; flex-direction: column; gap: 20px; font-family: 'Inter', sans-serif; }
+
+    /* Header */
+    .fc-title { color: var(--hb-e-text); font-size: 26px; font-weight: 700; margin: 0; letter-spacing: -0.02em; }
+    .fc-sub   { color: var(--hb-e-text-sec); font-size: 14px; margin: 4px 0 0; }
+
+    /* Hero card */
+    .fc-hero {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 24px;
+      border: 1px solid var(--hb-e-card-border); border-radius: 20px; padding: 28px 32px;
+      background: linear-gradient(135deg, var(--hb-e-surface) 60%, rgba(var(--hb-e-primary-rgb),0.05));
+    }
+    .fc-hero__eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--hb-e-text-muted); margin-bottom: 8px; }
+    .fc-hero__balance { font-size: 42px; font-weight: 800; color: var(--hb-e-text); letter-spacing: -0.03em; line-height: 1; margin-bottom: 12px;
+      &--neg { color: var(--hb-e-danger); }
+    }
+    .fc-hero__proj { display: flex; align-items: center; gap: 10px; }
+    .fc-hero__proj-label { font-size: 13px; color: var(--hb-e-text-muted); }
+    .fc-hero__proj-val { font-size: 14px; font-weight: 600; padding: 3px 10px; border-radius: 8px;
+      &--pos { background: rgba(16,185,129,0.12); color: var(--hb-e-success); }
+      &--neg { background: rgba(244,63,94,0.12); color: var(--hb-e-danger); }
+    }
+    .fc-hero__accounts-label { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--hb-e-text-muted); margin-bottom: 10px; }
+    .fc-hero__accounts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .fc-account-chip {
+      padding: 8px 14px; border-radius: 10px;
+      border: 1px solid var(--hb-e-card-border); background: var(--hb-e-bg);
+    }
+    .fc-account-chip__bank { font-size: 11px; color: var(--hb-e-text-muted); font-weight: 500; }
+    .fc-account-chip__name { font-size: 13px; font-weight: 600; color: var(--hb-e-text); margin-top: 2px; }
+    .fc-hero__no-accounts { color: var(--hb-e-text-muted); font-size: 13px; }
+
+    /* Metric cards */
+    .fc-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .fc-metric {
+      display: flex; align-items: center; gap: 14px;
+      border: 1px solid var(--hb-e-card-border); border-radius: 16px; padding: 18px 20px;
+      background: var(--hb-e-surface);
+    }
+    .fc-metric__icon {
+      width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .fc-metric--ing .fc-metric__icon { background: rgba(16,185,129,0.12); color: var(--hb-e-success); }
+    .fc-metric--gas .fc-metric__icon { background: rgba(244,63,94,0.12); color: var(--hb-e-danger); }
+    .fc-metric--pos .fc-metric__icon { background: rgba(16,185,129,0.12); color: var(--hb-e-success); }
+    .fc-metric--neg .fc-metric__icon { background: rgba(244,63,94,0.12); color: var(--hb-e-danger); }
+    .fc-metric__label { font-size: 12px; color: var(--hb-e-text-muted); font-weight: 500; margin-bottom: 3px; }
+    .fc-metric__val { font-size: 20px; font-weight: 700;
+      &--ing { color: var(--hb-e-success); }
+      &--gas { color: var(--hb-e-danger); }
+    }
+
+    /* Mid grid */
+    .fc-mid-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* Generic card */
+    .fc-card {
+      border: 1px solid var(--hb-e-card-border); border-radius: 16px; overflow: hidden;
+      background: var(--hb-e-surface);
+    }
+    .fc-card__head { padding: 18px 22px 14px; border-bottom: 1px solid var(--hb-e-border); }
+    .fc-card__title { font-size: 14px; font-weight: 700; color: var(--hb-e-text); }
+    .fc-card__sub   { font-size: 12px; color: var(--hb-e-text-muted); margin-top: 2px; }
+
+    /* Monthly bar chart */
+    .fc-chart-body { padding: 16px 22px; display: flex; flex-direction: column; gap: 14px; }
+    .fc-bar-row { display: grid; grid-template-columns: 36px 1fr 64px; gap: 10px; align-items: center; }
+    .fc-bar-label { font-size: 12px; color: var(--hb-e-text-muted); font-weight: 500; }
+    .fc-bar-tracks { display: flex; flex-direction: column; gap: 4px; }
+    .fc-bar-track { display: flex; align-items: center; gap: 8px; height: 8px; position: relative; }
+    .fc-bar-fill {
+      height: 100%; border-radius: 4px; transition: width 0.5s ease; min-width: 2px;
+      &--ing { background: var(--hb-e-success); }
+      &--gas { background: var(--hb-e-danger); }
+    }
+    .fc-bar-amount { position: absolute; right: -38px; font-size: 10px; white-space: nowrap;
+      &--ing { color: var(--hb-e-success); }
+      &--gas { color: var(--hb-e-danger); }
+    }
+    .fc-bar-neto { font-size: 12px; font-weight: 600; text-align: right;
+      &--pos { color: var(--hb-e-success); }
+      &--neg { color: var(--hb-e-danger); }
+    }
+
+    /* Cobros pendientes */
+    .fc-cobros-list { display: flex; flex-direction: column; }
+    .fc-cobro-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 22px; border-bottom: 1px solid var(--hb-e-border);
+      &:last-child { border-bottom: none; }
+    }
+    .fc-cobro-num     { font-size: 12px; font-weight: 600; color: var(--hb-e-primary); }
+    .fc-cobro-cliente { font-size: 13px; font-weight: 500; color: var(--hb-e-text); margin: 2px 0; }
+    .fc-cobro-vence   { font-size: 11px; color: var(--hb-e-text-muted); }
+    .fc-cobro-right   { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    .fc-cobro-monto   { font-size: 14px; font-weight: 700; color: var(--hb-e-text); }
+    .fc-cobros-total  {
+      display: flex; justify-content: space-between; padding: 14px 22px;
+      border-top: 1px solid var(--hb-e-border); background: rgba(255,255,255,0.02);
+      font-size: 13px; font-weight: 600; color: var(--hb-e-text);
+    }
+
+    /* Distribución egresos */
+    .fc-dist-grid { padding: 16px 22px; display: flex; flex-direction: column; gap: 14px; }
+    .fc-dist-row { display: grid; grid-template-columns: 160px 1fr 130px; gap: 14px; align-items: center; }
+    .fc-dist-left { display: flex; align-items: center; gap: 8px; }
+    .fc-dist-dot  { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+    .fc-dist-name { font-size: 13px; color: var(--hb-e-text); font-weight: 500; }
+    .fc-dist-warn { font-size: 12px; color: var(--hb-e-warning); }
+    .fc-dist-bar-wrap { }
+    .fc-dist-bar  { height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+    .fc-dist-bar-fill { height: 100%; border-radius: 3px; transition: width 0.5s; }
+    .fc-dist-right { display: flex; justify-content: flex-end; align-items: center; gap: 14px; }
+    .fc-dist-pct    { font-size: 12px; color: var(--hb-e-text-muted); width: 36px; text-align: right; }
+    .fc-dist-amount { font-size: 13px; font-weight: 600; color: var(--hb-e-text); }
+
+    /* Empty state small */
+    .fc-empty-sm { padding: 32px; display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--hb-e-text-muted); font-size: 13px; text-align: center; }
+  

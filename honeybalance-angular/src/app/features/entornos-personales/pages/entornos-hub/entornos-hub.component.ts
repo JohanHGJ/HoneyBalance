@@ -14,6 +14,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../../../core/services/auth.service';
+import { StoredUser } from '../../../../core/models/auth.models';
 import { ConfiguracionesUsuarioService } from '../../../../core/services/configuraciones-usuario.service';
 import { ToastService } from '../../../../core/services/toast.service';
 import { LayoutStateService } from '../../../../core/services/layout-state.service';
@@ -90,7 +91,7 @@ export class EntornosHubComponent implements OnInit, OnDestroy {
     return clave ? this.MODULOS.find((m) => m.clave === clave) ?? null : null;
   });
 
-  user = signal<any>(null);
+  user = signal<StoredUser | null>(null);
   userAvatar = signal<string | null>(null);
   sidebarCollapsed = this.layoutState.sidebarCollapsed;
 
@@ -107,7 +108,7 @@ export class EntornosHubComponent implements OnInit, OnDestroy {
   };
 
   sidebarItems = computed<SidebarItem[]>(() => {
-    const u = this.user() as any;
+    const u = this.user();
     return u?.rol === 'SuperAdmin' || u?.rol === 'Administrador'
       ? [...this.BASE_SIDEBAR_ITEMS, this.ADMIN_SIDEBAR_ITEM]
       : this.BASE_SIDEBAR_ITEMS;
@@ -144,7 +145,7 @@ export class EntornosHubComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.authService.getUser().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (user: any) => {
+      next: (user) => {
         if (!user) {
           this.router.navigate(['/']);
         } else {

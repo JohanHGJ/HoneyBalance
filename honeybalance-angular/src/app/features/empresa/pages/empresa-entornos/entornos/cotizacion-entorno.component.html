@@ -1,0 +1,394 @@
+
+    <div class="cot-page">
+      <!-- ① Cabecera del módulo -->
+      <div class="cot-page-header">
+        <div class="cot-module-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            width="22"
+            height="22"
+          >
+            <path
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+        <div>
+          <h2 class="cot-module-title">Generador de Cotizaciones</h2>
+          <p class="cot-module-sub">Crea cotizaciones profesionales con ítems, descuentos e IVA</p>
+        </div>
+      </div>
+
+      <!-- ② Banner informativo -->
+      <div class="cot-info-banner">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          width="15"
+          height="15"
+          class="cot-banner-icon"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <span
+          >Completa los datos del <strong>emisor, cliente e ítems</strong>, luego previsualiza el
+          documento antes de guardar.</span
+        >
+      </div>
+
+      <!-- ③ Tabs -->
+      <div class="cot-tabs">
+        <button
+          class="cot-tab"
+          [class.cot-tab--active]="tab() === 'formulario'"
+          (click)="tab.set('formulario')"
+        >
+          Formulario
+        </button>
+        <button
+          class="cot-tab"
+          [class.cot-tab--active]="tab() === 'preview'"
+          (click)="tab.set('preview')"
+        >
+          Vista previa
+        </button>
+      </div>
+
+      <!-- ④ Tab Formulario -->
+      @if (tab() === 'formulario') {
+        <div class="cot-form-body">
+          <!-- Número -->
+          <div class="cot-field" style="max-width:180px">
+            <label class="cot-label">Número de cotización</label>
+            <input class="cot-input" [(ngModel)]="numeroCotizacion" placeholder="001" />
+          </div>
+
+          <!-- Emisor -->
+          <div class="cot-section-label">Datos del Emisor</div>
+          <div class="cot-row-4">
+            <div class="cot-field">
+              <label class="cot-label">Nombre / Empresa</label>
+              <input class="cot-input" [(ngModel)]="emisorNombre" placeholder="Tu empresa" />
+            </div>
+            <div class="cot-field">
+              <label class="cot-label">NIT</label>
+              <input class="cot-input" [(ngModel)]="emisorNit" placeholder="900.000.000-0" />
+            </div>
+            <div class="cot-field">
+              <label class="cot-label">Dirección</label>
+              <input
+                class="cot-input"
+                [(ngModel)]="emisorDireccion"
+                placeholder="Calle 10 #20-30"
+              />
+            </div>
+            <div class="cot-field">
+              <label class="cot-label">Teléfono</label>
+              <input
+                class="cot-input"
+                [(ngModel)]="emisorTelefono"
+                placeholder="+57 300 000 0000"
+              />
+            </div>
+          </div>
+
+          <!-- Cliente -->
+          <div class="cot-section-label">Datos del Cliente</div>
+          <div class="cot-row-3">
+            <div class="cot-field">
+              <label class="cot-label">Nombre</label>
+              <input class="cot-input" [(ngModel)]="clienteNombre" placeholder="Cliente" />
+            </div>
+            <div class="cot-field">
+              <label class="cot-label">NIT</label>
+              <input class="cot-input" [(ngModel)]="clienteNit" placeholder="800.000.000-1" />
+            </div>
+            <div class="cot-field">
+              <label class="cot-label">Dirección</label>
+              <input
+                class="cot-input"
+                [(ngModel)]="clienteDireccion"
+                placeholder="Dirección cliente"
+              />
+            </div>
+          </div>
+
+          <!-- Ítems -->
+          <div class="cot-items-header">
+            <span class="cot-section-label" style="margin:0">Ítems</span>
+            <button class="cot-btn-add-item" (click)="agregarItem()">+ Agregar ítem</button>
+          </div>
+
+          <div class="cot-items-head">
+            <span style="flex:1">Descripción</span>
+            <span style="width:70px;text-align:right">Cant.</span>
+            <span style="width:120px;text-align:right">Precio unit.</span>
+            <span style="width:80px;text-align:right">Desc %</span>
+            <span style="width:32px"></span>
+          </div>
+
+          @for (item of items(); track $index; let i = $index) {
+            <div class="cot-item-row">
+              <div class="cot-field" style="flex:1">
+                <input class="cot-input" [(ngModel)]="item.descripcion" placeholder="Descripción" />
+              </div>
+              <div class="cot-field" style="width:70px">
+                <input
+                  class="cot-input"
+                  [(ngModel)]="item.cantidad"
+                  type="number"
+                  min="1"
+                  style="text-align:right"
+                />
+              </div>
+              <div class="cot-field" style="width:120px">
+                <input
+                  class="cot-input"
+                  [(ngModel)]="item.precioUnitario"
+                  type="number"
+                  min="0"
+                  style="text-align:right"
+                />
+              </div>
+              <div class="cot-field" style="width:80px">
+                <input
+                  class="cot-input"
+                  [(ngModel)]="item.descuento"
+                  type="number"
+                  min="0"
+                  max="100"
+                  placeholder="0"
+                  style="text-align:right"
+                />
+              </div>
+              <button class="cot-btn-del" (click)="eliminarItem(i)">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  width="13"
+                  height="13"
+                >
+                  <path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" />
+                </svg>
+              </button>
+            </div>
+          }
+
+          <!-- Totales globales -->
+          <div class="cot-row-2" style="max-width:400px">
+            <div class="cot-field">
+              <label class="cot-label">IVA global (%)</label>
+              <input class="cot-input" [(ngModel)]="iva" type="number" min="0" placeholder="19" />
+            </div>
+          </div>
+
+          <!-- Condiciones -->
+          <div class="cot-section-label">Condiciones</div>
+          <div class="cot-field">
+            <textarea
+              class="cot-input cot-textarea"
+              [(ngModel)]="condiciones"
+              placeholder="Ej: Válida por 30 días. Forma de pago: 50% anticipado, 50% contra entrega."
+            ></textarea>
+          </div>
+
+          <button class="cot-btn-calc" (click)="tab.set('preview')">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              width="16"
+              height="16"
+            >
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            Ver vista previa
+          </button>
+        </div>
+      }
+
+      <!-- ⑤ Tab Vista previa -->
+      @if (tab() === 'preview') {
+        <div class="cot-preview-doc">
+          <!-- Header documento -->
+          <div class="cot-doc-header">
+            <div>
+              <div class="cot-doc-empresa">{{ emisorNombre || 'Mi Empresa' }}</div>
+              @if (emisorNit) {
+                <div class="cot-doc-meta">NIT: {{ emisorNit }}</div>
+              }
+              @if (emisorDireccion) {
+                <div class="cot-doc-meta">{{ emisorDireccion }}</div>
+              }
+              @if (emisorTelefono) {
+                <div class="cot-doc-meta">{{ emisorTelefono }}</div>
+              }
+            </div>
+            <div style="text-align:right">
+              <div class="cot-doc-label">COTIZACIÓN</div>
+              <div class="cot-doc-num">#{{ numeroCotizacion || '001' }}</div>
+            </div>
+          </div>
+
+          <!-- Cliente -->
+          <div class="cot-doc-cliente">
+            <span class="cot-doc-meta">Para: </span>
+            <strong>{{ clienteNombre || 'Cliente' }}</strong>
+            @if (clienteNit) {
+              <span class="cot-doc-meta"> · NIT {{ clienteNit }}</span>
+            }
+            @if (clienteDireccion) {
+              <span class="cot-doc-meta"> · {{ clienteDireccion }}</span>
+            }
+          </div>
+
+          <!-- Tabla de ítems -->
+          <table class="cot-doc-table">
+            <thead>
+              <tr>
+                <th>Descripción</th>
+                <th>Cant.</th>
+                <th>P. Unit.</th>
+                <th>Desc.</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of items(); track $index) {
+                <tr>
+                  <td>{{ item.descripcion || '—' }}</td>
+                  <td>{{ item.cantidad }}</td>
+                  <td>{{ item.precioUnitario | currency: '$' : 'symbol' : '1.0-0' }}</td>
+                  <td>{{ item.descuento > 0 ? item.descuento + '%' : '—' }}</td>
+                  <td>{{ itemTotal(item) | currency: '$' : 'symbol' : '1.0-0' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+          <!-- Totales -->
+          <div class="cot-doc-totales">
+            <div class="cot-tot-row">
+              <span>Subtotal</span
+              ><span>{{ subtotal() | currency: '$' : 'symbol' : '1.0-2' }}</span>
+            </div>
+            @if (totalDescuento() > 0) {
+              <div class="cot-tot-row cot-tot-row--neg">
+                <span>Descuentos</span
+                ><span>− {{ totalDescuento() | currency: '$' : 'symbol' : '1.0-2' }}</span>
+              </div>
+            }
+            <div class="cot-tot-row">
+              <span>Base IVA</span><span>{{ baseIva() | currency: '$' : 'symbol' : '1.0-2' }}</span>
+            </div>
+            @if (+iva > 0) {
+              <div class="cot-tot-row">
+                <span>IVA ({{ iva }}%)</span
+                ><span>{{ montoIva() | currency: '$' : 'symbol' : '1.0-2' }}</span>
+              </div>
+            }
+            <div class="cot-tot-row cot-tot-row--total">
+              <span>Total</span><span>{{ total() | currency: '$' : 'symbol' : '1.0-2' }}</span>
+            </div>
+          </div>
+
+          <!-- Condiciones -->
+          @if (condiciones) {
+            <div class="cot-doc-condiciones">
+              <div class="cot-doc-cond-title">Condiciones</div>
+              <div class="cot-doc-cond-body">{{ condiciones }}</div>
+            </div>
+          }
+
+          <button class="cot-btn-back" (click)="tab.set('formulario')">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              width="14"
+              height="14"
+            >
+              <path d="M15 18l-6-6 6-6" stroke-linecap="round" />
+            </svg>
+            Volver al formulario
+          </button>
+
+          <!-- Acciones guardar / PDF -->
+          <div class="cot-actions">
+            <button class="cot-btn-save" (click)="guardar()">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                width="14"
+                height="14"
+              >
+                <path
+                  d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <polyline
+                  points="17 21 17 13 7 13 7 21"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <polyline points="7 3 7 8 15 8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              {{
+                guardadoExitoso()
+                  ? '¡Guardado!'
+                  : editandoId()
+                    ? 'Actualizar'
+                    : 'Guardar cotización'
+              }}
+            </button>
+            <button class="cot-btn-pdf" (click)="exportarPdf()">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                width="14"
+                height="14"
+              >
+                <path
+                  d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <polyline points="14 2 14 8 20 8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              Exportar PDF
+            </button>
+          </div>
+        </div>
+      }
+
+      <!-- Historial de cotizaciones guardadas -->
+      @if (registros().length > 0) {
+        <app-historial-panel
+          [registros]="registros()"
+          (editar)="cargarDesdeRegistro($event)"
+          (eliminar)="onEliminar($event)"
+          (exportar)="exportarPdf($event.datos)"
+          (limpiar)="onLimpiar()"
+        />
+      }
+    </div>
+  

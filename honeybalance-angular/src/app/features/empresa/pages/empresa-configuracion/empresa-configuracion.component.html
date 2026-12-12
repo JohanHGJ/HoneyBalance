@@ -1,0 +1,176 @@
+
+    <div class="cfg-page">
+      <div class="cfg-header">
+        <h1 class="cfg-title">Configuración</h1>
+        <p class="cfg-sub">Personaliza tu espacio empresarial</p>
+      </div>
+
+      <div class="cfg-layout">
+        <!-- Left nav -->
+        <nav class="cfg-nav">
+          @for (tab of tabs; track tab.key) {
+            <button
+              class="cfg-nav-item"
+              [class.cfg-nav-item--active]="tabActivo() === tab.key"
+              (click)="tabActivo.set(tab.key)"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                width="17"
+                height="17"
+              >
+                <path [attr.d]="tab.icon" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              {{ tab.label }}
+            </button>
+          }
+        </nav>
+
+        <!-- Tab content -->
+        <div class="cfg-content">
+          <!-- Mi Negocio -->
+          @if (tabActivo() === 'negocio') {
+            <div class="cfg-section">
+              <div class="cfg-avatar-row">
+                <div class="cfg-avatar">{{ (negocio.nombre || 'N')[0].toUpperCase() }}</div>
+                <div>
+                  <div class="cfg-avatar-name">{{ negocio.nombre || 'Mi Empresa' }}</div>
+                  <div class="cfg-avatar-type">{{ negocio.tipo || 'Empresa' }}</div>
+                </div>
+              </div>
+
+              <div class="cfg-grid-2">
+                <div class="cfg-field">
+                  <label>Nombre del negocio</label>
+                  <input [(ngModel)]="negocio.nombre" placeholder="Mi Empresa S.A." />
+                </div>
+                <div class="cfg-field">
+                  <label>Tipo de empresa</label>
+                  <select [(ngModel)]="negocio.tipo">
+                    <option>SAS</option>
+                    <option>S.A.</option>
+                    <option>Ltda.</option>
+                    <option>Persona natural</option>
+                    <option>Otro</option>
+                  </select>
+                </div>
+                <div class="cfg-field">
+                  <label>RFC / NIT</label>
+                  <input [(ngModel)]="negocio.rfc" placeholder="NIT o RFC" />
+                </div>
+                <div class="cfg-field">
+                  <label>País</label>
+                  <input [(ngModel)]="negocio.pais" placeholder="Colombia" />
+                </div>
+                <div class="cfg-field">
+                  <label>Ciudad</label>
+                  <input [(ngModel)]="negocio.ciudad" placeholder="Bogotá" />
+                </div>
+                <div class="cfg-field">
+                  <label>Teléfono</label>
+                  <input [(ngModel)]="negocio.tel" placeholder="+57 300 000 0000" />
+                </div>
+                <div class="cfg-field">
+                  <label>Sitio web</label>
+                  <input [(ngModel)]="negocio.web" placeholder="www.miempresa.com" />
+                </div>
+                <div class="cfg-field">
+                  <label>Correo</label>
+                  <input [(ngModel)]="negocio.correo" placeholder="hola@miempresa.com" />
+                </div>
+              </div>
+
+              <div class="cfg-field" style="margin-top:4px">
+                <label>Descripción del negocio</label>
+                <textarea
+                  [(ngModel)]="negocio.desc"
+                  rows="3"
+                  placeholder="¿A qué se dedica tu empresa?"
+                ></textarea>
+              </div>
+
+              <div class="cfg-plan-card">
+                <div>
+                  <div class="cfg-plan-label">Plan actual</div>
+                  <div class="cfg-plan-name">HoneyBalance Pro</div>
+                </div>
+                <span class="cfg-plan-badge">Activo</span>
+              </div>
+
+              @if (guardadoExito()) {
+                <div class="cfg-success-toast">✓ Cambios guardados correctamente</div>
+              }
+              <div class="cfg-actions">
+                <button class="cfg-btn-save" (click)="guardarNegocio()">Guardar cambios</button>
+              </div>
+            </div>
+          }
+
+          <!-- Moneda -->
+          @if (tabActivo() === 'moneda') {
+            <div class="cfg-section">
+              <div class="cfg-field">
+                <label>Moneda principal</label>
+                <select [(ngModel)]="monedaSel">
+                  @for (m of monedas; track m.code) {
+                    <option [value]="m.code">{{ m.label }}</option>
+                  }
+                </select>
+              </div>
+              <div class="cfg-field">
+                <label>Formato regional</label>
+                <select [(ngModel)]="localeSel">
+                  <option value="es-MX">Español (México)</option>
+                  <option value="es-CO">Español (Colombia)</option>
+                  <option value="es-AR">Español (Argentina)</option>
+                  <option value="en-US">English (US)</option>
+                </select>
+              </div>
+              <div class="cfg-toggles">
+                <div class="cfg-toggle-row">
+                  <div>
+                    <div class="cfg-toggle-label">Mostrar centavos</div>
+                    <div class="cfg-toggle-sub">Incluye decimales en montos</div>
+                  </div>
+                  <button
+                    class="cfg-toggle-btn"
+                    [class.cfg-toggle-btn--on]="showCents"
+                    (click)="showCents = !showCents"
+                  >
+                    <span class="cfg-toggle-knob"></span>
+                  </button>
+                </div>
+                <div class="cfg-toggle-row">
+                  <div>
+                    <div class="cfg-toggle-label">Mostrar símbolo de moneda</div>
+                    <div class="cfg-toggle-sub">Muestra $, COP, USD, etc.</div>
+                  </div>
+                  <button
+                    class="cfg-toggle-btn"
+                    [class.cfg-toggle-btn--on]="showSymbol"
+                    (click)="showSymbol = !showSymbol"
+                  >
+                    <span class="cfg-toggle-knob"></span>
+                  </button>
+                </div>
+              </div>
+              <div class="cfg-preview-money">
+                <span class="cfg-preview-label">Vista previa</span>
+                <span class="cfg-preview-val">{{ previewMonto() }}</span>
+              </div>
+              @if (guardadoExito()) {
+                <div class="cfg-success-toast">✓ Cambios guardados correctamente</div>
+              }
+              <div class="cfg-actions">
+                <button class="cfg-btn-save" (click)="guardarMoneda()">Guardar cambios</button>
+              </div>
+            </div>
+          }
+
+        </div>
+      </div>
+    </div>
+  

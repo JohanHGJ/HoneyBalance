@@ -1,0 +1,132 @@
+
+    <aside [class.collapsed]="collapsed()" class="empresa-sidebar">
+      <!-- Botón toggle -->
+      <button
+        class="empresa-toggle-btn"
+        (click)="toggleCollapse()"
+        [attr.aria-label]="collapsed() ? 'Expandir sidebar' : 'Colapsar sidebar'"
+      >
+        @if (collapsed()) {
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg>
+        } @else {
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          </svg>
+        }
+      </button>
+
+      <nav class="empresa-sidebar__nav">
+        <!-- Principal -->
+        <div class="empresa-sidebar__group">
+          @if (!collapsed()) {
+            <span class="empresa-sidebar__group-label">Principal</span>
+          }
+          <div [class]="collapsed() ? 'empresa-nav-items empresa-nav-items--collapsed' : 'empresa-nav-items'">
+            @for (item of navPrincipal; track item.route) {
+              <a
+                [routerLink]="item.route"
+                routerLinkActive="empresa-nav-item--active"
+                [routerLinkActiveOptions]="{ exact: item.route === '/empresa' }"
+                class="empresa-nav-item"
+                [class.empresa-nav-item--collapsed]="collapsed()"
+                [attr.title]="collapsed() ? item.label : null"
+              >
+                <svg
+                  class="empresa-nav-item__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75" 
+                >
+                  <path [attr.d]="item.icon" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                @if (!collapsed()) {
+                  <span class="empresa-nav-item__label">{{ item.label }}</span>
+                  <span class="empresa-nav-item__dot"></span>
+                }
+              </a>
+            }
+          </div>
+        </div>
+
+        <!-- Gestión -->
+        <div class="empresa-sidebar__group empresa-sidebar__group--gestion">
+          @if (!collapsed()) {
+            <span class="empresa-sidebar__group-label">Gestión</span>
+          }
+          <div [class]="collapsed() ? 'empresa-nav-items empresa-nav-items--collapsed' : 'empresa-nav-items'">
+            @for (item of navGestion; track item.route) {
+              <a
+                [routerLink]="item.route"
+                routerLinkActive="empresa-nav-item--active"
+                class="empresa-nav-item"
+                [class.empresa-nav-item--collapsed]="collapsed()"
+                [attr.title]="collapsed() ? item.label : null"
+              >
+                <svg
+                  class="empresa-nav-item__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                >
+                  <path [attr.d]="item.icon" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                @if (!collapsed()) {
+                  <span class="empresa-nav-item__label">{{ item.label }}</span>
+                  <span class="empresa-nav-item__dot"></span>
+                }
+              </a>
+            }
+          </div>
+        </div>
+      </nav>
+
+      <!-- Bottom -->
+      <div class="empresa-sidebar__bottom">
+        <a
+          [routerLink]="configItem.route"
+          routerLinkActive="empresa-nav-item--active"
+          class="empresa-nav-item empresa-nav-item--config"
+          [class.empresa-nav-item--collapsed]="collapsed()"
+          [attr.title]="collapsed() ? configItem.label : null"
+        >
+          <svg
+            class="empresa-nav-item__icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+          >
+            <path [attr.d]="configItem.icon" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          @if (!collapsed()) {
+            <span class="empresa-nav-item__label">{{ configItem.label }}</span>
+            <span class="empresa-nav-item__dot"></span>
+          }
+        </a>
+        <a
+          routerLink="/dashboard"
+          class="empresa-sidebar__switch-link"
+          [class.empresa-sidebar__switch-link--collapsed]="collapsed()"
+          [attr.title]="collapsed() ? 'Modo Personal' : null"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            width="15"
+            height="15"
+          >
+            <path d="M4.5 12h15m0 0l-6-6m6 6l-6 6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          @if (!collapsed()) {
+            Modo Personal
+          }
+        </a>
+      </div>
+    </aside>
+  

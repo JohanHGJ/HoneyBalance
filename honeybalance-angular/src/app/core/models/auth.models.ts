@@ -10,6 +10,19 @@ export interface User {
   rol?: UserRole;
 }
 
+/** Usuario guardado en el navegador; los campos presentes dependen del origen (login, /auth/me o datos antiguos). */
+export interface StoredUser {
+  usuarioId?: number;
+  id?: number;
+  nombreCompleto?: string;
+  nombre?: string;
+  name?: string;
+  email?: string;
+  correo?: string;
+  rol?: UserRole;
+  tienePassword?: boolean;
+}
+
 export interface LoginRequest {
   email: string;
   password: string;

@@ -1,0 +1,119 @@
+
+    <aside [class.collapsed]="collapsed()" class="admin-sidebar">
+      <!-- Botón toggle -->
+      <button
+        class="admin-toggle-btn"
+        (click)="toggleCollapse()"
+        [attr.aria-label]="collapsed() ? 'Expandir sidebar' : 'Colapsar sidebar'"
+      >
+        @if (collapsed()) {
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg>
+        } @else {
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          </svg>
+        }
+      </button>
+
+      <nav class="admin-sidebar__nav">
+        <!-- Principal -->
+        <div class="admin-sidebar__group">
+          @if (!collapsed()) {
+            <span class="admin-sidebar__group-label">Principal</span>
+          }
+          <div [class]="collapsed() ? 'admin-nav-items admin-nav-items--collapsed' : 'admin-nav-items'">
+            @for (item of navPrincipal; track item.route) {
+              <a
+                [routerLink]="item.route"
+                routerLinkActive="admin-nav-item--active"
+                [routerLinkActiveOptions]="{ exact: item.route === '/admin' }"
+                class="admin-nav-item"
+                [class.admin-nav-item--collapsed]="collapsed()"
+                [attr.title]="collapsed() ? item.label : null"
+              >
+                <svg
+                  class="admin-nav-item__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                >
+                  <path [attr.d]="item.icon" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                @if (!collapsed()) {
+                  <span class="admin-nav-item__label">{{ item.label }}</span>
+                  <span class="admin-nav-item__dot"></span>
+                }
+              </a>
+            }
+          </div>
+        </div>
+
+        <!-- Sistema -->
+        <div class="admin-sidebar__group admin-sidebar__group--sistema">
+          @if (!collapsed()) {
+            <span class="admin-sidebar__group-label">Sistema</span>
+          }
+          <div [class]="collapsed() ? 'admin-nav-items admin-nav-items--collapsed' : 'admin-nav-items'">
+            @for (item of navSistema; track item.route) {
+              <a
+                [routerLink]="item.route"
+                routerLinkActive="admin-nav-item--active"
+                class="admin-nav-item"
+                [class.admin-nav-item--collapsed]="collapsed()"
+                [attr.title]="collapsed() ? item.label : null"
+              >
+                <svg
+                  class="admin-nav-item__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                >
+                  <path [attr.d]="item.icon" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                @if (!collapsed()) {
+                  <span class="admin-nav-item__label">{{ item.label }}</span>
+                  <span class="admin-nav-item__dot"></span>
+                }
+              </a>
+            }
+          </div>
+        </div>
+      </nav>
+
+      <!-- Bottom: solo visible para Administrador (no SuperAdmin) -->
+      @if (!authService.isSuperAdmin()) {
+        <div class="admin-sidebar__bottom">
+          <a
+            routerLink="/dashboard"
+            class="admin-sidebar__switch-link"
+            [class.admin-sidebar__switch-link--collapsed]="collapsed()"
+            [attr.title]="collapsed() ? 'Modo Personal' : null"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
+              <path d="M4.5 12h15m0 0l-6-6m6 6l-6 6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            @if (!collapsed()) {
+              Modo Personal
+            }
+          </a>
+          <a
+            routerLink="/empresa"
+            class="admin-sidebar__switch-link admin-sidebar__switch-link--empresa"
+            [class.admin-sidebar__switch-link--collapsed]="collapsed()"
+            [attr.title]="collapsed() ? 'Modo Empresarial' : null"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15">
+              <path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            @if (!collapsed()) {
+              Modo Empresarial
+            }
+          </a>
+        </div>
+      }
+    </aside>
+  

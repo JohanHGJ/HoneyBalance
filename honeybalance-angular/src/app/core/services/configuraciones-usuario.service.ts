@@ -380,9 +380,9 @@ export class ConfiguracionesUsuarioService {
    * Migra datos de versiones anteriores del localStorage
    */
   private migrarDatosAntiguos(): void {
-    const preferences = this.userStorage.getItem<any>(STORAGE_KEYS.PREFERENCES);
-    const notifications = this.userStorage.getItem<any>(STORAGE_KEYS.NOTIFICATIONS);
-    const profile = this.userStorage.getItem<any>(STORAGE_KEYS.PROFILE);
+    const preferences = this.userStorage.getItem<Partial<ConfiguracionLocal>>(STORAGE_KEYS.PREFERENCES);
+    const notifications = this.userStorage.getItem<Partial<ConfiguracionLocal['notificaciones']>>(STORAGE_KEYS.NOTIFICATIONS);
+    const profile = this.userStorage.getItem<{ nombreCompleto?: string; username?: string }>(STORAGE_KEYS.PROFILE);
 
     let config = { ...CONFIGURACION_LOCAL_DEFAULT };
 

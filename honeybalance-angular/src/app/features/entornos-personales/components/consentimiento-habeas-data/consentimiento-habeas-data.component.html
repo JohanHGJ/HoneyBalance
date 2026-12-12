@@ -1,0 +1,44 @@
+
+    <div class="hd-overlay">
+      <div [@modalAnim]="closing ? 'out' : 'in'" class="hd-panel" (click)="$event.stopPropagation()">
+        <div class="hd-header">
+          <h2 class="hd-title">Tratamiento de datos personales</h2>
+        </div>
+
+        <div class="hd-body">
+          <div class="hd-icon-wrap">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="28" height="28">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"
+              />
+            </svg>
+          </div>
+
+          <p class="hd-subtitle">
+            Para guardar tus registros financieros necesitamos tu consentimiento, de acuerdo con la
+            Ley 1581 de 2012 (Habeas Data).
+          </p>
+
+          <div class="hd-info-card">
+            <p class="hd-text">
+              HoneyBalance recopila y procesa los datos financieros que ingresas en los entornos
+              personales (ingresos, deudas, metas de ahorro, suscripciones, entre otros) únicamente
+              para ofrecerte las funcionalidades de la aplicación.
+            </p>
+          </div>
+
+          <div class="hd-actions">
+            <button type="button" (click)="onRechazar()" class="hd-btn hd-btn--reject">
+              No acepto
+            </button>
+            <button type="button" (click)="onAceptar()" class="hd-btn hd-btn--accept">
+              Acepto el tratamiento de mis datos
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  

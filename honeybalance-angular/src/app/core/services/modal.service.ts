@@ -7,11 +7,11 @@ import { BehaviorSubject } from 'rxjs';
   providedIn: 'root',
 })
 export class ModalService {
-  private loginModalRef?: MatDialogRef<any>;
-  private registerModalRef?: MatDialogRef<any>;
-  private contactModalRef?: MatDialogRef<any>;
-  private reportModalRef?: MatDialogRef<any>;
-  private changePasswordModalRef?: MatDialogRef<any>;
+  private loginModalRef?: MatDialogRef<unknown>;
+  private registerModalRef?: MatDialogRef<unknown>;
+  private contactModalRef?: MatDialogRef<unknown>;
+  private reportModalRef?: MatDialogRef<unknown>;
+  private changePasswordModalRef?: MatDialogRef<unknown>;
 
   // Estado global reactivo
   private readonly loginOpenSubject = new BehaviorSubject<boolean>(false);
@@ -28,7 +28,7 @@ export class ModalService {
 
   constructor(private dialog: MatDialog) {}
 
-  openLogin(component: ComponentType<any>): MatDialogRef<any> {
+  openLogin(component: ComponentType<unknown>): MatDialogRef<unknown> {
     this.closeAll();
     this.loginModalRef = this.dialog.open(component, {
       width: '450px',
@@ -42,7 +42,7 @@ export class ModalService {
     return this.loginModalRef;
   }
 
-  openRegister(component: ComponentType<any>): MatDialogRef<any> {
+  openRegister(component: ComponentType<unknown>): MatDialogRef<unknown> {
     this.closeAll();
     this.registerModalRef = this.dialog.open(component, {
       width: '450px',
@@ -56,7 +56,7 @@ export class ModalService {
     return this.registerModalRef;
   }
 
-  openContact(component: ComponentType<any>): MatDialogRef<any> {
+  openContact(component: ComponentType<unknown>): MatDialogRef<unknown> {
     this.closeAll();
     this.contactModalRef = this.dialog.open(component, {
       width: '500px',
@@ -70,7 +70,7 @@ export class ModalService {
     return this.contactModalRef;
   }
 
-  openReport(component: ComponentType<any>): MatDialogRef<any> {
+  openReport(component: ComponentType<unknown>): MatDialogRef<unknown> {
     this.closeAll();
     this.reportModalRef = this.dialog.open(component, {
       width: '520px',
@@ -84,7 +84,7 @@ export class ModalService {
     return this.reportModalRef;
   }
 
-  openChangePassword(component: ComponentType<any>): MatDialogRef<any> {
+  openChangePassword(component: ComponentType<unknown>): MatDialogRef<unknown> {
     this.closeAll();
     this.changePasswordModalRef = this.dialog.open(component, {
       width: '450px',

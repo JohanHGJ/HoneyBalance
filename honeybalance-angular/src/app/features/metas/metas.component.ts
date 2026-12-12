@@ -13,6 +13,7 @@ import {
   animateChild,
 } from '@angular/animations';
 import { AuthService } from '../../core/services/auth.service';
+import { StoredUser } from '../../core/models/auth.models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   DashboardSidebarComponent,
@@ -108,7 +109,7 @@ export class MetasComponent implements OnInit {
   private layoutState = inject(LayoutStateService);
   private destroyRef = inject(DestroyRef);
 
-  user = signal<any>(null);
+  user = signal<StoredUser | null>(null);
   userAvatar = signal<string | null>(null);
   sidebarCollapsed = this.layoutState.sidebarCollapsed;
 
@@ -141,7 +142,7 @@ export class MetasComponent implements OnInit {
   };
 
   sidebarItems = computed<SidebarItem[]>(() => {
-    const u = this.user() as any;
+    const u = this.user();
     return u?.rol === 'SuperAdmin' || u?.rol === 'Administrador'
       ? [...this.BASE_SIDEBAR_ITEMS, this.ADMIN_SIDEBAR_ITEM]
       : this.BASE_SIDEBAR_ITEMS;
@@ -180,7 +181,7 @@ export class MetasComponent implements OnInit {
 
   ngOnInit(): void {
     this.authService.getUser().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (user: any) => {
+      next: (user) => {
         if (!user) {
           this.router.navigate(['/']);
         } else {

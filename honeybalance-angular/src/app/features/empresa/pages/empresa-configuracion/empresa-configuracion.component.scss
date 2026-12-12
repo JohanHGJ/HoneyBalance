@@ -1,0 +1,280 @@
+
+      :host {
+        display: block;
+      }
+      .cfg-page {
+        padding: 0;
+        font-family: 'Inter', sans-serif;
+        max-width: 1000px;
+      }
+      .cfg-header {
+        margin-bottom: 28px;
+      }
+      .cfg-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--hb-e-text);
+        margin: 0 0 4px;
+      }
+      .cfg-sub {
+        font-size: 14px;
+        color: var(--hb-e-text-muted);
+        margin: 0;
+      }
+
+      .cfg-layout {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        gap: 24px;
+      }
+
+      /* Left nav */
+      .cfg-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .cfg-nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--hb-e-text-sec);
+        font-size: 13px;
+        font-weight: 500;
+        font-family: 'Inter', sans-serif;
+        cursor: pointer;
+        text-align: left;
+        transition: all 0.15s;
+        &:hover {
+          background: var(--hb-e-surface-active);
+          color: var(--hb-e-text);
+        }
+        &--active {
+          background: var(--hb-e-primary-dim);
+          border-color: rgba(var(--hb-e-primary-rgb), 0.25);
+          color: var(--hb-e-primary);
+          font-weight: 600;
+        }
+      }
+
+      /* Content */
+      .cfg-content {
+        background: var(--hb-e-surface);
+        border: 1px solid var(--hb-e-card-border);
+        border-radius: 16px;
+        padding: 24px;
+        min-height: 400px;
+      }
+      .cfg-section {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      /* Fields */
+      .cfg-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        label {
+          font-size: 12px;
+          font-weight: 600;
+          color: var(--hb-e-text-muted);
+        }
+        input,
+        select,
+        textarea {
+          padding: 12px 16px;
+          border-radius: 10px;
+          border: 1px solid var(--hb-e-border);
+          background: var(--hb-e-bg);
+          color: var(--hb-e-text);
+          font-size: 14px;
+          font-family: 'Inter', sans-serif;
+          outline: none;
+          resize: none;
+          transition: border-color 160ms ease, box-shadow 160ms ease;
+          &:focus {
+            border-color: var(--hb-e-primary);
+            box-shadow: 0 0 0 3px rgba(255, 216, 169, 0.16);
+          }
+          option {
+            background: var(--hb-e-surface);
+          }
+        }
+      }
+      .cfg-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      /* Avatar row */
+      .cfg-avatar-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .cfg-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        flex-shrink: 0;
+        background: linear-gradient(135deg, #f59e0b, #f97316);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        font-weight: 700;
+        color: #fff;
+      }
+      .cfg-avatar-name {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--hb-e-text);
+      }
+      .cfg-avatar-type {
+        font-size: 12px;
+        color: var(--hb-e-text-muted);
+        margin-top: 2px;
+      }
+
+      /* Plan card */
+      .cfg-plan-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: var(--hb-e-primary-dim);
+        border: 1px solid rgba(var(--hb-e-primary-rgb), 0.2);
+      }
+      .cfg-plan-label {
+        font-size: 11px;
+        color: var(--hb-e-primary);
+        font-weight: 500;
+      }
+      .cfg-plan-name {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--hb-e-primary);
+      }
+      .cfg-plan-badge {
+        background: var(--hb-e-success-dim);
+        color: var(--hb-e-success);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      /* Toggles */
+      .cfg-toggles {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .cfg-toggle-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--hb-e-border);
+        &:last-child {
+          border-bottom: none;
+        }
+      }
+      .cfg-toggle-label {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--hb-e-text);
+      }
+      .cfg-toggle-sub {
+        font-size: 12px;
+        color: var(--hb-e-text-muted);
+        margin-top: 2px;
+      }
+      .cfg-toggle-btn {
+        width: 44px;
+        height: 24px;
+        border-radius: 12px;
+        border: none;
+        background: var(--hb-e-border);
+        cursor: pointer;
+        position: relative;
+        transition: background 0.2s;
+        flex-shrink: 0;
+        &--on {
+          background: var(--hb-e-primary);
+        }
+      }
+      .cfg-toggle-knob {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform 0.2s;
+      }
+      .cfg-toggle-btn--on .cfg-toggle-knob {
+        transform: translateX(20px);
+      }
+
+      /* Money preview */
+      .cfg-preview-money {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 16px;
+        background: var(--hb-e-bg);
+        border: 1px solid var(--hb-e-border);
+        border-radius: 10px;
+      }
+      .cfg-preview-label {
+        font-size: 12px;
+        color: var(--hb-e-text-muted);
+      }
+      .cfg-preview-val {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--hb-e-primary);
+        font-family: 'Inter', sans-serif;
+      }
+
+      /* Success toast */
+      .cfg-success-toast {
+        background: rgba(16, 185, 129, 0.12);
+        border: 1px solid rgba(16, 185, 129, 0.5);
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-size: 13px;
+        color: #6ee7b7;
+      }
+
+      /* Actions */
+      .cfg-actions {
+        display: flex;
+        justify-content: flex-end;
+      }
+      .cfg-btn-save {
+        padding: 12px 24px;
+        border-radius: 10px;
+        background: var(--hb-e-primary);
+        color: #000;
+        font-size: 14px;
+        font-weight: 600;
+        font-family: 'Inter', sans-serif;
+        border: none;
+        cursor: pointer;
+        transition: opacity 0.15s;
+        &:hover {
+          opacity: 0.85;
+        }
+      }
+    

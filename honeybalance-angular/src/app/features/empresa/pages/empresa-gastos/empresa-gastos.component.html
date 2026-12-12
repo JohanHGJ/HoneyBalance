@@ -1,0 +1,204 @@
+
+    <div class="egastos" style="font-family:'Inter',sans-serif">
+      <!-- Header -->
+      <div class="egastos__header">
+        <div>
+          <h1 class="egastos__title">Gastos</h1>
+          <p class="egastos__sub">Controla en qué está gastando tu dinero</p>
+        </div>
+        <button class="egastos__add-btn" (click)="openModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Agregar Gasto
+        </button>
+      </div>
+
+      <!-- Summary cards -->
+      <div class="egastos__summary-grid">
+        @for (card of summaryCards(); track card.label; let i = $index) {
+          <div class="egastos__summary-card">
+            <div class="egastos__card-icon" [style.background]="card.iconBg" [style.color]="card.color">
+              @switch (i) {
+                @case (0) {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8v1m0 10v1M6 12H3m18 0h-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                }
+                @case (1) {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                }
+                @case (2) {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                }
+                @case (3) {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                }
+              }
+            </div>
+            <div class="egastos__card-info">
+              <div class="egastos__summary-label">{{ card.label }}</div>
+              <div class="egastos__summary-value" [style.color]="card.color">{{ card.value }}</div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Charts -->
+      @if (store.gastos().length > 0) {
+        <div class="egastos__charts-grid">
+          <!-- Pie chart -->
+          <app-empresa-section-card title="Gastos por Categoría" subtitle="Distribución acumulada">
+            <div class="egastos__pie-wrap">
+              <canvas #pieChart></canvas>
+            </div>
+          </app-empresa-section-card>
+
+          <!-- Category breakdown -->
+          <app-empresa-section-card title="Detalle por Categoría" subtitle="Acumulado">
+            <div>
+              @for (cat of store.gastosCategoriasEsteMes(); track cat.name) {
+                <div class="egastos__cat-row">
+                  <div class="egastos__cat-top">
+                    <div class="egastos__cat-left">
+                      <span class="egastos__cat-dot" [style.background]="cat.color"></span>
+                      <span class="egastos__cat-name">{{ cat.name }}</span>
+                      @if (cat.value > 30) {
+                        <span class="egastos__cat-warn">⚠ Alto</span>
+                      }
+                    </div>
+                    <div class="egastos__cat-right">
+                      <span class="egastos__cat-pct">{{ cat.value }}%</span>
+                      <span class="egastos__cat-amount">{{ cfg.formatMonto(cat.amount) }}</span>
+                    </div>
+                  </div>
+                  <div class="egastos__cat-bar">
+                    <div class="egastos__cat-bar-fill" [style.width.%]="cat.value" [style.background]="cat.color"></div>
+                  </div>
+                </div>
+              }
+            </div>
+          </app-empresa-section-card>
+        </div>
+      }
+
+      <!-- Tabla -->
+      <app-empresa-section-card [title]="'Lista de Gastos'" [subtitle]="filtered().length + ' registro' + (filtered().length !== 1 ? 's' : '')">
+        <div slot="action">
+          <div class="egastos__filters">
+            <div class="egastos__search-wrap">
+              <svg class="egastos__search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/></svg>
+              <input [(ngModel)]="search" placeholder="Buscar..." class="egastos__search"/>
+            </div>
+            <select [(ngModel)]="filterCat" class="egastos__select">
+              <option value="">Todas las categorías</option>
+              @for (c of categorias; track c) {
+                <option [value]="c">{{ c }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <!-- Table header -->
+        <div class="egastos__table-head">
+          @for (h of ['Fecha','Proveedor','Concepto','Categoría','Monto','']; track h) {
+            <div>{{ h }}</div>
+          }
+        </div>
+
+        @if (filtered().length === 0) {
+          <div class="egastos__empty">
+            @if (store.gastos().length === 0) {
+              <div class="egastos__empty-illustration">
+                <svg viewBox="0 0 80 80" fill="none" width="80" height="80">
+                  <circle cx="40" cy="40" r="40" fill="rgba(244,63,94,0.08)"/>
+                  <circle cx="40" cy="40" r="28" fill="rgba(244,63,94,0.10)"/>
+                  <rect x="26" y="28" width="28" height="24" rx="3" stroke="rgba(244,63,94,0.6)" stroke-width="2"/>
+                  <path d="M30 34h20M30 38h14M30 42h10" stroke="rgba(244,63,94,0.5)" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="egastos__empty-title">Aún no hay gastos registrados</div>
+              <div class="egastos__empty-sub">Presiona <strong>"Agregar Gasto"</strong> para registrar tu primer egreso</div>
+            } @else {
+              <div class="egastos__empty-title">Sin resultados para este filtro</div>
+              <div class="egastos__empty-sub">Intenta con otros términos o cambia la categoría</div>
+            }
+          </div>
+        } @else {
+          @for (row of filtered(); track row.id; let i = $index) {
+            <div class="egastos__table-row">
+              <div class="egastos__table-date">{{ formatDate(row.fecha) }}</div>
+              <div class="egastos__table-proveedor">{{ row.proveedor }}</div>
+              <div class="egastos__table-concepto">{{ row.concepto }}</div>
+              <div>
+                <span class="egastos__cat-tag" [style.background]="colorOf(row.categoria) + '22'" [style.color]="colorOf(row.categoria)">
+                  {{ row.categoria }}
+                </span>
+              </div>
+              <div class="egastos__table-monto">-{{ cfg.formatMonto(row.monto) }}</div>
+              <div class="egastos__table-btns">
+                <button class="egastos__icon-btn" (click)="openEdit(row)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button class="egastos__icon-btn egastos__icon-btn--danger" (click)="confirmDelete(row.id)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </div>
+          }
+        }
+      </app-empresa-section-card>
+
+      <!-- Add/Edit Modal -->
+      @if (showModal()) {
+        <div class="egastos__backdrop" (click)="closeModal()">
+          <div class="egastos__modal" (click)="$event.stopPropagation()">
+            <div class="egastos__modal-header">
+              <h2>{{ editId() ? 'Editar Gasto' : 'Agregar Gasto' }}</h2>
+              <button class="egastos__modal-close" (click)="closeModal()">×</button>
+            </div>
+            <div class="egastos__modal-body">
+              <div class="egastos__field"><label>¿A quién le pagaste?</label><input [(ngModel)]="form().proveedor" placeholder="Nombre del proveedor" class="egastos__input"/></div>
+              <div class="egastos__field"><label>¿Para qué fue el gasto?</label><input [(ngModel)]="form().concepto" placeholder="Ej: Renta, Publicidad..." class="egastos__input"/></div>
+              <div class="egastos__field"><label>¿Cuánto pagaste?</label><input [(ngModel)]="form().monto" type="number" placeholder="0.00" class="egastos__input"/></div>
+              <div class="egastos__field"><label>¿Cuándo fue?</label><input [(ngModel)]="form().fecha" type="date" class="egastos__input"/></div>
+              <div class="egastos__field">
+                <label>Categoría</label>
+                <select [(ngModel)]="form().categoria" class="egastos__input">
+                  @for (c of categorias; track c) { <option [value]="c">{{ c }}</option> }
+                </select>
+              </div>
+              @if (store.cuentas().length > 0) {
+                <div class="egastos__field">
+                  <label>Cuenta de origen</label>
+                  <select [(ngModel)]="form().cuentaId" class="egastos__input">
+                    <option value="">Sin asignar a cuenta</option>
+                    @for (c of store.cuentas(); track c.id) { <option [value]="c.id">{{ c.nombre }}</option> }
+                  </select>
+                </div>
+              }
+              <div class="egastos__modal-actions">
+                <button class="egastos__btn-sec" (click)="closeModal()">Cancelar</button>
+                <button class="egastos__btn-danger-solid" (click)="save()">{{ editId() ? 'Guardar Cambios' : 'Guardar Gasto' }}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Delete confirm -->
+      @if (deleteTarget()) {
+        <div class="egastos__backdrop" (click)="deleteTarget.set(null)">
+          <div class="egastos__modal" style="max-width:380px" (click)="$event.stopPropagation()">
+            <div class="egastos__modal-header">
+              <h2>Eliminar Gasto</h2>
+              <button class="egastos__modal-close" (click)="deleteTarget.set(null)">×</button>
+            </div>
+            <div class="egastos__modal-body">
+              <p style="color:var(--hb-e-text-sec);font-size:14px;margin:0 0 18px">¿Estás seguro? Esta acción no se puede deshacer.</p>
+              <div class="egastos__modal-actions">
+                <button class="egastos__btn-sec" (click)="deleteTarget.set(null)">Cancelar</button>
+                <button class="egastos__btn-danger-solid" (click)="doDelete()">Sí, eliminar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  

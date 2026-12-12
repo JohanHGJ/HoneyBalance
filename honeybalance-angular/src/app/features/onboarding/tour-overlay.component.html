@@ -1,0 +1,52 @@
+
+    <!-- Intro modal — shown before driver.js launches -->
+    @if (tourService.showIntro()) {
+      <div class="hb-overlay-backdrop" role="presentation">
+        <div
+          class="hb-tour-card hb-tour-intro"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tour-intro-title"
+        >
+          <div class="hb-intro-dots">
+            @for (s of tourService.steps; track s.id) {
+              <span class="hb-intro-dot"></span>
+            }
+          </div>
+          <h2 id="tour-intro-title" class="hb-card-title">Bienvenido a HoneyBalance</h2>
+          <p class="hb-card-desc">
+            Te guiaremos por las funciones principales en {{ tourService.steps.length }} pasos rápidos.
+          </p>
+          <div class="hb-card-actions">
+            <button class="hb-btn hb-btn--ghost" (click)="tourService.skipTour()">Saltar</button>
+            <button class="hb-btn hb-btn--primary" (click)="tourService.comenzar()">Comenzar →</button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Done modal — shown after driver.js completes all steps -->
+    @if (tourService.showDone()) {
+      <div class="hb-overlay-backdrop" role="presentation">
+        <div
+          class="hb-tour-card hb-tour-done"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tour-done-title"
+        >
+          <div class="hb-done-icon" aria-hidden="true">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <circle cx="22" cy="22" r="22" fill="var(--hb-primary)" opacity="0.1"/>
+              <circle cx="22" cy="22" r="21" stroke="var(--hb-primary)" stroke-width="1" opacity="0.3"/>
+              <path d="M13 22l7 7 11-13" stroke="var(--hb-primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h2 id="tour-done-title" class="hb-card-title">¡Listo para empezar!</h2>
+          <p class="hb-card-desc">Ya conoces lo esencial. Tu dinero, bajo control.</p>
+          <button class="hb-btn hb-btn--primary" (click)="tourService.end(true)">
+            Comenzar a usar
+          </button>
+        </div>
+      </div>
+    }
+  

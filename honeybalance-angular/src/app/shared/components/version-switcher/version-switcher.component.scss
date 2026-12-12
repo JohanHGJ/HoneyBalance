@@ -1,0 +1,235 @@
+
+      .vs-wrapper {
+        position: fixed;
+        bottom: 28px;
+        right: 28px;
+        z-index: 500;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
+      }
+
+      /* Dropdown */
+      .vs-dropdown {
+        background: var(--hb-modal-bg);
+        border: 1px solid var(--hb-border-strong);
+        border-radius: 18px;
+        width: 280px;
+        overflow: hidden;
+        box-shadow:
+          0 0 40px rgba(var(--hb-primary-rgb), 0.06),
+          0 24px 48px rgba(0, 0, 0, 0.25);
+        animation: dropdownIn 180ms ease-out both;
+      }
+
+      @keyframes dropdownIn {
+        from {
+          opacity: 0;
+          transform: translateY(12px) scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .vs-dropdown-header {
+        padding: 16px 18px 12px;
+        border-bottom: 1px solid var(--hb-border);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--hb-text-secondary);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .vs-options {
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .vs-option {
+        width: 100%;
+        text-align: left;
+        cursor: pointer;
+        border-radius: 12px;
+        padding: 13px 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: transparent;
+        border: 1px solid transparent;
+        transition: all 0.15s;
+      }
+
+      .vs-option--active {
+        background: var(--hb-primary-glow);
+        border-color: rgba(var(--hb-primary-rgb), 0.3);
+      }
+
+      .vs-option:not(.vs-option--active):hover {
+        transform: translateX(4px);
+        background: var(--hb-primary-subtle);
+      }
+
+      .vs-option-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .vs-option-icon--active {
+        background: var(--hb-primary-dim);
+        color: var(--hb-primary);
+      }
+      .vs-option-icon--inactive {
+        background: var(--hb-primary-subtle);
+        color: var(--hb-text-secondary);
+      }
+      .vs-option-icon--emp {
+        background: var(--hb-warning-dim);
+        color: var(--hb-warning);
+      }
+
+      .vs-option-text {
+        flex: 1;
+      }
+
+      .vs-option-name {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .vs-option-name--active {
+        color: var(--hb-primary);
+      }
+      .vs-option-name--inactive {
+        color: var(--hb-text);
+      }
+      .vs-option-name--emp {
+        color: var(--hb-text);
+      }
+
+      .vs-option-sub {
+        display: block;
+        font-size: 11px;
+        color: #4a4a4a;
+        margin-top: 2px;
+      }
+
+      .vs-badge {
+        border-radius: 6px;
+        padding: 2px 8px;
+        font-size: 11px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+      .vs-badge--active {
+        background: var(--hb-primary-dim);
+        color: var(--hb-primary);
+      }
+      .vs-badge--inactive {
+        background: var(--hb-border);
+        color: var(--hb-text-muted);
+      }
+
+      .vs-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--hb-primary);
+        flex-shrink: 0;
+      }
+
+      .vs-dropdown-footer {
+        padding: 10px 18px 14px;
+        border-top: 1px solid var(--hb-border);
+        color: var(--hb-text-muted);
+        font-size: 11px;
+        text-align: center;
+      }
+
+      /* Toggle button */
+      .vs-toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--hb-modal-bg);
+        border-radius: 14px;
+        padding: 11px 16px;
+        cursor: pointer;
+        border: 1px solid var(--hb-input-border);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        transition:
+          transform 0.15s,
+          box-shadow 0.15s,
+          border-color 0.15s;
+      }
+      .vs-toggle:hover {
+        transform: scale(1.05);
+      }
+      .vs-toggle:active {
+        transform: scale(0.96);
+      }
+
+      .vs-toggle--open {
+        border-color: rgba(var(--hb-primary-rgb), 0.45);
+        box-shadow:
+          0 0 30px rgba(var(--hb-primary-rgb), 0.10),
+          0 8px 24px rgba(0, 0, 0, 0.20);
+      }
+
+      .vs-toggle-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: var(--hb-primary-glow);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .vs-toggle-text {
+        text-align: left;
+      }
+
+      .vs-toggle-name {
+        display: block;
+        color: var(--hb-text);
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
+      }
+
+      .vs-toggle-badge {
+        display: block;
+        color: var(--hb-text-muted);
+        font-size: 10px;
+        margin-top: 2px;
+      }
+
+      .vs-chevron {
+        transition: transform 200ms ease;
+      }
+      .vs-chevron--open {
+        transform: rotate(180deg);
+      }
+
+      /* Helpers de color de íconos: se adaptan al tema mediante variables CSS */
+      .vs-icon-primary {
+        color: var(--hb-primary);
+      }
+      .vs-icon-muted {
+        color: var(--hb-text-secondary);
+      }
+    

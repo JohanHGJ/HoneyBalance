@@ -1,0 +1,266 @@
+
+    <div class="fc-page">
+      <!-- ① Cabecera -->
+      <div class="fc-page-header">
+        <div class="fc-module-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            width="22"
+            height="22"
+          >
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="fc-module-title">Flujo de Caja Empresarial</h2>
+          <p class="fc-module-sub">Proyección mensual de ingresos, egresos y saldo disponible</p>
+        </div>
+      </div>
+
+      <!-- ② Banner -->
+      <div class="fc-info-banner">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          width="15"
+          height="15"
+          class="fc-banner-icon"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <span
+          >Ingresa tus categorías de <strong>ingresos y egresos por mes</strong>. El saldo
+          proyectado se calcula automáticamente y se alerta si es negativo.</span
+        >
+      </div>
+
+      @if (!mostrarResultado()) {
+        <!-- ③ Parámetros globales -->
+        <div class="fc-params-card">
+        <div class="fc-row-4">
+          <div class="fc-field">
+            <label class="fc-label">Saldo inicial</label>
+            <div class="fc-input-prefix">
+              <span class="fc-prefix">$</span>
+              <input
+                class="fc-input fc-input--prefixed"
+                [(ngModel)]="saldoInicial"
+                type="number"
+                placeholder="0"
+              />
+            </div>
+          </div>
+          <div class="fc-field">
+            <label class="fc-label">Períodos (meses)</label>
+            <select class="fc-input" [(ngModel)]="periodos" (ngModelChange)="onPeriodosChange()">
+              @for (p of periodosOps; track p) {
+                <option [value]="p">{{ p }} meses</option>
+              }
+            </select>
+          </div>
+          <div class="fc-field">
+            <label class="fc-label">Mes base</label>
+            <select class="fc-input" [(ngModel)]="mesBase">
+              @for (m of mesesLabels; track m; let i = $index) {
+                <option [value]="i">{{ m }}</option>
+              }
+            </select>
+          </div>
+          <div class="fc-field">
+            <label class="fc-label">Año base</label>
+            <input
+              class="fc-input"
+              [(ngModel)]="anioBase"
+              type="number"
+              min="2020"
+              max="2099"
+              placeholder="2026"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- ④ Ingresos y Egresos -->
+      <div class="fc-sections">
+        <!-- Ingresos -->
+        <div class="fc-cat-section">
+          <div class="fc-cat-section-header">
+            <span class="fc-cat-section-title fc-cat-section-title--ing">Ingresos</span>
+            <button
+              class="fc-btn-add-cat fc-btn-add-cat--ing"
+              (click)="agregarCategoria('ingresos')"
+            >
+              + Categoría
+            </button>
+          </div>
+
+          <!-- Encabezados columnas -->
+          <div class="fc-matrix-head">
+            <span class="fc-matrix-cat-col">Categoría</span>
+            @for (label of colLabels(); track label) {
+              <span class="fc-matrix-month">{{ label }}</span>
+            }
+            <span style="width:28px"></span>
+          </div>
+
+          @for (cat of ingresos(); track $index; let ci = $index) {
+            <div class="fc-matrix-row">
+              <input
+                class="fc-input fc-cat-name"
+                [(ngModel)]="cat.nombre"
+                placeholder="Categoría"
+              />
+              @for (v of cat.valores; track $index; let vi = $index) {
+                <input
+                  class="fc-input fc-month-val"
+                  [(ngModel)]="cat.valores[vi]"
+                  type="number"
+                  min="0"
+                  placeholder="0"
+                />
+              }
+              <button
+                class="fc-btn-del-cat"
+                (click)="eliminarCategoria('ingresos', ci)"
+                title="Eliminar"
+              >
+                ×
+              </button>
+            </div>
+          }
+        </div>
+
+        <!-- Egresos -->
+        <div class="fc-cat-section">
+          <div class="fc-cat-section-header">
+            <span class="fc-cat-section-title fc-cat-section-title--eg">Egresos</span>
+            <button class="fc-btn-add-cat fc-btn-add-cat--eg" (click)="agregarCategoria('egresos')">
+              + Categoría
+            </button>
+          </div>
+
+          <div class="fc-matrix-head">
+            <span class="fc-matrix-cat-col">Categoría</span>
+            @for (label of colLabels(); track label) {
+              <span class="fc-matrix-month">{{ label }}</span>
+            }
+            <span style="width:28px"></span>
+          </div>
+
+          @for (cat of egresos(); track $index; let ci = $index) {
+            <div class="fc-matrix-row">
+              <input
+                class="fc-input fc-cat-name"
+                [(ngModel)]="cat.nombre"
+                placeholder="Categoría"
+              />
+              @for (v of cat.valores; track $index; let vi = $index) {
+                <input
+                  class="fc-input fc-month-val"
+                  [(ngModel)]="cat.valores[vi]"
+                  type="number"
+                  min="0"
+                  placeholder="0"
+                />
+              }
+              <button
+                class="fc-btn-del-cat"
+                (click)="eliminarCategoria('egresos', ci)"
+                title="Eliminar"
+              >
+                ×
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+
+      <button class="fc-btn-calc" (click)="proyectar()">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          width="16"
+          height="16"
+        >
+          <rect x="4" y="2" width="16" height="20" rx="2" />
+          <line x1="8" y1="6" x2="16" y2="6" />
+          <line x1="8" y1="10" x2="10" y2="10" />
+          <line x1="14" y1="10" x2="16" y2="10" />
+          <line x1="8" y1="14" x2="10" y2="14" />
+          <line x1="14" y1="14" x2="16" y2="14" />
+          <line x1="8" y1="18" x2="10" y2="18" />
+          <line x1="14" y1="18" x2="16" y2="18" />
+        </svg>
+        Proyectar flujo de caja
+      </button>
+      }
+
+      <!-- ⑤ Tabla de resultados -->
+      @if (mostrarResultado()) {
+        <div class="fc-resultado">
+          <div class="fc-res-actions">
+            <button class="fc-btn-back" (click)="volverAEditar()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              Editar información
+            </button>
+          </div>
+          <div class="fc-res-kpis">
+            <div class="fc-res-kpi fc-res-kpi--ing">
+              <span>Total ingresos</span>
+              <strong>{{ formatMoney(totalIngresos()) }}</strong>
+            </div>
+            <div class="fc-res-kpi fc-res-kpi--eg">
+              <span>Total egresos</span>
+              <strong>{{ formatMoney(totalEgresos()) }}</strong>
+            </div>
+            <div
+              class="fc-res-kpi"
+              [class.fc-res-kpi--pos]="saldoFinal() >= 0"
+              [class.fc-res-kpi--neg]="saldoFinal() < 0"
+            >
+              <span>Saldo final</span>
+              <strong>{{ formatMoney(saldoFinal()) }}</strong>
+            </div>
+          </div>
+
+          <div class="fc-table-wrap">
+            <table class="fc-table">
+              <thead>
+                <tr>
+                  <th>Mes</th>
+                  <th>Ingresos</th>
+                  <th>Egresos</th>
+                  <th>Neto</th>
+                  <th>Saldo acum.</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (fila of filas(); track fila.label) {
+                  <tr [class.fc-row-neg]="fila.neto < 0">
+                    <td class="fc-td-mes">{{ fila.label }}</td>
+                    <td class="fc-td-ing">{{ formatMoney(fila.ingresos) }}</td>
+                    <td class="fc-td-eg">{{ formatMoney(fila.egresos) }}</td>
+                    <td [class.fc-td-pos]="fila.neto >= 0" [class.fc-td-neg]="fila.neto < 0">
+                      {{ (fila.neto >= 0 ? '+' : '') + formatMoney(fila.neto) }}
+                    </td>
+                    <td [class.fc-td-neg]="fila.saldo < 0">{{ formatMoney(fila.saldo) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+    </div>
+  

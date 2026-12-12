@@ -8,7 +8,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { HbIconComponent } from '../../shared/components/icon/hb-icon.component';
 import { CurrencyInputDirective } from '../entornos-personales/directives/currency-input.directive';
 import { ToastService } from '../../core/services/toast.service';
-import { User } from '../../core/models/auth.models';
+import { StoredUser } from '../../core/models/auth.models';
 import {
   DashboardSidebarComponent,
   SidebarItem,
@@ -108,7 +108,7 @@ export class TransaccionesComponent implements OnInit {
   private toast = inject(ToastService);
   private fb = inject(FormBuilder);
 
-  user = signal<User | null>(null);
+  user = signal<StoredUser | null>(null);
   userAvatar = signal<string | null>(null);
   sidebarCollapsed = this.layoutState.sidebarCollapsed;
 
@@ -125,7 +125,7 @@ export class TransaccionesComponent implements OnInit {
   };
 
   sidebarItems = computed<SidebarItem[]>(() => {
-    const u = this.user() as any;
+    const u = this.user();
     return u?.rol === 'SuperAdmin' || u?.rol === 'Administrador'
       ? [...this.BASE_SIDEBAR_ITEMS, this.ADMIN_SIDEBAR_ITEM]
       : this.BASE_SIDEBAR_ITEMS;
@@ -194,7 +194,7 @@ export class TransaccionesComponent implements OnInit {
     this.initAddForm();
     this.initEditForm();
     this.authService.getUser().subscribe({
-      next: (user: any) => {
+      next: (user) => {
         this.user.set(user);
         if (!user) {
           this.router.navigate(['/']);

@@ -1,0 +1,411 @@
+
+    <div class="nom-page">
+      <!-- ① Cabecera del módulo -->
+      <div class="nom-page-header">
+        <div class="nom-module-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            width="22"
+            height="22"
+          >
+            <path
+              d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+        <div>
+          <h2 class="nom-module-title">Liquidador de Nómina</h2>
+          <p class="nom-module-sub">Calcula el pago mensual con deducciones y horas extras</p>
+        </div>
+      </div>
+
+      <!-- ② Banner informativo -->
+      <div class="nom-info-banner">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          width="15"
+          height="15"
+          class="nom-banner-icon"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <span
+          >Basado en valores <strong>Colombia {{ laboral.anio }}</strong>: SMMLV {{ cop(laboral.smmlv) }} · Aux. transporte
+          {{ cop(laboral.auxilioTransporte) }} · Salud y pensión empleado 4% c/u.</span
+        >
+      </div>
+
+      <!-- ③ Layout: formulario + resultado -->
+      <div class="nom-layout">
+        @if (!resultado()) {
+          <!-- Formulario -->
+          <div class="nom-form-card">
+          <!-- Datos básicos -->
+          <div class="nom-row-2">
+            <div class="nom-field">
+              <label class="nom-label">Nombre completo</label>
+              <input class="nom-input" [(ngModel)]="inp.nombre" placeholder="Nombre completo" />
+            </div>
+            <div class="nom-field">
+              <label class="nom-label">Cargo</label>
+              <input class="nom-input" [(ngModel)]="inp.cargo" placeholder="Cargo o rol" />
+            </div>
+          </div>
+
+          <div class="nom-row-3">
+            <div class="nom-field">
+              <label class="nom-label">Tipo contrato</label>
+              <select class="nom-input" [(ngModel)]="inp.tipoContrato">
+                <option value="indefinido">Indefinido</option>
+                <option value="fijo">Término fijo</option>
+                <option value="obra">Obra o labor</option>
+              </select>
+            </div>
+            <div class="nom-field">
+              <label class="nom-label">Periodo inicio</label>
+              <input class="nom-input" [(ngModel)]="inp.periodoInicio" type="date" />
+            </div>
+            <div class="nom-field">
+              <label class="nom-label">Periodo fin</label>
+              <input class="nom-input" [(ngModel)]="inp.periodoFin" type="date" />
+            </div>
+          </div>
+
+          <div class="nom-row-2">
+            <div class="nom-field">
+              <label class="nom-label">Salario base (COP)</label>
+              <input
+                class="nom-input"
+                [(ngModel)]="inp.salario"
+                type="number"
+                min="0"
+                placeholder="{{ SMMLV }}"
+              />
+            </div>
+            <div class="nom-field">
+              <label class="nom-label">Días trabajados</label>
+              <input
+                class="nom-input"
+                [(ngModel)]="inp.dias"
+                type="number"
+                min="0"
+                max="30"
+                placeholder="30"
+              />
+            </div>
+          </div>
+
+          <!-- Ausencias -->
+          <div class="nom-section-label">Ausencias</div>
+          <div class="nom-row-2">
+            <div class="nom-field">
+              <label class="nom-label">Ausencias justificadas</label>
+              <input
+                class="nom-input"
+                [(ngModel)]="inp.ausenciasJustificadas"
+                type="number"
+                min="0"
+                placeholder="0"
+              />
+            </div>
+            <div class="nom-field">
+              <label class="nom-label">Ausencias injustificadas</label>
+              <input
+                class="nom-input"
+                [(ngModel)]="inp.ausenciasInjustificadas"
+                type="number"
+                min="0"
+                placeholder="0"
+              />
+            </div>
+          </div>
+
+          <!-- Horas extra -->
+          <div class="nom-section-label">Horas extras</div>
+          <div class="nom-row-3">
+            <div class="nom-field">
+              <label class="nom-label">HE diurnas</label>
+              <input
+                class="nom-input"
+                [(ngModel)]="inp.heExtra"
+                type="number"
+                min="0"
+                placeholder="0"
+              />
+            </div>
+            <div class="nom-field">
+              <label class="nom-label">HE nocturnas</label>
+              <input
+                class="nom-input"
+                [(ngModel)]="inp.heNocturnas"
+                type="number"
+                min="0"
+                placeholder="0"
+              />
+            </div>
+            <div class="nom-field">
+              <label class="nom-label">HE festivas</label>
+              <input
+                class="nom-input"
+                [(ngModel)]="inp.heFestivas"
+                type="number"
+                min="0"
+                placeholder="0"
+              />
+            </div>
+          </div>
+
+          <!-- Otros ingresos -->
+          <div class="nom-section-label">Otros ingresos</div>
+          <div class="nom-row-2">
+            <div class="nom-field">
+              <label class="nom-label">Bonos</label>
+              <input
+                class="nom-input"
+                [(ngModel)]="inp.bonos"
+                type="number"
+                min="0"
+                placeholder="0"
+              />
+            </div>
+            <div class="nom-field">
+              <label class="nom-label">Comisiones</label>
+              <input
+                class="nom-input"
+                [(ngModel)]="inp.comisiones"
+                type="number"
+                min="0"
+                placeholder="0"
+              />
+            </div>
+          </div>
+
+          <!-- Deducciones adicionales -->
+          <div class="nom-section-label">Deducciones adicionales</div>
+          <div class="nom-row-3">
+            <div class="nom-field">
+              <label class="nom-label">Embargo</label>
+              <input
+                class="nom-input"
+                [(ngModel)]="inp.embargo"
+                type="number"
+                min="0"
+                placeholder="0"
+              />
+            </div>
+            <div class="nom-field">
+              <label class="nom-label">Préstamo empresa</label>
+              <input
+                class="nom-input"
+                [(ngModel)]="inp.prestamo"
+                type="number"
+                min="0"
+                placeholder="0"
+              />
+            </div>
+            <div class="nom-field">
+              <label class="nom-label">Anticipos</label>
+              <input
+                class="nom-input"
+                [(ngModel)]="inp.anticipos"
+                type="number"
+                min="0"
+                placeholder="0"
+              />
+            </div>
+          </div>
+
+          <button class="nom-btn-calc" (click)="calcular()">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              width="16"
+              height="16"
+            >
+              <rect x="4" y="2" width="16" height="20" rx="2" />
+              <line x1="8" y1="6" x2="16" y2="6" />
+              <line x1="8" y1="10" x2="10" y2="10" />
+              <line x1="14" y1="10" x2="16" y2="10" />
+              <line x1="8" y1="14" x2="10" y2="14" />
+              <line x1="14" y1="14" x2="16" y2="14" />
+              <line x1="8" y1="18" x2="10" y2="18" />
+              <line x1="14" y1="18" x2="16" y2="18" />
+            </svg>
+            Calcular nómina
+          </button>
+          </div>
+        }
+
+        <!-- Resultado -->
+        @if (resultado()) {
+          <div class="nom-resultado">
+            <div class="nom-res-header">
+              <div>
+                <div class="nom-res-name">{{ inp.nombre || 'Empleado' }}</div>
+                <div class="nom-res-cargo">{{ inp.cargo || '—' }} · {{ inp.tipoContrato }}</div>
+              </div>
+              <div class="nom-res-neto-wrap">
+                <span class="nom-res-neto-label">Neto a pagar</span>
+                <span class="nom-res-neto-val">{{ cfg.formatMonto(resultado()!.neto) }}</span>
+              </div>
+            </div>
+
+            <p class="nom-res-section">Ingresos</p>
+            <div class="nom-res-rows">
+              <div class="nom-res-row">
+                <span>Salario proporcional</span>
+                <span>{{ cfg.formatMonto(resultado()!.salarioBase) }}</span>
+              </div>
+              @if (resultado()!.auxilioTransporte > 0) {
+                <div class="nom-res-row">
+                  <span>Auxilio de transporte</span>
+                  <span>{{ cfg.formatMonto(resultado()!.auxilioTransporte) }}</span>
+                </div>
+              }
+              @if (inp.bonos > 0) {
+                <div class="nom-res-row">
+                  <span>Bonos</span
+                  ><span>{{ cfg.formatMonto(inp.bonos) }}</span>
+                </div>
+              }
+              @if (inp.comisiones > 0) {
+                <div class="nom-res-row">
+                  <span>Comisiones</span
+                  ><span>{{ cfg.formatMonto(inp.comisiones) }}</span>
+                </div>
+              }
+              <div class="nom-res-row nom-res-row--total">
+                <span>Total devengado</span>
+                <span>{{ cfg.formatMonto(resultado()!.devengado) }}</span>
+              </div>
+            </div>
+
+            <p class="nom-res-section" style="margin-top:12px">Deducciones empleado</p>
+            <div class="nom-res-rows">
+              <div class="nom-res-row nom-res-row--neg">
+                <span>Salud (4%)</span>
+                <span>− {{ cfg.formatMonto(resultado()!.salud) }}</span>
+              </div>
+              <div class="nom-res-row nom-res-row--neg">
+                <span>Pensión (4%)</span>
+                <span>− {{ cfg.formatMonto(resultado()!.pension) }}</span>
+              </div>
+              @if (inp.embargo > 0) {
+                <div class="nom-res-row nom-res-row--neg">
+                  <span>Embargo</span
+                  ><span>− {{ cfg.formatMonto(inp.embargo) }}</span>
+                </div>
+              }
+              @if (inp.prestamo > 0) {
+                <div class="nom-res-row nom-res-row--neg">
+                  <span>Préstamo</span
+                  ><span>− {{ cfg.formatMonto(inp.prestamo) }}</span>
+                </div>
+              }
+              @if (inp.anticipos > 0) {
+                <div class="nom-res-row nom-res-row--neg">
+                  <span>Anticipos</span
+                  ><span>− {{ cfg.formatMonto(inp.anticipos) }}</span>
+                </div>
+              }
+              <div class="nom-res-row nom-res-row--total">
+                <span>Total deducciones</span>
+                <span
+                  >− {{ cfg.formatMonto(resultado()!.totalDeducciones) }}</span
+                >
+              </div>
+            </div>
+
+            <div class="nom-res-neto-final">
+              <span>Neto a pagar</span>
+              <span>{{ cfg.formatMonto(resultado()!.neto) }}</span>
+            </div>
+
+            <!-- Acciones -->
+            <div class="nom-actions">
+              <button class="nom-btn-back" (click)="volverAEditar()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                  <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Editar datos
+              </button>
+              <button class="nom-btn-save" (click)="guardar()">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  width="14"
+                  height="14"
+                >
+                  <path
+                    d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <polyline
+                    points="17 21 17 13 7 13 7 21"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <polyline points="7 3 7 8 15 8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                {{
+                  guardadoExitoso()
+                    ? '¡Guardado!'
+                    : editandoId()
+                      ? 'Actualizar'
+                      : 'Guardar resultado'
+                }}
+              </button>
+              <button class="nom-btn-pdf" (click)="exportarPdf()">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  width="14"
+                  height="14"
+                >
+                  <path
+                    d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <polyline
+                    points="14 2 14 8 20 8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                Exportar PDF
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Historial de cálculos guardados -->
+      @if (registros().length > 0) {
+        <app-historial-panel
+          [registros]="registros()"
+          (editar)="cargarDesdeRegistro($event)"
+          (eliminar)="onEliminar($event)"
+          (exportar)="exportarPdf($event.datos)"
+          (limpiar)="onLimpiar()"
+        />
+      }
+    </div>
+  

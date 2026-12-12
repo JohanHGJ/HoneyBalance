@@ -52,4 +52,8 @@ export class AdminUsersService {
   getConfigRoles(): Observable<RolConfigDto[]> {
     return this.http.get<RolConfigDto[]>(`${this.base}/roles/config`);
   }
+
+  verificarPassword(email: string, password: string): Observable<{ token: string }> {
+    return this.http.post<{ token: string }>(`${environment.apiBase}/auth/login`, { email, password });
+  }
 }

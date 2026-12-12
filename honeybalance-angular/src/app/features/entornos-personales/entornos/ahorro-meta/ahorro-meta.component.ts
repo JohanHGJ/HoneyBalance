@@ -227,7 +227,7 @@ export class AhorroMetaComponent {
         padding: 12,
         cornerRadius: 8,
         callbacks: {
-          label: (ctx: any) => {
+          label: (ctx) => {
             const value = ctx.parsed?.y ?? 0;
             return ` ${ctx.dataset.label}: ${this.prefs.formatCurrency(value)}`;
           },
@@ -272,7 +272,7 @@ export class AhorroMetaComponent {
         ticks: {
           color: textColor,
           font: { size: 11 },
-          callback: (value: any) => this.prefs.formatCurrency(value),
+          callback: (value) => this.prefs.formatCurrency(value as number),
         },
         grid: { color: gridColor },
       },
@@ -358,7 +358,14 @@ export class AhorroMetaComponent {
 
   // Handlers del historial
   onEditar(registro: RegistroGuardado): void {
-    const d = registro.datos as Record<string, any>;
+    const d = registro.datos as {
+      nombreMeta?: string;
+      montoMeta?: number;
+      ahorroAcumulado?: number;
+      plazoMeses?: number;
+      tasaRendimiento?: number;
+      aporteExtra?: number;
+    };
     this.nombreMeta.set(d['nombreMeta'] ?? '');
     this.montoMeta.set(d['montoMeta'] ?? 0);
     this.ahorroAcumulado.set(d['ahorroAcumulado'] ?? 0);

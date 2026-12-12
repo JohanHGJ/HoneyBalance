@@ -352,7 +352,12 @@ export class GastosHormigaComponent {
 
   // Handlers del historial
   onEditar(registro: RegistroGuardado): void {
-    const datos = registro.datos as Record<string, any>;
+    const datos = registro.datos as {
+      presetsActivos?: unknown;
+      gastosCustom?: unknown;
+      ingresoMensual?: number;
+      tasaInversion?: number;
+    };
 
     // Restore presets
     if (datos['presetsActivos']) {

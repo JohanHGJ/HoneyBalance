@@ -1,0 +1,117 @@
+
+    .egastos { display: flex; flex-direction: column; gap: 24px; font-family: 'Inter', sans-serif; }
+    .egastos__header { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px; }
+    .egastos__title  { color:var(--hb-e-text); font-size:26px; font-weight:700; margin:0; letter-spacing:-0.02em; }
+    .egastos__sub    { color:var(--hb-e-text-sec); font-size:14px; margin:4px 0 0; }
+
+    .egastos__add-btn {
+      display:inline-flex; align-items:center; gap:8px;
+      background:var(--hb-e-danger-dim); border:1px solid rgba(244,63,94,0.30);
+      border-radius:12px; padding:11px 20px; cursor:pointer;
+      color:var(--hb-e-danger); font-size:14px; font-weight:600; font-family:'Inter',sans-serif;
+    }
+
+    .egastos__summary-grid {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px;
+    }
+    .egastos__summary-card {
+      display:flex; align-items:center; gap:14px;
+      border:1px solid var(--hb-e-card-border); border-radius:16px; padding:18px 20px;
+      background:var(--hb-e-surface);
+    }
+    .egastos__card-icon {
+      width:40px; height:40px; border-radius:12px; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .egastos__card-info { display:flex; flex-direction:column; gap:3px; min-width:0; }
+    .egastos__summary-label { color:var(--hb-e-text-muted); font-size:12px; font-family:'Inter',sans-serif; white-space:nowrap; }
+    .egastos__summary-value { font-weight:700; font-size:20px; font-family:'Inter',sans-serif; }
+
+    .egastos__charts-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px;
+      @media(max-width:900px){ grid-template-columns:1fr; }
+    }
+
+    .egastos__pie-wrap {
+      padding:16px; height:220px; display:flex; align-items:center; justify-content:center;
+      canvas { max-height:200px; }
+    }
+
+    .egastos__cat-row { padding:13px 22px; border-bottom:1px solid var(--hb-e-border); }
+    .egastos__cat-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .egastos__cat-left { display:flex; align-items:center; gap:8px; }
+    .egastos__cat-dot { width:10px; height:10px; border-radius:3px; display:inline-block; flex-shrink:0; }
+    .egastos__cat-name { color:var(--hb-e-text); font-size:14px; font-weight:500; font-family:'Inter',sans-serif; }
+    .egastos__cat-warn { color:var(--hb-e-warning); font-size:11px; display:flex; align-items:center; gap:2px; }
+    .egastos__cat-right { display:flex; gap:12px; align-items:center; }
+    .egastos__cat-pct { color:var(--hb-e-text-muted); font-size:12px; font-family:'Inter',sans-serif; }
+    .egastos__cat-amount { color:var(--hb-e-text); font-weight:600; font-size:14px; font-family:'Inter',sans-serif; }
+    .egastos__cat-bar { height:5px; background:rgba(255,255,255,0.06); border-radius:3px; overflow:hidden; }
+    .egastos__cat-bar-fill { height:100%; border-radius:3px; transition:width 0.5s ease; }
+
+    /* Table */
+    .egastos__filters { display:flex; gap:10px; flex-wrap:wrap; }
+    .egastos__search-wrap { position:relative; }
+    .egastos__search-icon { position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--hb-e-text-muted); }
+    .egastos__search {
+      background:var(--hb-e-surface-active); border:1px solid var(--hb-e-border);
+      border-radius:9px; padding:7px 12px 7px 28px; color:var(--hb-e-text);
+      font-size:13px; outline:none; width:180px; font-family:'Inter',sans-serif;
+    }
+    .egastos__select {
+      background:var(--hb-e-surface-active); border:1px solid var(--hb-e-border);
+      border-radius:9px; padding:7px 12px; color:var(--hb-e-text); font-size:13px; cursor:pointer; outline:none; font-family:'Inter',sans-serif;
+    }
+
+    .egastos__table-head {
+      display:grid; grid-template-columns:120px 1fr 1fr 110px 110px 80px;
+      padding:10px 24px;
+      background:rgba(255,255,255,0.02); border-bottom:1px solid var(--hb-e-border);
+      color:var(--hb-e-text-muted); font-size:11px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; font-family:'Inter',sans-serif;
+    }
+
+    .egastos__table-row {
+      display:grid; grid-template-columns:120px 1fr 1fr 110px 110px 80px;
+      padding:13px 24px; border-bottom:1px solid var(--hb-e-border);
+      align-items:center; transition:background 0.15s;
+      &:hover { background:rgba(255,255,255,0.02); }
+      &:last-child { border-bottom:none; }
+    }
+
+    .egastos__table-date     { color:var(--hb-e-text-sec); font-size:13px; font-family:'Inter',sans-serif; }
+    .egastos__table-proveedor{ color:var(--hb-e-text); font-size:14px; font-weight:500; font-family:'Inter',sans-serif; }
+    .egastos__table-concepto { color:var(--hb-e-text-sec); font-size:13px; font-family:'Inter',sans-serif; }
+    .egastos__table-monto    { color:var(--hb-e-danger); font-size:15px; font-weight:700; font-family:'Inter',sans-serif; }
+    .egastos__table-btns     { display:flex; gap:6px; }
+
+    .egastos__cat-tag { border-radius:6px; padding:3px 8px; font-size:11px; font-weight:600; font-family:'Inter',sans-serif; }
+
+    .egastos__icon-btn {
+      background:transparent; border:1px solid var(--hb-e-border);
+      border-radius:7px; padding:5px 8px; cursor:pointer; color:var(--hb-e-text-sec);
+      display:flex; align-items:center; justify-content:center;
+      &--danger { border-color:rgba(244,63,94,0.20); color:var(--hb-e-danger); }
+    }
+
+    .egastos__empty { padding:48px 24px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:8px; }
+    .egastos__empty-illustration { margin-bottom:8px; }
+    .egastos__empty-title { color:var(--hb-e-text); font-weight:600; font-size:16px; font-family:'Inter',sans-serif; }
+    .egastos__empty-sub   { color:var(--hb-e-text-muted); font-size:13px; font-family:'Inter',sans-serif; strong { color:var(--hb-e-text-sec); } }
+
+    /* Modal */
+    .egastos__backdrop { position:fixed; inset:0; z-index:1000; background:rgba(0,0,0,0.75); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:24px; }
+    .egastos__modal { background:var(--hb-e-modal-bg); border:1px solid var(--hb-e-card-border); border-radius:20px; width:100%; max-width:480px; max-height:90vh; overflow:auto; box-shadow:0 32px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(var(--hb-e-primary-rgb),0.20); }
+    .egastos__modal-header { display:flex; justify-content:space-between; align-items:center; padding:24px 28px 20px; border-bottom:1px solid var(--hb-e-border);
+      h2 { color:var(--hb-e-text); margin:0; font-size:18px; font-family:'Inter',sans-serif; }
+    }
+    .egastos__modal-close { background:var(--hb-e-surface-active); border:1px solid var(--hb-e-border); border-radius:8px; cursor:pointer; color:var(--hb-e-text-sec); width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-size:20px; }
+    .egastos__modal-body { padding:28px; display:flex; flex-direction:column; gap:16px; }
+    .egastos__field { display:flex; flex-direction:column; gap:6px;
+      label { color:var(--hb-e-text-sec); font-size:13px; font-weight:500; font-family:'Inter',sans-serif; }
+    }
+    .egastos__input { background:var(--hb-e-surface-active); border:1px solid var(--hb-e-border); border-radius:10px; padding:10px 14px; color:var(--hb-e-text); font-size:14px; outline:none; width:100%; box-sizing:border-box; font-family:'Inter',sans-serif;
+      &:focus { border-color:rgba(var(--hb-e-primary-rgb),0.40); }
+    }
+    .egastos__modal-actions { display:flex; gap:10px; margin-top:4px; }
+    .egastos__btn-sec { flex:1; background:transparent; border:1px solid var(--hb-e-card-border-action); border-radius:12px; padding:11px; cursor:pointer; color:var(--hb-e-text); font-size:14px; font-weight:600; font-family:'Inter',sans-serif; }
+    .egastos__btn-danger-solid { flex:2; background:var(--hb-e-danger-dim); border:1px solid rgba(244,63,94,0.30); border-radius:12px; padding:11px; cursor:pointer; color:var(--hb-e-danger); font-size:14px; font-weight:600; font-family:'Inter',sans-serif; }
+  

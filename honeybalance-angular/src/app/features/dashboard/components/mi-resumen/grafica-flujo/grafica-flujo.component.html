@@ -1,0 +1,231 @@
+
+    <div class="gf-card">
+      <!-- Header -->
+      <div class="gf-panel-header">
+        <div>
+          <h3 class="gf-title">Ingresos vs Gastos</h3>
+          <p class="gf-sub">{{ totalMonthCount() }} mes(es) registrado(s)</p>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="gf-controls-row">
+        <div class="gf-controls-left">
+          <div class="gf-pill-group">
+            @for (t of chartTypes; track t.val) {
+              <button
+                class="gf-type-btn"
+                [class.active]="activeChartType() === t.val"
+                (click)="setChartType(t.val)"
+                [title]="t.label"
+              >
+                <hb-icon [name]="t.icon" [size]="15"></hb-icon>
+                <span>{{ t.label }}</span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="gf-controls-right">
+          <label class="gf-range-wrap" for="gf-range-select">
+            <span class="gf-range-label">Rango</span>
+            <select
+              id="gf-range-select"
+              class="ui-select gf-range-select"
+              [ngModel]="activeRange()"
+              (ngModelChange)="setRange($any($event))"
+            >
+              @for (r of ranges; track r.val) {
+                <option [value]="r.val">{{ r.label }}</option>
+              }
+            </select>
+          </label>
+
+          <div class="gf-pill-group gf-actions-group">
+            <div class="gf-meta-wrap" (mouseenter)="showMetaHelp.set(true)" (mouseleave)="showMetaHelp.set(false)">
+              <button
+                class="gf-exp-btn"
+                [class.active]="showGoalPanel()"
+                (click)="toggleGoalPanel()"
+              >
+                <hb-icon name="target" [size]="14"></hb-icon>
+                <span>Meta</span>
+                <span class="gf-meta-help-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>
+                  </svg>
+                </span>
+              </button>
+              @if (showMetaHelp()) {
+                <div class="gf-meta-tooltip">
+                  <p class="gf-meta-tt-title">Meta de ahorro mensual</p>
+                  <p class="gf-meta-tt-body">Define un objetivo de ahorro por mes. Se dibuja una línea de referencia en la gráfica y el tooltip muestra si cada mes la superó o no.</p>
+                </div>
+              }
+            </div>
+            <button class="gf-exp-btn" (click)="exportImage()" title="Exportar imagen">
+              <hb-icon name="image" [size]="14"></hb-icon>
+              <span>PNG</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Goal panel -->
+      @if (showGoalPanel()) {
+        <div class="gf-goal-panel">
+          <div class="gf-goal-row">
+            <hb-icon
+              name="target"
+              [size]="16"
+              style="color:var(--hb-primary);flex-shrink:0"
+            ></hb-icon>
+            <span class="gf-goal-label">Meta mensual de ahorro</span>
+            @if (goalAmount() > 0) {
+              <span class="gf-goal-chip">{{ formatCurrency(goalAmount()) }}</span>
+            }
+          </div>
+          <div class="gf-goal-input-row">
+            <input
+              class="gf-goal-input"
+              type="text"
+              [(ngModel)]="goalInput"
+              placeholder="Ej: 5000"
+              (keyup.enter)="applyGoal()"
+            />
+            <button class="gf-goal-apply" (click)="applyGoal()">Aplicar</button>
+            @if (goalAmount() > 0) {
+              <button class="gf-goal-clear" (click)="clearGoal()">
+                <hb-icon name="x" [size]="13"></hb-icon>
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Series toggles -->
+      <div class="gf-series-row">
+        @for (s of seriesDefs(); track s.key) {
+          <button
+            class="gf-series-pill"
+            [class.active]="seriesActive(s.key)"
+            [style.--sc]="s.color"
+            (click)="toggleSeries(s.key)"
+          >
+            <span class="gf-series-dot" [style.background]="s.color"></span>
+            {{ s.label }}
+          </button>
+        }
+        @if (!selectedMonth()) {
+          <span class="gf-hint">&#11015; clic en un mes para ver detalles</span>
+        } @else {
+          <button class="gf-close-detail" (click)="selectMonth(null)">
+            <hb-icon name="x" [size]="12"></hb-icon> Cerrar detalle
+          </button>
+        }
+      </div>
+
+      <!-- Chart -->
+      @if (chartData().length === 0) {
+        <div class="gf-empty">
+          <hb-icon name="bar-chart-2" [size]="36" style="color:var(--hb-text-muted)"></hb-icon>
+          <p class="gf-empty-text">Sin datos para mostrar</p>
+          <span class="gf-empty-sub">Registra transacciones para ver tu flujo financiero</span>
+        </div>
+      } @else {
+        <div #chartContainer class="gf-chart-wrap">
+          <svg #svgEl aria-label="Gráfica de flujo financiero" role="img"></svg>
+          <!-- Tooltip -->
+          <div
+            class="gf-tooltip"
+            [class.visible]="tooltipVisible"
+            [style.left]="tooltipLeft"
+            [style.top]="tooltipTop"
+          >
+            <p class="gf-tt-mes">{{ tooltipMes }}</p>
+            @for (row of tooltipRows; track row.key) {
+              <div class="gf-tt-row">
+                <span class="gf-tt-dot" [style.background]="row.color"></span>
+                <span class="gf-tt-lbl">{{ row.label }}:</span>
+                <span class="gf-tt-val">{{ formatCurrency(row.val) }}</span>
+              </div>
+            }
+            @if (tooltipVsMeta !== null) {
+              <div class="gf-tt-row" style="margin-top:2px">
+                <span class="gf-tt-lbl" style="flex:1">vs Meta:</span>
+                <span class="gf-tt-val" [style.color]="tooltipVsMeta >= 0 ? '#10B981' : '#F43F5E'">
+                  {{ tooltipVsMeta >= 0 ? '+' : '' }}{{ formatCurrency(tooltipVsMeta) }}
+                </span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Detail panel -->
+      @if (selectedMonthPoint(); as pt) {
+        <div @detailAnim class="gf-detail-panel">
+          <!-- Panel header -->
+          <div class="gf-detail-header">
+            <div class="gf-detail-title-row">
+              <span class="gf-detail-title">{{ pt.mes }}</span>
+              @if (isHistoricalMonth()) {
+                <span class="gf-hist-badge">Historico</span>
+              }
+            </div>
+            <button class="gf-detail-close" (click)="selectMonth(null)">
+              <hb-icon name="x" [size]="15"></hb-icon>
+            </button>
+          </div>
+
+          <!-- KPI cells -->
+          <div class="gf-detail-kpis">
+            <div class="gf-kpi-cell">
+              <span class="gf-kpi-val" style="color:#10B981">{{
+                formatCurrency(pt.ingresos)
+              }}</span>
+              <span class="gf-kpi-lbl">Ingresos</span>
+            </div>
+            <div class="gf-kpi-cell">
+              <span class="gf-kpi-val" style="color:#F43F5E">{{ formatCurrency(pt.gastos) }}</span>
+              <span class="gf-kpi-lbl">Gastos</span>
+            </div>
+            <div class="gf-kpi-cell">
+              <span class="gf-kpi-val" [style.color]="(pt.ingresos - pt.gastos) >= 0 ? '#10B981' : '#F43F5E'">
+                {{ formatCurrency(pt.ingresos - pt.gastos) }}
+              </span>
+              <span class="gf-kpi-lbl">Balance</span>
+            </div>
+          </div>
+
+          <!-- Transactions -->
+          @if (isHistoricalMonth()) {
+            <p class="gf-hist-note">
+              <hb-icon
+                name="info"
+                [size]="13"
+                style="color:var(--hb-text-secondary);vertical-align:-2px"
+              ></hb-icon>
+              Datos históricos estimados — sin transacciones detalladas.
+            </p>
+          } @else if (selectedMonthTransactions().length === 0) {
+            <p class="gf-hist-note">No hay transacciones para este mes.</p>
+          } @else {
+            <div class="gf-tx-list">
+              @for (tx of selectedMonthTransactions(); track tx.id) {
+                <div class="gf-tx-row">
+                  <div class="gf-tx-info">
+                    <span class="gf-tx-desc">{{ tx.descripcion }}</span>
+                    <span class="gf-tx-cat">{{ tx.categoria }} · {{ tx.fecha }}</span>
+                  </div>
+                  <span class="gf-tx-monto" [style.color]="tx.monto >= 0 ? '#10B981' : '#F43F5E'">
+                    {{ tx.monto >= 0 ? '+' : '' }}{{ formatCurrency(tx.monto) }}
+                  </span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  

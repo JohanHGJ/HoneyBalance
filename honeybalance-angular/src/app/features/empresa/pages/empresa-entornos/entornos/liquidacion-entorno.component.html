@@ -1,0 +1,272 @@
+
+    <div class="liq-page">
+      <!-- ① Cabecera del módulo -->
+      <div class="liq-page-header">
+        <div class="liq-module-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            width="22"
+            height="22"
+          >
+            <path
+              d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+        <div>
+          <h2 class="liq-module-title">Liquidación Laboral</h2>
+          <p class="liq-module-sub">Calcula la liquidación completa al finalizar un contrato</p>
+        </div>
+      </div>
+
+      <!-- ② Banner informativo -->
+      <div class="liq-info-banner">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          width="15"
+          height="15"
+          class="liq-banner-icon"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <span
+          >Incluye <strong>cesantías, intereses, prima, vacaciones e indemnización</strong> según el
+          motivo de retiro y la antigüedad.</span
+        >
+      </div>
+
+      <!-- ③ Layout principal -->
+      <div class="liq-layout">
+        @if (!resultado()) {
+          <!-- Formulario -->
+          <div class="liq-form-card">
+          <div class="liq-row-3">
+            <div class="liq-field">
+              <label class="liq-label">Nombre</label>
+              <input class="liq-input" [(ngModel)]="inp.nombre" placeholder="Empleado" />
+            </div>
+            <div class="liq-field">
+              <label class="liq-label">Motivo de retiro</label>
+              <select class="liq-input" [(ngModel)]="inp.motivo">
+                <option value="renuncia">Renuncia voluntaria</option>
+                <option value="despido_sin_causa">Despido sin justa causa</option>
+                <option value="despido_con_causa">Despido con justa causa</option>
+                <option value="mutuo_acuerdo">Mutuo acuerdo</option>
+              </select>
+            </div>
+            <div class="liq-field">
+              <label class="liq-label">Aux. transporte</label>
+              <select class="liq-input" [(ngModel)]="inp.auxTransporte">
+                <option value="si">Sí aplica</option>
+                <option value="no">No aplica</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="liq-row-2">
+            <div class="liq-field">
+              <label class="liq-label">Fecha ingreso</label>
+              <input class="liq-input" [(ngModel)]="inp.fechaIngreso" type="date" />
+            </div>
+            <div class="liq-field">
+              <label class="liq-label">Fecha retiro</label>
+              <input class="liq-input" [(ngModel)]="inp.fechaRetiro" type="date" />
+            </div>
+          </div>
+
+          <div class="liq-field">
+            <label class="liq-label">Salario base (COP)</label>
+            <input
+              class="liq-input"
+              [(ngModel)]="inp.salario"
+              type="number"
+              min="0"
+              [placeholder]="laboral.smmlv"
+            />
+          </div>
+
+          <div class="liq-row-3">
+            <div class="liq-field">
+              <label class="liq-label">HE promedio mensual</label>
+              <input
+                class="liq-input"
+                [(ngModel)]="inp.hePromedio"
+                type="number"
+                min="0"
+                placeholder="0"
+              />
+            </div>
+            <div class="liq-field">
+              <label class="liq-label">Vacaciones ya gozadas (días)</label>
+              <input
+                class="liq-input"
+                [(ngModel)]="inp.vacacionesDisfrutadas"
+                type="number"
+                min="0"
+                placeholder="0"
+              />
+            </div>
+            <div class="liq-field">
+              <label class="liq-label">Prima pagada en el semestre</label>
+              <input
+                class="liq-input"
+                [(ngModel)]="inp.primaPagada"
+                type="number"
+                min="0"
+                placeholder="0"
+              />
+            </div>
+          </div>
+
+          <button class="liq-btn-calc" (click)="calcular()">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              width="16"
+              height="16"
+            >
+              <rect x="4" y="2" width="16" height="20" rx="2" />
+              <line x1="8" y1="6" x2="16" y2="6" />
+              <line x1="8" y1="10" x2="10" y2="10" />
+              <line x1="14" y1="10" x2="16" y2="10" />
+              <line x1="8" y1="14" x2="10" y2="14" />
+              <line x1="14" y1="14" x2="16" y2="14" />
+              <line x1="8" y1="18" x2="10" y2="18" />
+              <line x1="14" y1="18" x2="16" y2="18" />
+            </svg>
+            Calcular liquidación
+          </button>
+          </div>
+        }
+
+        <!-- Resultado -->
+        @if (resultado()) {
+          <div class="liq-resultado">
+            @if (inp.nombre) {
+              <div class="liq-res-emp">{{ inp.nombre }}</div>
+            }
+            <div class="liq-res-meta">
+              <span
+                >Tiempo laborado: <strong>{{ resultado()!.diasTrabajados }} días</strong></span
+              >
+              <span>≈ {{ resultado()!.anyosTrabajados.toFixed(2) }} años</span>
+            </div>
+
+            <p class="liq-res-section">Conceptos</p>
+            <div class="liq-res-rows">
+              <div class="liq-res-row">
+                <span>Cesantías</span>
+                <span>{{ cfg.formatMonto(resultado()!.cesantias) }}</span>
+              </div>
+              <div class="liq-res-row">
+                <span>Intereses cesantías (12%)</span>
+                <span>{{ cfg.formatMonto(resultado()!.interesesCesantias) }}</span>
+              </div>
+              <div class="liq-res-row">
+                <span>Prima de servicios</span>
+                <span>{{ cfg.formatMonto(resultado()!.prima) }}</span>
+              </div>
+              <div class="liq-res-row">
+                <span>Vacaciones pendientes</span>
+                <span>{{ cfg.formatMonto(resultado()!.vacaciones) }}</span>
+              </div>
+              @if (resultado()!.indemnizacion > 0) {
+                <div class="liq-res-row liq-res-row--ind">
+                  <span>Indemnización</span>
+                  <span>{{ cfg.formatMonto(resultado()!.indemnizacion) }}</span>
+                </div>
+              }
+            </div>
+
+            <div class="liq-res-total">
+              <span>Total liquidación</span>
+              <span>{{ cfg.formatMonto(resultado()!.total) }}</span>
+            </div>
+
+            <!-- Acciones -->
+            <div class="liq-actions">
+              <button class="liq-btn-back" (click)="volverAEditar()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                  <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Editar datos
+              </button>
+              <button class="liq-btn-save" (click)="guardar()">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  width="14"
+                  height="14"
+                >
+                  <path
+                    d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <polyline
+                    points="17 21 17 13 7 13 7 21"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <polyline points="7 3 7 8 15 8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                {{
+                  guardadoExitoso()
+                    ? '¡Guardado!'
+                    : editandoId()
+                      ? 'Actualizar'
+                      : 'Guardar resultado'
+                }}
+              </button>
+              <button class="liq-btn-pdf" (click)="exportarPdf()">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  width="14"
+                  height="14"
+                >
+                  <path
+                    d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <polyline
+                    points="14 2 14 8 20 8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                Exportar PDF
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (registros().length > 0) {
+        <app-historial-panel
+          [registros]="registros()"
+          (editar)="cargarDesdeRegistro($event)"
+          (eliminar)="onEliminar($event)"
+          (exportar)="exportarPdf($event.datos)"
+          (limpiar)="onLimpiar()"
+        />
+      }
+    </div>
+  

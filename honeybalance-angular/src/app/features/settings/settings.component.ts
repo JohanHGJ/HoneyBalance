@@ -12,20 +12,21 @@
  * @see ConfiguracionesUsuarioService para detalles de integración
  */
 
-import { Component, OnInit, OnDestroy, inject, signal, computed, ViewChild, ElementRef, ChangeDetectionStrategy, ChangeDetectorRef, effect } from '@angular/core';
+import { Component, OnInit, DestroyRef, inject, signal, computed, ViewChild, ElementRef, ChangeDetectionStrategy, ChangeDetectorRef, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { ThemeService } from '../../core/services/theme.service';
-import { Subject, catchError, firstValueFrom, of, takeUntil } from 'rxjs';
+import { catchError, firstValueFrom, of } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../core/services/auth.service';
 import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
 import { ToastService } from '../../core/services/toast.service';
-import { ConfiguracionLocal } from '../../core/models/configuracion-usuario.model';
+import { ConfiguracionLocal, ConfiguracionUsuario } from '../../core/models/configuracion-usuario.model';
 import { TransaccionResponseDto } from '../../core/models/api-models';
-import { SesionUsuario } from '../../core/models/auth.models';
+import { SesionUsuario, StoredUser } from '../../core/models/auth.models';
 import { CambiarPasswordDialogComponent } from './dialogs/cambiar-password-dialog.component';
 import {
   EliminarCuentaDialogComponent,
@@ -90,7 +91,7 @@ interface Theme {
   styleUrl: './settings.component.scss',
   animations: [fadeInUp],
 })
-export class SettingsComponent implements OnInit, OnDestroy {
+export class SettingsComponent implements OnInit {
   @ViewChild('avatarInput') avatarInput!: ElementRef<HTMLInputElement>;
 
   private fb = inject(FormBuilder);
@@ -107,7 +108,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private habeasDataService = inject(HabeasDataService);
   private empresaConfig = inject(EmpresaConfigService);
   private cdr = inject(ChangeDetectorRef);
-  private destroy$ = new Subject<void>();
+  private destroyRef = inject(DestroyRef);
   private layoutState = inject(LayoutStateService);
   private dialog = inject(MatDialog);
 
@@ -123,7 +124,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     });
   }
 
-  user = signal<any>(null);
+  user = signal<StoredUser | null>(null);
   // Estado del sidebar compartido con el servicio
   sidebarCollapsed = this.layoutState.sidebarCollapsed;
 
@@ -164,7 +165,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   };
 
   sidebarItems = computed<SidebarItem[]>(() => {
-    const u = this.user() as any;
+    const u = this.user();
     return u?.rol === 'SuperAdmin' || u?.rol === 'Administrador'
       ? [...this.BASE_SIDEBAR_ITEMS, this.ADMIN_SIDEBAR_ITEM]
       : this.BASE_SIDEBAR_ITEMS;
@@ -275,11 +276,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.sincronizarConBackendSiNecesario();
   }
 
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
-
   /**
    * Carga los datos del usuario actual desde AuthService
    */
@@ -302,7 +298,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private sincronizarConBackendSiNecesario(): void {
     this.configService
       .obtenerConfiguracion()
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (configBackend) => {
           if (configBackend) {
@@ -336,7 +332,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     // 1. Intentar cargar del backend
     this.configService
       .obtenerConfiguracion()
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (configBackend) => {
           if (configBackend) {
@@ -368,7 +364,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   /**
    * Aplica la configuración obtenida del backend a los formularios
    */
-  private aplicarConfiguracionBackend(config: any): void {
+  private aplicarConfiguracionBackend(config: ConfiguracionUsuario): void {
     // Preferencias
     this.preferencesForm.patchValue({
       moneda: config.monedaPreferida || 'COP',
@@ -428,7 +424,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private cargarTipoDeAcceso(): void {
     this.auth
       .getMe()
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (usuario) => this.tienePassword.set(usuario?.tienePassword !== false),
         error: () => this.tienePassword.set(true),
@@ -439,7 +435,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.sesionesEstado.set('cargando');
     this.auth
       .obtenerSesiones()
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (sesiones) => {
           this.sesiones.set(sesiones);
@@ -538,7 +534,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         .guardarConfiguracion({
           nombreCompleto: profileData.nombreCompleto || undefined,
         })
-        .pipe(takeUntil(this.destroy$))
+        .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: () => {
             this.profileForm.markAsPristine();
@@ -573,7 +569,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         idioma: prefsData.idioma || 'es',
         tema: prefsData.tema || 'dark',
       })
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.preferencesForm.markAsPristine();
@@ -632,7 +628,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         },
       )
       .afterClosed()
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((eliminada) => {
         if (eliminada) this.limpiarYCerrarSesion();
       });

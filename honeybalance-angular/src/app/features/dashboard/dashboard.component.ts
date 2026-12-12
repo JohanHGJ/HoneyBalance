@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
-import { User } from '../../core/models/auth.models';
+import { StoredUser } from '../../core/models/auth.models';
 import {
   DashboardSidebarComponent,
   SidebarItem,
@@ -55,7 +55,7 @@ export class DashboardComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private tourService = inject(TourService);
 
-  user = signal<User | null>(null);
+  user = signal<StoredUser | null>(null);
   sidebarCollapsed = this.layoutState.sidebarCollapsed;
   userAvatar = signal<string | null>(null);
 
@@ -72,7 +72,7 @@ export class DashboardComponent implements OnInit {
   };
 
   sidebarItems = computed<SidebarItem[]>(() => {
-    const u = this.user() as any;
+    const u = this.user();
     return u?.rol === 'SuperAdmin' || u?.rol === 'Administrador'
       ? [...this.BASE_SIDEBAR_ITEMS, this.ADMIN_SIDEBAR_ITEM]
       : this.BASE_SIDEBAR_ITEMS;
@@ -80,7 +80,7 @@ export class DashboardComponent implements OnInit {
 
   ngOnInit(): void {
     this.authService.getUser().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (user: any) => {
+      next: (user) => {
         this.user.set(user);
         if (!user) {
           this.router.navigate(['/']);

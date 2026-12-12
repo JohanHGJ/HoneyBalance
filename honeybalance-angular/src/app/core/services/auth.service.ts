@@ -13,6 +13,7 @@ import {
   SesionUsuario,
   ResetPasswordRequest,
   GoogleLoginRequest,
+  StoredUser,
 } from '../models/auth.models';
 import { environment } from '../../../environments/environment';
 import { ToastService } from './toast.service';
@@ -28,15 +29,15 @@ export class AuthService {
   public isAuthenticated$!: Observable<boolean>;
 
   // BehaviorSubject para información del usuario
-  private currentUserSubject!: BehaviorSubject<any>;
-  public currentUser$!: Observable<any>;
+  private currentUserSubject!: BehaviorSubject<StoredUser | null>;
+  public currentUser$!: Observable<StoredUser | null>;
 
   // Para compatibilidad con componentes existentes
-  public state$!: Observable<{ isAuthenticated: boolean; token: string | null; user: any }>;
+  public state$!: Observable<{ isAuthenticated: boolean; token: string | null; user: StoredUser | null }>;
   private stateSubject!: BehaviorSubject<{
     isAuthenticated: boolean;
     token: string | null;
-    user: any;
+    user: StoredUser | null;
   }>;
 
   constructor(
@@ -51,14 +52,14 @@ export class AuthService {
     this.isAuthenticatedSubject = new BehaviorSubject<boolean>(this.tokenService.isTokenValid());
     this.isAuthenticated$ = this.isAuthenticatedSubject.asObservable();
 
-    this.currentUserSubject = new BehaviorSubject<any>(this.tokenService.getUserInfo());
+    this.currentUserSubject = new BehaviorSubject<StoredUser | null>(this.tokenService.getUserInfo());
     this.currentUser$ = this.currentUserSubject.asObservable();
 
     // Para compatibilidad con componentes existentes
     this.stateSubject = new BehaviorSubject<{
       isAuthenticated: boolean;
       token: string | null;
-      user: any;
+      user: StoredUser | null;
     }>({
       isAuthenticated: this.tokenService.isTokenValid(),
       token: this.tokenService.getToken(),
@@ -147,7 +148,7 @@ export class AuthService {
   /**
    * Registro de usuario usando JWT backend
    */
-  register(userData: RegisterRequest): Observable<any> {
+  register(userData: RegisterRequest): Observable<unknown> {
     return this.http.post(`${this.API_URL}/register`, userData).pipe(
       tap(() => {}),
       catchError(this.handleError.bind(this)),
@@ -314,7 +315,7 @@ export class AuthService {
         }[] = [];
 
         for (const clave of ACTIVE_MODULO_CLAVES) {
-          const raw = this.userStorage.getItem<any[]>(`entorno_${clave}`);
+          const raw = this.userStorage.getItem<(typeof modulesWithData)[number]['registros']>(`entorno_${clave}`);
           if (raw && Array.isArray(raw) && raw.length > 0) {
             modulesWithData.push({ clave, registros: raw });
           }
@@ -400,8 +401,8 @@ export class AuthService {
   /**
    * Refrescar datos del usuario desde el backend
    */
-  refreshUserData(): Observable<any> {
-    return this.http.get(`${this.API_URL}/me`).pipe(
+  refreshUserData(): Observable<StoredUser> {
+    return this.http.get<StoredUser>(`${this.API_URL}/me`).pipe(
       tap((user) => {
         // Actualizar usuario almacenado
         this.tokenService.setToken(
@@ -475,7 +476,7 @@ export class AuthService {
   /**
    * Obtener información del usuario actual
    */
-  getCurrentUser(): any {
+  getCurrentUser(): StoredUser | null {
     return this.tokenService.getUserInfo();
   }
 
@@ -528,7 +529,7 @@ export class AuthService {
   /**
    * Obtener usuario actual (para compatibilidad con componentes existentes)
    */
-  getUser(_options: { forceRefresh?: boolean } = {}): Observable<any> {
+  getUser(_options: { forceRefresh?: boolean } = {}): Observable<StoredUser | null> {
     const user = this.tokenService.getUserInfo();
     return new Observable((observer) => {
       observer.next(user);
@@ -539,8 +540,8 @@ export class AuthService {
   /**
    * Obtener información completa del usuario desde el backend
    */
-  getMe(): Observable<any> {
-    return this.http.get(`${this.API_URL}/me`).pipe(catchError(this.handleError.bind(this)));
+  getMe(): Observable<StoredUser> {
+    return this.http.get<StoredUser>(`${this.API_URL}/me`).pipe(catchError(this.handleError.bind(this)));
   }
 
   /**
@@ -554,7 +555,7 @@ export class AuthService {
       errorMessage = `Error: ${error.error.message}`;
     } else {
       // Error del lado del servidor
-      const msg = (e: any) => e?.message || e?.mensaje;
+      const msg = (e: { message?: string; mensaje?: string } | null) => e?.message || e?.mensaje;
       if (error.status === 401) {
         errorMessage = 'Credenciales inválidas';
       } else if (error.status === 400) {

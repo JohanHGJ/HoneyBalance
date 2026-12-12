@@ -28,7 +28,7 @@ export class AuthInterceptor implements HttpInterceptor {
     private router: Router,
   ) {}
 
-  intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+  intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
     const token = this.tokenService.getToken();
     if (token && (req.url.startsWith(this.apiBase) || req.url.startsWith(this.analyticsBase))) {
       req = req.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
@@ -64,7 +64,7 @@ export class AuthInterceptor implements HttpInterceptor {
     );
   }
 
-  private handle401(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+  private handle401(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
     if (this.isRefreshing) {
       // Otra petición ya está refrescando; esperar a que termine y reintentar
       return this.refreshDone$.pipe(

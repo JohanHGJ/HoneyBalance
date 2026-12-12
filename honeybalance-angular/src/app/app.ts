@@ -26,8 +26,8 @@ export class App implements OnInit {
     this.themeService.init();
 
     this.router.events
-      .pipe(filter((event) => event instanceof NavigationEnd), takeUntilDestroyed())
-      .subscribe((event: any) => {
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd), takeUntilDestroyed())
+      .subscribe((event) => {
         this.showPublicLayout.set(
           !event.url.startsWith('/dashboard') &&
           !event.url.startsWith('/empresa') &&
