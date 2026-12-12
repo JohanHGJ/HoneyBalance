@@ -5,10 +5,6 @@ import { trigger, transition, style, animate } from '@angular/animations';
 import { LogoComponent } from '../../shared/components/logo/logo.component';
 import { ModalService } from '../../core/services/modal.service';
 import { AuthService } from '../../core/services/auth.service';
-import { LoginModalComponent } from '../modals/login-modal/login-modal.component';
-import { RegisterModalComponent } from '../modals/register-modal/register-modal.component';
-import { ContactModalComponent } from '../modals/contact-modal/contact-modal.component';
-import { CambiarPasswordDialogComponent } from '../../features/settings/dialogs/cambiar-password-dialog.component';
 import { ScrollService } from '../../core/services/scroll.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
@@ -97,17 +93,20 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.isMobileMenuOpen.set(false);
   }
 
-  onLoginClick(): void {
+  async onLoginClick(): Promise<void> {
     if (window.innerWidth < 1024) { this.showMobileNotice(); return; }
+    const { LoginModalComponent } = await import('../modals/login-modal/login-modal.component');
     this.modalService.openLogin(LoginModalComponent);
   }
 
-  onRegisterClick(): void {
+  async onRegisterClick(): Promise<void> {
     if (window.innerWidth < 1024) { this.showMobileNotice(); return; }
+    const { RegisterModalComponent } = await import('../modals/register-modal/register-modal.component');
     this.modalService.openRegister(RegisterModalComponent);
   }
 
-  onContactClick(): void {
+  async onContactClick(): Promise<void> {
+    const { ContactModalComponent } = await import('../modals/contact-modal/contact-modal.component');
     this.modalService.openContact(ContactModalComponent);
   }
 
@@ -117,9 +116,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
     // El AuthService ya maneja la navegación y limpieza del estado
   }
 
-  onChangePassword(): void {
-    this.modalService.openChangePassword(CambiarPasswordDialogComponent);
+  async onChangePassword(): Promise<void> {
     this.isMobileMenuOpen.set(false);
+    const { CambiarPasswordDialogComponent } = await import('../../features/settings/dialogs/cambiar-password-dialog.component');
+    this.modalService.openChangePassword(CambiarPasswordDialogComponent);
   }
 
   goToDashboard(): void {

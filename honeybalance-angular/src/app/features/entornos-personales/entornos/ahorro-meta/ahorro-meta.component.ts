@@ -2,7 +2,7 @@ import { Component, computed, inject, signal, ViewChild, ElementRef, ChangeDetec
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { BaseChartDirective } from 'ng2-charts';
+import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
 import { ChartOptions } from 'chart.js';
 
 import { ThemeService } from '../../../../core/services/theme.service';
@@ -38,6 +38,7 @@ import { fadeSlide, staggerFade } from '../../animations/entornos-animations';
   templateUrl: './ahorro-meta.component.html',
   styleUrl: './ahorro-meta.component.scss',
   animations: [fadeSlide, staggerFade],
+  providers: [provideCharts(withDefaultRegisterables())],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AhorroMetaComponent {

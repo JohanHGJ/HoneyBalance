@@ -11,6 +11,7 @@ import { Router } from '@angular/router';
 import { ToastService } from '../../../core/services/toast.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { GoogleAuthService } from '../../../core/services/google-auth.service';
+import { cargarScript, SCRIPT_GOOGLE_IDENTITY } from '../../../core/utils/cargar-script';
 import { RegisterModalComponent } from '../register-modal/register-modal.component';
 import { ForgotPasswordModalComponent } from '../forgot-password-modal/forgot-password-modal.component';
 import { finalize } from 'rxjs/operators';
@@ -261,7 +262,8 @@ export class LoginModalComponent implements AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
 
-    // Esperar a que el SDK de Google esté listo (se carga async en index.html)
+    cargarScript(SCRIPT_GOOGLE_IDENTITY).catch(() => undefined);
+
     const tryRender = () => {
       if (window.google?.accounts?.id) {
         this.googleAuth.renderButton(this.gsiOverlay.nativeElement);

@@ -10,6 +10,7 @@ import { finalize } from 'rxjs/operators';
 import { emailValidator, getEmailError } from '../../../shared/validators/email.validator';
 import { TokenService } from '../../../core/services/token.service';
 import { environment } from '../../../../environments/environment';
+import { cargarScript, SCRIPT_RECAPTCHA } from '../../../core/utils/cargar-script';
 
 declare const grecaptcha: {
   render: (container: string | HTMLElement, options: object) => number;
@@ -184,6 +185,7 @@ export class ContactModalComponent implements AfterViewInit {
   }
 
   private initCaptcha(): void {
+    cargarScript(SCRIPT_RECAPTCHA).catch(() => undefined);
     const tryRender = () => {
       const container = document.getElementById('hb-recaptcha-contacto');
       if (!container) return;

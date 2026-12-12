@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import type { jsPDF } from 'jspdf';
 import { ModuloClave } from '../models/modulo-def.model';
-import { LOGO_BASE64 } from '../constants/logo-base64';
 import {
   PdfSection,
   PdfHeaderData,
@@ -78,11 +77,11 @@ export class ExportPdfService {
   private cursorY = MARGIN;
   private currentModuleName = '';
   private isMinimalStyle = true;
-  private readonly logoDataUrl = LOGO_BASE64;
+  private logo?: Promise<string | null>;
 
   async exportSnapshotToPdf(clave: PdfExportClave, sections: PdfSection[]): Promise<void> {
     const { jsPDF } = await import('jspdf');
-    const logoDataUrl = this.logoDataUrl;
+    const logoDataUrl = await this.cargarLogo();
     const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
     this.cursorY = MARGIN;
@@ -98,6 +97,25 @@ export class ExportPdfService {
 
     const fecha = new Date().toISOString().split('T')[0];
     doc.save(`honeybalance-${clave}-${fecha}.pdf`);
+  }
+
+  private cargarLogo(): Promise<string | null> {
+    return (this.logo ??= fetch('/pdf-logo.png')
+      .then((respuesta) => (respuesta.ok ? respuesta.blob() : Promise.reject(respuesta.status)))
+      .then(
+        (blob) =>
+          new Promise<string>((resolve, reject) => {
+            const lector = new FileReader();
+            lector.onload = () => resolve(lector.result as string);
+            lector.onerror = () => reject(lector.error);
+            lector.readAsDataURL(blob);
+          }),
+      )
+      .catch(() => {
+        // Sin logo el PDF se genera igual; se reintenta en la siguiente exportación.
+        this.logo = undefined;
+        return null;
+      }));
   }
 
   async exportModuleToPdf(

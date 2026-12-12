@@ -3,35 +3,20 @@ import {
   provideBrowserGlobalErrorListeners,
   provideZoneChangeDetection,
 } from '@angular/core';
-import { provideRouter, withPreloading, PreloadAllModules } from '@angular/router';
-import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
+import { provideRouter, withPreloading } from '@angular/router';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideToastr } from 'ngx-toastr';
 import { provideHttpClient, withInterceptorsFromDi, withFetch, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthInterceptor } from './core/interceptors/auth.interceptor';
-import { provideCharts } from 'ng2-charts';
-import {
-  LineController, LineElement, PointElement,
-  BarController, BarElement,
-  DoughnutController, ArcElement,
-  CategoryScale, LinearScale,
-  Tooltip, Legend, Filler,
-} from 'chart.js';
+import { PrecargaSelectiva } from './core/precarga-selectiva.strategy';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(routes, withPreloading(PreloadAllModules)),
+    provideRouter(routes, withPreloading(PrecargaSelectiva)),
     provideAnimationsAsync(),
-    provideCharts({ registerables: [
-      LineController, LineElement, PointElement,
-      BarController, BarElement,
-      DoughnutController, ArcElement,
-      CategoryScale, LinearScale,
-      Tooltip, Legend, Filler,
-    ] }),
     // HTTP Client para llamadas a API
     provideHttpClient(withInterceptorsFromDi(), withFetch()),
     provideToastr({
@@ -48,6 +33,5 @@ export const appConfig: ApplicationConfig = {
     }),
     // Interceptor para adjuntar token Bearer
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
-    provideClientHydration(withEventReplay()),
   ],
 };

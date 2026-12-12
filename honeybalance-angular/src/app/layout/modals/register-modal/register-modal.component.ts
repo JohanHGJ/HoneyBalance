@@ -17,6 +17,7 @@ import { LoginModalComponent } from '../login-modal/login-modal.component';
 import { finalize } from 'rxjs/operators';
 import { emailValidator, getEmailError } from '../../../shared/validators/email.validator';
 import { environment } from '../../../../environments/environment';
+import { cargarScript, SCRIPT_RECAPTCHA } from '../../../core/utils/cargar-script';
 
 declare const grecaptcha: {
   render: (container: string | HTMLElement, options: object) => number;
@@ -272,6 +273,7 @@ export class RegisterModalComponent implements AfterViewInit, OnDestroy {
   }
 
   private initCaptcha(): void {
+    cargarScript(SCRIPT_RECAPTCHA).catch(() => undefined);
     const tryRender = () => {
       const container = document.getElementById('hb-recaptcha');
       if (!container) return;

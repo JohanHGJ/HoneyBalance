@@ -10,12 +10,14 @@ export const routes: Routes = [
   },
   {
     path: 'dashboard',
+    data: { precargar: true },
     loadComponent: () =>
       import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
     canActivate: [authGuard, noAdminGuard],
   },
   {
     path: 'dashboard/transacciones',
+    data: { precargar: true },
     loadComponent: () =>
       import('./features/transacciones/transacciones.component').then(
         (m) => m.TransaccionesComponent,
@@ -24,11 +26,13 @@ export const routes: Routes = [
   },
   {
     path: 'dashboard/ahorro',
+    data: { precargar: true },
     loadComponent: () => import('./features/metas/metas.component').then((m) => m.MetasComponent),
     canActivate: [authGuard, noAdminGuard],
   },
   {
     path: 'dashboard/entornos',
+    data: { precargar: true },
     loadComponent: () =>
       import('./features/entornos-personales/pages/entornos-hub/entornos-hub.component').then(
         (m) => m.EntornosHubComponent,
@@ -85,6 +89,7 @@ export const routes: Routes = [
   },
   {
     path: 'dashboard/settings',
+    data: { precargar: true },
     loadComponent: () =>
       import('./features/settings/settings.component').then((m) => m.SettingsComponent),
     canActivate: [authGuard, noAdminGuard],
