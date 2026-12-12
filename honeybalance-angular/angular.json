@@ -176,7 +176,8 @@
             "styles": [
               "node_modules/driver.js/dist/driver.css",
               "src/styles.scss"
-            ]
+            ],
+            "karmaConfig": "karma.conf.js"
           }
         }
       }

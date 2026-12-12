@@ -1,143 +1,86 @@
 # HoneyBalance
 
-HoneyBalance es una aplicacion web de gestion de finanzas personales orientada al contexto colombiano. Permite a los usuarios registrar ingresos y gastos, establecer metas de ahorro, analizar sus habitos financieros y acceder a herramientas de planificacion personalizadas. La plataforma incluye un panel de administracion completo y un microservicio de analiticas para el seguimiento operativo de la aplicacion.
+Aplicación web de finanzas personales y de pequeños negocios pensada para Colombia. Este repositorio contiene el frontend en Angular (carpeta `honeybalance-angular/`). La API y el servicio de analíticas están en [HoneyBack](https://github.com/JohanHGJ/HoneyBack).
 
----
+Sitio: https://honeybalance.online
 
-## Que puede hacer
+## Qué puede hacer
 
-### Para el usuario final
+**Finanzas personales**
 
-**Transacciones**
-El usuario registra cada ingreso o gasto con nombre, monto, categoria y fecha. Puede filtrar por tipo, categoria o rango de fechas, y consultar resumenes mensuales con el balance resultante.
+- Transacciones: registro de ingresos y gastos con categoría y fecha, filtros y resumen del mes.
+- Metas de ahorro: objetivo, fecha límite y seguimiento del avance.
+- Entornos personales: calculadoras de presupuesto, ahorro por meta, deudas, gastos hormiga, fondo de emergencia y suscripciones, con historial y exportación a PDF.
+- Panel personal con el resumen del mes y el flujo de dinero.
+- Configuración: tema claro u oscuro, moneda, formato de fecha, cambio de contraseña, sesiones abiertas y eliminación de la cuenta.
 
-**Metas de ahorro**
-Creacion de objetivos de ahorro con monto objetivo, fecha limite, categoria, color e icono. El sistema lleva el seguimiento del progreso y permite marcar metas como completadas o pausarlas segun prioridad.
+**Empresa**
 
-**Entornos personales**
-Modulo de herramientas financieras interactivas. Cada entorno es una calculadora o simulador especializado:
+Contabilidad básica de un negocio, separada de las finanzas personales del mismo usuario:
 
-- Presupuesto personal: distribucion de ingresos por categorias de gasto
-- Ahorro por meta: simulacion del tiempo necesario para alcanzar un objetivo
-- Deudas personales: calculo de cuotas e intereses sobre deudas activas
-- Gastos hormiga: identificacion y proyeccion de gastos recurrentes pequenos
-- Fondo de emergencia: calculo del colchon financiero recomendado
-- Suscripciones: inventario y costo total de servicios recurrentes
+- Cuentas con saldo, ingresos (cobrados, pendientes o cancelados) y gastos por categoría.
+- Facturación con numeración consecutiva; registrar el cobro crea el ingreso y acredita la cuenta.
+- Flujo de caja, reportes y datos del negocio con su formato de moneda.
+- Calculadoras de cotización, crédito, flujo de caja, liquidación y nómina. Son herramientas de cálculo: no guardan datos.
 
-**Dashboard personal**
-Vista consolidada con el resumen financiero del mes en curso, transacciones recientes y acceso rapido a todas las secciones.
+Los datos de Empresa se guardan en la API. El navegador conserva una copia por usuario solo para mostrar la pantalla de inmediato; lo que vale es lo que responde el servidor. Si un navegador tenía datos de Empresa de antes de que existiera la API, se suben una única vez al entrar al módulo.
 
-**Configuracion de cuenta**
-El usuario puede cambiar su contrasena, ajustar el tema de la interfaz (oscuro o claro), seleccionar su moneda preferida (COP, USD o EUR), y personalizar el formato de fecha y zona horaria.
+**Administración**
 
-### Para administradores
+Usuarios, roles, mensajes de contacto y analíticas de uso, visibles solo para administradores.
 
-**Panel de administracion**
-Gestion de usuarios registrados con busqueda, paginacion y filtros por estado. Los administradores pueden ver el detalle de cada cuenta, y los SuperAdmin pueden cambiar el rol de cualquier usuario.
-
-**Gestion de mensajes de contacto**
-Bandeja de entrada de mensajes enviados por usuarios y visitantes a traves del formulario de contacto. Permite marcar mensajes como leidos y responder directamente por correo electronico desde el panel.
-
-**Dashboard de analiticas**
-Panel exclusivo para administradores con metricas operativas de la plataforma:
-
-- KPIs generales: total de usuarios, usuarios activos, tasa de churn, sesiones promedio
-- Crecimiento de usuarios registrados por mes
-- Actividad diaria de la plataforma
-- Analisis de retencion mensual
-- Distribucion de uso por modulos
-- Detalle de usuarios en riesgo de abandono
-
----
-
-## Arquitectura
-
-El proyecto esta compuesto por tres servicios independientes que se comunican entre si:
+## Estructura
 
 ```
-[Navegador]
-    |
-    | HTTP
-    v
-[Angular SPA]          Puerto 4200
-    |
-    | REST / JWT
-    v
-[API .NET 8]           Puerto 5291
-    |           \
-    |            \-- JWT compartido
-    |                     |
-    v                     v
-[PostgreSQL]    [Microservicio analiticas - Python FastAPI]   Puerto 8000
+honeybalance-angular/src/app/
+  core/       servicios compartidos, guards, interceptor de autenticación
+  features/   una carpeta por módulo: home, dashboard, transacciones, metas,
+              entornos-personales, empresa, settings, onboarding, admin
+  layout/     cabecera y ventanas de inicio de sesión, registro y contacto
+  shared/     componentes y utilidades reutilizables
 ```
 
-- El **frontend Angular** consume la API .NET para todas las operaciones del usuario. No tiene acceso directo a la base de datos.
-- La **API .NET** maneja autenticacion, logica de negocio y persistencia. Emite los tokens JWT que usa toda la plataforma.
-- El **microservicio de analiticas** (Python / FastAPI) ejecuta consultas de lectura sobre la misma base de datos. Reutiliza el JWT emitido por la API principal para validar que el solicitante es administrador.
-- La **base de datos PostgreSQL** es compartida por ambos servicios backend.
+Angular 20 con componentes independientes, señales y detección de cambios `OnPush`. Las rutas se cargan bajo demanda.
 
-En produccion, los tres servicios corren en contenedores Docker sobre DigitalOcean, coordinados con Docker Compose. Las migraciones de base de datos se aplican automaticamente al arrancar la API.
+## Desarrollo
 
----
+Requiere Node 22.
 
-## Stack tecnologico
+```bash
+cd honeybalance-angular
+npm ci
+npm start
+```
 
-| Capa | Tecnologia |
+La aplicación queda en `http://localhost:4200` y espera la API en `http://localhost:5291/api` (ver `src/environments/environment.ts`).
+
+| Comando | Qué hace |
 |---|---|
-| Frontend | Angular 17 con lazy loading y routing por modulo |
-| Backend API | ASP.NET Core 8 (C#), Entity Framework Core 8 |
-| Microservicio analiticas | Python 3.12, FastAPI, SQLAlchemy async, Pandas |
-| Base de datos | PostgreSQL 16 |
-| Autenticacion | JWT Bearer + Refresh Tokens + Google OAuth 2.0 |
-| Email transaccional | Resend |
-| Contenedores | Docker, Docker Compose |
-| CI/CD | GitHub Actions |
-| Infraestructura | DigitalOcean (base de datos administrada + droplets) |
+| `npm start` | Servidor de desarrollo |
+| `npm test` | Pruebas unitarias en Chrome sin interfaz |
+| `npm run build:static` | Build de producción en `dist/honeybalance-angular/browser` |
 
----
+Las pruebas y el build de producción corren en GitHub Actions en cada push a `main`.
 
-## Roles de usuario
+## Despliegue
 
-La plataforma maneja tres niveles de acceso:
+El sitio es estático y está en Render (plan gratuito). Cada push a `main` vuelve a desplegar.
 
-| Rol | Acceso |
+| Ajuste de Render | Valor |
 |---|---|
-| **Usuario** | Dashboard personal, transacciones, metas, entornos personales y configuracion de cuenta |
-| **Administrador** | Todo lo anterior mas el panel de administracion: gestion de usuarios y mensajes de contacto |
-| **SuperAdmin** | Todo lo anterior mas la capacidad de cambiar roles a otros usuarios |
+| Directorio raíz | `honeybalance-angular` |
+| Comando de build | `npm ci && npm run build:static` |
+| Directorio publicado | `dist/honeybalance-angular/browser` |
+| `NODE_VERSION` | `22` |
 
-El rol se asigna desde el panel de administracion. Por defecto, todo usuario registrado recibe el rol de Usuario.
+Reglas de reescritura, en este orden:
 
----
-
-## Repositorios
-
-El proyecto esta dividido en dos repositorios:
-
-| Repositorio | Contenido |
+| Origen | Destino |
 |---|---|
-| `HoneyBack` | API .NET 8, microservicio de analiticas (incluido en la misma repo), Dockerfiles, Docker Compose, migraciones EF Core |
-| `honeybalance-angular` | Aplicacion frontend Angular, componentes, servicios, guards y estilos |
+| `/api/*` | servicio `honeyback-api` |
+| `/analytics/*` | servicio `honeybalance-analytics` |
+| `/*` | `/index.html` |
 
----
+La cabecera `Cross-Origin-Opener-Policy: same-origin-allow-popups` es necesaria para el inicio de sesión con Google.
 
-## Levantar el proyecto en local
-
-La guia completa de instalacion y configuracion paso a paso esta disponible en:
-
-```
-HoneyBack/SETUP_LOCAL.md
-```
-
-Incluye los requisitos previos, la configuracion del archivo de variables de entorno, los comandos para levantar todos los servicios con Docker Compose y el proceso para poblar la base de datos con datos de prueba.
-
----
-
-## Seguridad
-
-- Autenticacion con JWT de corta duracion (60 minutos) y Refresh Tokens rotativos
-- Rate limiting en endpoints de autenticacion (5 intentos por IP cada 5 minutos) y en la API general (100 solicitudes por minuto)
-- Cabeceras de seguridad HTTP aplicadas por middleware en todas las respuestas
-- Contrasenas almacenadas con BCrypt
-- Acceso a datos estrictamente aislado por usuario: cada endpoint valida que el recurso solicitado pertenece al usuario autenticado
-- CORS configurado explicitamente por origen permitido
+El frontend no guarda secretos. Las claves públicas (sitio de reCAPTCHA e identificador de cliente de Google) están en `src/environments/`.

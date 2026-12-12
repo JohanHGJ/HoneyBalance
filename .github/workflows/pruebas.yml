@@ -1,0 +1,25 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: honeybalance-angular
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: honeybalance-angular/package-lock.json
+      - run: npm ci
+      - name: Pruebas unitarias
+        run: npx ng test --watch=false --browsers=ChromeHeadlessCI
+      - name: Build de producción
+        run: npm run build:static
