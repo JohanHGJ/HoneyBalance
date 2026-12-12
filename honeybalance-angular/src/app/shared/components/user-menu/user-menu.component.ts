@@ -7,6 +7,7 @@ import {
   HostListener,
   ElementRef,
   inject,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -17,6 +18,7 @@ import { trigger, transition, style, animate } from '@angular/animations';
  * Muestra las iniciales del usuario y un dropdown con opciones de perfil
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-user-menu',
   standalone: true,
   imports: [CommonModule],

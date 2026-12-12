@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Transaccion } from '../../../services/dashboard-personal.service';
@@ -6,6 +6,7 @@ import { getCategoryIcon } from '../../../utils/category-icons';
 import { HbIconComponent } from '../../../../../shared/components/icon/hb-icon.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-transacciones-recientes',
   standalone: true,
   imports: [CommonModule, RouterLink, HbIconComponent],

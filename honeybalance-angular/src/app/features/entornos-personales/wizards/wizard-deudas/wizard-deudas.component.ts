@@ -1,4 +1,4 @@
-import { Component, inject, output, signal } from '@angular/core';
+import { Component, inject, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { StepperComponent, PasoStepper } from '../../components/stepper/stepper.component';
@@ -15,6 +15,7 @@ const TIPOS_DEUDA_WIZARD: { value: TipoDeuda; label: string }[] = [
 ];
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-wizard-deudas',
   standalone: true,
   imports: [CommonModule, FormsModule, StepperComponent, CurrencyInputDirective],

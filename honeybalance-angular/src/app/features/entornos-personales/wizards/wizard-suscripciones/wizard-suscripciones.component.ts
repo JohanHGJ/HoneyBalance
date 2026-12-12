@@ -1,4 +1,4 @@
-import { Component, computed, inject, output, signal } from '@angular/core';
+import { Component, computed, inject, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { StepperComponent, PasoStepper } from '../../components/stepper/stepper.component';
@@ -8,6 +8,7 @@ import { MonedaSuscripcion } from '../../models/suscripcion.model';
 import { SUSCRIPCIONES_PRESETS } from '../../constants/suscripciones.presets';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-wizard-suscripciones',
   standalone: true,
   imports: [CommonModule, FormsModule, StepperComponent],

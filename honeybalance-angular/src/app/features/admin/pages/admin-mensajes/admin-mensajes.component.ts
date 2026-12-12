@@ -58,10 +58,10 @@ function getInitials(name: string): string {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-admin-mensajes',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  changeDetection: ChangeDetectionStrategy.Default,
   templateUrl: './admin-mensajes.component.html',
   styleUrl: './admin-mensajes.component.scss',
 })

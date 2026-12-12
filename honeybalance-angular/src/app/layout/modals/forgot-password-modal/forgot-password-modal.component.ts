@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -8,6 +8,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { Router } from '@angular/router';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-forgot-password-modal',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, MatDialogModule],
@@ -230,6 +231,7 @@ export class ForgotPasswordModalComponent {
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
   private router = inject(Router);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   // Formulario para solicitar código
   emailForm = this.fb.group({
@@ -278,7 +280,12 @@ export class ForgotPasswordModalComponent {
 
       this.authService
         .forgotPassword(email)
-        .pipe(finalize(() => (this.loading = false)))
+        .pipe(
+          finalize(() => {
+            this.loading = false;
+            this.cdr.markForCheck();
+          }),
+        )
         .subscribe({
           next: (response) => {
             this.toastService.info(
@@ -309,7 +316,12 @@ export class ForgotPasswordModalComponent {
 
       this.authService
         .resetPassword(request)
-        .pipe(finalize(() => (this.loading = false)))
+        .pipe(
+          finalize(() => {
+            this.loading = false;
+            this.cdr.markForCheck();
+          }),
+        )
         .subscribe({
           next: () => {
             this.toastService.success('Contraseña restablecida exitosamente');

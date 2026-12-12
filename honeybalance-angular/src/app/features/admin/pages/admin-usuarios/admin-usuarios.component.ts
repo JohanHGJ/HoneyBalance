@@ -111,10 +111,10 @@ function formatDate(iso: string): string {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-admin-usuarios',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  changeDetection: ChangeDetectionStrategy.Default,
   templateUrl: './admin-usuarios.component.html',
   styleUrl: './admin-usuarios.component.scss',
 })

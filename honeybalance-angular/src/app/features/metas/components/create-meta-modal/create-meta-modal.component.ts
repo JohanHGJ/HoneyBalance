@@ -8,6 +8,8 @@
   AfterViewInit,
   OnDestroy,
   inject,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -17,6 +19,7 @@ import { Meta, MetaCategoriaInfo, CATEGORIAS_META } from '../../models/meta.mode
 import { trigger, state, style, animate, transition } from '@angular/animations';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-create-meta-modal',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, CurrencyInputDirective],
@@ -43,6 +46,7 @@ export class CreateMetaModalComponent implements OnInit, AfterViewInit, OnDestro
 
   private fb = inject(FormBuilder);
   private metasService = inject(MetasService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   closing = false;
   form!: FormGroup;
@@ -146,6 +150,7 @@ export class CreateMetaModalComponent implements OnInit, AfterViewInit, OnDestro
 
   closeModal(): void {
     this.closing = true;
+    this.cdr.markForCheck();
     setTimeout(() => this.closed.emit(), 200);
   }
 }

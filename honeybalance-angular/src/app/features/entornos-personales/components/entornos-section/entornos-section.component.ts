@@ -1,7 +1,8 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { fadeSlide } from '../../animations/entornos-animations';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-entornos-section',
   standalone: true,
   templateUrl: './entornos-section.component.html',

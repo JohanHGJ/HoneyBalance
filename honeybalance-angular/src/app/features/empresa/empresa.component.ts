@@ -1,10 +1,11 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { DashboardHeaderComponent } from '../../shared/components/dashboard-header/dashboard-header';
 import { EmpresaSidebarComponent } from './components/empresa-sidebar/empresa-sidebar.component';
 import { VersionSwitcherComponent } from '../../shared/components/version-switcher/version-switcher.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-empresa',
   standalone: true,
   imports: [

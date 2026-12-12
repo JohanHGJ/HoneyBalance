@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 
 export interface PasoStepper {
   etiqueta: string;
@@ -6,6 +6,7 @@ export interface PasoStepper {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-stepper',
   standalone: true,
   templateUrl: './stepper.component.html',

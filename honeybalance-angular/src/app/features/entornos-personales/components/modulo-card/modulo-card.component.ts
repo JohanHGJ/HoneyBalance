@@ -1,7 +1,8 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { ModuloDef, ModuloClave } from '../../models/modulo-def.model';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-modulo-card',
   standalone: true,
   templateUrl: './modulo-card.component.html',

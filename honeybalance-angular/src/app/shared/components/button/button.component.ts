@@ -1,10 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 type ButtonSize = 'default' | 'sm' | 'lg';
 type ButtonVariant = 'default' | 'primary' | 'secondary' | 'ghost';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-button',
   standalone: true,
   imports: [CommonModule],

@@ -8,6 +8,7 @@ import {
   AfterViewInit,
   OnDestroy,
   OnInit,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -25,6 +26,7 @@ interface EditFormData {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-edit-meta-modal',
   standalone: true,
   imports: [CommonModule, FormsModule, CurrencyInputDirective, MatSelectModule],

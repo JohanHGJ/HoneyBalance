@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { ModuloDef } from '../../models/modulo-def.model';
 import { PlantillaPersonalizadaService } from '../../services/plantilla-personalizada.service';
@@ -11,6 +11,7 @@ export type SeleccionEntornoResultado = 'predeterminada' | 'personalizada' | 'cr
  * o crear/editar esa plantilla a través del wizard del módulo.
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-entorno-selector-modal',
   standalone: true,
   animations: [

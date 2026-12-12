@@ -1,4 +1,4 @@
-import { Component, inject, output, signal } from '@angular/core';
+import { Component, inject, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { StepperComponent, PasoStepper } from '../../components/stepper/stepper.component';
@@ -17,6 +17,7 @@ const TASA_Y_PLAZO_SUGERIDOS: Record<
 };
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-wizard-ahorro-meta',
   standalone: true,
   imports: [CommonModule, FormsModule, StepperComponent],

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, input, output, signal } from '@angular/core';
+import { Component, OnInit, inject, input, output, signal, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { take } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
@@ -13,6 +13,7 @@ export interface ProfileEditorSavedEvent {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-profile-editor',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
@@ -24,6 +25,7 @@ export class ProfileEditorComponent implements OnInit {
   private auth = inject(AuthService);
   private configService = inject(ConfiguracionesUsuarioService);
   private toast = inject(ToastService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   mode = input<'settings' | 'modal'>('settings');
   saved = output<ProfileEditorSavedEvent>();
@@ -99,6 +101,7 @@ export class ProfileEditorComponent implements OnInit {
       .subscribe({
         next: () => {
           this.profileForm.markAsPristine();
+          this.cdr.markForCheck();
           this.toast.success('Perfil guardado correctamente');
           this.saved.emit({
             nombreCompleto,
@@ -108,6 +111,7 @@ export class ProfileEditorComponent implements OnInit {
         },
         error: () => {
           this.profileForm.markAsPristine();
+          this.cdr.markForCheck();
           this.saved.emit({
             nombreCompleto,
             email,

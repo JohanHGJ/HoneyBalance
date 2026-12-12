@@ -1,4 +1,4 @@
-﻿import { Component, computed, input, output, signal } from '@angular/core';
+﻿import { Component, computed, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RegistroGuardado } from '../../models/registro-guardado.model';
 import { ConfirmDeleteRegistroModalComponent } from '../confirm-delete-registro-modal/confirm-delete-registro-modal.component';
@@ -18,6 +18,7 @@ interface HistorialDetalleAnidado {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-historial-panel',
   standalone: true,
   imports: [DatePipe, ConfirmDeleteRegistroModalComponent],

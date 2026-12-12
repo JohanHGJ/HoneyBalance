@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { RegistroGuardado } from '../../models/registro-guardado.model';
@@ -8,6 +8,7 @@ import { RegistroGuardado } from '../../models/registro-guardado.model';
  * Sigue el patron visual de DeleteMetaModalComponent (metas feature).
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-confirm-delete-registro-modal',
   standalone: true,
   imports: [DatePipe],

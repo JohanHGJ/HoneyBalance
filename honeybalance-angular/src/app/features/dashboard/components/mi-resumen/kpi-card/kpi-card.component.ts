@@ -6,11 +6,13 @@ import {
   ViewChild,
   AfterViewInit,
   OnDestroy,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HbIconComponent } from '../../../../../shared/components/icon/hb-icon.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-kpi-card',
   standalone: true,
   imports: [CommonModule, HbIconComponent],

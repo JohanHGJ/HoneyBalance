@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { HbIconComponent } from '../../components/icon/hb-icon.component';
 import {
@@ -8,6 +8,7 @@ import {
 } from '../../components/profile-editor/profile-editor.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-edit-profile-modal',
   standalone: true,
   imports: [CommonModule, MatDialogModule, HbIconComponent, ProfileEditorComponent],

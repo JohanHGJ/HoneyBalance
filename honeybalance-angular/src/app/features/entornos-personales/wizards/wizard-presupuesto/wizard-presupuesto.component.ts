@@ -1,4 +1,4 @@
-import { Component, computed, inject, output, signal } from '@angular/core';
+import { Component, computed, inject, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { StepperComponent, PasoStepper } from '../../components/stepper/stepper.component';
@@ -32,6 +32,7 @@ function toSubcategoriasWizard(nombres: string[]): SubcategoriaWizard[] {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-wizard-presupuesto',
   standalone: true,
   imports: [CommonModule, FormsModule, StepperComponent],

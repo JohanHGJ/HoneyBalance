@@ -1,10 +1,11 @@
-import { Component, input, output, inject } from '@angular/core';
+import { Component, input, output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { Meta } from '../../models/meta.model';
 import { UserPreferencesService } from '../../../../core/services/user-preferences.service';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-delete-meta-modal',
   standalone: true,
   imports: [CommonModule],

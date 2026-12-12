@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -10,6 +10,7 @@ import { MensajesContactoService } from '../../../core/services/mensajes-contact
 import { finalize } from 'rxjs/operators';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-report-modal',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, MatDialogModule, TextFieldModule, MatSelectModule],
@@ -139,6 +140,7 @@ export class ReportModalComponent {
   private dialogRef = inject(MatDialogRef<ReportModalComponent>);
   private toastService = inject(ToastService);
   private mensajesService = inject(MensajesContactoService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   reportForm = this.fb.group({
     name: ['', Validators.required],
@@ -195,6 +197,7 @@ export class ReportModalComponent {
       .pipe(
         finalize(() => {
           this.loading = false;
+          this.cdr.markForCheck();
           console.log('Finalizó el proceso de envío');
         }),
       )

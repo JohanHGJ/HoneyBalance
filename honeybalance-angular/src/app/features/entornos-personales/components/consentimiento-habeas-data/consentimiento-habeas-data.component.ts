@@ -1,4 +1,4 @@
-import { Component, output } from '@angular/core';
+import { Component, output, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 
@@ -8,6 +8,7 @@ import { trigger, state, style, transition, animate } from '@angular/animations'
  * debe aceptar explícitamente para poder guardar datos financieros.
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-consentimiento-habeas-data',
   standalone: true,
   imports: [CommonModule],

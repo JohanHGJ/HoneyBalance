@@ -1,9 +1,10 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { DashboardHeaderComponent } from '../../shared/components/dashboard-header/dashboard-header';
 import { AdminSidebarComponent } from './components/admin-sidebar/admin-sidebar.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-admin',
   standalone: true,
   imports: [RouterOutlet, DashboardHeaderComponent, AdminSidebarComponent],

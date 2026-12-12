@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, NgZone, inject } from '@angular/core';
+import { AfterViewInit, Component, NgZone, inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -18,6 +18,7 @@ declare const grecaptcha: {
 };
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-contact-modal',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, MatDialogModule, TextFieldModule],
@@ -151,6 +152,7 @@ export class ContactModalComponent implements AfterViewInit {
   private toastService = inject(ToastService);
   private mensajesContactoService = inject(MensajesContactoService);
   private zone = inject(NgZone);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   // La API solo exige reCAPTCHA a quien escribe sin sesión iniciada.
   readonly requiereCaptcha = !inject(TokenService).isTokenValid();
@@ -191,7 +193,11 @@ export class ContactModalComponent implements AfterViewInit {
       if (!container) return;
 
       if (typeof grecaptcha !== 'undefined' && grecaptcha.render) {
-        const limpiar = () => this.zone.run(() => (this.captchaToken = null));
+        const limpiar = () =>
+          this.zone.run(() => {
+            this.captchaToken = null;
+            this.cdr.markForCheck();
+          });
         this.captchaWidgetId = grecaptcha.render(container, {
           sitekey: environment.recaptchaSiteKey,
           theme: 'dark',
@@ -199,6 +205,7 @@ export class ContactModalComponent implements AfterViewInit {
             this.zone.run(() => {
               this.captchaToken = token;
               this.captchaError = false;
+              this.cdr.markForCheck();
             }),
           'expired-callback': limpiar,
           'error-callback': limpiar,
@@ -250,7 +257,12 @@ export class ContactModalComponent implements AfterViewInit {
         mensaje: (this.contactForm.get('message')?.value as string) ?? '',
         recaptchaToken: this.captchaToken ?? undefined,
       })
-      .pipe(finalize(() => (this.loading = false)))
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+          this.cdr.markForCheck();
+        }),
+      )
       .subscribe({
         next: () => {
           this.toastService.success('¡Mensaje enviado! Te responderemos pronto');
