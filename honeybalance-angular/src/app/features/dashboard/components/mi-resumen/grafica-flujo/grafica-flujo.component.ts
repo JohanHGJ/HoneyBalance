@@ -34,7 +34,7 @@ import {
 import { Transaccion } from '../../../services/dashboard-personal.service';
 import { ThemeService } from '../../../../../core/services/theme.service';
 
-// ── Public interfaces ─────────────────────────────────────────────────────────
+// Interfaces públicas
 export interface PuntoFlujo {
   mes: string;
   yearMonth: number; // YYYYMM
@@ -46,7 +46,7 @@ export interface PuntoFlujo {
 export type ChartType = 'area' | 'bars';
 export type TimeRange = '3M' | '6M' | '1A' | 'todo';
 
-// ── Constants ─────────────────────────────────────────────────────────────────
+// Constantes
 const COLORS: Record<string, string> = {
   ingresos: '#10B981',
   gastos: '#F43F5E',
@@ -57,7 +57,7 @@ const MARGIN = { top: 16, right: 28, bottom: 38, left: 62 };
 
 const MES_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
+// Helpers
 function parseLocalDate(fecha: string): Date {
   const [y, m, d] = fecha.split('-').map(Number);
   return new Date(y, m - 1, d);
@@ -73,7 +73,7 @@ function ymLabel(ym: number): string {
   return `${MES_ES[m - 1]} ${String(y).slice(2)}`;
 }
 
-// ── Component ─────────────────────────────────────────────────────────────────
+// Componente
 @Component({
   selector: 'app-grafica-flujo',
   standalone: true,
@@ -871,12 +871,12 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
   @ViewChild('svgEl', { static: false }) svgRef!: ElementRef<SVGSVGElement>;
   @ViewChild('chartContainer', { static: false }) containerRef!: ElementRef<HTMLDivElement>;
 
-  // ── Signal inputs ──────────────────────────────────────────────────────────
+  // Inputs (signals)
   transacciones = input<Transaccion[]>([]);
   moneda = input('MXN');
   altura = input(248);
 
-  // ── UI state ───────────────────────────────────────────────────────────────
+  // Estado de UI
   activeRange = signal<TimeRange>('6M');
   activeChartType = signal<ChartType>('bars');
   activeSeries = signal<string[]>(['ingresos', 'gastos']);
@@ -896,7 +896,7 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
 
   goalInput = '';
 
-  // ── Computed ───────────────────────────────────────────────────────────────
+  // Computed
   private allData = computed<PuntoFlujo[]>(() => this.buildFullDataset());
 
   chartData = computed<PuntoFlujo[]>(() => {
@@ -928,7 +928,7 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
     return !txYMs.has(sm);
   });
 
-  // ── Config ─────────────────────────────────────────────────────────────────
+  // Configuración
   readonly ranges: { val: TimeRange; label: string }[] = [
     { val: '3M', label: 'Últimos 3 meses' },
     { val: '6M', label: 'Últimos 6 meses' },
@@ -949,7 +949,7 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
     ];
   });
 
-  // ── Internals ──────────────────────────────────────────────────────────────
+  // Internos
   private uid = 'hb-' + Math.random().toString(36).slice(2, 7);
   private cdr = inject(ChangeDetectorRef);
   private themeService = inject(ThemeService);
@@ -1011,7 +1011,7 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
     this.resizeObs?.disconnect();
   }
 
-  // ── UI actions ─────────────────────────────────────────────────────────────
+  // Acciones de UI
   setRange(r: TimeRange): void {
     this.activeRange.set(r);
     this.selectedMonth.set(null);
@@ -1057,7 +1057,7 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
     return this.activeSeries().includes(key);
   }
 
-  // ── Formatting ─────────────────────────────────────────────────────────────
+  // Formato
   formatCurrency(v: number): string {
     return new Intl.NumberFormat('es-MX', {
       style: 'currency',
@@ -1067,7 +1067,7 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
     }).format(v);
   }
 
-  // ── Dataset building ───────────────────────────────────────────────────────
+  // Construcción de datasets
   private buildFullDataset(): PuntoFlujo[] {
     const txs = this.transacciones();
 
@@ -1093,7 +1093,7 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
     return txPoints;
   }
 
-  // ── D3 rendering ───────────────────────────────────────────────────────────
+  // Renderizado con D3
   private renderChart(): void {
     if (!this.svgRef || !this.containerRef) return;
     const svgEl = this.svgRef.nativeElement;
@@ -1544,7 +1544,7 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
       });
   }
 
-  // ── Export Image (PNG) ─────────────────────────────────────────────────────
+  // Exportar imagen (PNG)
   async exportImage(): Promise<void> {
     const svgEl = this.svgRef?.nativeElement;
     if (!svgEl) return;
@@ -1734,7 +1734,7 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
   }
 }
 
-// ── Module-level helper (avoids `this` in D3 closures) ───────────────────────
+// Helper a nivel de módulo (evita `this` en closures de D3)
 function defs_append(
   g: Selection<SVGGElement, unknown, null, undefined>,
   clipId: string,

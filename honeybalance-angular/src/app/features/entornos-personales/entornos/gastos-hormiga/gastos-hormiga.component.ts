@@ -74,7 +74,7 @@ export class GastosHormigaComponent {
     return Math.min((this.totalMensual() / limite) * 100, 100);
   });
 
-  // --- Preset expenses with active state ---
+  // Gastos preset con estado activo
   presets = signal<PresetActivo[]>(
     GASTOS_HORMIGA_PRESETS.map((p) => ({
       ...p,
@@ -84,14 +84,14 @@ export class GastosHormigaComponent {
     })),
   );
 
-  // --- Custom expenses ---
+  // Gastos personalizados
   gastosCustom = signal<GastoCustom[]>([]);
 
-  // --- Additional inputs ---
+  // Inputs adicionales
   ingresoMensual = signal(0);
   tasaInversion = signal(0);
 
-  // --- UI state ---
+  // Estado de UI
   mostrarResultados = signal(false);
   guardado = signal(false);
   editandoId = signal<string | null>(null);
@@ -102,7 +102,7 @@ export class GastosHormigaComponent {
 
   registros = computed(() => this.todosLosRegistros());
 
-  // --- All active expenses computed ---
+  // Todos los gastos activos (computed)
   gastosActivos = computed<GastoActivo[]>(() => {
     const fromPresets = this.presets()
       .filter((p) => p.activo)
@@ -130,7 +130,7 @@ export class GastosHormigaComponent {
     return (this.totalMensual() / this.ingresoMensual()) * 100;
   });
 
-  // --- Top 3 most expensive ---
+  // Top 3 más costosos
   top3 = computed(() =>
     [...this.gastosActivos()].sort((a, b) => b.costoMensual - a.costoMensual).slice(0, 3),
   );
@@ -140,7 +140,7 @@ export class GastosHormigaComponent {
     return items.length > 0 ? items[0].costoMensual : 1;
   });
 
-  // --- Opportunity cost projections ---
+  // Proyecciones de costo de oportunidad
   costoOportunidad = computed(() => {
     const mensual = this.totalMensual();
     const tasa = this.tasaInversion() / 100;
@@ -169,10 +169,10 @@ export class GastosHormigaComponent {
     };
   });
 
-  // --- Can analyze ---
+  // Puede analizar
   puedeAnalizar = computed(() => this.gastosActivos().length > 0);
 
-  // --- Preset count active ---
+  // Cantidad de presets activos
   presetsActivos = computed(() => this.presets().filter((p) => p.activo).length);
 
   constructor() {
@@ -203,7 +203,7 @@ export class GastosHormigaComponent {
     }
   }
 
-  // --- Preset management ---
+  // Gestión de presets
   togglePreset(index: number): void {
     this.presets.update((p) =>
       p.map((preset, i) => (i === index ? { ...preset, activo: !preset.activo } : preset)),
@@ -224,7 +224,7 @@ export class GastosHormigaComponent {
     );
   }
 
-  // --- Custom expense management ---
+  // Gestión de gastos personalizados
   agregarGastoCustom(): void {
     this.gastosCustom.update((g) => [...g, { nombre: '', monto: 0, frecuencia: 1, activo: true }]);
   }
@@ -253,12 +253,12 @@ export class GastosHormigaComponent {
     this.gastosCustom.update((g) => g.filter((_, i) => i !== index));
   }
 
-  // --- Analyze ---
+  // Analizar
   analizarImpacto(): void {
     this.mostrarResultados.set(true);
   }
 
-  // --- Icon mapping ---
+  // Mapeo de íconos
   getIconSvg(icono: string): string {
     const icons: Record<string, string> = {
       coffee:
@@ -286,7 +286,7 @@ export class GastosHormigaComponent {
     return icons[icono] || '<circle cx="12" cy="12" r="10"/>';
   }
 
-  // --- Format helpers ---
+  // Helpers de formato
   formatCurrency(value: number): string {
     return this.prefs.formatCurrency(value);
   }
@@ -300,7 +300,7 @@ export class GastosHormigaComponent {
     return max > 0 ? (costoMensual / max) * 100 : 0;
   }
 
-  // --- Save ---
+  // Guardar
   guardarResultado(): void {
     if (!this.puedeAnalizar()) return;
 
@@ -350,7 +350,7 @@ export class GastosHormigaComponent {
     setTimeout(() => this.guardado.set(false), 3000);
   }
 
-  // --- History handlers ---
+  // Handlers del historial
   onEditar(registro: RegistroGuardado): void {
     const datos = registro.datos as Record<string, any>;
 

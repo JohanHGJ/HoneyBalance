@@ -50,7 +50,7 @@ export class PresupuestoPersonalComponent {
   /** Si la plantilla personalizada define porcentajes propios, sobreescriben la distribucion base. */
   overridePorcentajes = signal<{ necesidades: number; deseos: number; ahorro: number } | null>(null);
 
-  // --- Income inputs ---
+  // Inputs de ingresos
   ingresoNeto = signal(0);
   ingresoPareja = signal(0);
   otrosIngresos = signal(0);
@@ -72,7 +72,7 @@ export class PresupuestoPersonalComponent {
     return { necesidades: 60, deseos: 20, ahorro: 20 };
   });
 
-  // --- Subcategory items ---
+  // Ítems de subcategoría
   necesidadesItems = signal<SubcategoriaPresupuesto[]>(
     SUBCATEGORIAS_NECESIDADES.map((nombre) => ({ nombre, monto: 0 })),
   );
@@ -85,7 +85,7 @@ export class PresupuestoPersonalComponent {
     SUBCATEGORIAS_AHORRO.map((nombre) => ({ nombre, monto: 0 })),
   );
 
-  // --- Totals per section ---
+  // Totales por sección
   totalNecesidades = computed(() =>
     this.necesidadesItems().reduce((sum, item) => sum + item.monto, 0),
   );
@@ -94,19 +94,19 @@ export class PresupuestoPersonalComponent {
 
   totalAhorro = computed(() => this.ahorroItems().reduce((sum, item) => sum + item.monto, 0));
 
-  // --- Limits (segun distribucion aplicable al tipo de vinculacion laboral) ---
+  // Limits (segun distribucion aplicable al tipo de vinculacion laboral)
   limiteNecesidades = computed(
     () => this.ingresoTotal() * (this.distribucionPorcentajes().necesidades / 100),
   );
   limiteDeseos = computed(() => this.ingresoTotal() * (this.distribucionPorcentajes().deseos / 100));
   limiteAhorro = computed(() => this.ingresoTotal() * (this.distribucionPorcentajes().ahorro / 100));
 
-  // --- Available (limit - spent) ---
+  // Disponible (límite - gastado)
   disponibleNecesidades = computed(() => this.limiteNecesidades() - this.totalNecesidades());
   disponibleDeseos = computed(() => this.limiteDeseos() - this.totalDeseos());
   disponibleAhorro = computed(() => this.limiteAhorro() - this.totalAhorro());
 
-  // --- Percentage usage (for progress bars) ---
+  // Porcentaje de uso (para las barras de progreso)
   porcentajeNecesidades = computed(() => {
     const limite = this.limiteNecesidades();
     return limite > 0 ? Math.min((this.totalNecesidades() / limite) * 100, 100) : 0;
@@ -122,12 +122,12 @@ export class PresupuestoPersonalComponent {
     return limite > 0 ? Math.min((this.totalAhorro() / limite) * 100, 100) : 0;
   });
 
-  // --- Monthly surplus ---
+  // Sobrante mensual
   sobrante = computed(
     () => this.ingresoTotal() - this.totalNecesidades() - this.totalDeseos() - this.totalAhorro(),
   );
 
-  // --- UI state ---
+  // Estado de UI
   mostrarResumen = signal(false);
   guardado = signal(false);
   editandoId = signal<string | null>(null);
@@ -172,7 +172,7 @@ export class PresupuestoPersonalComponent {
     this.ahorroItems.set(filtrarVisibles(this.ahorroItems(), c.subcategoriasAhorro));
   }
 
-  // --- Update a subcategory item ---
+  // Actualizar un ítem de subcategoría
   updateItem(lista: 'necesidades' | 'deseos' | 'ahorro', index: number, monto: number): void {
     const valor = isNaN(monto) ? 0 : monto;
 
@@ -195,13 +195,13 @@ export class PresupuestoPersonalComponent {
     }
   }
 
-  // --- Toggle summary view ---
+  // Alternar vista de resumen
   verResumen(): void {
     if (this.ingresoTotal() <= 0) return;
     this.mostrarResumen.set(true);
   }
 
-  // --- Save budget ---
+  // Guardar presupuesto
   guardarPresupuesto(): void {
     const datos = this.guardarPresupuestoDatos();
 
@@ -228,7 +228,7 @@ export class PresupuestoPersonalComponent {
     setTimeout(() => this.guardado.set(false), 3000);
   }
 
-  // --- History handlers ---
+  // Handlers del historial
   onEditar(registro: RegistroGuardado): void {
     const datos = registro.datos as unknown as DatosPresupuesto;
     this.ingresoNeto.set(datos.ingresoNeto);
@@ -306,10 +306,10 @@ export class PresupuestoPersonalComponent {
     this.editandoId.set(null);
   }
 
-  // --- Expose Math for templates ---
+  // Exponer Math a la plantilla
   readonly Math = Math;
 
-  // --- Format helpers ---
+  // Helpers de formato
   formatCurrency(value: number): string {
     return formatearMoneda(value);
   }

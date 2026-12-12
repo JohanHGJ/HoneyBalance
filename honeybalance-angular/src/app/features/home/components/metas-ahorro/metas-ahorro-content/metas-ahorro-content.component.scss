@@ -2,7 +2,7 @@
   display: block;
 }
 
-// ── Progress bar animations ──────────────────────────────────────────────────
+// Animaciones de la barra de progreso
 .progress-fill {
   width: 0;
   transition: width 1500ms cubic-bezier(0, 0.55, 0.45, 1);
@@ -19,7 +19,7 @@
   width: var(--progress, 0%);
 }
 
-// ── Toast animation ──────────────────────────────────────────────────────────
+// Animación del toast
 @keyframes hb-fade-up {
   from { opacity: 0; transform: translateY(20px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -28,7 +28,7 @@
   animation: hb-fade-up 300ms ease-out both;
 }
 
-// ── Scroll-reveal animations ─────────────────────────────────────────────────
+// Animaciones de aparición al hacer scroll
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(20px); }
   to   { opacity: 1; transform: translateY(0); }

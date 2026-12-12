@@ -1,6 +1,4 @@
-// =============================================
 // Meta de Ahorro (Calculadora) — Styles
-// =============================================
 
 :host {
   display: block;
@@ -16,7 +14,7 @@
   gap: 24px;
 }
 
-// --- Shared input styles ---
+// Estilos compartidos de inputs
 .entorno-input {
   width: 100%;
   background: var(--hb-form-bg);
@@ -55,7 +53,7 @@
   margin-bottom: 6px;
 }
 
-// --- Module header ---
+// Cabecera del módulo
 .module-header {
   display: flex;
   align-items: flex-start;
@@ -91,7 +89,7 @@
   }
 }
 
-// --- Sections ---
+// Secciones
 .section {
   background: var(--hb-surface-active);
   border: 1px solid var(--hb-border);
@@ -108,7 +106,7 @@
   margin: 0 0 16px;
 }
 
-// --- Form grid ---
+// Grid del formulario
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -128,7 +126,7 @@
   }
 }
 
-// --- Action row ---
+// Fila de acciones
 .action-row {
   display: flex;
   justify-content: flex-end;
@@ -137,7 +135,7 @@
   flex-wrap: wrap;
 }
 
-// --- Buttons ---
+// Botones
 .btn-primary {
   background: linear-gradient(135deg, #10b981, #059669);
   color: white;
@@ -257,7 +255,7 @@
   }
 }
 
-// --- Results section ---
+// Sección de resultados
 .results-section {
   display: flex;
   flex-direction: column;
@@ -271,7 +269,7 @@
   margin: 0;
 }
 
-// --- Progress bar ---
+// Barra de progreso
 .progress-section {
   background: var(--hb-surface-active);
   border: 1px solid var(--hb-border);
@@ -331,7 +329,7 @@
   }
 }
 
-// --- KPI grid ---
+// Grid de KPI
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -388,7 +386,7 @@
   }
 }
 
-// --- Chart section ---
+// Sección de gráfica
 .chart-section {
   display: flex;
   flex-direction: column;
@@ -417,7 +415,7 @@
   }
 }
 
-// --- Status banner ---
+// Banner de estado
 .status-banner {
   display: flex;
   align-items: flex-start;

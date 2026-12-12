@@ -147,7 +147,7 @@ export class ExportPdfService {
     await this.exportSnapshotToPdf(clave, sections);
   }
 
-  // ── Background ──────────────────────────────────────────────────────
+  // Fondo
 
   private renderBackground(doc: jsPDF): void {
     if (this.isMinimalStyle) {
@@ -186,7 +186,7 @@ export class ExportPdfService {
     doc.line(MARGIN, 5, MARGIN + 25, 5);
   }
 
-  // ── Section dispatcher ──────────────────────────────────────────────
+  // Despachador de secciones
 
   private renderSection(doc: jsPDF, section: PdfSection, logoDataUrl: string | null = null): void {
     switch (section.type) {
@@ -223,7 +223,7 @@ export class ExportPdfService {
     }
   }
 
-  // ── Header ──────────────────────────────────────────────────────────
+  // Header
 
   private renderHeader(doc: jsPDF, data: PdfHeaderData, logoDataUrl: string | null = null): void {
     if (this.isMinimalStyle) {
@@ -331,7 +331,7 @@ export class ExportPdfService {
     this.cursorY += 14;
   }
 
-  // ── KPI Row ─────────────────────────────────────────────────────────
+  // Fila de KPI
 
   private renderKpiRow(doc: jsPDF, data: PdfKpiRowData): void {
     if (this.isMinimalStyle) {
@@ -419,7 +419,7 @@ export class ExportPdfService {
     this.cursorY += cardHeight + 8;
   }
 
-  // ── Table ───────────────────────────────────────────────────────────
+  // Tabla
 
   private renderTable(doc: jsPDF, data: PdfTableData): void {
     if (this.isMinimalStyle) {
@@ -554,7 +554,7 @@ export class ExportPdfService {
     this.cursorY += 8;
   }
 
-  // ── Chart Image ─────────────────────────────────────────────────────
+  // Imagen de gráfica
 
   private renderChartImage(doc: jsPDF, data: PdfChartImageData): void {
     if (this.isMinimalStyle) {
@@ -636,7 +636,7 @@ export class ExportPdfService {
     this.cursorY += totalCardHeight + 8;
   }
 
-  // ── Text Block ──────────────────────────────────────────────────────
+  // Bloque de texto
 
   private renderTextBlock(doc: jsPDF, data: PdfTextBlockData): void {
     if (this.isMinimalStyle) {
@@ -703,7 +703,7 @@ export class ExportPdfService {
     }
   }
 
-  // ── Summary Box ─────────────────────────────────────────────────────
+  // Caja de resumen
 
   private renderSummaryBox(doc: jsPDF, data: PdfSummaryBoxData): void {
     if (this.isMinimalStyle) {
@@ -820,7 +820,7 @@ export class ExportPdfService {
     this.cursorY += boxHeight + 8;
   }
 
-  // ── Progress Bar ────────────────────────────────────────────────────
+  // Barra de progreso
 
   private renderProgressBar(doc: jsPDF, data: PdfProgressBarData): void {
     if (this.isMinimalStyle) {
@@ -921,7 +921,7 @@ export class ExportPdfService {
     this.cursorY += totalHeight + 6;
   }
 
-  // ── Divider ─────────────────────────────────────────────────────────
+  // Divisor
 
   private renderDivider(doc: jsPDF, data: PdfDividerData): void {
     if (this.isMinimalStyle) {
@@ -974,7 +974,7 @@ export class ExportPdfService {
     this.cursorY += totalHeight;
   }
 
-  // ── Two Column KPI ──────────────────────────────────────────────────
+  // KPI a dos columnas
 
   private renderTwoColumnKpi(doc: jsPDF, data: PdfTwoColumnKpiData): void {
     if (this.isMinimalStyle) {
@@ -1085,7 +1085,7 @@ export class ExportPdfService {
     this.cursorY += cardHeight + 8;
   }
 
-  // ── Footer ──────────────────────────────────────────────────────────
+  // Footer
 
   private renderFooter(doc: jsPDF, logoDataUrl: string | null = null): void {
     const totalPages = doc.getNumberOfPages();
@@ -1160,7 +1160,7 @@ export class ExportPdfService {
     }
   }
 
-  // ── Page break ──────────────────────────────────────────────────────
+  // Salto de página
 
   private checkPageBreak(doc: jsPDF, neededHeight: number): void {
     if (this.cursorY + neededHeight > PAGE_HEIGHT - MARGIN - FOOTER_HEIGHT) {
@@ -1193,7 +1193,7 @@ export class ExportPdfService {
     }
   }
 
-  // ── Helpers ─────────────────────────────────────────────────────────
+  // Helpers
 
   private computeColumnPositions(weights: number[] | undefined, colCount: number): number[] {
     if (!weights || weights.length !== colCount) {

@@ -5,7 +5,7 @@
   font-family: 'Inter', sans-serif;
 }
 
-// ─── Header ─────────────────────────────────────────────────────────────────
+// Header
 
 .adm-usuarios__header {
   display: flex;
@@ -50,7 +50,7 @@
   }
 }
 
-// ─── Filters ────────────────────────────────────────────────────────────────
+// Filtros
 
 .adm-filters {
   display: flex;
@@ -101,7 +101,7 @@
   max-width: 200px;
 }
 
-// ─── Table ──────────────────────────────────────────────────────────────────
+// Tabla
 
 .adm-table-wrapper {
   border-radius: 14px;
@@ -170,7 +170,7 @@
   font-size: 14px !important;
 }
 
-// ─── User cell ──────────────────────────────────────────────────────────────
+// Celda de usuario
 
 .adm-user-cell {
   display: flex;
@@ -197,7 +197,7 @@
   white-space: nowrap;
 }
 
-// ─── Role badge ─────────────────────────────────────────────────────────────
+// Badge de rol
 
 .adm-role-badge {
   display: inline-block;
@@ -210,7 +210,7 @@
   white-space: nowrap;
 }
 
-// ─── Status Toggle ──────────────────────────────────────────────────────────
+// Toggle de estado
 
 .adm-toggle {
   display: inline-flex;
@@ -271,7 +271,7 @@
   }
 }
 
-// ─── Row actions ────────────────────────────────────────────────────────────
+// Acciones de fila
 
 .adm-row-actions {
   display: flex;
@@ -304,7 +304,7 @@
   }
 }
 
-// ─── Tabs ───────────────────────────────────────────────────────────────────
+// Tabs
 
 .adm-tabs {
   display: flex;
@@ -344,7 +344,7 @@
   }
 }
 
-// ─── Base Card ──────────────────────────────────────────────────────────────
+// Tarjeta base
 
 .adm-card {
   background: var(--hb-card-bg);
@@ -377,7 +377,7 @@
   margin: 0;
 }
 
-// ─── Role Cards ─────────────────────────────────────────────────────────────
+// Tarjetas de roles
 
 .adm-role-cards-grid {
   display: grid;
@@ -458,7 +458,7 @@
   }
 }
 
-// ─── Permission Matrix ───────────────────────────────────────────────────────
+// Matriz de permisos
 
 .adm-matrix-wrapper { overflow-x: auto; }
 
@@ -507,7 +507,7 @@
   margin: 0;
 }
 
-// ─── Modal ────────────────────────────────────────────────────────────────────
+// Modal
 
 .adm-modal-overlay {
   position: fixed;
@@ -666,7 +666,7 @@
   &:hover { background: var(--hb-surface-active); }
 }
 
-// ─── Pagination ─────────────────────────────────────────────────────────────
+// Paginación
 
 .pagination-wrapper {
   margin-top: 1rem;

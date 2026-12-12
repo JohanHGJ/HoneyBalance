@@ -35,9 +35,7 @@ export class MetasService {
 
   private readonly API_URL = `${environment.apiBase}/MetasAhorro`;
 
-  // ============================================
   // ESTADO REACTIVO
-  // ============================================
 
   private metasSubject = new BehaviorSubject<Meta[]>([]);
   public metas$ = this.metasSubject.asObservable();
@@ -52,9 +50,7 @@ export class MetasService {
   public ultimoError = signal<string | null>(null);
   public cargaInicial = signal<boolean>(false);
 
-  // ============================================
   // COMPUTED SIGNALS (estadísticas)
-  // ============================================
 
   readonly totalAhorrado = computed(() =>
     this.metasSignal()
@@ -101,9 +97,7 @@ export class MetasService {
     this.inicializarCargaAutomatica();
   }
 
-  // ============================================
   // INICIALIZACIÓN Y SINCRONIZACIÓN
-  // ============================================
 
   /**
    * Inicializa la carga automática cuando hay usuario autenticado
@@ -112,15 +106,15 @@ export class MetasService {
     this.auth.getUser().subscribe({
       next: (user) => {
         if (user && !this.cargaInicial()) {
-          devLog('[MetasService] 🔄 Usuario detectado, cargando metas del backend...');
+          devLog('[MetasService] Usuario detectado, cargando metas del backend...');
           this.cargarMetasDelBackend().subscribe({
             next: () => {
               this.cargaInicial.set(true);
-              devLog('[MetasService] ✅ Metas sincronizadas desde backend');
+              devLog('[MetasService] Metas sincronizadas desde backend');
             },
             error: () => {
               this.cargaInicial.set(true);
-              devLog('[MetasService] ⚠️ Usando metas locales (backend no disponible)');
+              devLog('[MetasService] Usando metas locales (backend no disponible)');
             },
           });
         }
@@ -144,7 +138,7 @@ export class MetasService {
     return this.http.get<MetaAhorroResponseDto[]>(`${this.API_URL}/usuario/${usuarioId}`).pipe(
       map((response) => response.map(fromBackendResponse)),
       tap((metas) => {
-        devLog('[MetasService] ✅ Metas obtenidas del backend:', metas.length);
+        devLog('[MetasService] Metas obtenidas del backend:', metas.length);
         this.backendDisponible.set(true);
 
         // Mergear con metas locales no sincronizadas
@@ -179,9 +173,7 @@ export class MetasService {
     return this.cargarMetasDelBackend();
   }
 
-  // ============================================
   // OPERACIONES CRUD
-  // ============================================
 
   /**
    * Crea una nueva meta
@@ -244,7 +236,7 @@ export class MetasService {
     return this.http.post<MetaAhorroResponseDto>(this.API_URL, dto).pipe(
       map(fromBackendResponse),
       tap((metaBackend) => {
-        devLog('[MetasService] ✅ Meta creada en backend:', metaBackend.metaId);
+        devLog('[MetasService] Meta creada en backend:', metaBackend.metaId);
         this.backendDisponible.set(true);
 
         // Reemplazar meta local con la del backend
@@ -255,7 +247,7 @@ export class MetasService {
         this.toast.success('Meta creada correctamente');
       }),
       catchError((error: HttpErrorResponse) => {
-        console.error('[MetasService] ❌ Error al crear meta:', error);
+        console.error('[MetasService] Error al crear meta:', error);
         this.backendDisponible.set(false);
         this.toast.warning('Meta guardada localmente (pendiente de sincronización)');
         return of(metaLocal);
@@ -313,7 +305,7 @@ export class MetasService {
       return this.http.put<MetaAhorroResponseDto>(`${this.API_URL}/${metaActual.metaId}`, dto).pipe(
         map(fromBackendResponse),
         tap((metaBackend) => {
-          devLog('[MetasService] ✅ Meta actualizada en backend');
+          devLog('[MetasService] Meta actualizada en backend');
           this.backendDisponible.set(true);
 
           const metas = this.metasSubject.value.map((m) => (m.id === id ? metaBackend : m));
@@ -321,7 +313,7 @@ export class MetasService {
           this.toast.success('Meta actualizada');
         }),
         catchError((error: HttpErrorResponse) => {
-          console.error('[MetasService] ❌ Error al actualizar:', error);
+          console.error('[MetasService] Error al actualizar:', error);
           this.backendDisponible.set(false);
           this.toast.warning('Actualización guardada localmente');
           return of(metaActualizada);
@@ -380,7 +372,7 @@ export class MetasService {
         .pipe(
           map(fromBackendResponse),
           tap((metaBackendRaw) => {
-            devLog('[MetasService] ✅ Monto actualizado en backend');
+            devLog('[MetasService] Monto actualizado en backend');
             this.backendDisponible.set(true);
 
             const backendObjetivo = metaBackendRaw.montoObjetivo;
@@ -403,7 +395,7 @@ export class MetasService {
             this.actualizarMetas(metas);
           }),
           catchError((error: HttpErrorResponse) => {
-            console.error('[MetasService] ❌ Error al actualizar monto:', error);
+            console.error('[MetasService] Error al actualizar monto:', error);
             this.backendDisponible.set(false);
             return of(metaActualizada);
           }),
@@ -440,7 +432,7 @@ export class MetasService {
         .post<{ mensaje: string }>(`${this.API_URL}/${meta.metaId}/completar`, {})
         .pipe(
           tap(() => {
-            devLog('[MetasService] ✅ Meta marcada como completada en backend');
+            devLog('[MetasService] Meta marcada como completada en backend');
             this.backendDisponible.set(true);
 
             // Actualizar como sincronizada
@@ -452,7 +444,7 @@ export class MetasService {
           }),
           map(() => true),
           catchError((error: HttpErrorResponse) => {
-            console.error('[MetasService] ❌ Error al completar meta:', error);
+            console.error('[MetasService] Error al completar meta:', error);
             this.backendDisponible.set(false);
             this.toast.warning('Meta completada localmente');
             return of(true);
@@ -479,13 +471,13 @@ export class MetasService {
     if (meta.metaId) {
       return this.http.delete<{ mensaje: string }>(`${this.API_URL}/${meta.metaId}`).pipe(
         tap(() => {
-          devLog('[MetasService] ✅ Meta eliminada del backend');
+          devLog('[MetasService] Meta eliminada del backend');
           this.backendDisponible.set(true);
           this.toast.success('Meta eliminada');
         }),
         map(() => true),
         catchError((error: HttpErrorResponse) => {
-          console.error('[MetasService] ❌ Error al eliminar meta:', error);
+          console.error('[MetasService] Error al eliminar meta:', error);
           this.backendDisponible.set(false);
 
           if (error.status === 404) {
@@ -509,9 +501,7 @@ export class MetasService {
     return of(true);
   }
 
-  // ============================================
   // MÉTODOS DE CONSULTA
-  // ============================================
 
   /**
    * Obtiene una meta por ID
@@ -546,9 +536,7 @@ export class MetasService {
     return CATEGORIAS_META;
   }
 
-  // ============================================
   // MÉTODOS DE SINCRONIZACIÓN
-  // ============================================
 
   /**
    * Sincroniza las metas locales pendientes con el backend
@@ -562,7 +550,7 @@ export class MetasService {
       return of(undefined);
     }
 
-    devLog('[MetasService] 🔄 Sincronizando', pendientes.length, 'metas pendientes...');
+    devLog('[MetasService] Sincronizando', pendientes.length, 'metas pendientes...');
 
     // Crear cada meta pendiente en el backend
     const observables = pendientes.map((meta) =>
@@ -581,12 +569,12 @@ export class MetasService {
     return new Observable((subscriber) => {
       Promise.all(observables.map((obs) => obs.toPromise()))
         .then(() => {
-          devLog('[MetasService] ✅ Sincronización completada');
+          devLog('[MetasService] Sincronización completada');
           subscriber.next();
           subscriber.complete();
         })
         .catch((error) => {
-          console.error('[MetasService] ❌ Error en sincronización:', error);
+          console.error('[MetasService] Error en sincronización:', error);
           subscriber.error(error);
         });
     });
@@ -599,9 +587,7 @@ export class MetasService {
     return this.metasSubject.value.some((m) => !m.sincronizadoConBackend);
   }
 
-  // ============================================
   // MÉTODOS PRIVADOS
-  // ============================================
 
   /**
    * Obtiene el ID del usuario actual
@@ -636,7 +622,7 @@ export class MetasService {
       if (metas) {
         this.metasSubject.next(metas);
         devLog(
-          `[MetasService] 📂 Metas cargadas desde localStorage para usuario ${this.loadedUserId}:`,
+          `[MetasService] Metas cargadas desde localStorage para usuario ${this.loadedUserId}:`,
           metas.length,
         );
       } else {

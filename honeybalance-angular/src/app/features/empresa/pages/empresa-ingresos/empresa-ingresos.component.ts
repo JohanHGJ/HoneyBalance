@@ -248,7 +248,7 @@ function badgeVariant(estado: EstadoIngreso): BadgeVariant {
       &--danger { border-color:rgba(244,63,94,0.20); color:var(--hb-e-danger); }
     }
 
-    /* Empty state mejorado */
+    /* Empty state */
     .eingresos__empty { padding:48px 24px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:8px; }
     .eingresos__empty-illustration { margin-bottom:8px; }
     .eingresos__empty-title { color:var(--hb-e-text); font-weight:600; font-size:16px; font-family:'Inter',sans-serif; }

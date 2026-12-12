@@ -1,4 +1,4 @@
-// ── Layout base ────────────────────────────────────────────
+// Layout base
 
 .dashboard-layout {
   min-height: 100vh;
@@ -26,7 +26,7 @@
   width: 100%;
 }
 
-// ── Cabecera de página ─────────────────────────────────────
+// Cabecera de página
 
 .metas-page-header {
   display: flex;
@@ -83,7 +83,7 @@
   }
 }
 
-// ── Panel Resumen Global ─────────────────────────────────────
+// Panel Resumen Global
 
 .summary-panel {
   background: var(--hb-card-bg, rgba(15, 15, 15, 0.6));
@@ -133,7 +133,7 @@
   &.cyan  { color: #22d3ee; }
 }
 
-// ── Progreso Global ──────────────────────────────────────────
+// Progreso Global
 
 .summary-progress {
   display: flex;
@@ -169,7 +169,7 @@
   white-space: nowrap;
 }
 
-// ── Encabezado del grid ──────────────────────────────────────
+// Encabezado del grid
 
 .grid-section-header {
   display: flex;
@@ -191,7 +191,7 @@
   color: var(--hb-text-secondary, #a1a1b5);
 }
 
-// ── Grid de metas ────────────────────────────────────────────
+// Grid de metas
 
 .metas-grid {
   display: grid;
@@ -199,7 +199,7 @@
   gap: 16px;
 }
 
-// ── Tarjeta de meta individual ─────────────────────────────────
+// Tarjeta de meta individual
 
 .meta-card {
   background: var(--hb-card-bg, rgba(15, 15, 15, 0.6));
@@ -233,7 +233,7 @@
   }
 }
 
-// ── Cabecera de tarjeta ────────────────────────────────────
+// Cabecera de tarjeta
 
 .meta-card-header {
   display: flex;
@@ -308,7 +308,7 @@
   }
 }
 
-// ── Fecha ────────────────────────────────────────────────────
+// Fecha
 
 .meta-fecha {
   display: flex;
@@ -325,7 +325,7 @@
   }
 }
 
-// ── Montos ───────────────────────────────────────────────────
+// Montos
 
 .meta-amounts {
   display: flex;
@@ -358,7 +358,7 @@
   }
 }
 
-// ── Barra de progreso simple ─────────────────────────────────
+// Barra de progreso simple
 
 .meta-progress-bar {
   width: 100%;
@@ -375,7 +375,7 @@
   transition: width 0.5s ease-out;
 }
 
-// ── Info de progreso ─────────────────────────────────────────
+// Info de progreso
 
 .meta-progress-info {
   display: flex;
@@ -388,7 +388,7 @@
   }
 }
 
-// ── Botones Aportar / Retirar ────────────────────────────────
+// Botones Aportar / Retirar
 
 .meta-card-buttons {
   display: grid;
@@ -448,7 +448,7 @@
   display: block;
 }
 
-// ── Inline Input (Aportar / Retirar) ─────────────────────────
+// Inline Input (Aportar / Retirar)
 
 .inline-input {
   display: flex;
@@ -562,7 +562,7 @@
   &:disabled { opacity: 0.55; cursor: not-allowed; }
 }
 
-// ── Estado vacío ──────────────────────────────────────────
+// Estado vacío
 
 .empty-state {
   text-align: center;
@@ -616,7 +616,7 @@
   }
 }
 
-// ── Paginación ────────────────────────────────────────────
+// Paginación
 
 .pagination-wrapper {
   margin-top: 1.5rem;
@@ -732,7 +732,7 @@
   user-select: none;
 }
 
-// ── Responsive ────────────────────────────────────────────
+// Responsive
 
 @media (max-width: 1200px) {
   .metas-grid {

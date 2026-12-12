@@ -5,7 +5,7 @@
   font-family: 'Inter', sans-serif;
 }
 
-// ─── Header ─────────────────────────────────────────────────────────────────
+// Header
 
 .adm-mensajes__header {
   display: flex;
@@ -43,7 +43,7 @@
   border: 1px solid rgba(244, 63, 94, 0.25);
 }
 
-// ─── Layout ──────────────────────────────────────────────────────────────────
+// Layout
 
 .adm-mensajes__layout {
   display: grid;
@@ -64,7 +64,7 @@
   }
 }
 
-// ─── Filtros ────────────────────────────────────────────────────────────────
+// Filtros
 
 .adm-mensajes__filters {
   display: flex;
@@ -98,7 +98,7 @@
   }
 }
 
-// ─── Lista ───────────────────────────────────────────────────────────────────
+// Lista
 
 .adm-mensajes__list-col {
   display: flex;
@@ -238,7 +238,7 @@
   margin-top: 2px;
 }
 
-// ─── Paginación ──────────────────────────────────────────────────────────────
+// Paginación
 
 .pagination-wrapper {
   margin-top: 1rem;
@@ -334,7 +334,7 @@
   user-select: none;
 }
 
-// ─── Detalle ─────────────────────────────────────────────────────────────────
+// Detalle
 
 .adm-mensajes__detail-col {
   background: var(--hb-card-bg);
@@ -528,7 +528,7 @@
   line-height: 1.6;
 }
 
-// ─── Reply Form ──────────────────────────────────────────────────────────────
+// Formulario de respuesta
 
 .adm-reply-form {
   display: flex;
@@ -633,7 +633,7 @@
   font-size: 13px;
 }
 
-// ─── No selection placeholder ─────────────────────────────────────────────────
+// Placeholder sin selección
 
 .adm-mensajes__no-selection {
   display: flex;

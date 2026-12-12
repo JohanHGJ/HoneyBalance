@@ -171,7 +171,7 @@ type FiltroTab = 'todas' | FacturaEstado;
       }
     </div>
 
-    <!-- ── Modal Add/Edit ────────────────────────────────────── -->
+    <!-- Modal Agregar/Editar -->
     @if (modalVisible()) {
       <div class="fac-overlay" (click)="cerrarModal()">
         <div class="fac-modal" (click)="$event.stopPropagation()">
@@ -225,7 +225,7 @@ type FiltroTab = 'todas' | FacturaEstado;
       </div>
     }
 
-    <!-- ── Modal Registrar Cobro ─────────────────────────────── -->
+    <!-- Modal Registrar Cobro -->
     @if (cobroVisible()) {
       <div class="fac-overlay" (click)="cerrarCobro()">
         <div class="fac-modal fac-modal--sm" (click)="$event.stopPropagation()">
@@ -272,7 +272,7 @@ type FiltroTab = 'todas' | FacturaEstado;
       </div>
     }
 
-    <!-- ── Modal Eliminar ────────────────────────────────────── -->
+    <!-- Modal Eliminar -->
     @if (eliminarVisible()) {
       <div class="fac-overlay" (click)="cerrarEliminar()">
         <div class="fac-modal fac-modal--sm" (click)="$event.stopPropagation()">

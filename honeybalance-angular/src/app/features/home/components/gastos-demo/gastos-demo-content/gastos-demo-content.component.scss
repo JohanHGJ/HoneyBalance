@@ -2,7 +2,7 @@
   display: block;
 }
 
-/* ===== SECTION ENTRANCE ANIMATIONS ===== */
+/* ANIMACIONES DE ENTRADA DE SECCIÓN */
 
 @keyframes blurReveal {
   from { opacity: 0; filter: blur(10px); transform: translateY(12px); }
@@ -63,14 +63,14 @@
   backface-visibility: hidden;
 }
 
-/* ===== TRANSACTION ENTER ANIMATION ===== */
+/* ANIMACIÓN DE ENTRADA DE TRANSACCIÓN */
 @keyframes tx-enter {
   from { opacity: 0; transform: translateX(-12px); }
   to   { opacity: 1; transform: translateX(0); }
 }
 .tx-item { animation: tx-enter 220ms ease-out both; }
 
-/* ===== TOAST ANIMATION ===== */
+/* ANIMACIÓN DEL TOAST */
 @keyframes hb-toast-in {
   from { opacity: 0; transform: translateY(12px) scale(0.97); }
   to   { opacity: 1; transform: translateY(0) scale(1); }

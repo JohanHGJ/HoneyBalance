@@ -113,7 +113,7 @@ export class EntornosHubComponent implements OnInit, OnDestroy {
       : this.BASE_SIDEBAR_ITEMS;
   });
 
-  // -- Modulos --
+  // Modulos
   readonly MODULOS = MODULOS;
 
   moduloRutaActiva = signal<ModuloClave | null>(null);
@@ -140,7 +140,7 @@ export class EntornosHubComponent implements OnInit, OnDestroy {
 
   modulos = computed(() => [...this.modulosActivos(), ...this.modulosProximamente()]);
 
-  // -- Lifecycle --
+  // Ciclo de vida
 
   ngOnInit(): void {
     this.authService.getUser().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -199,7 +199,7 @@ export class EntornosHubComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {}
 
-  // -- Sidebar / sesion --
+  // Sidebar / sesion
 
   onSidebarToggle(collapsed: boolean): void {
     this.layoutState.toggle(collapsed);
@@ -229,7 +229,7 @@ export class EntornosHubComponent implements OnInit, OnDestroy {
     return name.substring(0, 2).toUpperCase();
   }
 
-  // -- Modulos --
+  // Modulos
 
   getBadge(clave: ModuloClave): number {
     return this.entornoStorage.obtenerRegistros(clave).length;

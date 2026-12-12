@@ -160,6 +160,6 @@ export class DashboardSidebarComponent {
   // El ÚNICO método que modifica el estado del sidebar
   toggleCollapse(): void {
     this.onToggle.emit(!this.collapsed());
-    // ⛔ NO emite sectionChange — REGLA CRÍTICA
+    // NO emite sectionChange — REGLA CRÍTICA
   }
 }

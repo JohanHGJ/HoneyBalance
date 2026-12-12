@@ -12,7 +12,7 @@
   padding: 24px 0;
 }
 
-// ─── Module Header ───────────────────────────────────────────
+// Cabecera del módulo
 .module-header {
   display: flex;
   align-items: flex-start;
@@ -47,7 +47,7 @@
   }
 }
 
-// ─── Shared Input Styles ─────────────────────────────────────
+// Estilos compartidos de inputs
 .entorno-input {
   width: 100%;
   background: var(--hb-form-bg);
@@ -85,7 +85,7 @@
   margin-bottom: 6px;
 }
 
-// ─── Debt Form Section ───────────────────────────────────────
+// Sección del formulario de deudas
 .seccion-formulario {
   display: flex;
   flex-direction: column;
@@ -162,7 +162,7 @@
   flex-direction: column;
 }
 
-// ─── Add Debt Button ─────────────────────────────────────────
+// Botón agregar deuda
 .btn-agregar {
   display: flex;
   align-items: center;
@@ -185,7 +185,7 @@
   }
 }
 
-// ─── Pago Extra Section ──────────────────────────────────────
+// Sección de pago extra
 .seccion-pago-extra {
   background: var(--hb-surface-active);
   border: 1px solid var(--hb-border);
@@ -221,7 +221,7 @@
   color: var(--hb-primary);
 }
 
-// ─── Action Section ──────────────────────────────────────────
+// Sección de acciones
 .seccion-accion {
   display: flex;
   justify-content: center;
@@ -253,7 +253,7 @@
   }
 }
 
-// ─── Results Section ─────────────────────────────────────────
+// Sección de resultados
 .seccion-resultados {
   display: flex;
   flex-direction: column;
@@ -406,7 +406,7 @@
   text-transform: capitalize;
 }
 
-// ─── Save Section ────────────────────────────────────────────
+// Sección de guardado
 .seccion-guardar {
   display: flex;
   align-items: center;
@@ -476,7 +476,7 @@
   }
 }
 
-// ─── Responsive ──────────────────────────────────────────────
+// Responsive
 @media (max-width: 768px) {
   .deuda-campos {
     grid-template-columns: 1fr 1fr;

@@ -24,7 +24,7 @@ import {
   TransaccionUpdateDto,
 } from '../../core/models/api-models';
 
-/* ─── Constants ─── */
+/* Constantes */
 const CATEGORIAS: string[] = [
   'Alimentación',
   'Transporte',
@@ -57,7 +57,7 @@ const CAT_ICON: Record<string, string> = {
   Nómina: 'building-2',
 };
 
-/* ─── Animations ─── */
+/* Animaciones */
 const sectionEnter = trigger('sectionEnter', [
   transition(':enter', [
     style({ opacity: 0, transform: 'translateY(12px)' }),
@@ -78,7 +78,7 @@ const modalAnim = trigger('modalAnim', [
   ]),
 ]);
 
-/* ─── Component ─── */
+/* Componente */
 @Component({
   selector: 'app-transacciones',
   standalone: true,
@@ -98,7 +98,7 @@ const modalAnim = trigger('modalAnim', [
   animations: [sectionEnter, modalAnim],
 })
 export class TransaccionesComponent implements OnInit {
-  /* ── Services ── */
+  /* Servicios */
   private authService = inject(AuthService);
   private router = inject(Router);
   private layoutState = inject(LayoutStateService);
@@ -131,36 +131,36 @@ export class TransaccionesComponent implements OnInit {
       : this.BASE_SIDEBAR_ITEMS;
   });
 
-  /* ── Data ── */
+  /* Datos */
   lista = this.transaccionesStore.transacciones;
   loading = this.transaccionesStore.loading;
   saving = signal(false);
 
-  /* ── Filters ── */
+  /* Filtros */
   search = signal('');
   catFiltro = signal('Todos');
   tipoFiltro = signal<'todos' | 'gasto' | 'ingreso'>('todos');
 
-  /* ── Modal state ── */
+  /* Estado de modales */
   showAdd = signal(false);
   editItem = signal<TransaccionResponseDto | null>(null);
   editStep = signal(0);
   confirmDeleteId = signal<number | null>(null);
 
-  /* ── Reactive forms ── */
+  /* Formularios reactivos */
   addForm!: FormGroup;
   editForm!: FormGroup;
 
-  /* ── Constants exposed to template ── */
+  /* Constantes expuestas a la plantilla */
   readonly CATEGORIAS = CATEGORIAS;
   readonly CATEGORIAS_FILTRO = CATEGORIAS_FILTRO;
   readonly ITEMS_PER_PAGE = 10;
 
-  /* ── Pagination ── */
+  /* Paginación */
   currentPage  = signal<number>(1);
   animationKey = signal<string>('init');
 
-  /* ── Computed ── */
+  /* Computed */
   filtered = computed(() => {
     const s = this.search().toLowerCase();
     const cat = this.catFiltro();
@@ -189,7 +189,7 @@ export class TransaccionesComponent implements OnInit {
   paginatedItems = computed(() => this.filtered().slice(this.startIndex(), this.endIndex()));
   pageNumbers    = computed(() => this.getPageNumbers(this.currentPage(), this.totalPages()));
 
-  /* ── Lifecycle ── */
+  /* Ciclo de vida */
   ngOnInit(): void {
     this.initAddForm();
     this.initEditForm();
@@ -214,7 +214,7 @@ export class TransaccionesComponent implements OnInit {
     });
   }
 
-  /* ── Sidebar handlers ── */
+  /* Handlers del sidebar */
   onSidebarToggle(collapsed: boolean): void {
     this.layoutState.toggle(collapsed);
   }
@@ -237,7 +237,7 @@ export class TransaccionesComponent implements OnInit {
       : name.substring(0, 2).toUpperCase();
   }
 
-  /* ── Filter actions ── */
+  /* Acciones de filtros */
   setSearch(v: string): void {
     this.search.set(v);
     this.currentPage.set(1);
@@ -255,7 +255,7 @@ export class TransaccionesComponent implements OnInit {
     return t.transaccionId;
   }
 
-  /* ── Add ── */
+  /* Agregar */
   private initAddForm(): void {
     this.addForm = this.fb.group({
       nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(60)]],
@@ -323,7 +323,7 @@ export class TransaccionesComponent implements OnInit {
     });
   }
 
-  /* ── Edit ── */
+  /* Editar */
   private initEditForm(): void {
     this.editForm = this.fb.group({
       nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(60)]],
@@ -396,7 +396,7 @@ export class TransaccionesComponent implements OnInit {
     });
   }
 
-  /* ── Delete ── */
+  /* Eliminar */
   startDelete(id: number): void {
     this.confirmDeleteId.set(id);
   }
@@ -416,7 +416,7 @@ export class TransaccionesComponent implements OnInit {
     });
   }
 
-  /* ── Pagination ── */
+  /* Paginación */
   getPageNumbers(currentPage: number, totalPages: number): (number | string)[] {
     const pages: (number | string)[] = [];
     if (totalPages <= 7) {
@@ -450,7 +450,7 @@ export class TransaccionesComponent implements OnInit {
 
   min(a: number, b: number): number { return Math.min(a, b); }
 
-  /* ── Utilities ── */
+  /* Utilidades */
   getCatIcon(cat: string | undefined): string {
     return CAT_ICON[cat ?? ''] ?? 'dollar-sign';
   }

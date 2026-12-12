@@ -99,7 +99,7 @@ import { TourService, TourStep } from './tour.service';
       @keyframes hb-slide-up { from { opacity: 0; } }
     }
 
-    /* ── Shared card shell ─────────────────────────────────────── */
+    /* Estructura compartida de tarjeta */
     .hb-tour-card {
       pointer-events: all;
       background: var(--hb-modal-bg, #0A0A0A);
@@ -115,7 +115,7 @@ import { TourService, TourStep } from './tour.service';
       animation: hb-slide-up 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
-    /* ── Intro dots ────────────────────────────────────────────── */
+    /* Puntos de la intro */
     .hb-intro-dots {
       display: flex;
       gap: 6px;
@@ -130,7 +130,7 @@ import { TourService, TourStep } from './tour.service';
       background: rgba(255, 255, 255, 0.15);
     }
 
-    /* ── Typography ────────────────────────────────────────────── */
+    /* Tipografía */
     .hb-card-title {
       font-family: 'Titulo', system-ui, sans-serif;
       font-size: 17px;
@@ -149,21 +149,21 @@ import { TourService, TourStep } from './tour.service';
       margin: 0 0 22px;
     }
 
-    /* ── Actions ───────────────────────────────────────────────── */
+    /* Acciones */
     .hb-card-actions {
       display: flex;
       gap: 8px;
       justify-content: center;
     }
 
-    /* ── Done icon ─────────────────────────────────────────────── */
+    /* Ícono de finalizado */
     .hb-done-icon {
       display: flex;
       justify-content: center;
       margin-bottom: 16px;
     }
 
-    /* ── Buttons ───────────────────────────────────────────────── */
+    /* Botones */
     .hb-btn {
       font-family: 'Titulo', system-ui, sans-serif;
       font-size: 12.5px;

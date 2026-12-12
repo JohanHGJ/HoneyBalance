@@ -75,7 +75,7 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
   private isMobile = false;
   private readonly BG_COLOR = 'rgb(10, 10, 10)';
 
-  // ── Cursor repulsion ────────────────────────────────────────────────────────
+  // Repulsión del cursor
   private mouseX = -9999;
   private mouseY = -9999;
   private readonly CURSOR_RADIUS = 170;
@@ -206,7 +206,7 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  // ── Adaptive quality ────────────────────────────────────────────────────────
+  // Calidad adaptativa
   private frameCounter = 0;
   private lastFrameTime = performance.now();
   private avgFrameMs = 16.6;
@@ -230,7 +230,7 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  // ── Visibility (tab only — fixed element is always in viewport) ────────────
+  // Visibilidad (solo pestaña: el elemento fijo siempre está en el viewport)
   private setupVisibilityObserver(): void {
     document.addEventListener('visibilitychange', this.handleVisibilityChange);
   }
@@ -284,7 +284,7 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
     this.frameCounter++;
     const skipHeavy = this.frameCounter % 2 === 0;
 
-    // ── Data lines (every other frame) ────────────────────────────────────────
+    // Líneas de datos (un frame sí y otro no)
     if (!skipHeavy) {
       this.dataLines.forEach((line) => {
         line.x += Math.cos(line.angle) * line.speed;
@@ -322,7 +322,7 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
       });
     }
 
-    // ── Spatial grid (alternating frames) ────────────────────────────────────
+    // Grid espacial (frames alternos)
     const cellSize = 200;
     if (this.frameToggle) {
       this.gridCache = new Map();
@@ -349,7 +349,7 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
 
     this.particles.forEach((particle) => {
       if (!isMobile) {
-        // ── Cursor repulsion ─────────────────────────────────────────────────
+        // Repulsión del cursor
         const cdx = particle.x - mx;
         const cdy = particle.y - my;
         const cDist2 = cdx * cdx + cdy * cdy;

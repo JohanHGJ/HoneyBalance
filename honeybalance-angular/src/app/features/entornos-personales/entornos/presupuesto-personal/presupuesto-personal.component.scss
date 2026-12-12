@@ -1,6 +1,4 @@
-﻿// =============================================
-// Presupuesto Personal 50/30/20 - Styles
-// =============================================
+﻿// Presupuesto Personal 50/30/20 - Styles
 
 :host {
   display: block;
@@ -16,7 +14,7 @@
   gap: 24px;
 }
 
-// --- Shared input styles ---
+// Estilos compartidos de inputs
 .entorno-input {
   width: 100%;
   background: var(--hb-form-bg);
@@ -79,7 +77,7 @@ select.entorno-input {
   margin-top: 8px;
 }
 
-// --- Module header ---
+// Cabecera del módulo
 .module-header {
   display: flex;
   align-items: flex-start;
@@ -115,7 +113,7 @@ select.entorno-input {
   }
 }
 
-// --- Sections ---
+// Secciones
 .section {
   background: var(--hb-surface-active);
   border: 1px solid var(--hb-border);
@@ -132,7 +130,7 @@ select.entorno-input {
   margin: 0 0 16px;
 }
 
-// --- Income section ---
+// Sección de ingresos
 .section-title--spaced {
   margin-top: 28px;
 }
@@ -167,7 +165,7 @@ select.entorno-input {
   }
 }
 
-// --- Category sections ---
+// Secciones de categoría
 .category-section {
   position: relative;
 
@@ -231,7 +229,7 @@ select.entorno-input {
   }
 }
 
-// --- Progress bars ---
+// Barras de progreso
 .progress-bar-container {
   width: 100%;
   height: 6px;
@@ -259,7 +257,7 @@ select.entorno-input {
   }
 }
 
-// --- Subcategory grid ---
+// Grid de subcategorías
 .subcategory-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -275,7 +273,7 @@ select.entorno-input {
   flex-direction: column;
 }
 
-// --- Action row ---
+// Fila de acciones
 .action-row {
   display: flex;
   justify-content: flex-end;
@@ -284,7 +282,7 @@ select.entorno-input {
   flex-wrap: wrap;
 }
 
-// --- Buttons ---
+// Botones
 .btn-primary {
   background: linear-gradient(135deg, #10b981, #059669);
   color: white;
@@ -384,7 +382,7 @@ select.entorno-input {
   }
 }
 
-// --- Summary section ---
+// Sección de resumen
 .resumen-section {
   display: flex;
   flex-direction: column;
@@ -492,7 +490,7 @@ select.entorno-input {
   }
 }
 
-// --- Sobrante bar ---
+// Barra de sobrante
 .sobrante-bar {
   border-radius: 12px;
   padding: 18px 22px;

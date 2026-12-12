@@ -88,18 +88,16 @@ export class ConfiguracionesUsuarioService {
     // Cargar configuración inicial solo si hay usuario autenticado
     const currentUserId = this.userStorage.getCurrentUserId();
     if (currentUserId) {
-      devLog('[ConfigService] 🔄 Inicializando con usuario:', currentUserId);
+      devLog('[ConfigService] Inicializando con usuario:', currentUserId);
       this.loadedUserId = currentUserId;
       this.cargarConfiguracionLocal();
       this.obtenerConfiguracion().subscribe();
     } else {
-      devLog('[ConfigService] 📂 Sin usuario autenticado, usando valores por defecto');
+      devLog('[ConfigService] Sin usuario autenticado, usando valores por defecto');
     }
   }
 
-  // ============================================
   // MÉTODOS PRINCIPALES - INTEGRACIÓN BACKEND
-  // ============================================
 
   /**
    * Obtiene la configuración del usuario actual
@@ -117,7 +115,7 @@ export class ConfiguracionesUsuarioService {
 
     return this.http.get<ConfiguracionUsuario>(`${this.API_URL}/usuario/${usuarioId}`).pipe(
       tap((config) => {
-        devLog('[ConfigService] ✅ Configuración obtenida del backend:', config);
+        devLog('[ConfigService] Configuración obtenida del backend:', config);
         this.configSubject.next(config);
         this.backendDisponible.set(true);
 
@@ -128,7 +126,7 @@ export class ConfiguracionesUsuarioService {
         this.backendDisponible.set(!esFalloDeServidor(error));
 
         if (error.status === 404) {
-          devLog('[ConfigService] 📝 Usuario sin configuración en backend, usando local');
+          devLog('[ConfigService] Usuario sin configuración en backend, usando local');
           this.ultimoError.set(null);
           return of(null);
         }
@@ -150,13 +148,13 @@ export class ConfiguracionesUsuarioService {
 
     return this.http.post<ConfiguracionUsuario>(this.API_URL, dto).pipe(
       tap((config) => {
-        devLog('[ConfigService] ✅ Configuración creada en backend:', config);
+        devLog('[ConfigService] Configuración creada en backend:', config);
         this.configSubject.next(config);
         this.backendDisponible.set(true);
         this.toast.success('Configuración guardada correctamente');
       }),
       catchError((error: HttpErrorResponse) => {
-        console.error('[ConfigService] ❌ Error al crear configuración:', error);
+        console.error('[ConfigService] Error al crear configuración:', error);
         if (!esFalloDeServidor(error)) {
           this.ultimoError.set('Error al guardar configuración');
           this.toast.error(mensajeDeError(error, 'No se pudo guardar la configuración'));
@@ -196,7 +194,7 @@ export class ConfiguracionesUsuarioService {
 
     return this.http.put<ConfiguracionUsuario>(`${this.API_URL}/${id}`, dto).pipe(
       tap((config) => {
-        devLog('[ConfigService] ✅ Configuración actualizada en backend:', config);
+        devLog('[ConfigService] Configuración actualizada en backend:', config);
         this.configSubject.next(config);
         this.backendDisponible.set(true);
 
@@ -205,7 +203,7 @@ export class ConfiguracionesUsuarioService {
         this.toast.success('Configuración actualizada');
       }),
       catchError((error: HttpErrorResponse) => {
-        console.error('[ConfigService] ❌ Error al actualizar configuración:', error);
+        console.error('[ConfigService] Error al actualizar configuración:', error);
         if (!esFalloDeServidor(error)) {
           this.ultimoError.set('Error al actualizar configuración');
           this.toast.error(mensajeDeError(error, 'No se pudo actualizar la configuración'));
@@ -240,7 +238,7 @@ export class ConfiguracionesUsuarioService {
     const configActual = this.configSubject.value;
     const usuarioId = this.obtenerUsuarioId();
 
-    // ⚡ ACTUALIZAR LOCAL INMEDIATAMENTE para respuesta instantánea de UI
+    // ACTUALIZAR LOCAL INMEDIATAMENTE para respuesta instantánea de UI
     const configLocalActualizada: ConfiguracionLocal = {
       ...this.configLocalSubject.value,
       ...datos,
@@ -248,7 +246,7 @@ export class ConfiguracionesUsuarioService {
     };
     this.guardarConfiguracionLocal(configLocalActualizada);
     devLog(
-      '[ConfigService] ⚡ Config local actualizada inmediatamente:',
+      '[ConfigService] Config local actualizada inmediatamente:',
       configLocalActualizada,
     );
 
@@ -284,12 +282,12 @@ export class ConfiguracionesUsuarioService {
   eliminarConfiguracion(id: number): Observable<void> {
     return this.http.delete<void>(`${this.API_URL}/${id}`).pipe(
       tap(() => {
-        devLog('[ConfigService] ✅ Configuración eliminada del backend');
+        devLog('[ConfigService] Configuración eliminada del backend');
         this.configSubject.next(null);
         this.toast.success('Datos de configuración eliminados');
       }),
       catchError((error: HttpErrorResponse) => {
-        console.error('[ConfigService] ❌ Error al eliminar configuración:', error);
+        console.error('[ConfigService] Error al eliminar configuración:', error);
         this.toast.error('Error al eliminar configuración');
         return throwError(() => error);
       }),
@@ -309,19 +307,17 @@ export class ConfiguracionesUsuarioService {
       .post<ConfiguracionUsuario>(`${this.API_URL}/usuario/${usuarioId}/marcar-veterano`, {})
       .pipe(
         tap((config) => {
-          devLog('[ConfigService] ✅ Usuario marcado como veterano');
+          devLog('[ConfigService] Usuario marcado como veterano');
           this.configSubject.next(config);
         }),
         catchError((error: HttpErrorResponse) => {
-          console.error('[ConfigService] ❌ Error al marcar como veterano:', error);
+          console.error('[ConfigService] Error al marcar como veterano:', error);
           return throwError(() => error);
         }),
       );
   }
 
-  // ============================================
   // MÉTODOS DE FALLBACK LOCAL (LOCALSTORAGE)
-  // ============================================
 
   /**
    * Carga la configuración desde localStorage (segregada por usuario)
@@ -332,7 +328,7 @@ export class ConfiguracionesUsuarioService {
       if (stored) {
         this.configLocalSubject.next({ ...CONFIGURACION_LOCAL_DEFAULT, ...stored });
         devLog(
-          '[ConfigService] 📂 Configuración local cargada para usuario:',
+          '[ConfigService] Configuración local cargada para usuario:',
           this.userStorage.getCurrentUserId(),
         );
       } else {
@@ -354,7 +350,7 @@ export class ConfiguracionesUsuarioService {
       this.userStorage.setItem(STORAGE_KEYS.CONFIG_LOCAL, config);
       this.configLocalSubject.next(config);
       devLog(
-        '[ConfigService] 💾 Configuración guardada localmente para usuario:',
+        '[ConfigService] Configuración guardada localmente para usuario:',
         this.userStorage.getCurrentUserId(),
       );
     } catch (error) {
@@ -413,12 +409,10 @@ export class ConfiguracionesUsuarioService {
     }
 
     this.guardarConfiguracionLocal(config);
-    devLog('[ConfigService] 🔄 Datos antiguos migrados');
+    devLog('[ConfigService] Datos antiguos migrados');
   }
 
-  // ============================================
   // MÉTODOS ESPECÍFICOS POR SECCIÓN
-  // ============================================
 
   /**
    * NOTIFICACIONES: Solo localStorage (backend no soporta)
@@ -450,7 +444,7 @@ export class ConfiguracionesUsuarioService {
       config.avatarBase64 = base64;
       this.guardarConfiguracionLocal(config);
       devLog(
-        '[ConfigService] 🖼️ Avatar guardado localmente para usuario:',
+        '[ConfigService] Avatar guardado localmente para usuario:',
         this.userStorage.getCurrentUserId(),
       );
     } catch (error) {
@@ -470,9 +464,7 @@ export class ConfiguracionesUsuarioService {
     this.guardarConfiguracionLocal(config);
   }
 
-  // ============================================
   // DATOS Y PRIVACIDAD
-  // ============================================
 
   /**
    * Limpia todos los datos locales del usuario actual
@@ -486,7 +478,7 @@ export class ConfiguracionesUsuarioService {
       });
       this.ultimoError.set(null);
       devLog(
-        '[ConfigService] 🗑️ Datos locales eliminados para usuario:',
+        '[ConfigService] Datos locales eliminados para usuario:',
         this.userStorage.getCurrentUserId(),
       );
       return true;
@@ -496,7 +488,7 @@ export class ConfiguracionesUsuarioService {
           ? `No se pudieron limpiar los datos locales: ${error.message}`
           : 'No se pudieron limpiar los datos locales';
       this.ultimoError.set(message);
-      console.error('[ConfigService] ❌ Error al limpiar datos locales:', error);
+      console.error('[ConfigService] Error al limpiar datos locales:', error);
       return false;
     }
   }
@@ -517,9 +509,7 @@ export class ConfiguracionesUsuarioService {
     };
   }
 
-  // ============================================
   // UTILIDADES
-  // ============================================
 
   /**
    * Obtiene el ID del usuario autenticado
@@ -555,9 +545,7 @@ export class ConfiguracionesUsuarioService {
     return this.guardarConfiguracion(local);
   }
 
-  // ============================================
   // MÉTODOS DE RECARGA Y LIMPIEZA (para AuthService)
-  // ============================================
 
   /**
    * Recarga la configuración para el usuario actual
@@ -565,7 +553,7 @@ export class ConfiguracionesUsuarioService {
    */
   reloadForCurrentUser(): void {
     const currentUserId = this.userStorage.getCurrentUserId();
-    devLog('[ConfigService] 🔄 Recargando configuración para usuario:', currentUserId);
+    devLog('[ConfigService] Recargando configuración para usuario:', currentUserId);
 
     // Actualizar el ID del usuario cargado
     this.loadedUserId = currentUserId;
@@ -575,7 +563,7 @@ export class ConfiguracionesUsuarioService {
     this.configLocalSubject.next(CONFIGURACION_LOCAL_DEFAULT);
 
     if (!currentUserId) {
-      devLog('[ConfigService] ⚠️ No hay usuario autenticado');
+      devLog('[ConfigService] No hay usuario autenticado');
       return;
     }
 
@@ -587,17 +575,17 @@ export class ConfiguracionesUsuarioService {
       next: (config) => {
         if (config) {
           devLog(
-            '[ConfigService] ✅ Configuración del backend cargada para usuario:',
+            '[ConfigService] Configuración del backend cargada para usuario:',
             currentUserId,
           );
         } else {
           devLog(
-            '[ConfigService] 📂 Usuario sin configuración en backend, usando local/default',
+            '[ConfigService] Usuario sin configuración en backend, usando local/default',
           );
         }
       },
       error: (err) => {
-        devWarn('[ConfigService] ⚠️ Error cargando del backend:', err);
+        devWarn('[ConfigService] Error cargando del backend:', err);
       },
     });
   }
@@ -607,7 +595,7 @@ export class ConfiguracionesUsuarioService {
    * Se llama ANTES de eliminar el token
    */
   clear(): void {
-    devLog('[ConfigService] 🗑️ Limpiando configuración en memoria');
+    devLog('[ConfigService] Limpiando configuración en memoria');
     this.loadedUserId = null;
     this.configSubject.next(null);
     this.configLocalSubject.next(CONFIGURACION_LOCAL_DEFAULT);

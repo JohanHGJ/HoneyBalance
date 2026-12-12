@@ -51,13 +51,13 @@ export class AhorroMetaComponent {
   esPredeterminada = computed(() => this.plantillaSvc.getSeleccionActiva('ahorro-meta') === 'predeterminada');
   readonly currencySymbol = computed(() => this.prefs.currencySymbol());
 
-  // --- Plantilla personalizada ---
+  // Plantilla personalizada
   mostrarGraficoPlantilla = signal(true);
   mostrarHitosPlantilla = signal(true);
 
   @ViewChild(BaseChartDirective) chartDirective?: BaseChartDirective;
 
-  // --- Form inputs ---
+  // Inputs del formulario
   nombreMeta = signal('');
   montoMeta = signal(0);
   ahorroAcumulado = signal(0);
@@ -65,13 +65,13 @@ export class AhorroMetaComponent {
   tasaRendimiento = signal(0);
   aporteExtra = signal(0);
 
-  // --- UI state ---
+  // Estado de UI
   mostrarResultados = signal(false);
   guardado = signal(false);
   editandoId = signal<string | null>(null);
   proyeccion = signal<PuntoProyeccion[]>([]);
 
-  // --- Computed KPIs ---
+  // KPIs (computed)
   faltante = computed(() => {
     const diff = this.montoMeta() - this.ahorroAcumulado();
     return diff > 0 ? diff : 0;
@@ -142,7 +142,7 @@ export class AhorroMetaComponent {
 
   alertaTasaAlta = computed(() => this.tasaRendimiento() > 36); // >3% mensual = inusual para ahorro
 
-  // --- Chart data (ng2-charts) ---
+  // Datos de la gráfica (ng2-charts)
   chartData = computed(() => {
     const proy = this.proyeccion();
     return {
@@ -280,7 +280,7 @@ export class AhorroMetaComponent {
   });
   });
 
-  // --- History ---
+  // Historial
   private get _tipoActivo(): 'predeterminada' | 'personalizada' {
     return this.plantillaSvc.getSeleccionActiva('ahorro-meta');
   }
@@ -305,7 +305,7 @@ export class AhorroMetaComponent {
     this.mostrarHitosPlantilla.set(c.mostrarHitos);
   }
 
-  // --- Calculate projection ---
+  // Calcular proyección
   calcular(): void {
     if (this.montoMeta() <= 0 || this.plazoMeses() <= 0) return;
 
@@ -322,7 +322,7 @@ export class AhorroMetaComponent {
     this.mostrarResultados.set(true);
   }
 
-  // --- Save analysis ---
+  // Guardar análisis
   guardarAnalisis(): void {
     const registro: RegistroGuardado = {
       id: this.editandoId() ?? generarId(),
@@ -356,7 +356,7 @@ export class AhorroMetaComponent {
     setTimeout(() => this.guardado.set(false), 3000);
   }
 
-  // --- History handlers ---
+  // Handlers del historial
   onEditar(registro: RegistroGuardado): void {
     const d = registro.datos as Record<string, any>;
     this.nombreMeta.set(d['nombreMeta'] ?? '');
@@ -389,7 +389,7 @@ export class AhorroMetaComponent {
     this.editandoId.set(null);
   }
 
-  // --- Format helpers ---
+  // Helpers de formato
   formatCurrency(value: number): string {
     return this.prefs.formatCurrency(value);
   }

@@ -5,7 +5,7 @@
   font-family: 'Inter', sans-serif;
 }
 
-// ─── Header ─────────────────────────────────────────────────────────────────
+// Header
 
 .adm-analiticas__header {
   display: flex;
@@ -28,7 +28,7 @@
   margin: 0;
 }
 
-// ─── KPI Grid ───────────────────────────────────────────────────────────────
+// Grid de KPI
 
 .adm-kpi-grid {
   display: grid;
@@ -89,7 +89,7 @@
   margin: 0;
 }
 
-// ─── Charts Row ─────────────────────────────────────────────────────────────
+// Fila de gráficas
 
 .adm-charts-row {
   display: grid;
@@ -101,7 +101,7 @@
   }
 }
 
-// ─── Base Card ──────────────────────────────────────────────────────────────
+// Tarjeta base
 
 .adm-card {
   background: var(--hb-card-bg);
@@ -162,7 +162,7 @@
   flex-shrink: 0;
 }
 
-// ─── Log Table ──────────────────────────────────────────────────────────────
+// Tabla de logs
 
 .adm-table-wrapper {
   border-radius: 14px;
@@ -242,7 +242,7 @@
   max-width: 280px;
 }
 
-// ─── Churn Card ─────────────────────────────────────────────────────────────
+// Tarjeta de churn
 
 .adm-churn-card {
   padding: 20px 24px;
@@ -277,7 +277,7 @@
   background: var(--hb-surface-active) !important;
 }
 
-// ─── Threshold selector (Churn Rate card) ────────────────────────────────────
+// Selector de umbral (tarjeta de Churn Rate)
 
 .adm-threshold-group {
   display: flex;

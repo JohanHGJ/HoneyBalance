@@ -34,7 +34,7 @@ button {
   transform: translateZ(0);
 }
 
-/* ===== ANIMACIONES DE ENTRADA ===== */
+/* ANIMACIONES DE ENTRADA */
 @keyframes slideInLeft {
   from {
     opacity: 0;
@@ -86,7 +86,7 @@ button {
 .in-view.animate-fade-in-up,
 .in-view.animate-fade-in-up-delayed { animation-play-state: running; }
 
-/* ===== HERO SEQUENCE ANIMATIONS ===== */
+/* ANIMACIONES DE SECUENCIA DEL HERO */
 /* These run automatically (no InViewport needed — hero is always above fold) */
 
 @keyframes heroFadeUp {
@@ -115,7 +115,7 @@ button {
   will-change: transform, opacity;
 }
 
-/* ===== HOVER EFFECTS ===== */
+/* EFECTOS HOVER */
 .hover-lift-scale {
   transition: transform 0.15s ease-in-out;
 
@@ -140,7 +140,7 @@ button {
   }
 }
 
-/* ===== RESPONSIVE ===== */
+/* RESPONSIVE */
 @media (max-width: 640px) {
   .animate-slide-in-left,
   .animate-slide-in-right {

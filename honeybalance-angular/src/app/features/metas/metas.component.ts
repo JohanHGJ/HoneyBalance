@@ -30,7 +30,7 @@ import { DashboardHeaderComponent } from '../../shared/components/dashboard-head
 import { LayoutStateService } from '../../core/services/layout-state.service';
 import { CurrencyInputDirective } from '../entornos-personales/directives/currency-input.directive';
 
-// ── Animación A: Card "Panel Resumen" ────────────────────────────────────
+// Animación A: Card "Panel Resumen"
 const progressCardEnter = trigger('progressCardEnter', [
   transition(':enter', [
     style({ opacity: 0, transform: 'translateY(10px)' }),
@@ -41,7 +41,7 @@ const progressCardEnter = trigger('progressCardEnter', [
   ]),
 ]);
 
-// ── Animación A.1: Barra de progreso general ────────────────────────────────
+// Animación A.1: Barra de progreso general
 const progressBarFill = trigger('progressBarFill', [
   transition(
     ':enter',
@@ -50,7 +50,7 @@ const progressBarFill = trigger('progressBarFill', [
   ),
 ]);
 
-// ── Animación B: Card de meta (fade + slide escalonado) ─────────────────────
+// Animación B: Card de meta (fade + slide escalonado)
 const goalCardEnter = trigger('goalCardEnter', [
   transition(
     ':enter',
@@ -68,7 +68,7 @@ const goalCardEnter = trigger('goalCardEnter', [
   ),
 ]);
 
-// ── Animación B.1: Barra de progreso de cada meta ───────────────────────────
+// Animación B.1: Barra de progreso de cada meta
 const goalBarFill = trigger('goalBarFill', [
   transition(
     ':enter',
@@ -112,18 +112,18 @@ export class MetasComponent implements OnInit {
   userAvatar = signal<string | null>(null);
   sidebarCollapsed = this.layoutState.sidebarCollapsed;
 
-  // ── Modales ────────────────────────────────────────────────
+  // Modales
   showCreateModal = false;
   showEditModal = false;
   showDeleteModal = false;
   selectedMeta: Meta | null = null;
 
-  // ── Inline aportar/retirar ─────────────────────────────────
+  // Inline aportar/retirar
   aportarActiveId = signal<string | null>(null);
   retirarActiveId = signal<string | null>(null);
   inlineAmount: number | null = null;
 
-  // ── Paginación y animación ─────────────────────────────────
+  // Paginación y animación
   readonly GOALS_PER_PAGE = 6;
   currentPage = signal<number>(1);
   animationKey = signal<string>('init');
@@ -147,7 +147,7 @@ export class MetasComponent implements OnInit {
       : this.BASE_SIDEBAR_ITEMS;
   });
 
-  // ── Signals del servicio ───────────────────────────────────
+  // Signals del servicio
   metas = this.metasService.metas;
   totalAhorrado = this.metasService.totalAhorrado;
   totalObjetivo = this.metasService.totalObjetivo;
@@ -157,14 +157,14 @@ export class MetasComponent implements OnInit {
 
   currencyName = computed(() => this.prefs.currencyName());
 
-  // ── Metas activas (simplificado, sin búsqueda/filtros) ─────
+  // Metas activas (sin búsqueda ni filtros)
   filteredMetas = computed(() => {
     return this.metas().filter((m) => m.activa !== false && !m.pendienteEliminar);
   });
 
   metasActivasCount = computed(() => this.filteredMetas().length);
 
-  // ── Computed de paginación ─────────────────────────────────
+  // Computed de paginación
 
   totalPages = computed(() =>
     Math.max(1, Math.ceil(this.filteredMetas().length / this.GOALS_PER_PAGE)),
@@ -226,7 +226,7 @@ export class MetasComponent implements OnInit {
     return name.substring(0, 2).toUpperCase();
   }
 
-  // ── Paginación ─────────────────────────────────────────────
+  // Paginación
 
   getPageNumbers(currentPage: number, totalPages: number): (number | string)[] {
     const pages: (number | string)[] = [];
@@ -274,7 +274,7 @@ export class MetasComponent implements OnInit {
     return Math.min(a, b);
   }
 
-  // ── Modales ────────────────────────────────────────────────
+  // Modales
 
   openCreateModal(): void {
     this.showCreateModal = true;
@@ -321,7 +321,7 @@ export class MetasComponent implements OnInit {
     }
   }
 
-  // ── Inline Aportar/Retirar ─────────────────────────────────
+  // Inline Aportar/Retirar
 
   canRetirar(meta: Meta): boolean {
     return meta.montoActual > 0;
@@ -398,7 +398,7 @@ export class MetasComponent implements OnInit {
     this.closeRetirar();
   }
 
-  // ── Helpers ────────────────────────────────────────────────
+  // Helpers
 
   getProgreso(meta: Meta): number {
     return this.metasService.getProgreso(meta);

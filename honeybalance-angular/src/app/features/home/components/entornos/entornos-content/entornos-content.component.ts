@@ -101,7 +101,7 @@ export class EntornosContentComponent {
     },
   ];
 
-  // ── Presupuesto 50/30/20 ──────────────────────────────────────────────────
+  // Presupuesto 50/30/20
   presupuestoIngreso = signal(3500000);
   presupuestoCategoria = signal<'necesidades' | 'deseos' | 'ahorro'>('necesidades');
 
@@ -163,7 +163,7 @@ export class EntornosContentComponent {
     if (!isNaN(n)) this.presupuestoIngreso.set(n);
   }
 
-  // ── Calculadora de Ahorro ────────────────────────────────────────────────
+  // Calculadora de Ahorro
   ahorroMeta = signal(2500000);
   ahorroActual = signal(500000);
   ahorroMeses = signal(12);
@@ -195,7 +195,7 @@ export class EntornosContentComponent {
     this.ahorroCalculado.set(false);
   }
 
-  // ── Eliminador de Deudas ─────────────────────────────────────────────────
+  // Eliminador de Deudas
   deudaNombre = signal('BBVA');
   deudaSaldo = signal(5000000);
   deudaTasaMensual = signal(1.5);
@@ -237,7 +237,7 @@ export class EntornosContentComponent {
     this.deudaCalculada.set(false);
   }
 
-  // ── Gastos Hormiga ────────────────────────────────────────────────────────
+  // Gastos Hormiga
   readonly MAX_HORMIGA = 3;
 
   readonly hormigaPresets = [
@@ -286,7 +286,7 @@ export class EntornosContentComponent {
     return set.has(id) || set.size < this.MAX_HORMIGA;
   }
 
-  // ── Fondo de Emergencia ───────────────────────────────────────────────────
+  // Fondo de Emergencia
   fondoLaboral = signal<'estable' | 'independiente' | 'freelance'>('estable');
   fondoEstabilidad = signal<'alta' | 'media' | 'baja'>('alta');
   fondoDependientes = signal<0 | 1 | 2 | 3>(0);
@@ -346,7 +346,7 @@ export class EntornosContentComponent {
     this.fondoDependientes.set(v);
   }
 
-  // ── Control de Suscripciones ──────────────────────────────────────────────
+  // Control de Suscripciones
   readonly MAX_SUSC = 3;
 
   readonly suscPopulares: SuscripcionPreset[] = [
@@ -392,7 +392,7 @@ export class EntornosContentComponent {
     return this.suscPopulares.filter((s) => activas.has(s.id));
   });
 
-  // ── Shared ────────────────────────────────────────────────────────────────
+  // Compartido
   selectTool(id: ToolId): void {
     this.selectedTool.set(id);
   }

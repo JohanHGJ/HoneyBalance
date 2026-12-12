@@ -7,6 +7,7 @@ import { TextFieldModule } from '@angular/cdk/text-field';
 import { MatSelectModule } from '@angular/material/select';
 import { ToastService } from '../../../core/services/toast.service';
 import { MensajesContactoService } from '../../../core/services/mensajes-contacto.service';
+import { devLog } from '../../../core/utils/logger.util';
 import { finalize } from 'rxjs/operators';
 
 @Component({
@@ -190,7 +191,7 @@ export class ReportModalComponent {
       mensaje: `[${(formValue.type ?? 'otro').toUpperCase()}] ${formValue.description ?? ''}`,
     };
 
-    console.log('Enviando reporte a la API:', payload);
+    devLog('Enviando reporte a la API:', payload);
 
     this.mensajesService
       .crear(payload)
@@ -198,18 +199,18 @@ export class ReportModalComponent {
         finalize(() => {
           this.loading = false;
           this.cdr.markForCheck();
-          console.log('Finalizó el proceso de envío');
+          devLog('Finalizó el proceso de envío');
         }),
       )
       .subscribe({
         next: (response) => {
-          console.log('✅ Reporte enviado con éxito:', response);
+          devLog('Reporte enviado con éxito:', response);
           this.toastService.success('¡Gracias! Tu reporte ha sido enviado correctamente');
           this.reportForm.reset();
           this.dialogRef.close(true);
         },
         error: (err) => {
-          console.error('❌ Error al enviar reporte:', err);
+          console.error('Error al enviar reporte:', err);
 
           // Extraer mensaje específico del backend
           let errorMessage = 'Error al enviar el reporte';

@@ -1,7 +1,5 @@
-/* =============================================
-   DASHBOARD HEADER — diseño Figma 1:1
-   Usa variables --hb-* del sistema de temas
-   ============================================= */
+/* DASHBOARD HEADER — diseño Figma 1:1
+   Usa variables --hb-* del sistema de temas */
 
 .dashboard-static-header {
   position: fixed;
@@ -22,7 +20,7 @@
   padding: 0 1.5rem; /* 24px */
 }
 
-/* ── Bloque izquierdo ─────────────────────── */
+/* Bloque izquierdo */
 
 .header-left {
   display: flex;
@@ -60,7 +58,7 @@
   font-family: 'Titulo';
 }
 
-/* ── Bloque derecho ───────────────────────── */
+/* Bloque derecho */
 
 .header-right {
   display: flex;
@@ -285,7 +283,7 @@
   }
 }
 
-/* ── Responsive ───────────────────────────── */
+/* Responsive */
 @media (max-width: 768px) {
   .header-container {
     padding: 0 1rem;

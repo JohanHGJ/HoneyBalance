@@ -2,7 +2,7 @@
   display: block;
 }
 
-// ── Scroll-reveal animations ─────────────────────────────────────────────────
+// Animaciones de aparición al hacer scroll
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(20px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -27,7 +27,7 @@
   animation-play-state: running;
 }
 
-// ── Tool sidebar button ──────────────────────────────────────────────────────
+// Botón de herramienta del sidebar
 .tool-btn {
   background: transparent;
   border-color: rgba(255, 255, 255, 0.06);
@@ -44,7 +44,7 @@
   }
 }
 
-// ── Right panel container ────────────────────────────────────────────────────
+// Contenedor del panel derecho
 .tool-panel {
   background: #0a0a0a;
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -69,7 +69,7 @@
   margin-bottom: 1.25rem;
 }
 
-// ── Generic input field ──────────────────────────────────────────────────────
+// Campo de entrada genérico
 .input-field {
   width: 100%;
   background: #111;
@@ -92,7 +92,7 @@
   }
 }
 
-// ── Presupuesto pillars ──────────────────────────────────────────────────────
+// Pilares del presupuesto
 .pillar-btn {
   display: flex;
   flex-direction: column;
@@ -116,7 +116,7 @@
   }
 }
 
-// ── Hormiga chips ────────────────────────────────────────────────────────────
+// Chips de gastos hormiga
 .hormiga-chip {
   display: flex;
   flex-direction: column;
@@ -144,7 +144,7 @@
   }
 }
 
-// ── Option chips (fondo de emergencia) ──────────────────────────────────────
+// Chips de opciones (fondo de emergencia)
 .option-chip {
   display: flex;
   flex-direction: column;
@@ -167,7 +167,7 @@
   }
 }
 
-// ── Subscription rows ────────────────────────────────────────────────────────
+// Filas de suscripciones
 .susc-row {
   display: flex;
   align-items: center;
@@ -197,7 +197,7 @@
   }
 }
 
-// ── Lock overlay ─────────────────────────────────────────────────────────────
+// Overlay de bloqueo
 .lock-overlay {
   position: relative;
   border-radius: 0.75rem;

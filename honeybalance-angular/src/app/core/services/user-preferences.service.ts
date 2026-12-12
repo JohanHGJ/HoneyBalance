@@ -117,9 +117,7 @@ export const DATE_FORMAT_CONFIGS: Record<string, DateFormatConfig> = {
 export class UserPreferencesService {
   private configService = inject(ConfiguracionesUsuarioService);
 
-  // ============================================
   // ESTADO REACTIVO (SIGNALS)
-  // ============================================
 
   /** Código de moneda actual (ej: 'COP', 'USD') */
   private _currency = signal<string>('COP');
@@ -133,9 +131,7 @@ export class UserPreferencesService {
   /** Flag para saber si las preferencias fueron cargadas */
   private _loaded = signal<boolean>(false);
 
-  // ============================================
   // COMPUTED PROPERTIES (DERIVADAS)
-  // ============================================
 
   /** Configuración de moneda actual */
   readonly currencyConfig = computed(() => {
@@ -173,7 +169,7 @@ export class UserPreferencesService {
         this._dateFormat.set(config.formatoFecha || 'DD/MM/YYYY');
         this._language.set(config.idioma || 'es');
         this._loaded.set(true);
-        devLog('[UserPreferences] ✅ Preferencias actualizadas:', {
+        devLog('[UserPreferences] Preferencias actualizadas:', {
           currency: this._currency(),
           dateFormat: this._dateFormat(),
           language: this._language(),
@@ -182,9 +178,7 @@ export class UserPreferencesService {
     });
   }
 
-  // ============================================
   // MÉTODOS DE FORMATEO CENTRALIZADOS
-  // ============================================
 
   /**
    * Formatea un monto según la moneda configurada
@@ -288,9 +282,7 @@ export class UserPreferencesService {
     }
   }
 
-  // ============================================
   // MÉTODOS DE ACTUALIZACIÓN
-  // ============================================
 
   /**
    * Actualiza la preferencia de moneda

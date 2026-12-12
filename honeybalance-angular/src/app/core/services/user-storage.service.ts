@@ -6,6 +6,7 @@
 
 import { Injectable, inject } from '@angular/core';
 import { TokenService } from './token.service';
+import { devLog } from '../utils/logger.util';
 
 /** Prefijo base para todas las claves de HoneyBalance */
 const STORAGE_PREFIX = 'honeybalance';
@@ -127,7 +128,7 @@ export class UserStorageService {
       // Eliminar las claves encontradas
       keysToRemove.forEach((key) => localStorage.removeItem(key));
 
-      console.log(
+      devLog(
         `[UserStorage] Limpiados ${keysToRemove.length} items del usuario ${userId || 'guest'}`,
       );
     } catch (error) {
@@ -155,7 +156,7 @@ export class UserStorageService {
       keysToRemove.forEach((key) => localStorage.removeItem(key));
 
       if (keysToRemove.length > 0) {
-        console.log(`[UserStorage] Limpiados ${keysToRemove.length} items de guest`);
+        devLog(`[UserStorage] Limpiados ${keysToRemove.length} items de guest`);
       }
     } catch (error) {
       console.error('[UserStorage] Error limpiando datos de guest:', error);
@@ -184,11 +185,11 @@ export class UserStorageService {
         if (legacyData && !existingNewData) {
           localStorage.setItem(newKey, legacyData);
           localStorage.removeItem(legacy);
-          console.log(`[UserStorage] Migrado ${legacy} → ${newKey}`);
+          devLog(`[UserStorage] Migrado ${legacy} → ${newKey}`);
         } else if (legacyData && existingNewData) {
           // Si hay datos en ambos, eliminar legacy (los nuevos tienen prioridad)
           localStorage.removeItem(legacy);
-          console.log(`[UserStorage] Eliminada clave legacy ${legacy} (datos nuevos existen)`);
+          devLog(`[UserStorage] Eliminada clave legacy ${legacy} (datos nuevos existen)`);
         }
       });
     } catch (error) {

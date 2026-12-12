@@ -12,7 +12,7 @@ export interface Meta {
 
   // Datos principales
   nombre: string;
-  descripcion?: string; // Nuevo campo del backend
+  descripcion?: string; // Campo del backend
   categoria: MetaCategoria; // Campo solo del frontend (derivado del icono/color)
   montoObjetivo: number;
   montoActual: number;

@@ -10,7 +10,7 @@ export interface PlantillaPersonalizada<TConfig> {
   config: TConfig;
 }
 
-// --- Presupuesto ---
+// Presupuesto
 export interface PlantillaConfigPresupuesto {
   perfil: 'asalariado' | 'freelancer' | 'estudiante' | 'jubilado' | 'personalizado';
   tipoVinculacionLaboral: TipoVinculacionLaboral;
@@ -23,7 +23,7 @@ export interface PlantillaConfigPresupuesto {
   subcategoriasAhorro: { id: string; etiqueta: string; visible: boolean }[];
 }
 
-// --- Ahorro Meta ---
+// Ahorro Meta
 export interface PlantillaConfigAhorroMeta {
   numMetas: 1 | 2 | 3;
   tipoAhorro: 'emergencia' | 'corto-plazo' | 'largo-plazo' | 'inversion' | 'personalizado';
@@ -33,14 +33,14 @@ export interface PlantillaConfigAhorroMeta {
   mostrarHitos: boolean;
 }
 
-// --- Deudas ---
+// Deudas
 export interface PlantillaConfigDeudas {
   tiposDeuda: TipoDeuda[];
   estrategiaPreferida: 'comparar' | 'avalancha' | 'bola-de-nieve';
   pagoExtraFijo: number | null;
 }
 
-// --- Gastos Hormiga ---
+// Gastos Hormiga
 export interface PlantillaConfigGastosHormiga {
   perfil: 'oficina' | 'remoto' | 'estudiante' | 'viajero' | 'personalizado';
   presetsActivos: string[];
@@ -49,7 +49,7 @@ export interface PlantillaConfigGastosHormiga {
   gastosCustomFijos: { nombre: string; monto: number; frecuencia: number }[];
 }
 
-// --- Fondo de Emergencia ---
+// Fondo de Emergencia
 export interface PlantillaConfigFondoEmergencia {
   situacionLaboral: SituacionLaboral;
   estabilidad: EstabilidadIngresos;
@@ -59,7 +59,7 @@ export interface PlantillaConfigFondoEmergencia {
   vistaInicial: 1 | 2 | 3;
 }
 
-// --- Suscripciones ---
+// Suscripciones
 export interface PlantillaConfigSuscripciones {
   categoriasVisibles: string[];
   umbralAlertaPorcentaje: number;

@@ -22,7 +22,7 @@
     ></app-dashboard-header>
 
     <div class="mg-content">
-      <!-- ─── A. HEADER DE PÁGINA ─── -->
+      <!-- A. HEADER DE PÁGINA -->
       <div class="mg-page-header">
         <div>
           <h1 class="mg-page-title">Mis Gastos</h1>
@@ -34,7 +34,7 @@
         </button>
       </div>
 
-      <!-- ─── B. TARJETAS DE RESUMEN ─── -->
+      <!-- B. TARJETAS DE RESUMEN -->
       <div class="mg-cards-grid" [@sectionEnter]="{ value: ':enter', params: { duration: 300, delay: 0 } }">
         <!-- Gastos -->
         <div class="mg-summary-card">
@@ -93,7 +93,7 @@
         </div>
       </div>
 
-      <!-- ─── C. BARRA DE FILTROS ─── -->
+      <!-- C. BARRA DE FILTROS -->
       <div class="mg-filters" [@sectionEnter]="{ value: ':enter', params: { duration: 300, delay: 80 } }">
         <!-- Búsqueda -->
         <div class="mg-search-wrap">
@@ -128,7 +128,7 @@
         </select>
       </div>
 
-      <!-- ─── D. SECTION CARD ─── -->
+      <!-- D. TARJETA DE SECCIÓN -->
       <div class="mg-section-card" [@sectionEnter]="{ value: ':enter', params: { duration: 300, delay: 160 } }">
         <!-- SectionHeader -->
         <div class="mg-section-header">
@@ -294,7 +294,7 @@
 </div>
 <!-- /layout -->
 
-<!-- ─── MODAL AGREGAR ─── -->
+<!-- MODAL AGREGAR -->
 @if (showAdd()) {
   <div class="mg-modal-overlay" (click)="closeAdd()">
     <div class="mg-modal-panel" (click)="$event.stopPropagation()" @modalAnim>
@@ -419,7 +419,7 @@
   </div>
 }
 
-<!-- ─── MODAL EDITAR (wizard) ─── -->
+<!-- MODAL EDITAR (wizard) -->
 @if (editItem()) {
   <div class="mg-modal-overlay" (click)="closeEdit()">
     <div class="mg-modal-panel" (click)="$event.stopPropagation()" @modalAnim>

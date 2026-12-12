@@ -1,6 +1,4 @@
-// =============================================
 // Fondo de Emergencia — Styles (Dark Theme)
-// =============================================
 
 :host {
   display: block;
@@ -16,7 +14,7 @@
   gap: 24px;
 }
 
-// ── Shared input styles ──────────────────────
+// Estilos compartidos de inputs
 .entorno-input {
   width: 100%;
   background: var(--hb-form-bg);
@@ -59,7 +57,7 @@
   margin-bottom: 6px;
 }
 
-// ── Module header ────────────────────────────
+// Cabecera del módulo
 .module-header {
   display: flex;
   align-items: flex-start;
@@ -95,7 +93,7 @@
   }
 }
 
-// ── Stepper container (wraps stepper + step content) ──
+// Contenedor del stepper (envuelve stepper + contenido del paso)
 .stepper-container {
   background: var(--hb-surface-active);
   border: 1px solid var(--hb-border);
@@ -103,7 +101,7 @@
   padding: 24px;
 }
 
-// ── Step content ─────────────────────────────
+// Contenido del paso
 .step-content {
   margin-top: 24px;
   display: flex;
@@ -122,7 +120,7 @@
   }
 }
 
-// ── Toggle button groups ─────────────────────
+// Grupos de botones toggle
 .toggle-group {
   display: flex;
   gap: 8px;
@@ -164,7 +162,7 @@
   }
 }
 
-// ── Recommendation card (Step 1) ─────────────
+// Tarjeta de recomendación (paso 1)
 .recomendacion-card {
   background: linear-gradient(135deg, rgba(13, 148, 136, 0.12), rgba(59, 130, 246, 0.08));
   border: 1px solid rgba(13, 148, 136, 0.25);
@@ -193,7 +191,7 @@
   }
 }
 
-// ── Fondo ideal card (Step 2) ────────────────
+// Tarjeta de fondo ideal (paso 2)
 .fondo-ideal-card {
   background: linear-gradient(135deg, rgba(13, 148, 136, 0.12), rgba(59, 130, 246, 0.08));
   border: 1px solid rgba(13, 148, 136, 0.25);
@@ -222,7 +220,7 @@
   }
 }
 
-// ── Inputs grid (Step 3) ─────────────────────
+// Grid de inputs (paso 3)
 .inputs-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -238,7 +236,7 @@
   flex-direction: column;
 }
 
-// ── Progress section ─────────────────────────
+// Sección de progreso
 .progress-section {
   margin-top: 20px;
 }
@@ -277,7 +275,7 @@
   }
 }
 
-// ── Milestone cards ──────────────────────────
+// Tarjetas de hitos
 .hitos-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -349,7 +347,7 @@
   flex-shrink: 0;
 }
 
-// ── Projection message ──────────────────────
+// Mensaje de proyección
 .proyeccion-msg {
   background: linear-gradient(135deg, rgba(13, 148, 136, 0.1), rgba(59, 130, 246, 0.06));
   border: 1px solid rgba(13, 148, 136, 0.2);
@@ -374,7 +372,7 @@
   }
 }
 
-// ── Distribution section ─────────────────────
+// Sección de distribución
 .distribucion-section {
   background: var(--hb-surface-active);
   border: 1px solid var(--hb-border);
@@ -429,7 +427,7 @@
   transition: width 400ms ease;
 }
 
-// ── Step actions / navigation ────────────────
+// Acciones del paso / navegación
 .step-actions {
   display: flex;
   justify-content: flex-end;
@@ -442,7 +440,7 @@
   }
 }
 
-// ── Buttons ──────────────────────────────────
+// Botones
 .btn-primary {
   background: linear-gradient(135deg, #10b981, #059669);
   color: white;
@@ -552,7 +550,7 @@
   }
 }
 
-// ── Final result ─────────────────────────────
+// Resultado final
 .resultado-final {
   display: flex;
   flex-direction: column;
@@ -632,7 +630,7 @@
   }
 }
 
-// ── Reglas de oro card ───────────────────────
+// Tarjeta de reglas de oro
 .reglas-card {
   background: var(--hb-surface-active);
   border: 1px solid var(--hb-border);

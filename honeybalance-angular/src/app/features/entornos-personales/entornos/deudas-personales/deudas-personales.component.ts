@@ -62,12 +62,12 @@ export class DeudasPersonalesComponent {
   /** Si la plantilla personalizada fija una estrategia única, oculta la otra tarjeta. */
   estrategiaUnica = signal<'avalancha' | 'bola-de-nieve' | null>(null);
 
-  // --- Dynamic debt list ---
+  // Lista dinámica de deudas
   deudas = signal<DeudaFormItem[]>([
     { nombre: '', saldo: 0, tasaMensual: 0, pagoMinimo: 0, tipoDeuda: 'consumo' },
   ]);
 
-  // --- Alertas de tasa de usura (Superfinanciera) ---
+  // Alertas de tasa de usura (Superfinanciera)
   alertasUsura = computed(() =>
     this.deudas()
       .map((d, i) => ({
@@ -86,12 +86,12 @@ export class DeudasPersonalesComponent {
 
   totalDeuda = computed(() => this.deudas().reduce((sum, d) => sum + d.saldo, 0));
 
-  // --- Results ---
+  // Resultados
   mostrarResultados = signal(false);
   resultadoAvalancha = signal<ResultadoSimulacion | null>(null);
   resultadoBolaNieve = signal<ResultadoSimulacion | null>(null);
 
-  // --- UI state ---
+  // Estado de UI
   guardado = signal(false);
   editandoId = signal<string | null>(null);
   private get _tipoActivo(): 'predeterminada' | 'personalizada' {
@@ -101,7 +101,7 @@ export class DeudasPersonalesComponent {
 
   registros = computed(() => this.todosLosRegistros());
 
-  // --- Computed: can compare ---
+  // Computed: puede comparar
   puedeComparar = computed(() => this.deudas().some((d) => d.saldo > 0 && d.pagoMinimo > 0));
 
   constructor() {
@@ -135,7 +135,7 @@ export class DeudasPersonalesComponent {
     }
   }
 
-  // --- Debt list management ---
+  // Gestión de la lista de deudas
   agregarDeuda(): void {
     this.deudas.update((d) => [
       ...d,
@@ -160,7 +160,7 @@ export class DeudasPersonalesComponent {
     );
   }
 
-  // --- Simulation ---
+  // Simulación
   compararEstrategias(): void {
     const deudasConvertidas = this.deudas()
       .filter((d) => d.saldo > 0)
@@ -189,7 +189,7 @@ export class DeudasPersonalesComponent {
     this.mostrarResultados.set(true);
   }
 
-  // --- Helpers ---
+  // Helpers
   fechaLibertad(meses: number): string {
     const fecha = new Date();
     fecha.setMonth(fecha.getMonth() + meses);
@@ -249,7 +249,7 @@ export class DeudasPersonalesComponent {
     };
   });
 
-  // --- Save ---
+  // Guardar
   guardarResultado(): void {
     const av = this.resultadoAvalancha();
     const bn = this.resultadoBolaNieve();
@@ -294,7 +294,7 @@ export class DeudasPersonalesComponent {
     setTimeout(() => this.guardado.set(false), 3000);
   }
 
-  // --- History handlers ---
+  // Handlers del historial
   onEditar(registro: RegistroGuardado): void {
     const datos = registro.datos as Record<string, any>;
     if (datos['deudas']) {

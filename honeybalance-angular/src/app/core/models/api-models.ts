@@ -7,9 +7,7 @@ export interface MensajeContacto {
   recaptchaToken?: string;
 }
 
-// ============================================
 // METAS DE AHORRO (API /api/metasahorro)
-// ============================================
 
 export interface MetaAhorroCreateDto {
   nombre: string;
@@ -54,9 +52,7 @@ export interface MetaAhorroResponseDto {
   porcentajeAvance: number;
 }
 
-// ============================================
 // TRANSACCIONES (API /api/Transacciones)
-// ============================================
 
 /**
  * Tipo de transacción
@@ -103,9 +99,7 @@ export interface TransaccionResponseDto {
   fechaCreacion: string; // ISO DateTime
 }
 
-// ============================================
 // ENTORNOS PERSONALES (API /api/EntornosPersonales)
-// ============================================
 
 /**
  * DTO para crear un entorno personal

@@ -49,6 +49,7 @@ import { TransaccionesService } from '../transacciones/services/transacciones.se
 import { TourService } from '../onboarding/tour.service';
 import { HabeasDataService } from '../entornos-personales/services/habeas-data.service';
 import { EmpresaConfigService } from '../empresa/services/empresa-config.service';
+import { devLog } from '../../core/utils/logger.util';
 
 const FORMATO_FECHA_SESION = new Intl.DateTimeFormat('es-CO', {
   dateStyle: 'medium',
@@ -246,9 +247,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     metasProximas: [true],
   });
 
-  // ========================
   // Habeas Data
-  // ========================
   private habeasDataRefresh = signal(0);
 
   readonly habeasDataEstado = computed<'aceptado' | 'rechazado' | 'pendiente'>(() => {
@@ -309,11 +308,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
           if (configBackend) {
             // Solo guardar el ID para futuras actualizaciones
             this.configId = configBackend.configuracionId || null;
-            console.log('[SettingsComponent] ✅ ConfigId obtenido del backend:', this.configId);
+            devLog('[SettingsComponent] ConfigId obtenido del backend:', this.configId);
           }
         },
         error: () => {
-          console.log('[SettingsComponent] ⚠️ Backend no disponible, usando solo local');
+          devLog('[SettingsComponent] Backend no disponible, usando solo local');
         },
       });
 
@@ -377,7 +376,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
       tema: config.tema || 'dark',
     });
 
-    console.log('[SettingsComponent] ✅ Configuración aplicada desde backend');
+    devLog('[SettingsComponent] Configuración aplicada desde backend');
   }
 
   /**
@@ -400,7 +399,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
       });
     }
 
-    console.log('[SettingsComponent] 📂 Configuración cargada desde localStorage');
+    devLog('[SettingsComponent] Configuración cargada desde localStorage');
   }
 
   /**
@@ -869,9 +868,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }, 3000);
   }
 
-  // ========================
   // Métodos del Sidebar Principal
-  // ========================
 
   onSidebarToggle(collapsed: boolean): void {
     this.layoutState.toggle(collapsed);

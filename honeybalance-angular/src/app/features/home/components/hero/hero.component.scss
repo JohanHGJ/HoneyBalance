@@ -2,7 +2,7 @@
   display: block;
 }
 
-/* ===== ANIMACIONES DE ENTRADA ===== */
+/* ANIMACIONES DE ENTRADA */
 @keyframes slideInLeft {
   from {
     opacity: 0;
@@ -52,7 +52,7 @@
   animation: fadeInUp 0.8s ease-out 0.4s both;
 }
 
-/* ===== HOVER EFFECTS ===== */
+/* EFECTOS HOVER */
 .hover-lift-scale {
   transition: transform 0.15s ease-in-out;
 
@@ -77,7 +77,7 @@
   }
 }
 
-/* ===== RESPONSIVE ===== */
+/* RESPONSIVE */
 @media (max-width: 640px) {
   .animate-slide-in-left,
   .animate-slide-in-right {
@@ -85,7 +85,7 @@
   }
 }
 
-/* === Glow Hero Overlay === */
+/* Overlay de brillo del hero */
 .hero-glow {
   position: absolute;
   top: 50%;

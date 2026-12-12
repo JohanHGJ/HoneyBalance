@@ -1,6 +1,6 @@
-﻿/* === MIS GASTOS — Estilos completos === */
+﻿/* MIS GASTOS — Estilos completos */
 
-/* ─── Layout ─── */
+/* Layout */
 .mg-layout {
   display: flex;
   min-height: 100vh;
@@ -29,7 +29,7 @@
   gap: 24px;
 }
 
-/* ─── A. Page header ─── */
+/* A. Cabecera de página */
 .mg-page-header {
   display: flex;
   justify-content: space-between;
@@ -78,7 +78,7 @@
   }
 }
 
-/* ─── B. Summary cards ─── */
+/* B. Tarjetas de resumen */
 .mg-cards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -129,7 +129,7 @@
   color: var(--hb-text, #f5f5f5);
 }
 
-/* ─── C. Filters ─── */
+/* C. Filtros */
 .mg-filters {
   display: flex;
   gap: 10px;
@@ -242,7 +242,7 @@
   width: 100%;
 }
 
-/* ─── D. Section card ─── */
+/* D. Tarjeta de sección */
 .mg-section-card {
   background: var(--hb-card-bg, #000);
   border-radius: 20px;
@@ -416,7 +416,7 @@
   color: var(--hb-text-secondary, #a1a1b5);
 }
 
-/* ─── Paginación ─── */
+/* Paginación */
 .mg-pagination-wrapper {
   margin: 1.5rem 20px 20px;
   padding-top: 1.25rem;
@@ -563,7 +563,7 @@
 }
 
 
-/* ─── Modals ─── */
+/* Modales */
 .mg-modal-overlay {
   position: fixed;
   inset: 0;
@@ -727,7 +727,7 @@ html[data-theme='dark'] .mg-input[type='date'] {
   }
 }
 
-/* ─── Spinner ─── */
+/* Spinner */
 .mg-spinner {
   animation: spin 1s linear infinite;
 }
@@ -736,7 +736,7 @@ html[data-theme='dark'] .mg-input[type='date'] {
   to   { transform: rotate(360deg); }
 }
 
-/* ─── Type toggle inside form modals ─── */
+/* Toggle de tipo dentro de los modales de formulario */
 .mg-type-toggle--form {
   width: 100%;
   .mtt-btn {
@@ -745,7 +745,7 @@ html[data-theme='dark'] .mg-input[type='date'] {
   }
 }
 
-/* ─── Wizard step indicator ─── */
+/* Indicador de pasos del wizard */
 .mg-steps {
   display: flex;
   align-items: center;
@@ -823,7 +823,7 @@ html[data-theme='dark'] .mg-input[type='date'] {
   }
 }
 
-/* ─── Responsive ─── */
+/* Responsive */
 @media (max-width: 768px) {
   .mg-main {
     margin-left: 0;

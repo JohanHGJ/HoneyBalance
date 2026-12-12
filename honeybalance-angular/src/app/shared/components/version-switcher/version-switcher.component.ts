@@ -23,7 +23,7 @@ type VistaMode = 'personal' | 'empresarial';
   template: `
     @if (isVisible()) {
       <div class="vs-wrapper">
-        <!-- Dropdown panel â€” aparece encima del botÃ³n de toggle -->
+        <!-- Panel desplegable: aparece encima del botón de toggle -->
         @if (open()) {
           <div class="vs-dropdown">
             <!-- Header del dropdown -->
@@ -161,9 +161,9 @@ type VistaMode = 'personal' | 'empresarial';
           </div>
         }
 
-        <!-- BotÃ³n toggle principal -->
+        <!-- Botón toggle principal -->
         <button class="vs-toggle" [class.vs-toggle--open]="open()" (click)="toggleOpen()">
-          <!-- Ãcono de modo activo -->
+          <!-- Ícono de modo activo -->
           <div class="vs-toggle-icon">
             @if (activeMode() === 'personal') {
               <svg
@@ -449,7 +449,7 @@ type VistaMode = 'personal' | 'empresarial';
         transform: rotate(180deg);
       }
 
-      /* Icon color helpers â€” adapt to theme via CSS variables */
+      /* Helpers de color de íconos: se adaptan al tema mediante variables CSS */
       .vs-icon-primary {
         color: var(--hb-primary);
       }

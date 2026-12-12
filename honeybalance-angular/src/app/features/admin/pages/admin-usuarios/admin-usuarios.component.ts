@@ -233,7 +233,7 @@ export class AdminUsuariosComponent implements OnInit {
     return [1, '...', currentPage - 1, currentPage, currentPage + 1, '...', totalPages];
   }
 
-  // ── Roles tab ────────────────────────────────────────────────────────────────
+  // Tab de roles
   roles = signal<RoleDefinition[]>(ROLES);
   permissions = ALL_PERMISSIONS;
 
@@ -261,7 +261,7 @@ export class AdminUsuariosComponent implements OnInit {
     return this.roles().find((r) => r.id === roleId) ?? this.roles()[2];
   }
 
-  // ── Modal ────────────────────────────────────────────────────────────────────
+  // Modal
   allRoleIds: RoleId[] = ['Administrador', 'Usuario'];
   modalUser = signal<DisplayUser | null>(null);
   modalNewRole = signal<RoleId | null>(null);

@@ -69,7 +69,7 @@ export class AdminMensajesComponent implements OnInit {
   private svc = inject(AdminMensajesService);
   private destroyRef = inject(DestroyRef);
 
-  // ── Lista ──────────────────────────────────────────────────────────────────
+  // Lista
   mensajes = signal<MensajeAdminDto[]>([]);
   total = signal(0);
   currentPage = signal(1);
@@ -83,7 +83,7 @@ export class AdminMensajesComponent implements OnInit {
   loading = signal(false);
   error = signal('');
 
-  // ── Detalle ────────────────────────────────────────────────────────────────
+  // Detalle
   selectedMensaje = signal<MensajeAdminDto | null>(null);
   replyAsunto = signal('');
   replyCuerpo = signal('');
@@ -93,7 +93,7 @@ export class AdminMensajesComponent implements OnInit {
   markingRead = signal(false);
   markError = signal('');
 
-  // ── Contador global sin leer ───────────────────────────────────────────────
+  // Contador global sin leer
   totalSinLeer = signal(0);
 
   readonly estadoOpciones: { value: FiltroEstado; label: string }[] = [

@@ -46,9 +46,7 @@
   }
 }
 
-/* ========================
-   Wrapper con max-width
-   ======================== */
+/* Wrapper con max-width */
 .settings-page-wrapper {
   max-width: 1440px;
   margin: 0 auto;
@@ -73,18 +71,14 @@
   margin: 4px 0 0;
 }
 
-/* ========================
-   Container de Configuración
-   ======================== */
+/* Container de Configuración */
 .settings-container {
   display: flex;
   gap: 0;
   min-height: calc(100vh - 88px);
 }
 
-/* ========================
-   Sidebar de Configuración
-   ======================== */
+/* Sidebar de Configuración */
 .settings-sidebar {
   background: var(--hb-glass-bg, rgba(17, 17, 17, 0.6));
   border-right: 1px solid rgba(var(--hb-primary-rgb, 255 216 169), 0.10);
@@ -167,9 +161,7 @@
   border-radius: 0 9999px 9999px 0;
 }
 
-/* ========================
-   Contenido Principal
-   ======================== */
+/* Contenido Principal */
 .settings-content {
   flex: 1;
   padding: 2rem;
@@ -199,9 +191,7 @@
   font-size: 0.75rem;
 }
 
-/* ========================
-   Sección de Perfil - Avatar
-   ======================== */
+/* Sección de Perfil - Avatar */
 .profile-avatar-section {
   display: flex;
   align-items: center;
@@ -328,9 +318,7 @@
   &:disabled { opacity: 0.3; cursor: not-allowed; }
 }
 
-/* ========================
-   Formularios
-   ======================== */
+/* Formularios */
 .profile-form,
 .preferences-form,
 .notifications-form {
@@ -431,9 +419,7 @@
   border-top: 1px solid rgba(var(--hb-primary-rgb, 255 216 169), 0.10);
 }
 
-/* ========================
-   Botones
-   ======================== */
+/* Botones */
 .btn-primary {
   padding: 0.625rem 1.25rem;
   border-radius: 0.75rem;
@@ -495,9 +481,7 @@
   &:hover { background: var(--hb-danger-dim-hover, rgba(239, 68, 68, 0.20)); }
 }
 
-/* ========================
-   Cards de Preferencias
-   ======================== */
+/* Cards de Preferencias */
 .preference-card {
   display: flex;
   align-items: center;
@@ -586,9 +570,7 @@
   justify-content: flex-end;
 }
 
-/* ========================
-   Selector de Tema
-   ======================== */
+/* Selector de Tema */
 .theme-selector {
   display: flex;
   gap: 0.5rem;
@@ -641,9 +623,7 @@
   }
 }
 
-/* ========================
-   Notificaciones - Toggle
-   ======================== */
+/* Notificaciones - Toggle */
 .notification-group {
   margin-bottom: 1.5rem;
 }
@@ -758,9 +738,7 @@
   }
 }
 
-/* ========================
-   Seguridad
-   ======================== */
+/* Seguridad */
 .security-cards,
 .privacy-cards {
   display: flex;
@@ -854,9 +832,7 @@
   }
 }
 
-/* ========================
-   Zona de Peligro
-   ======================== */
+/* Zona de Peligro */
 .sesiones {
   margin-top: 1.5rem;
   padding: 1rem;
@@ -956,9 +932,7 @@
   }
 }
 
-/* ========================
-   Toast
-   ======================== */
+/* Toast */
 .toast {
   position: fixed;
   bottom: 1.5rem;
@@ -979,9 +953,7 @@
   }
 }
 
-/* ========================
-   Animaciones
-   ======================== */
+/* Animaciones */
 .animate-fadeIn {
   animation: fadeIn 0.3s ease-out;
 }
@@ -1000,9 +972,7 @@
   to   { opacity: 1; transform: translateX(0); }
 }
 
-/* ========================
-   Indicador de conexión
-   ======================== */
+/* Indicador de conexión */
 .backend-warning {
   display: flex;
   align-items: center;
@@ -1038,9 +1008,7 @@
   }
 }
 
-/* ========================
-   Responsive
-   ======================== */
+/* Responsive */
 @media (max-width: 1024px) {
   .settings-container {
     flex-direction: column;
@@ -1115,7 +1083,7 @@
   }
 }
 
-/* ── Notificaciones no disponible ──────────── */
+/* Notificaciones no disponible */
 .notif-unavailable {
   display: flex;
   flex-direction: column;

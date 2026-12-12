@@ -1,4 +1,4 @@
-// ─── Overlay ──────────────────────────────────
+// Overlay
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -11,7 +11,7 @@
   padding: 24px;
 }
 
-// ─── Panel ────────────────────────────────────
+// Panel
 .modal-panel {
   background: var(--hb-modal-bg, #0a0a0a);
   border: 1px solid var(--hb-input-border, rgba(255, 216, 169, 0.18));
@@ -31,7 +31,7 @@
   }
 }
 
-// ─── Header ───────────────────────────────────
+// Header
 .modal-header {
   padding: 24px 28px 20px;
   border-bottom: 1px solid var(--hb-border, rgba(255, 255, 255, 0.06));
@@ -68,7 +68,7 @@
   }
 }
 
-// ─── Body ─────────────────────────────────────
+// Cuerpo
 .modal-body {
   padding: 28px;
 }
@@ -79,7 +79,7 @@
   gap: 16px;
 }
 
-// ─── Fields ───────────────────────────────────
+// Campos
 .field {
   display: flex;
   flex-direction: column;
@@ -159,7 +159,7 @@
   }
 }
 
-// ─── Validation ───────────────────────────────
+// Validación
 .field-error {
   display: flex;
   align-items: center;
@@ -176,7 +176,7 @@
   flex-shrink: 0;
 }
 
-// ─── Color Picker ─────────────────────────────
+// Selector de color
 .color-picker-row {
   display: flex;
   align-items: center;
@@ -213,7 +213,7 @@
   margin-left: auto;
 }
 
-// ─── Action Buttons ───────────────────────────
+// Botones de acción
 .modal-actions {
   display: flex;
   gap: 10px;
@@ -263,7 +263,7 @@
   }
 }
 
-// ─── Responsive ───────────────────────────────
+// Responsive
 @media (max-width: 480px) {
   .modal-body {
     padding: 20px;

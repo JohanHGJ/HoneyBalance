@@ -1,4 +1,4 @@
-// ─── Overlay ──────────────────────────────────
+// Overlay
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -11,7 +11,7 @@
   padding: 24px;
 }
 
-// ─── Panel ────────────────────────────────────
+// Panel
 .modal-content {
   background: var(--hb-modal-bg, #0a0a0a);
   border: 1px solid var(--hb-input-border, rgba(255, 216, 169, 0.18));
@@ -31,7 +31,7 @@
   }
 }
 
-// ─── Header ───────────────────────────────────
+// Header
 .modal-header {
   padding: 24px 28px 20px;
   border-bottom: 1px solid var(--hb-border, rgba(255, 255, 255, 0.06));
@@ -71,12 +71,12 @@
   }
 }
 
-// ─── Body ─────────────────────────────────────
+// Cuerpo
 .modal-body {
   padding: 28px;
 }
 
-// ─── Form Groups ──────────────────────────────
+// Grupos de formulario
 .form-group {
   margin-bottom: 16px;
   display: flex;
@@ -140,7 +140,7 @@
   }
 }
 
-// ─── Category Select Wrapper ──────────────────
+// Contenedor del select de categoría
 .category-select-wrapper {
   position: relative;
   display: flex;
@@ -162,7 +162,7 @@
   }
 }
 
-// ─── Input with Prefix ────────────────────────
+// Input con prefijo
 .input-with-prefix {
   position: relative;
   display: flex;
@@ -182,7 +182,7 @@
   }
 }
 
-// ─── Readonly Field ───────────────────────────
+// Campo de solo lectura
 .readonly-field {
   display: flex;
   align-items: center;
@@ -204,7 +204,7 @@
   }
 }
 
-// ─── Hint / Error ─────────────────────────────
+// Hint / Error
 .hint-text {
   font-size: 11px;
   color: var(--hb-text-faint, rgba(249, 249, 249, 0.4));
@@ -226,7 +226,7 @@
   flex-shrink: 0;
 }
 
-// ─── Number Arrows ────────────────────────────
+// Flechas numéricas
 .hb-number-wrapper {
   position: relative;
 }
@@ -266,7 +266,7 @@
   }
 }
 
-// ─── Action Buttons ───────────────────────────
+// Botones de acción
 .form-actions {
   display: flex;
   gap: 10px;
@@ -318,7 +318,7 @@
   }
 }
 
-// ─── Responsive ───────────────────────────────
+// Responsive
 @media (max-width: 480px) {
   .modal-overlay {
     padding: 0;

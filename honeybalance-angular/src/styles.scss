@@ -5,10 +5,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Google Fonts no utilizado: eliminado para reducir carga */
-
-/* ===== CUSTOM FONTS ===== */
-/* Fuentes no utilizadas eliminadas: Doodlebean, Sunny Smiles, Avento Regular, Piala Regular, Sublime Regular */
+/* Fuentes */
 
 @font-face {
   font-family: 'Titulo';
@@ -35,14 +32,6 @@
 }
 
 @font-face {
-  font-family: 'StackSans';
-  src: url('/Fonts/StackSansHeadline.woff2') format('woff2');
-  font-weight: 400 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
   font-family: 'Ranade';
   src: url('/Fonts/Ranade-Regular.woff2') format('woff2');
   font-weight: normal;
@@ -50,7 +39,7 @@
   font-display: swap;
 }
 
-/* ===== VARIABLES CSS - MODO CLARO ===== */
+/* VARIABLES CSS - MODO CLARO */
 :root {
   /* Colores base */
   --background: #ffffff;
@@ -84,7 +73,7 @@
   /* Radius */
   --radius: 0.75rem;
 
-  /* ===== SISTEMA DE ESPACIADO (múltiplos de 4px/8px) ===== */
+  /* SISTEMA DE ESPACIADO (múltiplos de 4px/8px) */
   --space-xs: 0.25rem; /* 4px */
   --space-sm: 0.5rem; /* 8px */
   --space-md: 1rem; /* 16px */
@@ -94,7 +83,7 @@
   --space-3xl: 4rem; /* 64px */
   --space-4xl: 5rem; /* 80px */
 
-  /* ===== ESCALA TIPOGRÁFICA CONSISTENTE ===== */
+  /* ESCALA TIPOGRÁFICA CONSISTENTE */
   /* Escala basada en ratio 1.25 (Major Third) */
   --text-xs: 0.75rem; /* 12px */
   --text-sm: 0.875rem; /* 14px */
@@ -106,7 +95,7 @@
   --text-4xl: 2.25rem; /* 36px - h1 mobile */
   --text-5xl: 2.75rem; /* 44px - h1 desktop */
 
-  /* ===== ESPACIADO DE SECCIONES ===== */
+  /* ESPACIADO DE SECCIONES */
   --section-padding-y: 4rem; /* py-16 */
   --section-padding-y-md: 5rem; /* md:py-20 */
   --section-title-mb: 2.5rem; /* Espacio título-contenido */
@@ -114,7 +103,7 @@
   --card-padding-lg: 2rem; /* Padding cards grandes */
 }
 
-/* ===== RESET Y BASE ===== */
+/* RESET Y BASE */
 * {
   margin: 0;
   padding: 0;
@@ -135,10 +124,9 @@ input, select, textarea, button {
   font-family: inherit;
 }
 
-/* ===== CONSISTENCIA TIPOGRÁFICA GLOBAL =====
-   empresa y admin usaban font-family: 'Inter' explícito en ~150 lugares
-   Esta regla garantiza que ambos layouts usen la misma fuente que personal (Titulo)
-   sin necesidad de tocar cada componente individualmente. */
+/* CONSISTENCIA TIPOGRÁFICA GLOBAL
+   Garantiza que los layouts de empresa y admin usen la misma fuente que personal (Titulo)
+   aunque sus componentes declaren otra font-family. */
 .empresa-layout *,
 .admin-layout * {
   font-family: 'Titulo', sans-serif !important;
@@ -150,7 +138,7 @@ html {
   padding-bottom: 0;
 }
 
-/* ===== TIPOGRAFÍA ===== */
+/* TIPOGRAFÍA */
 h1 {
   font-family: 'Titulo'; /* Sublime-Regular */
   font-size: var(--text-4xl);
@@ -189,7 +177,7 @@ p {
   margin-right: auto;
 }
 
-/* ===== RESPONSIVE TIPOGRAFÍA ===== */
+/* RESPONSIVE TIPOGRAFÍA */
 @media (min-width: 768px) {
   h1 {
     font-size: var(--text-5xl);
@@ -204,11 +192,10 @@ p {
   }
 }
 
-/* ===== UTILITIES ===== */
+/* UTILIDADES */
 
-/* ===== CLASE GLOBAL UNIFICADA PARA SELECTS (.ui-select) ===== */
+/* CLASE GLOBAL UNIFICADA PARA SELECTS (.ui-select) */
 /* Estilo consistente para todos los selects/dropdowns del proyecto */
-/* Basado en el diseño del modal de reportes - Fase C */
 .ui-select {
   width: 100%;
   padding: 12px 40px 12px 16px;
@@ -269,7 +256,7 @@ p {
   color: var(--hb-text-faint, rgba(249, 249, 249, 0.4));
 }
 
-/* ===== LEGACY CLASS ALIAS ===== */
+/* ALIAS DE CLASES LEGACY */
 /* .hb-report-select es un alias de .ui-select para compatibilidad */
 .hb-report-select {
   @extend .ui-select;
@@ -283,10 +270,6 @@ p {
   font-family: 'letra';
 }
 
-.font-stack {
-  font-family: 'StackSans', sans-serif;
-}
-
 .font-ranade {
   font-family: 'Ranade', sans-serif;
 }
@@ -295,7 +278,7 @@ p {
   border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-/* ===== TOKENS MÓDULO EMPRESARIAL (Figma HoneyBalance) ===== */
+/* TOKENS MÓDULO EMPRESARIAL (Figma HoneyBalance) */
 /* Prefijo --hb-e-* — no colisiona con variables existentes */
 :root {
   --hb-e-surface:            #0D0D0D;
@@ -330,7 +313,7 @@ p {
   --hb-e-header-bg:          rgba(0, 0, 0, 0.88);
 }
 
-/* ===== ACCESIBILIDAD: RESPETA PREFERENCIAS DE MOVIMIENTO REDUCIDO ===== */
+/* ACCESIBILIDAD: RESPETA PREFERENCIAS DE MOVIMIENTO REDUCIDO */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -340,7 +323,7 @@ p {
   }
 }
 
-/* ===== ANIMACIONES ===== */
+/* ANIMACIONES */
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -356,7 +339,7 @@ p {
   animation: fadeInUp 0.6s ease-out;
 }
 
-/* ===== ANGULAR MATERIAL DIALOG CUSTOMIZATION ===== */
+/* PERSONALIZACIÓN DEL DIALOG DE ANGULAR MATERIAL */
 .cdk-overlay-backdrop {
   background: rgba(15, 15, 15, 0.85) !important;
   backdrop-filter: blur(8px) !important;
@@ -380,10 +363,7 @@ p {
   }
 }
 
-/* ===== HONEYBALANCE DIALOG PANEL (ajuste al contenido, sin scroll interno) ===== */
-/* .hb-dialog-panel no se utiliza actualmente; eliminado para simplificar */
-
-/* ===== NUMBER INPUT SPIN BUTTONS - Estilo HoneyBalance ===== */
+/* FLECHAS DE INPUTS NUMÉRICOS - Estilo HoneyBalance */
 /* Personaliza las flechas de incremento/decremento para inputs numéricos */
 
 /* Ocultar flechas nativas en Firefox */
@@ -460,7 +440,7 @@ input[type='number']::-webkit-inner-spin-button {
   }
 }
 
-/* ===== SCROLL BAR — usa variables de tema ===== */
+/* BARRA DE SCROLL — usa variables de tema */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -485,7 +465,7 @@ input[type='number']::-webkit-inner-spin-button {
   scrollbar-color: var(--hb-scrollbar-thumb, rgba(255, 216, 169, 0.25)) transparent;
 }
 
-/* ===== MAT-SELECT: Apariencia consistente con inputs del modal ===== */
+/* MAT-SELECT: Apariencia consistente con inputs del modal */
 .hb-select-trigger.mat-mdc-select {
   display: inline-flex;
   align-items: center;
@@ -601,9 +581,7 @@ input[type='number']::-webkit-inner-spin-button {
   border-radius: 3px;
 }
 
-/* ==========================================================================
-   PERSONALIZACIÓN DE TOASTS (NOTIFICACIONES) - MINIMAL DARK THEME
-   ========================================================================== */
+/* PERSONALIZACIÓN DE TOASTS (NOTIFICACIONES) - MINIMAL DARK THEME */
 @keyframes toastFadeSlideIn {
   from {
     opacity: 0;
@@ -707,7 +685,7 @@ input[type='number']::-webkit-inner-spin-button {
   }
 }
 
-/* === HoneyBalance — Tour highlight === */
+/* HoneyBalance — resaltado del tour */
 .tour-highlighted {
   position: relative;
   z-index: 9001 !important;
@@ -720,13 +698,9 @@ input[type='number']::-webkit-inner-spin-button {
   transition: box-shadow 0.3s ease;
 }
 
-/* (scrollbar global ya definido arriba) */
-
-/* ==========================================================================
-   HONEYBALANCE THEME SYSTEM — tokens extraídos de Figma
+/* SISTEMA DE TEMAS HONEYBALANCE — tokens extraídos de Figma
    Aplica a los dashboards (Personal + Empresas). Las páginas públicas
-   usan las variables :root existentes y no se ven afectadas.
-   ========================================================================== */
+   usan las variables :root existentes y no se ven afectadas. */
 
 html[data-theme="dark"] {
   /* Fondos */
@@ -764,7 +738,7 @@ html[data-theme="dark"] {
   /* Scrollbar */
   --hb-scrollbar-thumb: rgba(255, 216, 169, 0.25);
 
-  /* ─── Tokens extendidos ─── */
+  /* Tokens extendidos */
   /* Card / Panel */
   --hb-card-bg:            #050505;
   --hb-card-shadow:        1px 1px 1px 0px rgba(255, 216, 169, 0.25), 0 0 15px rgba(255, 216, 169, 0.10);
@@ -830,7 +804,7 @@ html[data-theme="light"] {
   /* Scrollbar */
   --hb-scrollbar-thumb: rgba(184, 136, 42, 0.35);
 
-  /* ─── Tokens extendidos ─── */
+  /* Tokens extendidos */
   /* Card / Panel */
   --hb-card-bg:            #FFFFFF;
   --hb-card-shadow:        0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04);
@@ -859,7 +833,7 @@ html[data-theme="light"] {
   --hb-glass-bg:           rgba(255, 255, 255, 0.70);
   --hb-glass-bg-hover:     rgba(255, 255, 255, 0.90);
 
-  /* ─── Overrides del módulo Empresa (light) ─── */
+  /* Overrides del módulo Empresa (light) */
   --hb-e-surface:           #FFFFFF;
   --hb-e-surface-active:    #ECEAE3;
   --hb-e-modal-bg:          #FFFFFF;
@@ -890,7 +864,7 @@ html[data-theme="light"] {
   --hb-e-header-bg:         rgba(245, 244, 239, 0.92);
 }
 
-/* ===== CAMBIO DE TEMA ATÓMICO ===== */
+/* CAMBIO DE TEMA ATÓMICO */
 /* Bloquea todas las transiciones durante el cambio de tema para que sea instantáneo */
 html.no-theme-transition,
 html.no-theme-transition *,
@@ -900,7 +874,7 @@ html.no-theme-transition *::after {
   animation-duration: 0.01ms !important;
 }
 
-/* ===== VERSION SWITCHER — THEME OVERRIDES ===== */
+/* VERSION SWITCHER — OVERRIDES DE TEMA */
 /* El componente usa styles inline (encapsulación emulada).
    Estos overrides garantizan que las variables de tema se apliquen
    con suficiente especificidad en ambos modos. */
@@ -1003,10 +977,8 @@ html[data-theme="light"] {
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   DRIVER.JS — HoneyBalance custom theme
-   Overrides driver.css (loaded before styles.scss via angular.json)
-   ═══════════════════════════════════════════════════════════════ */
+/* DRIVER.JS — tema personalizado de HoneyBalance
+   Overrides driver.css (loaded before styles.scss via angular.json) */
 
 /* Popover container */
 .driver-popover.hb-popover {

@@ -31,7 +31,7 @@ export class EmpresaStoreService {
   readonly gastos   = signal<Gasto[]>(this.storage.getItem<Gasto[]>(KEY_GASTOS)         ?? []);
   readonly facturas = signal<Factura[]>(this.storage.getItem<Factura[]>(KEY_FACTURAS)   ?? []);
 
-  // ── Computed ──────────────────────────────────────────────────────────────
+  // Computed
   readonly totalDisponible = computed(() =>
     this.cuentas().reduce((sum, c) => sum + c.saldo, 0),
   );
@@ -98,7 +98,7 @@ export class EmpresaStoreService {
     }));
   });
 
-  // ── Cuentas ───────────────────────────────────────────────────────────────
+  // Cuentas
   addCuenta(data: Omit<Cuenta, 'id' | 'createdAt'>): void {
     const nueva: Cuenta = { ...data, id: uuid(), createdAt: new Date().toISOString() };
     this.cuentas.update(list => [...list, nueva]);
@@ -115,7 +115,7 @@ export class EmpresaStoreService {
     this.storage.setItem(KEY_CUENTAS, this.cuentas());
   }
 
-  // ── Ingresos ──────────────────────────────────────────────────────────────
+  // Ingresos
   addIngreso(data: Omit<Ingreso, 'id'>): void {
     const nuevo: Ingreso = { ...data, id: uuid() };
     this.ingresos.update(list => [nuevo, ...list]);
@@ -157,7 +157,7 @@ export class EmpresaStoreService {
     }
   }
 
-  // ── Facturas ──────────────────────────────────────────────────────────────
+  // Facturas
   readonly totalFacturado = computed(() =>
     this.facturas().reduce((s, f) => s + f.monto, 0),
   );
@@ -217,7 +217,7 @@ export class EmpresaStoreService {
     }
   }
 
-  // ── Gastos ────────────────────────────────────────────────────────────────
+  // Gastos
   addGasto(data: Omit<Gasto, 'id'>): void {
     const nuevo: Gasto = { ...data, id: uuid() };
     this.gastos.update(list => [nuevo, ...list]);

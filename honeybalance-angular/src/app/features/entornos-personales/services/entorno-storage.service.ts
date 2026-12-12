@@ -194,9 +194,7 @@ export class EntornoStorageService implements OnDestroy {
     });
   }
 
-  // ==========================================
   // Mappers: DTO <-> RegistroGuardado
-  // ==========================================
 
   private dtoToRegistro(dto: EntornoPersonalResponseDto): RegistroGuardado {
     const raw = dto as EntornoPersonalResponseDto & {
@@ -296,9 +294,7 @@ export class EntornoStorageService implements OnDestroy {
     };
   }
 
-  // ==========================================
   // Public API (same signatures as before)
-  // ==========================================
 
   obtenerRegistros$(clave: ModuloClave): Observable<RegistroGuardado[]> {
     return this.getSubject(clave).asObservable();

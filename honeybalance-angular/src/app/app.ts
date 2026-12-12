@@ -38,6 +38,6 @@ export class App implements OnInit {
 
   ngOnInit(): void {
     this.authService.refreshAuthState();
-    devLog('🔐 Estado de autenticación inicializado desde localStorage');
+    devLog('Estado de autenticación inicializado desde localStorage');
   }
 }

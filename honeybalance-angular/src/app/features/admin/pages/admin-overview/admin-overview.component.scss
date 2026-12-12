@@ -7,7 +7,7 @@
   font-family: 'Inter', sans-serif;
 }
 
-// ─── Page Header ────────────────────────────────────────────────────────────
+// Cabecera de página
 
 .adm-overview__header {
   display: flex;
@@ -67,7 +67,7 @@
   50% { opacity: 0.4; }
 }
 
-// ─── Metric Cards ───────────────────────────────────────────────────────────
+// Tarjetas de métricas
 
 .adm-metrics-grid {
   display: grid;
@@ -155,7 +155,7 @@
   }
 }
 
-// ─── Charts Row ─────────────────────────────────────────────────────────────
+// Fila de gráficas
 
 .adm-charts-row {
   display: grid;
@@ -167,7 +167,7 @@
   }
 }
 
-// ─── Base Card ──────────────────────────────────────────────────────────────
+// Tarjeta base
 
 .adm-card {
   background: var(--hb-card-bg);
@@ -214,7 +214,7 @@
   position: relative;
 }
 
-// ─── Bottom Row ─────────────────────────────────────────────────────────────
+// Fila inferior
 
 .adm-bottom-row {
   display: grid;
@@ -233,7 +233,7 @@
   flex-direction: column;
 }
 
-// ─── Activity Feed ──────────────────────────────────────────────────────────
+// Actividad reciente
 
 .adm-card--feed {
   padding-bottom: 8px;
@@ -296,7 +296,7 @@
   flex-shrink: 0;
 }
 
-// ─── Shortcuts ──────────────────────────────────────────────────────────────
+// Atajos
 
 .adm-shortcuts-grid {
   display: grid;
