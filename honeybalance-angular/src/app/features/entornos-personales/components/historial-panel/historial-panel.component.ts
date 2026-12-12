@@ -91,7 +91,7 @@ export class HistorialPanelComponent {
   formatearValorPrincipalRegistro(registro: RegistroGuardado): string {
     const valor = registro.valorPrincipal?.trim();
     if (!valor) {
-      return 'â€”';
+      return '—';
     }
 
     if (valor === '[object Object]') {
@@ -106,7 +106,7 @@ export class HistorialPanelComponent {
     const tieneDigitos = /\d/.test(soloNumeros);
     const tieneLetras = /[a-zA-Z]/.test(base);
 
-    if (!tieneDigitos || (tieneLetras && !/\$|â‚¬|Â£|Â¥/.test(base))) {
+    if (!tieneDigitos || (tieneLetras && !/\$|€|£|¥/.test(base))) {
       return valor;
     }
 
@@ -116,7 +116,7 @@ export class HistorialPanelComponent {
     }
 
     const contexto = `${registro.titulo} ${registro.subtitulo ?? ''} ${registro.etiqueta ?? ''}`;
-    const esMonetario = /\$|â‚¬|Â£|Â¥/.test(base) || this.esTextoMonetario(contexto);
+    const esMonetario = /\$|€|£|¥/.test(base) || this.esTextoMonetario(contexto);
     const formateado = esMonetario ? formatearMoneda(numero) : formatearNumero(numero);
 
     return sufijo ? `${formateado} ${sufijo.replace(/\s+/g, '')}` : formateado;
@@ -131,7 +131,7 @@ export class HistorialPanelComponent {
         value: this.formatearValor(key, value),
         nested: this.obtenerDetalleAnidado(key, value),
       }))
-      .filter((item) => item.value !== 'â€”' || item.nested.length > 0);
+      .filter((item) => item.value !== '—' || item.nested.length > 0);
   }
 
   tieneDatosVisibles(datos: Record<string, unknown>): boolean {
@@ -149,7 +149,7 @@ export class HistorialPanelComponent {
 
   private formatearValor(key: string, value: unknown): string {
     if (value === null || value === undefined) {
-      return 'â€”';
+      return '—';
     }
 
     if (typeof value === 'number' && Number.isFinite(value)) {
@@ -157,7 +157,7 @@ export class HistorialPanelComponent {
     }
 
     if (typeof value === 'boolean') {
-      return value ? 'SÃ­' : 'No';
+      return value ? 'Sí' : 'No';
     }
 
     if (Array.isArray(value)) {
@@ -191,7 +191,7 @@ export class HistorialPanelComponent {
   private formatearTexto(key: string, value: string): string {
     const texto = value.trim();
     if (!texto) {
-      return 'â€”';
+      return '—';
     }
 
     if (texto === '[object Object]' || texto === '[object Array]') {
@@ -250,7 +250,7 @@ export class HistorialPanelComponent {
       .slice(0, 3)
       .map((item) => this.formatearValorSimple(key, item))
       .join(', ');
-    return values.length > 3 ? `${preview} (+${formatearNumero(values.length - 3)} mÃ¡s)` : preview;
+    return values.length > 3 ? `${preview} (+${formatearNumero(values.length - 3)} más)` : preview;
   }
 
   private resumirObjeto(value: Record<string, unknown>): string {
@@ -264,7 +264,7 @@ export class HistorialPanelComponent {
     const preview = entries
       .slice(0, 3)
       .map(([k, v]) => `${this.formatearClave(k)}: ${this.formatearValorSimple(k, v)}`)
-      .join(' Â· ');
+      .join(' · ');
 
     return preview;
   }
@@ -315,11 +315,11 @@ export class HistorialPanelComponent {
     if (values.length > 4) {
       detalle.push({
         label: 'Adicionales',
-        value: `${formatearNumero(values.length - 4)} mÃ¡s`,
+        value: `${formatearNumero(values.length - 4)} más`,
       });
     }
 
-    return detalle.filter((item) => item.value !== 'â€”');
+    return detalle.filter((item) => item.value !== '—');
   }
 
   private detalleDesdeObjeto(value: Record<string, unknown>): HistorialDetalleAnidado[] {
@@ -336,12 +336,12 @@ export class HistorialPanelComponent {
       label: this.formatearClave(entryKey),
       value: this.formatearValorSimple(entryKey, entryValue),
       }))
-      .filter((item) => item.value !== 'â€”');
+      .filter((item) => item.value !== '—');
   }
 
   private formatearValorSimple(key: string, value: unknown): string {
     if (value === null || value === undefined) {
-      return 'â€”';
+      return '—';
     }
 
     if (typeof value === 'number' && Number.isFinite(value)) {
@@ -349,13 +349,13 @@ export class HistorialPanelComponent {
     }
 
     if (typeof value === 'boolean') {
-      return value ? 'SÃ­' : 'No';
+      return value ? 'Sí' : 'No';
     }
 
     if (typeof value === 'string') {
       const texto = value.trim();
       if (!texto || this.esValorTecnico(texto)) {
-        return 'â€”';
+        return '—';
       }
       return texto.length > 24 ? `${texto.slice(0, 21)}...` : texto;
     }
