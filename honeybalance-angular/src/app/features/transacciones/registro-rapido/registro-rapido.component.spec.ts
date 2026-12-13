@@ -70,6 +70,7 @@ describe('RegistroRapidoComponent', () => {
 
   afterEach(() => {
     fixture.nativeElement.remove();
+    sessionStorage.removeItem('hb-sin-dictado');
     Object.assign(ventana, nativos);
   });
 
@@ -122,6 +123,30 @@ describe('RegistroRapidoComponent', () => {
     expect(emitidos[0].tipo).toBe('ingreso');
   });
 
+  it('sin gastos repetidos no dibuja fichas de frecuentes', () => {
+    crear(false);
+    transacciones.set([movimiento('Taxi', 'Transporte'), movimiento('Taxi', 'Transporte')]);
+    fixture.detectChanges();
+    expect(el().querySelector('.rr-frecuentes')).toBeNull();
+  });
+
+  it('ofrece los gastos frecuentes y al tocar uno lo entrega para revisarlo con la fecha de hoy', () => {
+    crear(false);
+    const almuerzo = (transaccionId: number, monto: number) =>
+      ({ transaccionId, nombre: 'Almuerzo', monto, tipo: 'gasto', categoria: 'Alimentación', fecha: `2026-11-0${transaccionId}` }) as TransaccionResponseDto;
+    transacciones.set([almuerzo(1, 15000), almuerzo(2, 16000), almuerzo(3, 18000)]);
+    fixture.detectChanges();
+    expect(Array.from(el().querySelectorAll('.rr-frecuente'), (f) => f.getAttribute('aria-label'))).toEqual(['Repetir Almuerzo, $18.000']);
+
+    pulsar('.rr-frecuente');
+    const hoy = new Date();
+    const fecha = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+    expect(emitidos).toEqual([{ nombre: 'Almuerzo', monto: 18000, tipo: 'gasto', categoria: 'Alimentación', fecha, dudas: [] }]);
+
+    escribir('taxi 12 mil');
+    expect(el().querySelector('.rr-frecuentes')).toBeNull();
+  });
+
   it('toma la categoría de un movimiento anterior con el mismo nombre', () => {
     crear(false);
     transacciones.set([movimiento('Computador', 'Educación')]);
@@ -156,47 +181,202 @@ describe('RegistroRapidoComponent', () => {
     expect(el().querySelector('.rr-microfono')).toBeNull();
   });
 
+  const microfono = () => el().querySelector<HTMLButtonElement>('.rr-microfono');
+  const aviso = () => el().querySelector('.rr-aviso')!.textContent;
+  const oye = (transcript: string) => {
+    DictadoFalso.ultimo.onresult!({ results: [[{ transcript }]] });
+    fixture.detectChanges();
+  };
+  const termina = (dictado = DictadoFalso.ultimo) => {
+    dictado.onend!();
+    fixture.detectChanges();
+  };
+  const falla = (error: string) => {
+    DictadoFalso.ultimo.onerror!({ error });
+    fixture.detectChanges();
+  };
+
   it('dicta en es-CO, muestra los resultados parciales y se detiene al tocar otra vez', () => {
     crear(true);
-    const microfono = el().querySelector<HTMLButtonElement>('.rr-microfono')!;
-    expect(microfono.getAttribute('aria-label')).toBe('Dictar un movimiento');
-    expect(microfono.getAttribute('aria-pressed')).toBe('false');
+    expect(microfono()!.getAttribute('aria-label')).toBe('Dictar un movimiento');
+    expect(microfono()!.getAttribute('aria-pressed')).toBe('false');
 
     pulsar('.rr-microfono');
     const dictado = DictadoFalso.ultimo;
     expect(dictado.lang).toBe('es-CO');
     expect(dictado.interimResults).toBeTrue();
     expect(dictado.start).toHaveBeenCalled();
-    expect(microfono.getAttribute('aria-pressed')).toBe('true');
-    expect(el().querySelector('.rr-aviso')!.textContent).toBe('Escuchando…');
+    expect(microfono()!.getAttribute('aria-pressed')).toBe('true');
+    expect(microfono()!.getAttribute('aria-label')).toBe('Detener dictado');
+    expect(microfono()!.title).toBe('Detener dictado');
+    expect(aviso()).toBe('Escuchando…');
 
-    dictado.onresult!({ results: [[{ transcript: 'uber 18 mil' }]] });
-    fixture.detectChanges();
+    oye('uber 18 mil');
     expect(campo().value).toBe('uber 18 mil');
     expect(fichas()).toContain('$18.000');
 
     pulsar('.rr-microfono');
     expect(dictado.stop).toHaveBeenCalled();
-    expect(microfono.getAttribute('aria-pressed')).toBe('false');
-    expect(el().querySelector('.rr-aviso')!.textContent).toBe('');
+    expect(DictadoFalso.ultimo).toBe(dictado);
+    expect(microfono()!.getAttribute('aria-pressed')).toBe('false');
+    expect(microfono()!.getAttribute('aria-label')).toBe('Dictar un movimiento');
+    expect(aviso()).toBe('');
   });
 
-  it('explica cada fallo del dictado sin bloquear el campo', () => {
+  it('tras una pausa sigue escuchando y añade lo nuevo a lo ya dictado, sin repetirlo', () => {
     crear(true);
-    const avisos: Record<string, string> = {
-      'not-allowed': 'No tenemos permiso para usar el micrófono. Puedes escribir la frase o dictarla con el teclado.',
-      network: 'El dictado necesita conexión. Escribe la frase o usa el micrófono del teclado.',
-      'no-speech': 'No te escuché. Inténtalo otra vez.',
-    };
-    for (const [error, texto] of Object.entries(avisos)) {
+    pulsar('.rr-microfono');
+    const primera = DictadoFalso.ultimo;
+    oye('almuerzo 25');
+    oye('almuerzo 25 mil');
+    termina();
+
+    const segunda = DictadoFalso.ultimo;
+    expect(segunda).not.toBe(primera);
+    expect(segunda.start).toHaveBeenCalled();
+    expect(microfono()!.getAttribute('aria-pressed')).toBe('true');
+    expect(aviso()).toBe('Escuchando…');
+    expect(campo().value).toBe('almuerzo 25 mil');
+
+    oye('ayer');
+    expect(campo().value).toBe('almuerzo 25 mil ayer');
+    oye('ayer en El Corral');
+    expect(campo().value).toBe('almuerzo 25 mil ayer en El Corral');
+
+    pulsar('.rr-revisar');
+    expect(segunda.stop).toHaveBeenCalled();
+    expect(DictadoFalso.ultimo).toBe(segunda);
+    expect(microfono()!.getAttribute('aria-pressed')).toBe('false');
+    expect(emitidos[0]).toEqual(jasmine.objectContaining({ nombre: 'Almuerzo en El Corral', monto: 25000 }));
+  });
+
+  it('un silencio con texto ya dictado no es un error: sigue escuchando', () => {
+    crear(true);
+    pulsar('.rr-microfono');
+    oye('taxi 12 mil');
+    termina();
+    falla('no-speech');
+    termina();
+    expect(microfono()!.getAttribute('aria-pressed')).toBe('true');
+    expect(aviso()).toBe('Escuchando…');
+    expect(DictadoFalso.ultimo.start).toHaveBeenCalled();
+    expect(campo().value).toBe('taxi 12 mil');
+  });
+
+  describe('con el reloj controlado', () => {
+    beforeEach(() => {
+      jasmine.clock().install();
+      jasmine.clock().mockDate(new Date(2026, 11, 13, 10));
+    });
+    afterEach(() => jasmine.clock().uninstall());
+
+    it('se detiene solo a los ocho segundos sin oír nada nuevo', () => {
+      crear(true);
       pulsar('.rr-microfono');
-      DictadoFalso.ultimo.onerror!({ error });
-      DictadoFalso.ultimo.onend!();
+      jasmine.clock().tick(5000);
+      oye('taxi 12 mil');
+      jasmine.clock().tick(7999);
       fixture.detectChanges();
-      expect(el().querySelector('.rr-aviso')!.textContent).withContext(error).toBe(texto);
-      expect(campo().disabled).toBeFalse();
-    }
+      expect(microfono()!.getAttribute('aria-pressed')).toBe('true');
+
+      const dictado = DictadoFalso.ultimo;
+      jasmine.clock().tick(1);
+      fixture.detectChanges();
+      expect(dictado.stop).toHaveBeenCalled();
+      expect(DictadoFalso.ultimo).toBe(dictado);
+      expect(microfono()!.getAttribute('aria-pressed')).toBe('false');
+      expect(aviso()).toBe('');
+      expect(campo().value).toBe('taxi 12 mil');
+    });
+
+    it('si en ese tiempo no oyó nada, lo dice', () => {
+      crear(true);
+      pulsar('.rr-microfono');
+      jasmine.clock().tick(6000);
+      falla('no-speech');
+      termina();
+      expect(aviso()).toBe('Escuchando…');
+      jasmine.clock().tick(2000);
+      fixture.detectChanges();
+      expect(microfono()!.getAttribute('aria-pressed')).toBe('false');
+      expect(aviso()).toBe('No te escuché. Inténtalo otra vez.');
+    });
+
+    it('no reinicia en bucle cuando las sesiones terminan enseguida sin resultado', () => {
+      crear(true);
+      pulsar('.rr-microfono');
+      termina();
+      const segunda = DictadoFalso.ultimo;
+      jasmine.clock().tick(299);
+      termina();
+      expect(DictadoFalso.ultimo).toBe(segunda);
+      expect(microfono()!.getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('sí reinicia cuando las sesiones sin resultado terminan espaciadas', () => {
+      crear(true);
+      pulsar('.rr-microfono');
+      termina();
+      const segunda = DictadoFalso.ultimo;
+      jasmine.clock().tick(300);
+      termina();
+      expect(DictadoFalso.ultimo).not.toBe(segunda);
+      expect(microfono()!.getAttribute('aria-pressed')).toBe('true');
+    });
+  });
+
+  it('se detiene si no puede volver a escuchar tras una pausa', () => {
+    crear(true);
+    pulsar('.rr-microfono');
+    oye('taxi 12 mil');
+    const original = ventana['webkitSpeechRecognition'];
+    (fixture.componentInstance as unknown as { Reconocedor: unknown }).Reconocedor = class extends DictadoFalso {
+      override start = jasmine.createSpy('start').and.throwError('ocupado');
+    };
+    termina();
+    expect(microfono()!.getAttribute('aria-pressed')).toBe('false');
+    expect(aviso()).toBe('El dictado no está disponible en este momento. Escribe la frase o usa el micrófono del teclado.');
+    expect(campo().value).toBe('taxi 12 mil');
+    ventana['webkitSpeechRecognition'] = original;
+  });
+
+  it('explica el fallo de permiso sin bloquear el campo y el aviso se va al escribir', () => {
+    crear(true);
+    pulsar('.rr-microfono');
+    const dictado = DictadoFalso.ultimo;
+    falla('not-allowed');
+    termina();
+    expect(DictadoFalso.ultimo).toBe(dictado);
+    expect(aviso()).toBe('No tenemos permiso para usar el micrófono. Puedes escribir la frase o dictarla con el teclado.');
+    expect(microfono()!.getAttribute('aria-pressed')).toBe('false');
+    expect(campo().disabled).toBeFalse();
     escribir('taxi 12 mil');
-    expect(el().querySelector('.rr-aviso')!.textContent).toBe('');
+    expect(aviso()).toBe('');
+  });
+
+  it('sin conexión, el fallo de red pide conexión y conserva el micrófono', () => {
+    spyOnProperty(navigator, 'onLine').and.returnValue(false);
+    crear(true);
+    pulsar('.rr-microfono');
+    falla('network');
+    termina();
+    expect(aviso()).toBe('El dictado necesita conexión. Escribe la frase o usa el micrófono del teclado.');
+    expect(microfono()).not.toBeNull();
+    expect(sessionStorage.getItem('hb-sin-dictado')).toBeNull();
+  });
+
+  it('con conexión, el fallo de red es del navegador: lo explica y retira el micrófono el resto de la sesión', () => {
+    crear(true);
+    pulsar('.rr-microfono');
+    falla('network');
+    termina();
+    expect(aviso()).toBe('Este navegador no pudo usar su servicio de dictado. Prueba en Chrome o usa el micrófono del teclado.');
+    expect(microfono()).toBeNull();
+    expect(campo().classList).not.toContain('rr-campo--con-dictado');
+
+    fixture.nativeElement.remove();
+    TestBed.resetTestingModule();
+    crear(true);
+    expect(microfono()).toBeNull();
   });
 });

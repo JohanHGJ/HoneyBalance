@@ -35,7 +35,7 @@ export const appConfig: ApplicationConfig = {
     }),
     // Interceptor para adjuntar token Bearer
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
-    provideServiceWorker('ngsw-worker.js', {
+    provideServiceWorker('sw.js', {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',
     }),

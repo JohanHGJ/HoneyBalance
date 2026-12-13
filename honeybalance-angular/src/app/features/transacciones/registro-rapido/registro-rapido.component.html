@@ -2,7 +2,7 @@
   <input
     #campo
     class="rr-campo"
-    [class.rr-campo--con-dictado]="hayDictado"
+    [class.rr-campo--con-dictado]="hayDictado()"
     type="text"
     enterkeyhint="done"
     autocomplete="off"
@@ -13,25 +13,43 @@
     (input)="escribir(campo.value)"
     (keydown.enter)="enviar()"
   />
-  @if (hayDictado) {
+  @if (hayDictado()) {
     <button
       type="button"
       class="rr-microfono"
-      aria-label="Dictar un movimiento"
-      title="Dictar un movimiento"
+      [attr.aria-label]="escuchando() ? 'Detener dictado' : 'Dictar un movimiento'"
+      [title]="escuchando() ? 'Detener dictado' : 'Dictar un movimiento'"
       [attr.aria-pressed]="escuchando()"
       (click)="alternarDictado()"
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-        <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-        <path d="M12 19v3" />
+        @if (escuchando()) {
+          <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" />
+        } @else {
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+          <path d="M12 19v3" />
+        }
       </svg>
     </button>
   }
 </div>
 
 <p class="rr-aviso" role="status">{{ escuchando() ? 'Escuchando…' : aviso() }}</p>
+
+@if (!texto().trim() && frecuentes().length) {
+  <ul class="rr-frecuentes" aria-label="Movimientos frecuentes">
+    @for (f of frecuentes(); track f.nombre) {
+      <li>
+        <button type="button" class="rr-ficha rr-frecuente" [attr.aria-label]="'Repetir ' + f.nombre + ', ' + dinero(f.monto)" (click)="repetir(f)">
+          <span class="rr-frecuente-nombre">{{ f.nombre }}</span>
+          <span aria-hidden="true">·</span>
+          <span class="rr-frecuente-monto">{{ dinero(f.monto) }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+}
 
 @if (texto().trim()) {
   @let m = leido();

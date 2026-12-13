@@ -18,6 +18,7 @@ import { UserPreferencesService } from '../../../core/services/user-preferences.
 import { HbIconComponent } from '../../../shared/components/icon/hb-icon.component';
 import { ColaMovimientosService } from '../services/cola-movimientos.service';
 import { TransaccionesStoreService } from '../services/transacciones-store.service';
+import { GastoFrecuente, gastosFrecuentes } from './gastos-frecuentes';
 import { Duda, interpretarFrase, MovimientoInterpretado } from './interpretar-frase';
 
 interface Reconocimiento {
@@ -37,9 +38,13 @@ const AVISOS_DICTADO: Record<string, string> = {
   'not-allowed': 'No tenemos permiso para usar el micrófono. Puedes escribir la frase o dictarla con el teclado.',
   'service-not-allowed': 'No tenemos permiso para usar el micrófono. Puedes escribir la frase o dictarla con el teclado.',
   network: 'El dictado necesita conexión. Escribe la frase o usa el micrófono del teclado.',
-  'no-speech': 'No te escuché. Inténtalo otra vez.',
   aborted: '',
 };
+const NO_ESCUCHADO = 'No te escuché. Inténtalo otra vez.';
+const DICTADO_SIN_SERVICIO = 'Este navegador no pudo usar su servicio de dictado. Prueba en Chrome o usa el micrófono del teclado.';
+const CLAVE_SIN_DICTADO = 'hb-sin-dictado';
+const SILENCIO_MAXIMO_MS = 8000;
+const REINICIO_MINIMO_MS = 300;
 const DICTADO_NO_DISPONIBLE = 'El dictado no está disponible en este momento. Escribe la frase o usa el micrófono del teclado.';
 
 const TEXTO_DUDA: Partial<Record<Duda, string>> = {
@@ -77,8 +82,14 @@ export class RegistroRapidoComponent {
     (window as unknown as Record<string, ConstructorReconocimiento | undefined>)['SpeechRecognition'] ??
     (window as unknown as Record<string, ConstructorReconocimiento | undefined>)['webkitSpeechRecognition'];
   private reconocimiento: Reconocimiento | null = null;
+  // El navegador cierra cada sesión de dictado en la primera pausa: se encadenan sesiones hasta que el usuario termina.
+  private dictadoPrevio = '';
+  private oyoEnSesion = false;
+  private oyoAlgo = false;
+  private ultimoFinSinVoz = -Infinity;
+  private corte: ReturnType<typeof setTimeout> | undefined;
 
-  readonly hayDictado = !!this.Reconocedor;
+  readonly hayDictado = signal(!!this.Reconocedor && !sessionStorage.getItem(CLAVE_SIN_DICTADO));
   readonly texto = signal('');
   readonly escuchando = signal(false);
   readonly aviso = signal('');
@@ -102,6 +113,8 @@ export class RegistroRapidoComponent {
     return new Intl.DateTimeFormat('es-CO', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(fecha));
   });
 
+  readonly frecuentes = computed(() => gastosFrecuentes(this.store.transacciones()));
+
   private readonly guardados = computed(
     () => this.store.transacciones().length + this.cola.operaciones().filter((o) => o.tipo === 'crear').length,
   );
@@ -119,7 +132,11 @@ export class RegistroRapidoComponent {
     if (inject(ActivatedRoute).snapshot.queryParamMap.has('rapido')) {
       afterNextRender(() => this.campo().nativeElement.focus());
     }
-    inject(DestroyRef).onDestroy(() => this.reconocimiento?.abort());
+    inject(DestroyRef).onDestroy(() => {
+      this.escuchando.set(false);
+      clearTimeout(this.corte);
+      this.reconocimiento?.abort();
+    });
   }
 
   escribir(valor: string): void {
@@ -138,33 +155,81 @@ export class RegistroRapidoComponent {
 
   alternarDictado(): void {
     if (this.escuchando()) {
-      this.reconocimiento?.stop();
+      this.detenerDictado();
       return;
     }
     if (!this.Reconocedor) return;
-    const previo = this.texto().trim();
-    const r = new this.Reconocedor();
+    this.aviso.set('');
+    this.oyoAlgo = false;
+    this.ultimoFinSinVoz = -Infinity;
+    this.escuchando.set(true);
+    this.esperarVoz();
+    this.escucharSesion();
+  }
+
+  private escucharSesion(): void {
+    this.dictadoPrevio = this.texto().trim();
+    this.oyoEnSesion = false;
+    const r = new this.Reconocedor!();
     r.lang = 'es-CO';
     r.interimResults = true;
     r.onresult = (evento) => {
       const dictado = Array.from(evento.results, (resultado) => resultado[0].transcript).join(' ');
-      this.escribir(`${previo} ${dictado}`.trim());
+      this.oyoEnSesion = this.oyoAlgo = true;
+      this.escribir(`${this.dictadoPrevio} ${dictado}`.trim());
+      this.esperarVoz();
     };
-    r.onerror = (evento) => this.aviso.set(AVISOS_DICTADO[evento.error] ?? DICTADO_NO_DISPONIBLE);
-    r.onend = () => this.escuchando.set(false);
+    r.onerror = (evento) => {
+      // El silencio no corta el dictado: lo decide el tiempo máximo sin oír nada.
+      if (evento.error === 'no-speech') return;
+      // Hay Chromium sin servicio de voz (Brave): el dictado existe pero falla siempre, aun con internet.
+      const sinServicio = evento.error === 'network' && navigator.onLine;
+      if (sinServicio) {
+        sessionStorage.setItem(CLAVE_SIN_DICTADO, '1');
+        this.hayDictado.set(false);
+      }
+      this.detenerDictado(sinServicio ? DICTADO_SIN_SERVICIO : (AVISOS_DICTADO[evento.error] ?? DICTADO_NO_DISPONIBLE));
+    };
+    r.onend = () => {
+      if (!this.escuchando() || this.reconocimiento !== r) return;
+      if (!this.oyoEnSesion) {
+        const ahora = Date.now();
+        // Dos sesiones seguidas que mueren al instante: reiniciar otra vez sería un bucle.
+        if (ahora - this.ultimoFinSinVoz < REINICIO_MINIMO_MS) {
+          this.detenerDictado(this.oyoAlgo ? '' : DICTADO_NO_DISPONIBLE);
+          return;
+        }
+        this.ultimoFinSinVoz = ahora;
+      }
+      this.escucharSesion();
+    };
     this.reconocimiento = r;
-    this.aviso.set('');
     try {
       r.start();
-      this.escuchando.set(true);
     } catch {
-      this.aviso.set(DICTADO_NO_DISPONIBLE);
+      this.detenerDictado(DICTADO_NO_DISPONIBLE);
     }
+  }
+
+  private esperarVoz(): void {
+    clearTimeout(this.corte);
+    this.corte = setTimeout(() => this.detenerDictado(this.oyoAlgo ? '' : NO_ESCUCHADO), SILENCIO_MAXIMO_MS);
+  }
+
+  private detenerDictado(aviso = ''): void {
+    this.escuchando.set(false);
+    clearTimeout(this.corte);
+    this.aviso.set(aviso);
+    this.reconocimiento?.stop();
+  }
+
+  repetir(f: GastoFrecuente): void {
+    this.revisar.emit({ ...f, fecha: fechaLocal(), dudas: [] });
   }
 
   enviar(): void {
     if (!this.texto().trim()) return;
-    this.reconocimiento?.stop();
+    if (this.escuchando()) this.detenerDictado();
     this.enRevision = this.guardados();
     this.revisar.emit({ ...this.leido(), tipo: this.tipo(), monto: this.monto() });
   }

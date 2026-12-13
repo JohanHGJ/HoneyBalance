@@ -1,7 +1,7 @@
 ﻿import { Component, OnInit, signal, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { trigger, transition, style, animate } from '@angular/animations';
 
 import { AuthService } from '../../core/services/auth.service';
@@ -22,6 +22,7 @@ import { UserPreferencesService } from '../../core/services/user-preferences.ser
 import { TransaccionesStoreService } from './services/transacciones-store.service';
 import { ColaMovimientosService, CreacionPendiente } from './services/cola-movimientos.service';
 import { PrecargaEscanerService } from './services/precarga-escaner.service';
+import { tomarComprobanteCompartido } from './escaner/comprobante-compartido';
 import { ErrorEscaner, EscanerReciboService } from './escaner/escaner-recibo.service';
 import { nombreDelGasto, ReciboLeido } from './escaner/interpretar-recibo';
 import { MovimientoInterpretado } from './registro-rapido/interpretar-frase';
@@ -110,6 +111,7 @@ export class TransaccionesComponent implements OnInit {
   /* Servicios */
   private authService = inject(AuthService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private layoutState = inject(LayoutStateService);
   private configService = inject(ConfiguracionesUsuarioService);
   private prefs = inject(UserPreferencesService);
@@ -255,6 +257,7 @@ export class TransaccionesComponent implements OnInit {
         }
         this.cargarTransacciones();
         this.precargaEscaner.precargar();
+        void this.leerCompartido();
       },
       error: () => this.router.navigate(['/']),
     });
@@ -355,12 +358,25 @@ export class TransaccionesComponent implements OnInit {
     });
   }
 
-  /** Lee la foto en el dispositivo y abre el formulario con lo encontrado para que el usuario lo confirme. */
-  async escanear(evento: Event): Promise<void> {
+  escanear(evento: Event): Promise<void> {
     const entrada = evento.target as HTMLInputElement;
     const archivo = entrada.files?.[0];
     entrada.value = '';
-    if (!archivo || this.escaneando()) return;
+    return archivo ? this.leerComprobante(archivo) : Promise.resolve();
+  }
+
+  /** Escanea el comprobante que el usuario compartió a la app desde otra (Nequi, el banco, la galería), si hay uno. */
+  private async leerCompartido(): Promise<void> {
+    const archivo = await tomarComprobanteCompartido().catch(() => null);
+    if (this.route.snapshot.queryParamMap.has('compartido')) {
+      void this.router.navigate([], { relativeTo: this.route, queryParams: { compartido: null }, queryParamsHandling: 'merge', replaceUrl: true });
+    }
+    if (archivo) await this.leerComprobante(archivo);
+  }
+
+  /** Lee la foto en el dispositivo y abre el formulario con lo encontrado para que el usuario lo confirme. */
+  private async leerComprobante(archivo: File): Promise<void> {
+    if (this.escaneando()) return;
 
     this.escaneando.set(true);
     try {

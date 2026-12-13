@@ -80,6 +80,37 @@
   }
 }
 
+.rr-frecuentes {
+  display: flex;
+  gap: 8px;
+  margin: 2px 0 0;
+  // El relleno vertical deja sitio a la zona táctil de 44 px de cada ficha dentro del área con desplazamiento.
+  padding: 6px 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+
+  > li {
+    flex: none;
+  }
+}
+
+button.rr-frecuente {
+  max-width: 240px;
+}
+
+.rr-frecuente-nombre {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--hb-text, #f5f5f5);
+  line-height: 30px;
+  text-overflow: ellipsis;
+}
+
+.rr-frecuente-monto {
+  font-variant-numeric: tabular-nums;
+}
+
 .rr-vista {
   display: flex;
   flex-wrap: wrap;

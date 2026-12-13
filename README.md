@@ -24,6 +24,7 @@ El sitio es una PWA: se puede instalar en el teléfono desde el navegador y abre
 - Sin conexión se muestran los últimos datos del área personal que se cargaron con conexión (movimientos, metas, entornos y configuración), con una antigüedad máxima de siete días.
 - Un gasto creado sin conexión queda como pendiente en el dispositivo y se envía solo al volver la conexión. Editar y eliminar requieren conexión.
 - El escáner funciona sin conexión una vez usado con conexión.
+- En Android, con la aplicación instalada, un comprobante se puede enviar desde Nequi, la app del banco o la galería: "Compartir", "HoneyBalance". Se abre Mis Gastos con el gasto leído para confirmarlo; la imagen no sale del teléfono.
 - Cuando hay una versión nueva ya descargada aparece el aviso "Versión nueva · Actualizar"; al tocarlo la aplicación se recarga con ella. Sin tocarlo, la versión nueva entra la siguiente vez que se abre.
 - Empresa y Administración requieren conexión.
 
