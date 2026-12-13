@@ -99,3 +99,7 @@ Reglas de reescritura, en este orden:
 La cabecera `Cross-Origin-Opener-Policy: same-origin-allow-popups` es necesaria para el inicio de sesión con Google.
 
 El frontend no guarda secretos. Las claves públicas (sitio de reCAPTCHA e identificador de cliente de Google) están en `src/environments/`.
+
+## Licencia
+
+Todos los derechos reservados. El repositorio es público como muestra de trabajo: se puede leer el código, pero no usarlo, copiarlo, modificarlo ni distribuirlo sin permiso escrito del autor. Ver [LICENSE](LICENSE).
