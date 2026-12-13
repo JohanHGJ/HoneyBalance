@@ -17,6 +17,7 @@ import {
 } from '../models/auth.models';
 import { environment } from '../../../environments/environment';
 import { ToastService } from './toast.service';
+import { CLAVE_MOVIMIENTOS_PENDIENTES, vaciarDatosSinConexion } from '../utils/datos-sin-conexion.util';
 
 @Injectable({
   providedIn: 'root',
@@ -81,6 +82,8 @@ export class AuthService {
     // Usar el endpoint JWT del backend directamente
     return this.http.post<LoginResponse>(`${this.API_URL}/login`, credentials).pipe(
       tap((response) => {
+        // Quien entra puede no ser quien usó antes este dispositivo.
+        void vaciarDatosSinConexion();
         // Guardar token y usuario (el backend ya validó la contraseña con BCrypt)
         this.tokenService.setToken(response.token, response.expiresAt, response.usuario);
         if (response.refreshToken) {
@@ -127,6 +130,8 @@ export class AuthService {
     const body: GoogleLoginRequest = { idToken };
     return this.http.post<LoginResponse>(`${this.API_URL}/google`, body).pipe(
       tap((response) => {
+        // Quien entra puede no ser quien usó antes este dispositivo.
+        void vaciarDatosSinConexion();
         this.tokenService.setToken(response.token, response.expiresAt, response.usuario);
         if (response.refreshToken) {
           this.tokenService.setRefreshToken(response.refreshToken);
@@ -161,20 +166,28 @@ export class AuthService {
   logout(): void {
     // Limpiar servicios en memoria antes de eliminar el token
     this.notifyServicesToClear();
+    const sinEnviar = this.userStorage.getItem<unknown[]>(CLAVE_MOVIMIENTOS_PENDIENTES)?.length ?? 0;
 
     this.tokenService.removeToken();
+    void vaciarDatosSinConexion();
     this.isAuthenticatedSubject.next(false);
     this.currentUserSubject.next(null);
     this.stateSubject.next({ isAuthenticated: false, token: null, user: null });
 
     // Mostrar toast visible
     this.toast.info('Sesión cerrada correctamente', 'Hasta pronto');
+    if (sinEnviar > 0) {
+      this.toast.warning(
+        `${sinEnviar === 1 ? 'Queda 1 movimiento' : `Quedan ${sinEnviar} movimientos`} sin enviar en este dispositivo. Se enviarán cuando vuelvas a iniciar sesión aquí.`,
+        'Movimientos pendientes',
+      );
+    }
     this.router.navigate(['/']);
   }
 
   /**
    * Refresca el access token usando el refresh token almacenado.
-   * Retorna true si el refresh fue exitoso, false si falló (y hace logout).
+   * Retorna true si el refresh fue exitoso, false si falló. Solo cierra la sesión si el servidor la rechaza (4xx).
    */
   refreshAccessToken(): Observable<boolean> {
     const refreshToken = this.tokenService.getRefreshToken();
@@ -193,8 +206,10 @@ export class AuthService {
         }),
         map(() => true),
         catchError((err) => {
-          console.warn('[AuthService] refreshAccessToken falló — forzando logout:', err?.status ?? err);
-          this.logout();
+          // Sin red (0) o con el servidor caído (5xx) nadie ha rechazado la sesión: se conserva.
+          const rechazada = err?.status >= 400 && err?.status < 500 && err.status !== 408 && err.status !== 429;
+          console.warn('[AuthService] refreshAccessToken falló:', err?.status ?? err);
+          if (rechazada) this.logout();
           return of(false);
         }),
       );
@@ -504,6 +519,7 @@ export class AuthService {
    */
   private clearAuthState(): void {
     this.tokenService.removeToken();
+    void vaciarDatosSinConexion();
     this.isAuthenticatedSubject.next(false);
     this.currentUserSubject.next(null);
     this.stateSubject.next({ isAuthenticated: false, token: null, user: null });

@@ -23,6 +23,13 @@ const PALABRAS_CATEGORIA: [string, string[]][] = [
 
 const sinTildes = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
+// Frases propias de los comprobantes de billeteras y bancos. El nombre de la billetera no basta: un tiquete puede mencionarla como medio de pago.
+const BILLETERA = /envio realizado|(pago|transferencia|transaccion) exitos[ao]|ejecutada\s+exitosamente|comprobante no\b|pago pse|codigo unico cus|llave bre|producto (origen|destino)|de donde salio la plata/;
+const TRANSFERENCIA = /envio realizado|transferencia|paso plata|pasaste plata|llave bre|producto destino/;
+const DATAFONO = /\brrn\b|redeban|credibanco/;
+const ETIQUETA_MONTO = /(?:^|\s)¿?(?:cuanto\s*\??|valor|monto|pagaste|enviaste|transferiste)(?=[\s:]|$)\s*:?\s*(.*)$/;
+const ETIQUETA_DESTINO = /^(?:para|enviado a|enviaste a|pagaste a|comercio|negocio|destinatario|beneficiario|nombre|producto destino)\s*:?\s*(.*)$/;
+
 /** Acepta "12.500", "1.234.567,89", "12,500.00" y "45,90". */
 export function leerMonto(texto: string): number | null {
   const s = texto.replace(/[^\d.,]/g, '').replace(/^[.,]+|[.,]+$/g, '');
@@ -70,6 +77,8 @@ function fechaDe(texto: string, hoy: string): string | undefined {
   }
   const conMes = new RegExp(`\\b(\\d{1,2})\\s*(?:de\\s+)?(${MESES.join('|')})[a-z]*\\.?\\s*(?:del?\\s+)?(\\d{4})\\b`, 'g');
   for (const m of sinTildes(texto).matchAll(conMes)) agregar(m.index, +m[3], MESES.indexOf(m[2]) + 1, +m[1]);
+  const mesPrimero = new RegExp(`\\b(${MESES.join('|')})[a-z]*\\.?\\s+(\\d{1,2}),?\\s+(?:del?\\s+)?(\\d{4})\\b`, 'g');
+  for (const m of sinTildes(texto).matchAll(mesPrimero)) agregar(m.index, +m[3], MESES.indexOf(m[1]) + 1, +m[2]);
 
   // Una fecha posterior a hoy es un vencimiento o una resolución, no la fecha de la compra.
   return candidatas
@@ -95,17 +104,49 @@ function totalDe(lineas: string[]): number | undefined {
   return total !== undefined && total >= subtotal ? total : undefined;
 }
 
+/** Monto junto a una etiqueta como "¿Cuánto?" o "Valor enviado": en la misma línea o al final de la siguiente. */
+function montoEtiquetado(lineas: string[]): number | undefined {
+  for (let i = 0; i < lineas.length; i++) {
+    const etiqueta = sinTildes(lineas[i]).match(ETIQUETA_MONTO);
+    if (!etiqueta) continue;
+    const fuente = /\d/.test(etiqueta[1]) ? etiqueta[1] : lineas[i + 1] ?? '';
+    // Sin el signo de pesos solo vale un número con separador de miles: así no entran referencias ni celulares.
+    const monto = fuente.match(/\$\s*(\d[\d.,]*)$|(?:^|\s)(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?)$/);
+    const valor = monto ? leerMonto(monto[1] ?? monto[2]) : null;
+    if (valor) return valor;
+  }
+  return undefined;
+}
+
+const enTitulo = (linea: string) => (linea === linea.toUpperCase()
+  ? linea.toLowerCase().replace(/(^|\s)(\p{L})/gu, (_, e, c) => e + c.toUpperCase()).replace(/\b(\p{L}\.)+/gu, s => s.toUpperCase())
+  : linea).slice(0, 60).trim();
+
+/** Nombre junto a una etiqueta como "Para" o "Comercio". Un nombre con símbolos extraños es una lectura dañada y se descarta. */
+function destinatarioDe(lineas: string[]): string | undefined {
+  const esNombre = (s: string) => /^[\p{L}\d .*&'-]+$/u.test(s) && (s.match(/\p{L}/gu) ?? []).length >= 3;
+  for (let i = 0; i < lineas.length; i++) {
+    const etiqueta = sinTildes(lineas[i]).match(ETIQUETA_DESTINO);
+    if (!etiqueta) continue;
+    if (!etiqueta[1]) {
+      const siguiente = lineas[i + 1] ?? '';
+      if (esNombre(siguiente)) return enTitulo(siguiente);
+      continue;
+    }
+    // En la misma línea solo se acepta un nombre propio: "Para verificar tu envío" no lo es.
+    const resto = lineas[i].slice(lineas[i].length - etiqueta[1].length);
+    if (esNombre(resto) && resto.split(/\s+/).every(p => /^(\p{Lu}|de$|del$|la$|los$|las$|y$)/u.test(p))) return enTitulo(resto);
+  }
+  return undefined;
+}
+
 function comercioDe(lineas: string[]): string | undefined {
   const linea = lineas.slice(0, 8).find(l => {
     const letras = (l.match(/\p{L}/gu) ?? []).length;
     return letras >= 4 && letras / l.replace(/\s/g, '').length >= 0.6
-      && !/\b(nit|n\.i\.t|factura|fecha|tel|direccion|calle|cra|carrera|resolucion|regimen|documento|tiquete)\b|www|@/.test(sinTildes(l));
+      && !/\b(nit|n\.i\.t|factura|fecha|tel|direccion|calle|cra|carrera|resolucion|regimen|documento|tiquete|redeban|credibanco)\b|www|@/.test(sinTildes(l));
   });
-  if (!linea) return undefined;
-  const nombre = linea === linea.toUpperCase()
-    ? linea.toLowerCase().replace(/(^|\s)(\p{L})/gu, (_, e, c) => e + c.toUpperCase()).replace(/\b(\p{L}\.)+/gu, s => s.toUpperCase())
-    : linea;
-  return nombre.slice(0, 60).trim();
+  return linea ? enTitulo(linea) : undefined;
 }
 
 function categoriaDe(texto: string): string | undefined {
@@ -123,6 +164,8 @@ function tipoDe(texto: string): string {
   const t = sinTildes(texto);
   if (/documento equivalente|tiquete|\bp\.?o\.?s\b/.test(t)) return 'Tiquete POS';
   if (/factura electronica|\bcufe\b/.test(t)) return 'Factura electrónica';
+  if (BILLETERA.test(t)) return TRANSFERENCIA.test(t) ? 'Comprobante de transferencia' : 'Comprobante de pago';
+  if (DATAFONO.test(t)) return 'Comprobante de pago';
   if (/cuenta de cobro/.test(t)) return 'Cuenta de cobro';
   if (/factura/.test(t)) return 'Factura';
   return 'Recibo';
@@ -133,14 +176,18 @@ export function interpretarTexto(texto: string, hoy: string): ReciboLeido {
   const lineas = texto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   const nit = texto.match(/\bN\.?\s*I\.?\s*T\.?\s*[:.#]?\s*(\d[\d.]{5,14})(?:\s*-\s*(\d)\b)?/i);
   const lineaIva = lineas.find(l => /\biva\b/i.test(l) && montosDe(l).length);
+  const tipoDocumento = tipoDe(texto);
+  // En un comprobante de billetera el encabezado es la app, no el comercio: el nombre y la categoría salen solo del destinatario.
+  const billetera = tipoDocumento.startsWith('Comprobante') && BILLETERA.test(sinTildes(texto));
+  const comercio = billetera ? destinatarioDe(lineas) : comercioDe(lineas);
   return {
-    tipoDocumento: tipoDe(texto),
-    comercio: comercioDe(lineas),
+    tipoDocumento,
+    comercio,
     nit: nit ? nit[1].replace(/\./g, '') + (nit[2] ? '-' + nit[2] : '') : undefined,
     fecha: fechaDe(texto, hoy),
-    total: totalDe(lineas),
+    total: (billetera ? montoEtiquetado(lineas) : undefined) ?? totalDe(lineas),
     iva: lineaIva ? montosDe(lineaIva).at(-1) : undefined,
-    categoria: lineas.length ? categoriaDe(texto) : undefined,
+    categoria: billetera ? (comercio ? categoriaDe(comercio) : undefined) : lineas.length ? categoriaDe(texto) : undefined,
   };
 }
 

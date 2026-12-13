@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { devLog } from './core/utils/logger.util';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
@@ -7,11 +7,13 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { filter } from 'rxjs';
 import { AuthService } from './core/services/auth.service';
 import { ThemeService } from './core/services/theme.service';
+import { AvisoSinConexionComponent } from './shared/components/aviso-sin-conexion/aviso-sin-conexion.component';
+import { ColaMovimientosService } from './features/transacciones/services/cola-movimientos.service';
 
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, HeaderComponent, MatDialogModule],
+  imports: [RouterOutlet, HeaderComponent, MatDialogModule, AvisoSinConexionComponent],
   templateUrl: './app.html',
 })
 export class App implements OnInit {
@@ -24,6 +26,8 @@ export class App implements OnInit {
     private themeService: ThemeService,
   ) {
     this.themeService.init();
+    // Se crea al arrancar para enviar lo que quedó pendiente, se abra la pantalla que se abra.
+    inject(ColaMovimientosService);
 
     this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd), takeUntilDestroyed())

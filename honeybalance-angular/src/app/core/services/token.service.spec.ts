@@ -21,15 +21,24 @@ describe('TokenService', () => {
     expect(otra.isTokenValid()).toBeTrue();
   });
 
-  it('un token vencido deja de ser válido y se borra junto con el de refresco', () => {
+  it('un token vencido sin token de refresco deja de ser válido y se borra', () => {
+    const servicio = new TokenService();
+    servicio.setToken('abc', new Date(Date.now() - 1000).toISOString(), usuario);
+
+    expect(servicio.isTokenValid()).toBeFalse();
+    expect(servicio.getToken()).toBeNull();
+    expect(localStorage.getItem('honeybalance_token')).toBeNull();
+  });
+
+  it('un token vencido con token de refresco conserva la sesión para poder renovarla', () => {
     const servicio = new TokenService();
     servicio.setToken('abc', new Date(Date.now() - 1000).toISOString(), usuario);
     servicio.setRefreshToken('refresco');
 
-    expect(servicio.isTokenValid()).toBeFalse();
-    expect(servicio.getToken()).toBeNull();
-    expect(servicio.getRefreshToken()).toBeNull();
-    expect(localStorage.getItem('honeybalance_token')).toBeNull();
+    expect(servicio.isTokenExpired()).toBeTrue();
+    expect(servicio.isTokenValid()).toBeTrue();
+    expect(servicio.getToken()).toBe('abc');
+    expect(servicio.getRefreshToken()).toBe('refresco');
   });
 
   it('una fecha de vencimiento ilegible se trata como vencida', () => {

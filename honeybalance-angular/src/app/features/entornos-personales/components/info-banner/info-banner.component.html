@@ -1,6 +1,21 @@
-<div class="info-banner" role="note">
-  <span class="info-icon" aria-hidden="true">&#x2139;</span>
-  <div class="info-content">
-    <ng-content />
+<ng-template #contenido><ng-content /></ng-template>
+
+@if (titulo()) {
+  <details class="aviso">
+    <summary class="aviso-resumen">
+      <hb-icon class="aviso-icono" [name]="icono()" [size]="16"></hb-icon>
+      <span>{{ titulo() }}</span>
+      <hb-icon class="aviso-flecha" name="chevron-down" [size]="16"></hb-icon>
+    </summary>
+    <div class="info-banner info-content" role="note">
+      <ng-container [ngTemplateOutlet]="contenido" />
+    </div>
+  </details>
+} @else {
+  <div class="info-banner" role="note">
+    <hb-icon class="info-icon" [name]="icono()" [size]="18"></hb-icon>
+    <div class="info-content">
+      <ng-container [ngTemplateOutlet]="contenido" />
+    </div>
   </div>
-</div>
+}

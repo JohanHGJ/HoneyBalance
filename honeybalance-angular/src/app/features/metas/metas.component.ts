@@ -31,6 +31,7 @@ import { ToastService } from '../../core/services/toast.service';
 import { DashboardHeaderComponent } from '../../shared/components/dashboard-header/dashboard-header';
 import { LayoutStateService } from '../../core/services/layout-state.service';
 import { CurrencyInputDirective } from '../entornos-personales/directives/currency-input.directive';
+import { HbIconComponent } from '../../shared/components/icon/hb-icon.component';
 
 // Animación A: Card "Panel Resumen"
 const progressCardEnter = trigger('progressCardEnter', [
@@ -95,6 +96,7 @@ const goalBarFill = trigger('goalBarFill', [
     EditMetaModalComponent,
     DeleteMetaModalComponent,
     CurrencyInputDirective,
+    HbIconComponent,
   ],
   templateUrl: './metas.component.html',
   styleUrl: './metas.component.scss',

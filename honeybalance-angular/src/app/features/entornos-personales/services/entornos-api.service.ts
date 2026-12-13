@@ -42,7 +42,8 @@ export class EntornosApiService {
   }
 
   crear(dto: EntornoPersonalCreateDto): Observable<EntornoPersonalResponseDto> {
-    return this.http.post<EntornoPersonalResponseDto>(this.baseUrl, dto).pipe(
+    // Sin `ngsw-bypass` el service worker borraría su copia del listado al ver este POST.
+    return this.http.post<EntornoPersonalResponseDto>(this.baseUrl, dto, { params: { 'ngsw-bypass': 'true' } }).pipe(
       map((result) => {
         this.invalidateCache();
         return result;

@@ -20,7 +20,8 @@ import { LayoutStateService } from '../../core/services/layout-state.service';
 import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
 import { UserPreferencesService } from '../../core/services/user-preferences.service';
 import { TransaccionesStoreService } from './services/transacciones-store.service';
-import { EscanerReciboService } from './escaner/escaner-recibo.service';
+import { ColaMovimientosService } from './services/cola-movimientos.service';
+import { ErrorEscaner, EscanerReciboService } from './escaner/escaner-recibo.service';
 import { ReciboLeido } from './escaner/interpretar-recibo';
 import {
   TransaccionResponseDto,
@@ -109,6 +110,7 @@ export class TransaccionesComponent implements OnInit {
   private configService = inject(ConfiguracionesUsuarioService);
   private prefs = inject(UserPreferencesService);
   private transaccionesStore = inject(TransaccionesStoreService);
+  private cola = inject(ColaMovimientosService);
   private toast = inject(ToastService);
   private fb = inject(FormBuilder);
   private escaner = inject(EscanerReciboService);
@@ -157,6 +159,7 @@ export class TransaccionesComponent implements OnInit {
   editItem = signal<TransaccionResponseDto | null>(null);
   editStep = signal(0);
   confirmDeleteId = signal<number | null>(null);
+  confirmarDescarteId = signal<string | null>(null);
   escaneando = signal(false);
   leido = signal<ReciboLeido | null>(null);
 
@@ -202,6 +205,18 @@ export class TransaccionesComponent implements OnInit {
   paginatedItems = computed(() => this.filtered().slice(this.startIndex(), this.endIndex()));
   pageNumbers    = computed(() => this.getPageNumbers(this.currentPage(), this.totalPages()));
 
+  /** Movimientos guardados sin conexión que aún no llegan al servidor; no entran en los totales. */
+  pendientes = computed(() => {
+    const s = this.search().toLowerCase();
+    const cat = this.catFiltro();
+    const tipo = this.tipoFiltro();
+    return this.cola
+      .pendientes()
+      .filter((p) => p.dto.nombre.toLowerCase().includes(s))
+      .filter((p) => cat === 'Todos' || p.dto.categoria === cat)
+      .filter((p) => tipo === 'todos' || p.dto.tipo === tipo);
+  });
+
   /* Ciclo de vida */
   ngOnInit(): void {
     this.initAddForm();
@@ -223,6 +238,7 @@ export class TransaccionesComponent implements OnInit {
 
   private cargarTransacciones(): void {
     this.transaccionesStore.loadAll().subscribe({
+      next: () => void this.cola.enviar(),
       error: () => this.toast.error('No se pudieron cargar las transacciones'),
     });
   }
@@ -318,11 +334,21 @@ export class TransaccionesComponent implements OnInit {
         categoria: recibo.categoria ?? 'Alimentación',
         fecha: recibo.fecha ?? this.getToday(),
       });
-      this.leido.set(recibo);
-      if (recibo.total == null) this.toast.info('No se pudo leer el total. Complétalo a mano.', 'Foto leída');
+      const algoLeido = recibo.total != null || !!recibo.comercio || !!recibo.fecha;
+      if (algoLeido) this.leido.set(recibo);
+      if (!algoLeido) this.toast.info('No se encontraron datos en la foto. Revisa que esté derecha y nítida, o llena el gasto a mano.', 'Escáner');
+      else if (recibo.total == null) this.toast.info('No se encontró el monto. Complétalo a mano.', 'Foto leída');
     } catch (error) {
       console.error('[Escaner] No se pudo leer la foto:', error);
-      this.toast.error('No se pudo leer la foto. Intenta con más luz o registra el gasto a mano.');
+      const mensajes: Record<string, string> = {
+        imagen: 'Ese archivo no se pudo abrir como foto. Prueba con una captura de pantalla o una foto en JPG.',
+        motor: 'No se pudo cargar el lector. Revisa tu conexión e intenta de nuevo.',
+        tiempo: 'La lectura tardó demasiado. Intenta de nuevo con mejor conexión.',
+      };
+      const mensaje = (error instanceof ErrorEscaner && mensajes[error.fallo]) || 'No se pudo leer la foto. Intenta con más luz y el recibo completo.';
+      // El gasto siempre se puede registrar: el formulario queda abierto para llenarlo a mano.
+      this.openAdd();
+      this.toast.warning(`${mensaje} Mientras tanto puedes llenar el gasto a mano.`, 'Escáner');
     } finally {
       this.escaneando.set(false);
     }
@@ -350,6 +376,11 @@ export class TransaccionesComponent implements OnInit {
       usuarioId: userId,
     };
 
+    if (!navigator.onLine) {
+      this.guardarPendiente(dto, null);
+      return;
+    }
+
     this.saving.set(true);
     this.transaccionesStore.create(dto).subscribe({
       next: () => {
@@ -357,11 +388,31 @@ export class TransaccionesComponent implements OnInit {
         this.saving.set(false);
         this.toast.success('Movimiento registrado');
       },
-      error: () => {
-        this.toast.error('Error al guardar el movimiento');
+      error: (err) => {
         this.saving.set(false);
+        if (err?.status !== 0) {
+          this.toast.error('Error al guardar el movimiento');
+          return;
+        }
+        // Sin respuesta no se sabe si el servidor lo recibió: se anota el mayor id conocido para
+        // reconocerlo después y no duplicarlo. Con la lista vacía no hay con qué comparar.
+        const ids = this.lista().map((t) => t.transaccionId);
+        this.guardarPendiente(dto, ids.length ? Math.max(...ids) : null);
       },
     });
+  }
+
+  private guardarPendiente(dto: TransaccionCreateDto, ultimoId: number | null): void {
+    this.cola.encolar(dto, ultimoId);
+    this.closeAdd();
+    this.currentPage.set(1);
+    this.toast.info('Se enviará solo cuando vuelva la conexión.', 'Guardado en este dispositivo');
+  }
+
+  descartarPendiente(idCliente: string): void {
+    this.cola.descartar(idCliente);
+    this.confirmarDescarteId.set(null);
+    this.toast.info('Movimiento pendiente descartado');
   }
 
   /* Editar */
@@ -500,7 +551,7 @@ export class TransaccionesComponent implements OnInit {
     return this.prefs.formatCurrency(Math.abs(amount));
   }
 
-  formatMontoDisplay(t: TransaccionResponseDto): string {
+  formatMontoDisplay(t: Pick<TransaccionResponseDto, 'monto' | 'tipo'>): string {
     const f = this.formatCurrency(t.monto);
     return t.tipo === 'ingreso' ? `+${f}` : `-${f}`;
   }

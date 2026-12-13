@@ -34,9 +34,9 @@
 .mg-page-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 12px 16px;
 }
 
 .mg-page-title {
@@ -51,32 +51,6 @@
   color: var(--hb-text-secondary, #a1a1b5);
   font-size: 14px;
   margin-top: 4px;
-}
-
-.mg-btn-add {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 18px;
-  border-radius: 10px;
-  background: transparent;
-  border: 1px solid rgba(var(--hb-primary-rgb, 255 216 169), 0.3);
-  color: var(--hb-primary, #ffd8a9);
-  font-weight: 500;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 200ms ease;
-  white-space: nowrap;
-  flex-shrink: 0;
-
-  &:hover {
-    background: var(--hb-primary-dim, rgba(255, 216, 169, 0.15));
-    border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.5);
-  }
-
-  &:active {
-    transform: scale(0.97);
-  }
 }
 
 /* B. Tarjetas de resumen */
@@ -662,11 +636,6 @@ html[data-theme='light'] .mg-modal-panel {
   line-height: 1.4;
 }
 
-.mg-btn-add--ocupado {
-  opacity: 0.6;
-  pointer-events: none;
-}
-
 .mg-label-hint {
   color: var(--hb-text-muted, #4a4a4a);
   font-size: 11px;
@@ -857,21 +826,8 @@ html[data-theme='dark'] .mg-input[type='date'] {
 }
 
 @media (max-width: 600px) {
-  .mg-acciones {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-
-    .mg-btn-add {
-      justify-content: center;
-      min-height: 44px;
-      padding: 8px 6px;
-      gap: 6px;
-      font-size: 13px;
-      line-height: 1.15;
-      text-align: center;
-      white-space: normal;
-    }
+  .mg-page-subtitle {
+    display: none;
   }
 
   .mg-cards-grid {
@@ -976,4 +932,20 @@ html[data-theme='dark'] .mg-input[type='date'] {
     min-height: 44px;
     justify-content: center;
   }
+}
+
+/* Movimiento guardado sin conexión, a la espera de enviarse */
+.mg-row-icon--pendiente {
+  background: var(--hb-surface, rgba(255, 255, 255, 0.04));
+  color: var(--hb-text-secondary, #a1a1b5);
+  border: 1px dashed var(--hb-border-strong, rgba(255, 255, 255, 0.18));
+}
+
+.mg-row-badge--pendiente {
+  background: var(--hb-warning-dim, rgba(245, 158, 11, 0.15));
+  color: var(--hb-warning, #f59e0b);
+}
+
+.mg-row-monto--pendiente {
+  color: var(--hb-text-secondary, #a1a1b5);
 }

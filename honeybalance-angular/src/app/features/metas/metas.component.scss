@@ -30,10 +30,10 @@
 
 .metas-page-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   margin-bottom: 24px;
-  gap: 16px;
+  gap: 12px 16px;
 }
 
 .metas-page-titles {
@@ -55,32 +55,6 @@
   font-size: 13px;
   color: var(--hb-text-secondary, #a1a1b5);
   margin: 0;
-}
-
-.btn-nueva-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 18px;
-  border-radius: 10px;
-  background: transparent;
-  border: 1px solid rgba(var(--hb-primary-rgb, 255 216 169), 0.3);
-  color: var(--hb-primary, #ffd8a9);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 200ms ease;
-  white-space: nowrap;
-  flex-shrink: 0;
-
-  &:hover {
-    background: var(--hb-primary-dim, rgba(255, 216, 169, 0.15));
-    border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.5);
-  }
-
-  &:active {
-    transform: scale(0.97);
-  }
 }
 
 // Panel Resumen Global
@@ -237,7 +211,7 @@
 
 .meta-card-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   margin-bottom: 12px;
 }
@@ -288,8 +262,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border-radius: 6px;
   background: transparent;
   border: none;
@@ -329,33 +303,21 @@
 
 .meta-amounts {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  margin-bottom: 10px;
-}
-
-.meta-amount-col {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.meta-amount-right {
-  text-align: right;
-}
-
-.amount-label {
-  font-size: 11px;
-  color: var(--hb-text-secondary, #a1a1b5);
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 0 0 10px;
 }
 
 .amount-value {
   font-size: 20px;
   font-weight: 700;
+  color: var(--hb-text, #e8e8f0);
+}
 
-  &.objetivo {
-    color: var(--hb-text, #e8e8f0);
-  }
+.amount-objetivo {
+  font-size: 13px;
+  color: var(--hb-text-secondary, #a1a1b5);
 }
 
 // Barra de progreso simple
@@ -383,6 +345,11 @@
   font-size: 12px;
   margin-bottom: 14px;
 
+  .completado {
+    font-weight: 600;
+    color: var(--hb-text, #e8e8f0);
+  }
+
   .restante {
     color: var(--hb-text-secondary, #a1a1b5);
   }
@@ -394,6 +361,15 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+
+.btn-aportar,
+.btn-retirar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
 }
 
 .btn-aportar {
@@ -755,6 +731,42 @@
     flex-wrap: wrap;
   }
 
+  .metas-page-subtitle {
+    display: none;
+  }
+
+  .summary-panel {
+    padding: 16px;
+  }
+
+  .stat-label {
+    font-size: 12px;
+  }
+
+  .stat-value {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+  }
+
+  .summary-progress-label {
+    display: none;
+  }
+
+  .meta-actions {
+    gap: 0;
+    margin: -2px -10px -2px auto;
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .btn-aportar,
+  .btn-retirar {
+    min-height: 44px;
+  }
+
   .metas-grid {
     grid-template-columns: 1fr;
   }
@@ -766,12 +778,6 @@
 
   .meta-card {
     padding: 16px;
-  }
-}
-
-@media (max-width: 480px) {
-  .summary-stats {
-    grid-template-columns: 1fr;
   }
 }
 

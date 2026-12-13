@@ -26,5 +26,25 @@
       }
     }
   ],
+  "dataGroups": [
+    {
+      "name": "personal",
+      "urls": [
+        "/api/transacciones",
+        "/api/transacciones/**",
+        "/api/MetasAhorro/usuario/*",
+        "/api/entornospersonales",
+        "/api/entornospersonales/*",
+        "/api/ConfiguracionesUsuario/usuario/*",
+        "/api/auth/me"
+      ],
+      "cacheConfig": {
+        "strategy": "freshness",
+        "timeout": "5s",
+        "maxAge": "7d",
+        "maxSize": 200
+      }
+    }
+  ],
   "navigationUrls": ["/**", "!/**/*.*", "!/**/*__*", "!/**/*__*/**", "!/api/**", "!/analytics/**"]
 }

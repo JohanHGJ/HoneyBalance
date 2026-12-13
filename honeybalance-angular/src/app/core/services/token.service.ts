@@ -169,7 +169,9 @@ export class TokenService {
 
   // Verificar si el token es válido
   isTokenValid(): boolean {
-    const valid = this.hasToken() && !this.isTokenExpired();
+    // Con el acceso vencido la sesión sigue viva mientras haya token de refresco:
+    // el interceptor la renueva en el primer 401 y solo el servidor puede darla por terminada.
+    const valid = this.hasToken() && (!this.isTokenExpired() || !!this.getRefreshToken());
     if (!valid && this.hasToken()) {
       // Limpieza defensiva si expiró
       this.removeToken();

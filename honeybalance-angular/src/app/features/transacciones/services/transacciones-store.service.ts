@@ -96,6 +96,7 @@ export class TransaccionesStoreService {
         ]);
         this.lastFetchedAt = Date.now();
         this.notifyExternalSync();
+        this.renovarCopiaSinConexion();
       }),
       catchError((err) => {
         console.error('[TransaccionesStore] Error al crear transacción:', err?.status ?? err);
@@ -114,6 +115,7 @@ export class TransaccionesStoreService {
         );
         this.lastFetchedAt = Date.now();
         this.notifyExternalSync();
+        this.renovarCopiaSinConexion();
       }),
       catchError((err) => {
         console.error('[TransaccionesStore] Error al actualizar transacción id=%d:', id, err?.status ?? err);
@@ -130,6 +132,7 @@ export class TransaccionesStoreService {
         this.transacciones.update((list) => list.filter((item) => item.transaccionId !== id));
         this.lastFetchedAt = Date.now();
         this.notifyExternalSync();
+        this.renovarCopiaSinConexion();
       }),
       catchError((err) => {
         console.error('[TransaccionesStore] Error al eliminar transacción id=%d:', id, err?.status ?? err);
@@ -137,6 +140,18 @@ export class TransaccionesStoreService {
         return throwError(() => err);
       }),
     );
+  }
+
+  /**
+   * El service worker guarda la última respuesta del listado para leerla sin conexión.
+   * Tras cada cambio se vuelve a pedir para que esa copia no quede atrasada.
+   */
+  private renovarCopiaSinConexion(): void {
+    if (typeof navigator === 'undefined' || !navigator.serviceWorker?.controller) return;
+    this.txSvc.obtenerMisTransacciones().subscribe({
+      next: (items) => this.transacciones.set(items),
+      error: () => {},
+    });
   }
 
   private isCacheValid(): boolean {

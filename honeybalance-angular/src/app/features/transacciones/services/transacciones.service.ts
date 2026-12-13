@@ -31,7 +31,9 @@ export class TransaccionesService {
   }
 
   crear(dto: TransaccionCreateDto): Observable<TransaccionResponseDto> {
-    return this.http.post<TransaccionResponseDto>(this.baseUrl, dto);
+    // El service worker borra su copia del listado cuando ve un POST a esta URL, llegue o no al servidor.
+    // Con `ngsw-bypass` no lo intercepta y el listado guardado sigue disponible sin conexión.
+    return this.http.post<TransaccionResponseDto>(this.baseUrl, dto, { params: { 'ngsw-bypass': 'true' } });
   }
 
   actualizar(id: number, dto: TransaccionUpdateDto): Observable<TransaccionResponseDto> {

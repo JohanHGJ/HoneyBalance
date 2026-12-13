@@ -28,21 +28,64 @@
           <h1 class="mg-page-title">Mis Gastos</h1>
           <p class="mg-page-subtitle">Registro de todos tus movimientos personales</p>
         </div>
-        <div class="mg-acciones flex flex-wrap gap-2">
-          <button class="mg-btn-add" (click)="exportar('pdf')" [disabled]="reportes.generando()" title="Movimientos de este año en PDF">
-            Exportar PDF
+        <div class="hb-acciones" role="group" aria-label="Acciones de Mis Gastos">
+          <button
+            type="button"
+            class="hb-accion"
+            (click)="exportar('pdf')"
+            [disabled]="reportes.generando()"
+            aria-label="Exportar los movimientos de este año en PDF"
+            title="Exportar los movimientos de este año en PDF"
+          >
+            <svg class="hb-archivo hb-archivo--pdf" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 2.75h7.5l4.25 4.25V20a1.25 1.25 0 0 1-1.25 1.25H7A1.25 1.25 0 0 1 5.75 20V4A1.25 1.25 0 0 1 7 2.75Z" />
+              <path d="M14.5 2.75V7h4.25" />
+              <rect x="1.5" y="11" width="17" height="8" rx="2" />
+              <text x="10" y="17.3" text-anchor="middle">PDF</text>
+            </svg>
           </button>
-          <button class="mg-btn-add" (click)="exportar('xlsx')" [disabled]="reportes.generando()" title="Movimientos de este año en Excel">
-            Exportar Excel
+          <button
+            type="button"
+            class="hb-accion"
+            (click)="exportar('xlsx')"
+            [disabled]="reportes.generando()"
+            aria-label="Exportar los movimientos de este año en Excel"
+            title="Exportar los movimientos de este año en Excel"
+          >
+            <svg class="hb-archivo hb-archivo--excel" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 2.75h7.5l4.25 4.25V20a1.25 1.25 0 0 1-1.25 1.25H7A1.25 1.25 0 0 1 5.75 20V4A1.25 1.25 0 0 1 7 2.75Z" />
+              <path d="M14.5 2.75V7h4.25" />
+              <rect x="1.5" y="11" width="17" height="8" rx="2" />
+              <text x="10" y="17.3" text-anchor="middle">XLS</text>
+            </svg>
           </button>
-          <label class="mg-btn-add" [class.mg-btn-add--ocupado]="escaneando()" title="Toma una foto de la factura o elige una imagen">
-            <hb-icon name="receipt" [size]="15"></hb-icon>
-            {{ escaneando() ? 'Leyendo la foto…' : 'Escanear factura' }}
-            <input type="file" accept="image/*" hidden [disabled]="escaneando()" (change)="escanear($event)" />
+          <label
+            class="hb-accion"
+            [class.hb-accion--ocupado]="escaneando()"
+            [attr.aria-busy]="escaneando()"
+            [title]="escaneando() ? 'Leyendo la foto…' : 'Escanear factura: toma una foto o elige una imagen'"
+          >
+            <hb-icon [name]="escaneando() ? 'loader-2' : 'scan-line'" [size]="18"></hb-icon>
+            <span class="hb-accion-texto hb-accion-texto--amplio">{{ escaneando() ? 'Leyendo…' : 'Escanear' }}</span>
+            <input
+              class="sr-only"
+              type="file"
+              accept="image/*"
+              aria-label="Escanear factura: toma una foto o elige una imagen"
+              [disabled]="escaneando()"
+              (change)="escanear($event)"
+            />
           </label>
-          <button class="mg-btn-add" (click)="openAdd()">
-            <hb-icon name="plus" [size]="15"></hb-icon>
-            Agregar movimiento
+          <span class="sr-only" role="status">{{ escaneando() ? 'Leyendo la foto…' : '' }}</span>
+          <button
+            type="button"
+            class="hb-accion hb-accion--principal"
+            (click)="openAdd()"
+            aria-label="Agregar movimiento"
+            title="Agregar movimiento"
+          >
+            <hb-icon name="plus" [size]="18"></hb-icon>
+            <span class="hb-accion-texto hb-accion-texto--amplio">Agregar</span>
           </button>
         </div>
       </div>
@@ -89,7 +132,7 @@
           <div>
             <span class="msc-label">Diferencia</span>
             <span class="msc-value" [style.color]="diferencia() >= 0 ? '#10B981' : '#F43F5E'">
-              {{ formatCurrency(diferencia()) }}
+              {{ diferencia() > 0 ? '+' : diferencia() < 0 ? '-' : '' }}{{ formatCurrency(diferencia()) }}
             </span>
           </div>
         </div>
@@ -162,7 +205,7 @@
         }
 
         <!-- Estado vacío -->
-        @if (!loading() && filtered().length === 0) {
+        @if (!loading() && filtered().length === 0 && pendientes().length === 0) {
           <div class="mg-empty">
             <hb-icon name="receipt" [size]="40" class="mg-empty-icon"></hb-icon>
             <p class="mg-empty-title">Sin movimientos</p>
@@ -171,8 +214,49 @@
         }
 
         <!-- Lista de movimientos -->
-        @if (!loading() && filtered().length > 0) {
+        @if (!loading() && (filtered().length > 0 || pendientes().length > 0)) {
           <div class="mg-list">
+            @if (currentPage() === 1) {
+              @for (p of pendientes(); track p.idCliente) {
+                <div class="mg-row mg-row--pendiente">
+                  <div class="mg-row-icon mg-row-icon--pendiente">
+                    <hb-icon [name]="getCatIcon(p.dto.categoria)" [size]="16"></hb-icon>
+                  </div>
+
+                  <div class="mg-row-info">
+                    <span class="mg-row-desc">{{ p.dto.nombre }}</span>
+                    <div class="mg-row-meta">
+                      <span class="mg-row-date">{{ p.dto.fecha }}</span>
+                      <span class="mg-row-sep">·</span>
+                      <span class="mg-row-badge mg-row-badge--pendiente" title="Guardado en este dispositivo. Se enviará al volver la conexión."
+                        >Pendiente</span
+                      >
+                    </div>
+                  </div>
+
+                  <span class="mg-row-monto mg-row-monto--pendiente">{{ formatMontoDisplay(p.dto) }}</span>
+
+                  <div class="mg-row-actions">
+                    @if (confirmarDescarteId() !== p.idCliente) {
+                      <button
+                        class="mg-action-btn mg-action-btn--delete"
+                        title="Descartar movimiento pendiente"
+                        aria-label="Descartar movimiento pendiente"
+                        (click)="confirmarDescarteId.set(p.idCliente)"
+                      >
+                        <hb-icon name="trash-2" [size]="13"></hb-icon>
+                      </button>
+                    } @else {
+                      <div class="mg-confirm-delete">
+                        <span class="mg-confirm-text">¿Descartar?</span>
+                        <button class="mg-confirm-yes" (click)="descartarPendiente(p.idCliente)">Sí</button>
+                        <button class="mg-confirm-no" (click)="confirmarDescarteId.set(null)">No</button>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            }
             @for (t of paginatedItems(); track t.transaccionId) {
               <div class="mg-row">
                 <!-- A) Ícono de categoría -->

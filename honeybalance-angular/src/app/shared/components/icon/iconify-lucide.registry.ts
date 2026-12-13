@@ -44,6 +44,8 @@ import monitor from '@iconify/icons-lucide/monitor';
 import dollarSign from '@iconify/icons-lucide/dollar-sign';
 import areaChart from '@iconify/icons-lucide/area-chart';
 import info from '@iconify/icons-lucide/info';
+import scanLine from '@iconify/icons-lucide/scan-line';
+import minus from '@iconify/icons-lucide/minus';
 
 // Metas pack names (meta.model.ts)
 import gamepad from '@iconify/icons-lucide/gamepad';
@@ -78,6 +80,8 @@ export function registerLucideIcons(): void {
   addIcon('lucide:chevron-right', chevronRight);
   addIcon('lucide:alert-triangle', alertTriangle);
   addIcon('lucide:dollar-sign', dollarSign);
+  addIcon('lucide:scan-line', scanLine);
+  addIcon('lucide:minus', minus);
 
   // Dashboard
   addIcon('lucide:arrow-right', arrowRight);

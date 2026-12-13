@@ -33,20 +33,47 @@
           <h1 class="metas-page-title">Metas de Ahorro</h1>
           <p class="metas-page-subtitle">Guarda con propósito, avanza con intención</p>
         </div>
-        <div class="flex flex-wrap gap-2">
-        <button class="btn-nueva-meta" (click)="reportes.descargar('metas', 'pdf')" [disabled]="reportes.generando()">Exportar PDF</button>
-        <button class="btn-nueva-meta" (click)="reportes.descargar('metas', 'xlsx')" [disabled]="reportes.generando()">Exportar Excel</button>
-        <button class="btn-nueva-meta" (click)="openCreateModal()">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M12 4v16m8-8H4"
-            ></path>
-          </svg>
-          Nueva meta
-        </button>
+        <div class="hb-acciones" role="group" aria-label="Acciones de Metas de Ahorro">
+          <button
+            type="button"
+            class="hb-accion"
+            (click)="reportes.descargar('metas', 'pdf')"
+            [disabled]="reportes.generando()"
+            aria-label="Exportar las metas en PDF"
+            title="Exportar las metas en PDF"
+          >
+            <svg class="hb-archivo hb-archivo--pdf" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 2.75h7.5l4.25 4.25V20a1.25 1.25 0 0 1-1.25 1.25H7A1.25 1.25 0 0 1 5.75 20V4A1.25 1.25 0 0 1 7 2.75Z" />
+              <path d="M14.5 2.75V7h4.25" />
+              <rect x="1.5" y="11" width="17" height="8" rx="2" />
+              <text x="10" y="17.3" text-anchor="middle">PDF</text>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="hb-accion"
+            (click)="reportes.descargar('metas', 'xlsx')"
+            [disabled]="reportes.generando()"
+            aria-label="Exportar las metas en Excel"
+            title="Exportar las metas en Excel"
+          >
+            <svg class="hb-archivo hb-archivo--excel" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 2.75h7.5l4.25 4.25V20a1.25 1.25 0 0 1-1.25 1.25H7A1.25 1.25 0 0 1 5.75 20V4A1.25 1.25 0 0 1 7 2.75Z" />
+              <path d="M14.5 2.75V7h4.25" />
+              <rect x="1.5" y="11" width="17" height="8" rx="2" />
+              <text x="10" y="17.3" text-anchor="middle">XLS</text>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="hb-accion hb-accion--principal"
+            (click)="openCreateModal()"
+            aria-label="Nueva meta"
+            title="Nueva meta"
+          >
+            <hb-icon name="plus" [size]="18"></hb-icon>
+            <span class="hb-accion-texto hb-accion-texto--amplio">Nueva meta</span>
+          </button>
         </div>
       </div>
 
@@ -73,7 +100,14 @@
           </div>
           <div class="summary-progress">
             <span class="summary-progress-label">Progreso global</span>
-            <div class="summary-progress-bar-wrap">
+            <div
+              class="summary-progress-bar-wrap"
+              role="progressbar"
+              aria-label="Progreso global"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-valuenow]="progresoGeneral() | number: '1.0-0'"
+            >
               <div
                 class="summary-progress-bar"
                 [@progressBarFill]="{
@@ -111,7 +145,9 @@
         <!-- ④ Encabezado del grid -->
         <div class="grid-section-header">
           <h2 class="grid-section-title">{{ metasActivasCount() }} metas activas</h2>
-          <span class="grid-section-page">Página {{ currentPage() }} de {{ totalPages() }}</span>
+          @if (totalPages() > 1) {
+            <span class="grid-section-page">Página {{ currentPage() }} de {{ totalPages() }}</span>
+          }
         </div>
 
         @if (filteredMetas().length === 0) {
@@ -351,7 +387,13 @@
                   </div>
 
                   <div class="meta-actions">
-                    <button class="icon-btn" (click)="openEditModal(meta)" title="Editar">
+                    <button
+                      type="button"
+                      class="icon-btn"
+                      (click)="openEditModal(meta)"
+                      title="Editar meta"
+                      [attr.aria-label]="'Editar la meta ' + meta.nombre"
+                    >
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path
                           stroke-linecap="round"
@@ -362,9 +404,11 @@
                       </svg>
                     </button>
                     <button
+                      type="button"
                       class="icon-btn delete"
                       (click)="openDeleteModal(meta)"
-                      title="Eliminar"
+                      title="Eliminar meta"
+                      [attr.aria-label]="'Eliminar la meta ' + meta.nombre"
                     >
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path
@@ -391,21 +435,13 @@
                   {{ formatFecha(meta) }}
                 </div>
 
-                <!-- Fila 3: Montos Ahorrado / Objetivo -->
-                <div class="meta-amounts">
-                  <div class="meta-amount-col">
-                    <span class="amount-label">Ahorrado</span>
-                    <span class="amount-value ahorrado" [style.color]="meta.color">{{
-                      formatCurrency(meta.montoActual)
-                    }}</span>
-                  </div>
-                  <div class="meta-amount-col meta-amount-right">
-                    <span class="amount-label">Objetivo</span>
-                    <span class="amount-value objetivo">{{
-                      formatCurrency(meta.montoObjetivo)
-                    }}</span>
-                  </div>
-                </div>
+                <!-- Fila 3: ahorrado sobre el objetivo -->
+                <p class="meta-amounts">
+                  <span class="amount-value">{{
+                    formatCurrency(meta.montoActual)
+                  }}</span>
+                  <span class="amount-objetivo">de {{ formatCurrency(meta.montoObjetivo) }}</span>
+                </p>
 
                 <!-- Fila 4: Barra de progreso simple -->
                 <div class="meta-progress-bar">
@@ -422,10 +458,16 @@
 
                 <!-- Fila 5: Porcentaje + Restante -->
                 <div class="meta-progress-info">
-                  <span class="completado" [style.color]="meta.color"
-                    >{{ getProgreso(meta) | number: '1.0-0' }}% completado</span
+                  <span class="completado"
+                    >{{ getProgreso(meta) | number: '1.0-0' }}%</span
                   >
-                  <span class="restante">{{ formatCurrency(getRestante(meta)) }} restante</span>
+                  <span class="restante">
+                    @if (getRestante(meta) > 0) {
+                      Faltan {{ formatCurrency(getRestante(meta)) }}
+                    } @else {
+                      Meta cumplida
+                    }
+                  </span>
                 </div>
 
                 <!-- Fila 6: Botones Aportar/Retirar o input inline -->
@@ -447,7 +489,7 @@
                     >
                       Aportar
                     </button>
-                    <button class="btn-inline-close" (click)="closeAportar()">
+                    <button type="button" class="btn-inline-close" (click)="closeAportar()" aria-label="Cancelar aporte" title="Cancelar">
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path
                           stroke-linecap="round"
@@ -482,7 +524,7 @@
                     >
                       Retirar
                     </button>
-                    <button class="btn-inline-close" (click)="closeRetirar()">
+                    <button type="button" class="btn-inline-close" (click)="closeRetirar()" aria-label="Cancelar retiro" title="Cancelar">
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path
                           stroke-linecap="round"
@@ -505,7 +547,10 @@
                   </div>
                 } @else {
                   <div class="meta-card-buttons">
-                    <button class="btn-aportar" (click)="openAportar(meta.id)">+ Aportar</button>
+                    <button type="button" class="btn-aportar" (click)="openAportar(meta.id)">
+                      <hb-icon name="plus" [size]="15"></hb-icon>
+                      Aportar
+                    </button>
 
                     <span
                       class="tooltip-host"
@@ -517,7 +562,8 @@
                         [disabled]="!canRetirar(meta)"
                         (click)="openRetirar(meta.id)"
                       >
-                        − Retirar
+                        <hb-icon name="minus" [size]="15"></hb-icon>
+                        Retirar
                       </button>
                     </span>
                   </div>

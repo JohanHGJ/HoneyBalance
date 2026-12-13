@@ -3,6 +3,11 @@
   width: 100%;
 }
 
+// La línea plegada reserva alto para el dedo; el margen negativo evita que dos avisos seguidos queden muy separados
+:host(.plegable) {
+  margin-block: -10px;
+}
+
 .info-banner {
   display: flex;
   align-items: flex-start;
@@ -14,8 +19,7 @@
 }
 
 .info-icon {
-  font-size: 1.1rem;
-  line-height: 1.4;
+  margin-top: 2px;
   color: var(--hb-primary, #ffd8a9);
   flex-shrink: 0;
 }
@@ -28,5 +32,72 @@
   ::ng-deep strong {
     color: var(--hb-text, #f5f5f5);
     font-weight: 600;
+  }
+}
+
+.aviso-resumen {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin-left: -8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--hb-text-secondary, rgba(255, 255, 255, 0.7));
+  cursor: pointer;
+  list-style: none;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:hover {
+    background: var(--hb-primary-subtle, rgba(255, 216, 169, 0.06));
+    color: var(--hb-text, #f5f5f5);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--hb-primary, #ffd8a9);
+    outline-offset: 2px;
+  }
+}
+
+.aviso-icono {
+  color: var(--hb-primary, #ffd8a9);
+}
+
+.aviso-flecha {
+  transition: transform 150ms ease;
+}
+
+.aviso[open] {
+  .aviso-resumen {
+    color: var(--hb-text, #f5f5f5);
+  }
+
+  .aviso-flecha {
+    transform: rotate(180deg);
+  }
+
+  .info-banner {
+    display: block;
+    margin-top: 6px;
+  }
+}
+
+@media (max-width: 768px) {
+  .aviso-resumen {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aviso-flecha {
+    transition: none;
   }
 }

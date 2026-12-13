@@ -1208,3 +1208,142 @@ html[data-theme="light"] .driver-popover.hb-popover.driver-popover-placement-rig
     font-size: 16px !important;
   }
 }
+
+/* Barra de acciones de página: secundarias de icono y una sola acción principal */
+.hb-acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.hb-accion {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--hb-input-border, rgba(255, 216, 169, 0.2));
+  background: transparent;
+  color: var(--hb-text-secondary, #a1a1b5);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+
+  &:hover {
+    background: var(--hb-primary-dim, rgba(255, 216, 169, 0.1));
+    border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.5);
+    color: var(--hb-text, #f5f5f5);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  // El selector de archivo va dentro de la etiqueta y no es visible: el foco se dibuja en ella
+  &:focus-visible,
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--hb-primary, #ffd8a9);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+}
+
+.hb-archivo {
+  flex-shrink: 0;
+
+  path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+  }
+
+  text {
+    fill: #fff;
+    font: 700 6px/1 system-ui, sans-serif;
+    letter-spacing: 0.02em;
+  }
+}
+
+.hb-archivo--pdf rect {
+  fill: #c93a32;
+}
+
+.hb-archivo--excel rect {
+  fill: #1f7a4d;
+}
+
+.hb-accion--principal {
+  padding: 0 16px 0 12px;
+  border-color: var(--hb-primary, #ffd8a9);
+  background: var(--hb-primary, #ffd8a9);
+  color: var(--hb-text-on-primary, #000);
+  font-weight: 600;
+
+  &:hover {
+    background: var(--hb-primary-hover, #ffe8c8);
+    border-color: var(--hb-primary-hover, #ffe8c8);
+    color: var(--hb-text-on-primary, #000);
+  }
+}
+
+.hb-accion--ocupado {
+  pointer-events: none;
+  border-color: rgba(var(--hb-primary-rgb, 255 216 169), 0.5);
+  color: var(--hb-primary, #ffd8a9);
+
+  hb-icon {
+    animation: hb-accion-giro 0.9s linear infinite;
+  }
+}
+
+@keyframes hb-accion-giro {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-accion--ocupado hb-icon {
+    animation-duration: 2.4s;
+  }
+}
+
+@media (max-width: 600px) {
+  .hb-acciones {
+    width: 100%;
+  }
+
+  .hb-accion {
+    min-width: 44px;
+    height: 44px;
+  }
+
+  // En teléfono solo se conserva el texto que nombra el formato; el resto queda como icono
+  .hb-accion-texto--amplio {
+    display: none;
+  }
+
+  .hb-accion--principal {
+    margin-left: auto;
+    padding: 0 12px;
+  }
+}
