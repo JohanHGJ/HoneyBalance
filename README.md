@@ -9,10 +9,15 @@ Sitio: https://honeybalance.online
 **Finanzas personales**
 
 - Transacciones: registro de ingresos y gastos con categoría y fecha, filtros y resumen del mes.
+- Escanear factura: desde Mis Gastos se toma una foto de la factura o el tiquete y el formulario se abre con comercio, total, fecha y categoría sugerida para confirmar. La foto se lee en el propio dispositivo: no se envía a ningún servidor ni se guarda.
 - Metas de ahorro: objetivo, fecha límite y seguimiento del avance.
 - Entornos personales: calculadoras de presupuesto, ahorro por meta, deudas, gastos hormiga, fondo de emergencia y suscripciones, con historial y exportación a PDF.
 - Panel personal con el resumen del mes y el flujo de dinero.
 - Configuración: tema claro u oscuro, moneda, formato de fecha, cambio de contraseña, sesiones abiertas y eliminación de la cuenta.
+
+**Aplicación instalable**
+
+El sitio es una PWA: se puede instalar en el teléfono desde el navegador y abre sin conexión. Sin conexión no se cargan ni se guardan datos; el escáner sí funciona una vez usado con conexión.
 
 **Empresa**
 
@@ -61,6 +66,8 @@ La aplicación queda en `http://localhost:4200` y espera la API en `http://local
 | `npm run build:static` | Build de producción en `dist/honeybalance-angular/browser` |
 
 Las pruebas y el build de producción corren en GitHub Actions en cada push a `main`.
+
+El service worker solo se activa en el build de producción, y el navegador solo lo registra en `https` o en `localhost`. El motor de OCR (tesseract.js con el idioma español) y el lector de QR se copian de `node_modules` a `ocr/` durante el build; ver `assets` en `angular.json`.
 
 ## Despliegue
 

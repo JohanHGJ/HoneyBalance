@@ -35,6 +35,11 @@
           <button class="mg-btn-add" (click)="exportar('xlsx')" [disabled]="reportes.generando()" title="Movimientos de este año en Excel">
             Exportar Excel
           </button>
+          <label class="mg-btn-add" [class.mg-btn-add--ocupado]="escaneando()" title="Toma una foto de la factura o elige una imagen">
+            <hb-icon name="receipt" [size]="15"></hb-icon>
+            {{ escaneando() ? 'Leyendo la foto…' : 'Escanear factura' }}
+            <input type="file" accept="image/*" hidden [disabled]="escaneando()" (change)="escanear($event)" />
+          </label>
           <button class="mg-btn-add" (click)="openAdd()">
             <hb-icon name="plus" [size]="15"></hb-icon>
             Agregar movimiento
@@ -314,6 +319,12 @@
 
       <!-- Body -->
       <div class="mg-modal-body" [formGroup]="addForm">
+        @if (leido(); as r) {
+          <p class="mg-leido">
+            Leído de la foto: {{ r.tipoDocumento }}@if (r.nit) { · NIT {{ r.nit }} }@if (r.iva != null) { · IVA {{ formatCurrency(r.iva) }} }.
+            Revisa los datos antes de guardar.
+          </p>
+        }
 
         <!-- Tipo -->
         <div class="mg-field">

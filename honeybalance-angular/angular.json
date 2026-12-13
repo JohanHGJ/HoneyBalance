@@ -37,6 +37,26 @@
                 "glob": "**/*",
                 "input": "src/assets",
                 "output": "assets"
+              },
+              {
+                "glob": "worker.min.js",
+                "input": "node_modules/tesseract.js/dist",
+                "output": "ocr"
+              },
+              {
+                "glob": "tesseract-core*-lstm.wasm.js",
+                "input": "node_modules/tesseract.js-core",
+                "output": "ocr"
+              },
+              {
+                "glob": "spa.traineddata.gz",
+                "input": "node_modules/@tesseract.js-data/spa/4.0.0_best_int",
+                "output": "ocr"
+              },
+              {
+                "glob": "zxing_reader.wasm",
+                "input": "node_modules/zxing-wasm/dist/reader",
+                "output": "ocr"
               }
             ],
             "styles": [
@@ -44,6 +64,8 @@
               "src/styles.scss"
             ],
             "allowedCommonJsDependencies": [
+              "tesseract.js",
+              "regenerator-runtime/runtime",
               "@iconify/icons-lucide/bug",
               "@iconify/icons-lucide/mail",
               "@iconify/icons-lucide/chevron-down",
@@ -115,7 +137,8 @@
                   "maximumError": "80kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "serviceWorker": "ngsw-config.json"
             },
             "development": {
               "optimization": false,

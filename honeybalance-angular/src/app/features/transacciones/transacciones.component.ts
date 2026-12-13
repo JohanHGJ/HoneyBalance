@@ -20,6 +20,8 @@ import { LayoutStateService } from '../../core/services/layout-state.service';
 import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
 import { UserPreferencesService } from '../../core/services/user-preferences.service';
 import { TransaccionesStoreService } from './services/transacciones-store.service';
+import { EscanerReciboService } from './escaner/escaner-recibo.service';
+import { ReciboLeido } from './escaner/interpretar-recibo';
 import {
   TransaccionResponseDto,
   TransaccionCreateDto,
@@ -109,6 +111,7 @@ export class TransaccionesComponent implements OnInit {
   private transaccionesStore = inject(TransaccionesStoreService);
   private toast = inject(ToastService);
   private fb = inject(FormBuilder);
+  private escaner = inject(EscanerReciboService);
   protected readonly reportes = inject(ReportesService);
 
   exportar(formato: FormatoReporte): Promise<void> {
@@ -154,6 +157,8 @@ export class TransaccionesComponent implements OnInit {
   editItem = signal<TransaccionResponseDto | null>(null);
   editStep = signal(0);
   confirmDeleteId = signal<number | null>(null);
+  escaneando = signal(false);
+  leido = signal<ReciboLeido | null>(null);
 
   /* Formularios reactivos */
   addForm!: FormGroup;
@@ -287,12 +292,40 @@ export class TransaccionesComponent implements OnInit {
       categoria: 'Alimentación',
       fecha: this.getToday(),
     });
+    this.leido.set(null);
     this.showAdd.set(true);
     document.dispatchEvent(new CustomEvent('hb:movement-modal-opened'));
   }
 
   closeAdd(): void {
     this.showAdd.set(false);
+  }
+
+  /** Lee la foto en el dispositivo y abre el formulario con lo encontrado para que el usuario lo confirme. */
+  async escanear(evento: Event): Promise<void> {
+    const entrada = evento.target as HTMLInputElement;
+    const archivo = entrada.files?.[0];
+    entrada.value = '';
+    if (!archivo || this.escaneando()) return;
+
+    this.escaneando.set(true);
+    try {
+      const recibo = await this.escaner.leer(archivo);
+      this.openAdd();
+      this.addForm.patchValue({
+        nombre: recibo.comercio ?? '',
+        monto: recibo.total ?? null,
+        categoria: recibo.categoria ?? 'Alimentación',
+        fecha: recibo.fecha ?? this.getToday(),
+      });
+      this.leido.set(recibo);
+      if (recibo.total == null) this.toast.info('No se pudo leer el total. Complétalo a mano.', 'Foto leída');
+    } catch (error) {
+      console.error('[Escaner] No se pudo leer la foto:', error);
+      this.toast.error('No se pudo leer la foto. Intenta con más luz o registra el gasto a mano.');
+    } finally {
+      this.escaneando.set(false);
+    }
   }
 
   handleAdd(): void {

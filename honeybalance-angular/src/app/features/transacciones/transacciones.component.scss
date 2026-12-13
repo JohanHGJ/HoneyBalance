@@ -654,6 +654,18 @@ html[data-theme='light'] .mg-modal-panel {
   font-weight: 500;
 }
 
+.mg-leido {
+  margin: 0;
+  color: var(--hb-text-secondary, #a1a1b5);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.mg-btn-add--ocupado {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
 .mg-label-hint {
   color: var(--hb-text-muted, #4a4a4a);
   font-size: 11px;
