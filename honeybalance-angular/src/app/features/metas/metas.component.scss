@@ -81,7 +81,7 @@
 
 .summary-stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 24px;
   margin-bottom: 20px;
 }
@@ -169,7 +169,7 @@
 
 .metas-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -712,7 +712,21 @@
 
 @media (max-width: 1200px) {
   .metas-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Tableta con el menú lateral abierto: quedan unos 530 px útiles. Con 1fr a secas las columnas crecían
+   hasta el ancho de las cifras y el contenido se cortaba por la derecha. */
+@media (max-width: 1023px) {
+  .summary-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .metas-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

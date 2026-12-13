@@ -72,6 +72,8 @@ export interface TransaccionCreateDto {
   fecha: string; // Requerido, formato YYYY-MM-DD
   categoria?: string; // Opcional
   usuarioId: number; // Requerido
+  /** Identificador generado en el dispositivo: repetir el envío con la misma clave no crea otro movimiento. */
+  claveIdempotencia?: string;
 }
 
 /**

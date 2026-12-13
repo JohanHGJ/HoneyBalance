@@ -274,6 +274,44 @@
   }
 }
 
+/* Cambio de versión en teléfono (botón bajo el título y su menú). En escritorio sigue la pastilla flotante. */
+.version-movil,
+.version-dropdown {
+  display: none;
+}
+
+.version-dropdown {
+  left: 0;
+  right: auto;
+}
+
+.version-dropdown-title,
+.version-dropdown-note {
+  padding: 6px 16px;
+  font-size: 11px;
+  color: var(--hb-text-muted, #707085);
+}
+
+.version-dropdown-title {
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hb-text-secondary, #A1A1B5);
+}
+
+.dropdown-item-active {
+  background: rgba(var(--hb-primary-rgb, 255 216 169), 0.10);
+  color: var(--hb-primary, #FFD8A9);
+}
+
+.version-dot {
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--hb-primary, #FFD8A9);
+}
+
 .dropdown-item-danger {
   color: #f87171;
 
@@ -311,5 +349,52 @@
 
   .logo-module-label {
     display: none;
+  }
+
+  .header-left {
+    position: relative;
+  }
+
+  .version-movil {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 3px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--hb-primary, #FFD8A9);
+    font-family: 'Titulo';
+    font-size: 0.6875rem; /* 11px */
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    cursor: pointer;
+
+    /* Zona táctil: cubre también el título, sin cambiar el tamaño visible del botón. */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -26px -14px -12px -8px;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--hb-primary, #FFD8A9);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    .user-chevron {
+      color: inherit;
+    }
+  }
+
+  .version-dropdown {
+    display: flex;
+  }
+
+  .version-dropdown .dropdown-item {
+    min-height: 44px;
   }
 }

@@ -58,6 +58,12 @@ export class DashboardHeaderComponent {
   onNotificationsClick = output<void>();
 
   userMenuOpen = signal(false);
+  versionMenuOpen = signal(false);
+  /** Versión activa según la etiqueta del módulo; null donde no aplica cambiarla (administración). */
+  modoVersion = computed<'personal' | 'empresarial' | null>(() => {
+    const etiqueta = this.moduleLabel();
+    return etiqueta === 'Personal' ? 'personal' : etiqueta === 'Empresarial' ? 'empresarial' : null;
+  });
   private configLocal = toSignal(this.configService.configLocal$, {
     initialValue: this.configService.obtenerConfiguracionCombinada(),
   });
@@ -89,16 +95,32 @@ export class DashboardHeaderComponent {
     if (!this.hostRef.nativeElement.contains(event.target as Node)) {
       this.userMenuOpen.set(false);
     }
+    this.versionMenuOpen.set(false);
   }
 
   @HostListener('document:keydown.escape')
   onEscapePress(): void {
     this.userMenuOpen.set(false);
+    this.versionMenuOpen.set(false);
   }
 
   toggleUserMenu(event: MouseEvent): void {
     event.stopPropagation();
+    this.versionMenuOpen.set(false);
     this.userMenuOpen.update((open) => !open);
+  }
+
+  toggleVersionMenu(event: MouseEvent): void {
+    event.stopPropagation();
+    this.userMenuOpen.set(false);
+    this.versionMenuOpen.update((open) => !open);
+  }
+
+  cambiarVersion(destino: 'personal' | 'empresarial'): void {
+    this.versionMenuOpen.set(false);
+    if (destino !== this.modoVersion()) {
+      this.router.navigate([destino === 'personal' ? '/dashboard' : '/empresa']);
+    }
   }
 
   handleThemeToggle(): void {

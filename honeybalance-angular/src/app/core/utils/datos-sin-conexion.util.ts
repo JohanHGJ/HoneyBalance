@@ -1,4 +1,4 @@
-/** Clave (por usuario, vía UserStorageService) de los movimientos creados sin conexión que faltan por enviar. */
+/** Clave (por usuario, vía UserStorageService) de los cambios hechos sin conexión que faltan por enviar. */
 export const CLAVE_MOVIMIENTOS_PENDIENTES = 'movimientos_pendientes';
 
 /**

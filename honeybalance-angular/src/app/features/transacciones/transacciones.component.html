@@ -90,6 +90,8 @@
         </div>
       </div>
 
+      <app-registro-rapido (revisar)="abrirRapido($event)"></app-registro-rapido>
+
       <!-- B. TARJETAS DE RESUMEN -->
       <div class="mg-cards-grid" [@sectionEnter]="{ value: ':enter', params: { duration: 300, delay: 0 } }">
         <!-- Gastos -->
@@ -239,6 +241,14 @@
                   <div class="mg-row-actions">
                     @if (confirmarDescarteId() !== p.idCliente) {
                       <button
+                        class="mg-action-btn mg-action-btn--edit"
+                        title="Editar movimiento pendiente"
+                        aria-label="Editar movimiento pendiente"
+                        (click)="openEditPendiente(p)"
+                      >
+                        <hb-icon name="pencil" [size]="13"></hb-icon>
+                      </button>
+                      <button
                         class="mg-action-btn mg-action-btn--delete"
                         title="Descartar movimiento pendiente"
                         aria-label="Descartar movimiento pendiente"
@@ -257,8 +267,9 @@
                 </div>
               }
             }
-            @for (t of paginatedItems(); track t.transaccionId) {
-              <div class="mg-row">
+            @for (f of filas(); track f.t.transaccionId) {
+              @let t = f.t;
+              <div class="mg-row" [class.mg-row--borrado]="f.cambio === 'borrar'">
                 <!-- A) Ícono de categoría -->
                 <div
                   class="mg-row-icon"
@@ -276,14 +287,22 @@
                   <div class="mg-row-meta">
                     <span class="mg-row-date">{{ t.fecha }}</span>
                     <span class="mg-row-sep">·</span>
-                    <span
-                      class="mg-row-badge"
-                      [style.background]="
-                        t.tipo === 'gasto' ? 'rgba(244,63,94,0.15)' : 'rgba(16,185,129,0.15)'
-                      "
-                      [style.color]="t.tipo === 'gasto' ? '#F43F5E' : '#10B981'"
-                      >{{ t.categoria }}</span
-                    >
+                    @if (f.cambio) {
+                      <span
+                        class="mg-row-badge mg-row-badge--pendiente"
+                        [title]="f.cambio === 'borrar' ? 'Se eliminará al volver la conexión.' : 'Cambio guardado en este dispositivo. Se enviará al volver la conexión.'"
+                        >{{ f.cambio === 'borrar' ? 'Se eliminará' : 'Pendiente' }}</span
+                      >
+                    } @else {
+                      <span
+                        class="mg-row-badge"
+                        [style.background]="
+                          t.tipo === 'gasto' ? 'rgba(244,63,94,0.15)' : 'rgba(16,185,129,0.15)'
+                        "
+                        [style.color]="t.tipo === 'gasto' ? '#F43F5E' : '#10B981'"
+                        >{{ t.categoria }}</span
+                      >
+                    }
                   </div>
                 </div>
 
@@ -296,7 +315,9 @@
 
                 <!-- D) Acciones -->
                 <div class="mg-row-actions">
-                  @if (confirmDeleteId() !== t.transaccionId) {
+                  @if (f.cambio === 'borrar') {
+                    <button class="mg-confirm-no" (click)="deshacerBorrado(t.transaccionId)">Deshacer</button>
+                  } @else if (confirmDeleteId() !== t.transaccionId) {
                     <button
                       class="mg-action-btn mg-action-btn--edit"
                       title="Editar movimiento"
@@ -314,7 +335,7 @@
                   } @else {
                     <div class="mg-confirm-delete">
                       <span class="mg-confirm-text">¿Eliminar?</span>
-                      <button class="mg-confirm-yes" (click)="confirmDelete(t.transaccionId)">
+                      <button class="mg-confirm-yes" (click)="confirmDelete(t)">
                         Sí
                       </button>
                       <button class="mg-confirm-no" (click)="cancelDelete()">No</button>
@@ -405,7 +426,7 @@
       <div class="mg-modal-body" [formGroup]="addForm">
         @if (leido(); as r) {
           <p class="mg-leido">
-            Leído de la foto: {{ r.tipoDocumento }}@if (r.nit) { · NIT {{ r.nit }} }@if (r.iva != null) { · IVA {{ formatCurrency(r.iva) }} }.
+            Leído de la foto: {{ r.tipoDocumento }}@if (r.nit) { · NIT {{ r.nit }} }@if (r.iva != null) { · IVA {{ formatCurrency(r.iva) }} }@if (r.concepto) { · Concepto: {{ r.concepto }} }.
             Revisa los datos antes de guardar.
           </p>
         }
@@ -483,6 +504,7 @@
         <div class="mg-field">
           <label class="mg-label">Categoría</label>
           <select class="mg-select mg-select--full" formControlName="categoria">
+            <option value="" disabled>Elige una categoría</option>
             @for (cat of CATEGORIAS; track cat) {
               <option [value]="cat">{{ cat }}</option>
             }

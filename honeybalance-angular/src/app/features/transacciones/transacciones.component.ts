@@ -20,9 +20,12 @@ import { LayoutStateService } from '../../core/services/layout-state.service';
 import { ConfiguracionesUsuarioService } from '../../core/services/configuraciones-usuario.service';
 import { UserPreferencesService } from '../../core/services/user-preferences.service';
 import { TransaccionesStoreService } from './services/transacciones-store.service';
-import { ColaMovimientosService } from './services/cola-movimientos.service';
+import { ColaMovimientosService, CreacionPendiente } from './services/cola-movimientos.service';
+import { PrecargaEscanerService } from './services/precarga-escaner.service';
 import { ErrorEscaner, EscanerReciboService } from './escaner/escaner-recibo.service';
-import { ReciboLeido } from './escaner/interpretar-recibo';
+import { nombreDelGasto, ReciboLeido } from './escaner/interpretar-recibo';
+import { MovimientoInterpretado } from './registro-rapido/interpretar-frase';
+import { RegistroRapidoComponent } from './registro-rapido/registro-rapido.component';
 import {
   TransaccionResponseDto,
   TransaccionCreateDto,
@@ -97,6 +100,7 @@ const modalAnim = trigger('modalAnim', [
     DashboardHeaderComponent,
     HbIconComponent,
     CurrencyInputDirective,
+    RegistroRapidoComponent,
   ],
   templateUrl: './transacciones.component.html',
   styleUrl: './transacciones.component.scss',
@@ -114,6 +118,7 @@ export class TransaccionesComponent implements OnInit {
   private toast = inject(ToastService);
   private fb = inject(FormBuilder);
   private escaner = inject(EscanerReciboService);
+  private precargaEscaner = inject(PrecargaEscanerService);
   protected readonly reportes = inject(ReportesService);
 
   exportar(formato: FormatoReporte): Promise<void> {
@@ -157,6 +162,8 @@ export class TransaccionesComponent implements OnInit {
   /* Estado de modales */
   showAdd = signal(false);
   editItem = signal<TransaccionResponseDto | null>(null);
+  /** Id de cliente del pendiente que se está editando; null si se edita un movimiento que ya está en el servidor. */
+  editPendienteId = signal<string | null>(null);
   editStep = signal(0);
   confirmDeleteId = signal<number | null>(null);
   confirmarDescarteId = signal<string | null>(null);
@@ -205,13 +212,31 @@ export class TransaccionesComponent implements OnInit {
   paginatedItems = computed(() => this.filtered().slice(this.startIndex(), this.endIndex()));
   pageNumbers    = computed(() => this.getPageNumbers(this.currentPage(), this.totalPages()));
 
+  /** Ediciones y borrados sin enviar de movimientos que ya están en el servidor, por id. */
+  private cambios = computed(
+    () => new Map(this.cola.operaciones().flatMap((o) => (o.tipo === 'crear' ? [] : [[o.id, o] as const]))),
+  );
+
+  /**
+   * La página visible con los cambios sin enviar ya aplicados. Los filtros y los totales siguen
+   * usando lo confirmado por el servidor, igual que el panel.
+   */
+  filas = computed(() => {
+    const cambios = this.cambios();
+    return this.paginatedItems().map((t) => {
+      const cambio = cambios.get(t.transaccionId);
+      return { t: cambio?.tipo === 'editar' ? { ...t, ...cambio.dto } : t, cambio: cambio?.tipo ?? null };
+    });
+  });
+
   /** Movimientos guardados sin conexión que aún no llegan al servidor; no entran en los totales. */
   pendientes = computed(() => {
     const s = this.search().toLowerCase();
     const cat = this.catFiltro();
     const tipo = this.tipoFiltro();
     return this.cola
-      .pendientes()
+      .operaciones()
+      .filter((o): o is CreacionPendiente => o.tipo === 'crear')
       .filter((p) => p.dto.nombre.toLowerCase().includes(s))
       .filter((p) => cat === 'Todos' || p.dto.categoria === cat)
       .filter((p) => tipo === 'todos' || p.dto.tipo === tipo);
@@ -229,6 +254,7 @@ export class TransaccionesComponent implements OnInit {
           return;
         }
         this.cargarTransacciones();
+        this.precargaEscaner.precargar();
       },
       error: () => this.router.navigate(['/']),
     });
@@ -317,6 +343,18 @@ export class TransaccionesComponent implements OnInit {
     this.showAdd.set(false);
   }
 
+  /** Abre el formulario con lo entendido de la frase del registro rápido para que el usuario lo confirme. */
+  abrirRapido(m: MovimientoInterpretado): void {
+    this.openAdd();
+    this.addForm.patchValue({
+      nombre: m.nombre,
+      monto: m.monto,
+      tipo: m.tipo,
+      categoria: m.categoria || '',
+      fecha: m.fecha,
+    });
+  }
+
   /** Lee la foto en el dispositivo y abre el formulario con lo encontrado para que el usuario lo confirme. */
   async escanear(evento: Event): Promise<void> {
     const entrada = evento.target as HTMLInputElement;
@@ -327,14 +365,20 @@ export class TransaccionesComponent implements OnInit {
     this.escaneando.set(true);
     try {
       const recibo = await this.escaner.leer(archivo);
+      if (recibo.tipoDocumento === 'Lista de movimientos') {
+        // Una lista mezcla varios pagos: proponer un gasto con ella sería inventarlo.
+        this.toast.warning('Esa captura es la lista de movimientos. Abre un solo movimiento y escanea su comprobante.', 'Escáner');
+        return;
+      }
+      const nombre = nombreDelGasto(recibo);
       this.openAdd();
       this.addForm.patchValue({
-        nombre: recibo.comercio ?? '',
+        nombre,
         monto: recibo.total ?? null,
-        categoria: recibo.categoria ?? 'Alimentación',
+        categoria: recibo.categoria ?? '',
         fecha: recibo.fecha ?? this.getToday(),
       });
-      const algoLeido = recibo.total != null || !!recibo.comercio || !!recibo.fecha;
+      const algoLeido = recibo.total != null || !!nombre || !!recibo.fecha;
       if (algoLeido) this.leido.set(recibo);
       if (!algoLeido) this.toast.info('No se encontraron datos en la foto. Revisa que esté derecha y nítida, o llena el gasto a mano.', 'Escáner');
       else if (recibo.total == null) this.toast.info('No se encontró el monto. Complétalo a mano.', 'Foto leída');
@@ -376,13 +420,15 @@ export class TransaccionesComponent implements OnInit {
       usuarioId: userId,
     };
 
+    // La misma clave acompaña al envío directo y a los reintentos de la cola: la API no crea el movimiento dos veces.
+    const clave = crypto.randomUUID();
     if (!navigator.onLine) {
-      this.guardarPendiente(dto, null);
+      this.guardarPendiente(dto, clave);
       return;
     }
 
     this.saving.set(true);
-    this.transaccionesStore.create(dto).subscribe({
+    this.transaccionesStore.create({ ...dto, claveIdempotencia: clave }).subscribe({
       next: () => {
         this.closeAdd();
         this.saving.set(false);
@@ -394,18 +440,19 @@ export class TransaccionesComponent implements OnInit {
           this.toast.error('Error al guardar el movimiento');
           return;
         }
-        // Sin respuesta no se sabe si el servidor lo recibió: se anota el mayor id conocido para
-        // reconocerlo después y no duplicarlo. Con la lista vacía no hay con qué comparar.
-        const ids = this.lista().map((t) => t.transaccionId);
-        this.guardarPendiente(dto, ids.length ? Math.max(...ids) : null);
+        this.guardarPendiente(dto, clave);
       },
     });
   }
 
-  private guardarPendiente(dto: TransaccionCreateDto, ultimoId: number | null): void {
-    this.cola.encolar(dto, ultimoId);
+  private guardarPendiente(dto: TransaccionCreateDto, clave: string): void {
+    this.cola.encolar(dto, clave);
     this.closeAdd();
     this.currentPage.set(1);
+    this.avisarGuardadoSinConexion();
+  }
+
+  private avisarGuardadoSinConexion(): void {
     this.toast.info('Se enviará solo cuando vuelva la conexión.', 'Guardado en este dispositivo');
   }
 
@@ -443,8 +490,14 @@ export class TransaccionesComponent implements OnInit {
     this.editItem.set(t);
   }
 
+  openEditPendiente(p: CreacionPendiente): void {
+    this.openEdit({ ...p.dto, transaccionId: 0, fechaCreacion: '' });
+    this.editPendienteId.set(p.idCliente);
+  }
+
   closeEdit(): void {
     this.editItem.set(null);
+    this.editPendienteId.set(null);
   }
 
   nextEditStep(): void {
@@ -474,6 +527,19 @@ export class TransaccionesComponent implements OnInit {
       fecha: v.fecha,
     };
 
+    const pendiente = this.editPendienteId();
+    if (pendiente) {
+      this.cola.editarPendiente(pendiente, dto);
+      this.edicionEnCola();
+      return;
+    }
+    // Con un cambio anterior aún en la cola, el nuevo va detrás para que se apliquen en orden.
+    if (!navigator.onLine || this.cambios().has(id)) {
+      this.cola.editar(id, dto);
+      this.edicionEnCola();
+      return;
+    }
+
     this.saving.set(true);
     this.transaccionesStore.update(id, dto).subscribe({
       next: () => {
@@ -481,11 +547,22 @@ export class TransaccionesComponent implements OnInit {
         this.saving.set(false);
         this.toast.success('Movimiento actualizado');
       },
-      error: () => {
-        this.toast.error('Error al actualizar el movimiento');
+      error: (err) => {
         this.saving.set(false);
+        if (err?.status !== 0) {
+          this.toast.error('Error al actualizar el movimiento');
+          return;
+        }
+        this.cola.editar(id, dto);
+        this.edicionEnCola();
       },
     });
+  }
+
+  private edicionEnCola(): void {
+    this.closeEdit();
+    this.avisarGuardadoSinConexion();
+    void this.cola.enviar();
   }
 
   /* Eliminar */
@@ -495,17 +572,29 @@ export class TransaccionesComponent implements OnInit {
   cancelDelete(): void {
     this.confirmDeleteId.set(null);
   }
-  confirmDelete(id: number): void {
-    this.transaccionesStore.remove(id).subscribe({
-      next: () => {
-        this.confirmDeleteId.set(null);
-        this.toast.success('Movimiento eliminado');
-      },
-      error: () => {
-        this.toast.error('Error al eliminar el movimiento');
-        this.confirmDeleteId.set(null);
+  confirmDelete(t: TransaccionResponseDto): void {
+    this.confirmDeleteId.set(null);
+    if (!navigator.onLine || this.cambios().has(t.transaccionId)) {
+      this.borrarEnCola(t);
+      return;
+    }
+    this.transaccionesStore.remove(t.transaccionId).subscribe({
+      next: () => this.toast.success('Movimiento eliminado'),
+      error: (err) => {
+        if (err?.status === 0) this.borrarEnCola(t);
+        else this.toast.error('Error al eliminar el movimiento');
       },
     });
+  }
+
+  private borrarEnCola(t: TransaccionResponseDto): void {
+    this.cola.borrar(t.transaccionId, t.nombre);
+    this.toast.info('Se eliminará cuando vuelva la conexión. Mientras tanto puedes deshacerlo.', 'Guardado en este dispositivo');
+    void this.cola.enviar();
+  }
+
+  deshacerBorrado(id: number): void {
+    this.cola.deshacerBorrado(id);
   }
 
   /* Paginación */
@@ -557,6 +646,8 @@ export class TransaccionesComponent implements OnInit {
   }
 
   private getToday(): string {
-    return new Date().toISOString().split('T')[0];
+    const d = new Date();
+    // toISOString da la fecha en UTC: de noche en Colombia ya sería el día siguiente.
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 }

@@ -234,9 +234,9 @@
       }
     
 
+      /* En teléfono el cambio de versión está en la cabecera (dashboard-header): flotando tapaba botones. */
       @media (max-width: 768px) {
         .vs-wrapper {
-          right: 12px;
-          bottom: 80px;
+          display: none;
         }
       }

@@ -1,9 +1,12 @@
 import { Injectable } from '@angular/core';
-import { interpretarQr, interpretarTexto, ReciboLeido } from './interpretar-recibo';
+import { completar, interpretarQr, interpretarTexto, leFalta, LineaOcr, ReciboLeido } from './interpretar-recibo';
 
 /** Carpeta del sitio con el motor de OCR, el idioma y el lector de QR: nada se pide a terceros. */
 const RUTA = '/ocr';
 const LADO_MAXIMO = 2000;
+/** Una captura más pequeña que esto es una miniatura, como las reenviadas por chat: se amplía para que la letra tenga cuerpo. */
+const LADO_PEQUENO = 1000;
+const AMPLIACION = 3;
 const ESPERA_MS = 90_000;
 const ESPERA_QR_MS = 10_000;
 /** Confianza media por debajo de la cual lo leído es ruido: una foto acostada, movida o sin texto. */
@@ -31,24 +34,25 @@ function conLimite<T>(promesa: Promise<T>, ms: number): Promise<T> {
 export class EscanerReciboService {
   /** Rechaza siempre con un ErrorEscaner, para que quien llama elija el mensaje. */
   async leer(archivo: Blob): Promise<ReciboLeido> {
-    const lienzo = await this.preparar(archivo).catch(causa => {
+    const { lienzo, miniatura } = await this.preparar(archivo).catch(causa => {
       throw new ErrorEscaner('imagen', causa);
     });
     // Un fallo o una demora del lector de QR no impide leer el texto.
     const qr = await conLimite(this.leerQr(lienzo), ESPERA_QR_MS).catch(() => null);
-    this.realzar(lienzo);
-    const leido = interpretarTexto(await conLimite(this.leerTexto(lienzo), ESPERA_MS), this.hoy());
+    const leido = await conLimite(this.leerTexto(lienzo, miniatura), ESPERA_MS);
     if (!qr) return leido;
     // El QR trae los valores exactos de la factura: pesan más que lo leído por OCR.
     const exactos = Object.fromEntries(Object.entries(qr).filter(([, valor]) => valor !== undefined));
     return { ...leido, ...exactos };
   }
 
-  private async preparar(archivo: Blob): Promise<HTMLCanvasElement> {
+  private async preparar(archivo: Blob): Promise<{ lienzo: HTMLCanvasElement; miniatura: boolean }> {
     // Hay fotos que createImageBitmap rechaza y la etiqueta de imagen sí abre.
     const imagen = await createImageBitmap(archivo).catch(() => this.abrirComoEtiqueta(archivo));
     if (!imagen.width || !imagen.height) throw new Error('Imagen vacía');
-    const escala = Math.min(1, LADO_MAXIMO / Math.max(imagen.width, imagen.height));
+    const lado = Math.max(imagen.width, imagen.height);
+    const miniatura = lado < LADO_PEQUENO;
+    const escala = Math.min(miniatura ? AMPLIACION : 1, LADO_MAXIMO / lado);
     const lienzo = document.createElement('canvas');
     lienzo.width = Math.round(imagen.width * escala);
     lienzo.height = Math.round(imagen.height * escala);
@@ -56,9 +60,10 @@ export class EscanerReciboService {
     // Sobre blanco, para que una imagen con transparencia no quede con fondo negro.
     contexto.fillStyle = '#fff';
     contexto.fillRect(0, 0, lienzo.width, lienzo.height);
+    contexto.imageSmoothingQuality = 'high';
     contexto.drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
     if ('close' in imagen) imagen.close();
-    return lienzo;
+    return { lienzo, miniatura };
   }
 
   private async abrirComoEtiqueta(archivo: Blob): Promise<HTMLImageElement> {
@@ -72,15 +77,19 @@ export class EscanerReciboService {
     }
   }
 
-  /** En gris y con más contraste el OCR lee mejor la letra fina. Se hace píxel a píxel porque Safari ignora los filtros del lienzo. */
-  private realzar(lienzo: HTMLCanvasElement): void {
-    const contexto = lienzo.getContext('2d')!;
-    const datos = contexto.getImageData(0, 0, lienzo.width, lienzo.height);
+  /**
+   * Pinta en el lienzo la foto en gris y realzada. Se hace píxel a píxel porque Safari ignora los filtros del lienzo.
+   * Con más contraste el OCR lee mejor la letra fina; al oscurecer los tonos medios sobreviven las etiquetas en gris claro
+   * de los comprobantes, que el contraste borra, a cambio de leer peor los tiquetes de papel.
+   */
+  private realzar(lienzo: HTMLCanvasElement, original: ImageData, oscurecer: boolean): void {
+    const datos = new ImageData(new Uint8ClampedArray(original.data), original.width, original.height);
     const p = datos.data;
     for (let i = 0; i < p.length; i += 4) {
-      p[i] = p[i + 1] = p[i + 2] = (p[i] * 0.2126 + p[i + 1] * 0.7152 + p[i + 2] * 0.0722 - 128) * 1.5 + 128;
+      const gris = p[i] * 0.2126 + p[i + 1] * 0.7152 + p[i + 2] * 0.0722;
+      p[i] = p[i + 1] = p[i + 2] = oscurecer ? (gris * gris) / 255 : (gris - 128) * 1.5 + 128;
     }
-    contexto.putImageData(datos, 0, 0);
+    lienzo.getContext('2d')!.putImageData(datos, 0, 0);
   }
 
   private async leerQr(lienzo: HTMLCanvasElement): Promise<ReciboLeido | null> {
@@ -101,13 +110,21 @@ export class EscanerReciboService {
   }
 
   // ponytail: un worker por foto; crearlo con el motor ya descargado cuesta menos de medio segundo y así no retiene memoria en el teléfono.
-  private async leerTexto(lienzo: HTMLCanvasElement): Promise<string> {
+  private async leerTexto(lienzo: HTMLCanvasElement, miniatura: boolean): Promise<ReciboLeido> {
     const worker = await this.crearWorker().catch(causa => {
       throw new ErrorEscaner('motor', causa);
     });
+    const original = lienzo.getContext('2d')!.getImageData(0, 0, lienzo.width, lienzo.height);
+    const pasada = async (oscurecer: boolean) => {
+      this.realzar(lienzo, original, oscurecer);
+      const { data } = await worker.recognize(lienzo, {}, { blocks: true });
+      const lineas: LineaOcr[] = (data.blocks ?? []).flatMap(bloque => bloque.paragraphs.flatMap(parrafo => parrafo.lines));
+      return interpretarTexto(data.confidence < CONFIANZA_MINIMA ? '' : data.text, this.hoy(), lineas);
+    };
     try {
-      const { data } = await worker.recognize(lienzo);
-      return data.confidence < CONFIANZA_MINIMA ? '' : data.text;
+      // La miniatura se lee de una vez oscurecida; a la captura normal solo se le da la segunda pasada si a la primera le faltó el nombre o el monto.
+      const leido = await pasada(miniatura);
+      return miniatura || !leFalta(leido) ? leido : completar(leido, await pasada(true));
     } catch (causa) {
       throw new ErrorEscaner('lectura', causa);
     } finally {

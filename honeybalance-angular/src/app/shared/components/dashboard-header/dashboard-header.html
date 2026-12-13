@@ -8,6 +8,59 @@
       <div class="logo-text-wrapper">
         <h1 class="logo-title">HoneyBalance</h1>
         <span class="logo-module-label">{{ moduleLabel() }} ✦</span>
+        <!-- En teléfono el cambio Personal/Empresarial vive aquí, no en una pastilla flotante que tapa contenido -->
+        @if (modoVersion(); as modo) {
+          <button
+            type="button"
+            class="version-movil"
+            aria-haspopup="menu"
+            [attr.aria-expanded]="versionMenuOpen()"
+            [attr.aria-label]="'Versión ' + moduleLabel() + '. Cambiar de versión'"
+            (click)="toggleVersionMenu($event)"
+          >
+            {{ moduleLabel() }}
+            <hb-icon
+              class="user-chevron"
+              [class.user-chevron-open]="versionMenuOpen()"
+              name="chevron-down"
+              [size]="12"
+            ></hb-icon>
+          </button>
+          @if (versionMenuOpen()) {
+            <div class="user-dropdown version-dropdown" role="menu" (click)="$event.stopPropagation()">
+              <span class="version-dropdown-title">Cambiar versión</span>
+              <button
+                type="button"
+                role="menuitemradio"
+                class="dropdown-item"
+                [class.dropdown-item-active]="modo === 'personal'"
+                [attr.aria-checked]="modo === 'personal'"
+                (click)="cambiarVersion('personal')"
+              >
+                <hb-icon name="heart" [size]="15"></hb-icon>
+                Personal
+                @if (modo === 'personal') {
+                  <span class="version-dot" aria-hidden="true"></span>
+                }
+              </button>
+              <button
+                type="button"
+                role="menuitemradio"
+                class="dropdown-item"
+                [class.dropdown-item-active]="modo === 'empresarial'"
+                [attr.aria-checked]="modo === 'empresarial'"
+                (click)="cambiarVersion('empresarial')"
+              >
+                <hb-icon name="building-2" [size]="15"></hb-icon>
+                Empresarial
+                @if (modo === 'empresarial') {
+                  <span class="version-dot" aria-hidden="true"></span>
+                }
+              </button>
+              <span class="version-dropdown-note">Cada versión guarda sus datos por separado</span>
+            </div>
+          }
+        }
       </div>
     </div>
 

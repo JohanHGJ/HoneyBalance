@@ -949,3 +949,17 @@ html[data-theme='dark'] .mg-input[type='date'] {
 .mg-row-monto--pendiente {
   color: var(--hb-text-secondary, #a1a1b5);
 }
+
+/* Movimiento que se eliminará al volver la conexión */
+.mg-row--borrado {
+  .mg-row-icon,
+  .mg-row-desc,
+  .mg-row-monto {
+    opacity: 0.55;
+  }
+
+  .mg-row-desc,
+  .mg-row-monto {
+    text-decoration: line-through;
+  }
+}

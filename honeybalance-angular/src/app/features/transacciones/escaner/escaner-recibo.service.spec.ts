@@ -7,9 +7,10 @@ describe('EscanerReciboService', () => {
     () => 'sin error',
     (e: unknown) => (e instanceof ErrorEscaner ? e.fallo : 'error sin clasificar'),
   );
-  const foto = () => {
+  const foto = (lado = 40) => {
     const lienzo = document.createElement('canvas');
-    lienzo.width = lienzo.height = 40;
+    lienzo.width = lado;
+    lienzo.height = 40;
     return new Promise<Blob>(listo => lienzo.toBlob(b => listo(b!), 'image/png'));
   };
 
@@ -57,5 +58,27 @@ describe('EscanerReciboService', () => {
 
     expect(leido.total).toBeUndefined();
     expect(leido.comercio).toBeUndefined();
+  });
+
+  it('lee otra vez con otro realce una captura a la que le faltó el nombre y junta las dos lecturas', async () => {
+    const lecturas = ['¡Envío exitoso!\n¿Cuánto?\t$ 20.000,00', '¡Envío exitoso!\nPara\tAna Ruiz\n¿Cuánto?\t$ 20.000,00'];
+    const recognize = jasmine.createSpy().and.callFake(() => Promise.resolve({ data: { text: lecturas.shift(), confidence: 90 } }));
+    spyOn(internos, 'crearWorker').and.resolveTo({ recognize, terminate: () => Promise.resolve() });
+
+    const leido = await servicio.leer(await foto(1200));
+
+    expect(recognize).toHaveBeenCalledTimes(2);
+    expect(leido.comercio).toBe('Ana Ruiz');
+    expect(leido.total).toBe(20000);
+  });
+
+  it('una miniatura se amplía y se lee una sola vez', async () => {
+    const recognize = jasmine.createSpy().and.resolveTo({ data: { text: '¡Envío exitoso!\n¿Cuánto?\t$ 20.000,00', confidence: 90 } });
+    spyOn(internos, 'crearWorker').and.resolveTo({ recognize, terminate: () => Promise.resolve() });
+
+    await servicio.leer(await foto());
+
+    expect(recognize).toHaveBeenCalledTimes(1);
+    expect(recognize.calls.mostRecent().args[0].width).toBe(120);
   });
 });

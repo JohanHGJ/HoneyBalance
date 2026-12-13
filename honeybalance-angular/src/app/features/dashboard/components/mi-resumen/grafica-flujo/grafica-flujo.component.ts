@@ -790,7 +790,7 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
     await new Promise<void>((res) => {
       logoImg.onload = () => res();
       logoImg.onerror = () => res();
-      logoImg.src = '/logo-landing.webp';
+      logoImg.src = '/logo.svg';
     });
 
     const data = this.chartData();
@@ -824,9 +824,11 @@ export class GraficaFlujoComponent implements AfterViewInit, OnDestroy {
     const lh = 44;
     let textX = 40;
     if (logoImg.naturalWidth && logoImg.naturalHeight) {
-      const lw = Math.round((logoImg.naturalWidth / logoImg.naturalHeight) * lh);
-      ctx.drawImage(logoImg, 40, 8, lw, lh);
-      textX = 40 + lw + 14;
+      // El SVG no trae margen: se dibuja con el que tenía la imagen anterior (16 de 144) para no mover nada.
+      const margen = (lh * 16) / 144;
+      const lado = (lh * 109) / 144;
+      ctx.drawImage(logoImg, 40 + margen, 8 + margen, lado, lado);
+      textX = 40 + lh + 14;
     }
     ctx.fillStyle = '#FFD8A9';
     ctx.font = 'bold 20px system-ui';

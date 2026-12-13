@@ -16,6 +16,8 @@ export interface ResumenMensual {
   balance: number;
 }
 
+const SIN_SERVICE_WORKER = { 'ngsw-bypass': 'true' };
+
 @Injectable({ providedIn: 'root' })
 export class TransaccionesService {
   private baseUrl = `${environment.apiBase}/transacciones`;
@@ -30,18 +32,18 @@ export class TransaccionesService {
     return this.http.get<TransaccionResponseDto>(`${this.baseUrl}/${id}`);
   }
 
+  // Las escrituras llevan `ngsw-bypass` para que el service worker no las intercepte: ante un POST borra su copia
+  // del listado, llegue o no al servidor, y cuando falla la red responde 504 en vez de dejar ver que no hubo respuesta.
   crear(dto: TransaccionCreateDto): Observable<TransaccionResponseDto> {
-    // El service worker borra su copia del listado cuando ve un POST a esta URL, llegue o no al servidor.
-    // Con `ngsw-bypass` no lo intercepta y el listado guardado sigue disponible sin conexión.
-    return this.http.post<TransaccionResponseDto>(this.baseUrl, dto, { params: { 'ngsw-bypass': 'true' } });
+    return this.http.post<TransaccionResponseDto>(this.baseUrl, dto, { params: SIN_SERVICE_WORKER });
   }
 
   actualizar(id: number, dto: TransaccionUpdateDto): Observable<TransaccionResponseDto> {
-    return this.http.put<TransaccionResponseDto>(`${this.baseUrl}/${id}`, dto);
+    return this.http.put<TransaccionResponseDto>(`${this.baseUrl}/${id}`, dto, { params: SIN_SERVICE_WORKER });
   }
 
   eliminar(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+    return this.http.delete<void>(`${this.baseUrl}/${id}`, { params: SIN_SERVICE_WORKER });
   }
 
   obtenerResumenMensual(usuarioId: number, anio: number, mes: number): Observable<ResumenMensual> {

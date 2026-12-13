@@ -1347,3 +1347,8 @@ html[data-theme="light"] .driver-popover.hb-popover.driver-popover-placement-rig
     padding: 0 12px;
   }
 }
+
+/* Sin barra inferior (Empresa, Admin, portada) los avisos flotantes bajan al borde. */
+body:not(:has(app-dashboard-sidebar)) {
+  --hb-barra-inferior: 0px;
+}

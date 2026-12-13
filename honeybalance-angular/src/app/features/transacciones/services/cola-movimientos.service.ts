@@ -1,19 +1,33 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom, fromEvent } from 'rxjs';
-import { TransaccionCreateDto, TransaccionResponseDto } from '../../../core/models/api-models';
+import { TransaccionCreateDto, TransaccionResponseDto, TransaccionUpdateDto } from '../../../core/models/api-models';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { UserStorageService } from '../../../core/services/user-storage.service';
 import { CLAVE_MOVIMIENTOS_PENDIENTES } from '../../../core/utils/datos-sin-conexion.util';
 import { TransaccionesStoreService } from './transacciones-store.service';
 
-export interface MovimientoPendiente {
+/** `idCliente` viaja como clave de idempotencia: la API devuelve el movimiento ya creado si el envío se repite. */
+export interface CreacionPendiente {
+  tipo: 'crear';
   idCliente: string;
   dto: TransaccionCreateDto;
-  /** Mayor id del servidor conocido antes de un envío que quedó sin respuesta; null si aún no se ha intentado. */
-  ultimoId: number | null;
 }
+
+export interface EdicionPendiente {
+  tipo: 'editar';
+  id: number;
+  dto: TransaccionUpdateDto;
+}
+
+export interface BorradoPendiente {
+  tipo: 'borrar';
+  id: number;
+  nombre: string;
+}
+
+export type OperacionPendiente = CreacionPendiente | EdicionPendiente | BorradoPendiente;
 
 const mismoMovimiento = (t: TransaccionResponseDto, dto: TransaccionCreateDto): boolean =>
   t.nombre === dto.nombre &&
@@ -23,15 +37,15 @@ const mismoMovimiento = (t: TransaccionResponseDto, dto: TransaccionCreateDto): 
   (t.categoria ?? '') === (dto.categoria ?? '');
 
 /** Un 4xx es definitivo salvo los que dependen de la sesión o del momento (se reintentan). */
-const rechazado = (error: { status?: number }): boolean => {
-  const estado = error?.status ?? 0;
-  return estado >= 400 && estado < 500 && ![401, 403, 408, 429].includes(estado);
-};
+const rechazado = (estado: number): boolean => estado >= 400 && estado < 500 && ![401, 403, 408, 429].includes(estado);
 
 /**
- * Movimientos creados sin conexión, guardados en el dispositivo hasta poder enviarlos.
+ * Cambios hechos sin conexión (crear, editar y borrar movimientos), guardados en el dispositivo
+ * y aplicados en orden al volver la red.
  * ponytail: vive en localStorage (unos 5 MB por origen y escritura síncrona); basta para decenas
  * de movimientos. Si la cola tuviera que guardar miles o fotos, pasar a IndexedDB.
+ * ponytail: la última escritura gana. Un cambio hecho desde otro dispositivo mientras este estaba
+ * sin conexión se pisa sin avisar; detectarlo exigiría que la API llevara una versión por movimiento.
  */
 @Injectable({ providedIn: 'root' })
 export class ColaMovimientosService {
@@ -39,7 +53,7 @@ export class ColaMovimientosService {
   private almacen = inject(UserStorageService);
   private toast = inject(ToastService);
 
-  readonly pendientes = signal<MovimientoPendiente[]>([]);
+  readonly operaciones = signal<OperacionPendiente[]>([]);
   private enviando = false;
 
   constructor() {
@@ -47,7 +61,7 @@ export class ColaMovimientosService {
     inject(AuthService)
       .currentUser$.pipe(takeUntilDestroyed())
       .subscribe(() => {
-        this.pendientes.set(this.almacen.getItem<MovimientoPendiente[]>(CLAVE_MOVIMIENTOS_PENDIENTES) ?? []);
+        this.operaciones.set(this.leer());
         void this.enviar();
       });
     fromEvent(window, 'online')
@@ -55,71 +69,113 @@ export class ColaMovimientosService {
       .subscribe(() => void this.enviar());
   }
 
-  encolar(dto: TransaccionCreateDto, ultimoId: number | null = null): void {
-    const idCliente = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-    this.guardar([...this.pendientes(), { idCliente, dto, ultimoId }]);
+  encolar(dto: TransaccionCreateDto, idCliente: string = crypto.randomUUID()): void {
+    this.guardar([...this.operaciones(), { tipo: 'crear', idCliente, dto }]);
+  }
+
+  /** Cambia un movimiento que todavía no se ha enviado: al sincronizar sale una sola alta con los valores finales. */
+  editarPendiente(idCliente: string, cambios: TransaccionUpdateDto): void {
+    this.guardar(
+      this.operaciones().map((o) =>
+        o.tipo === 'crear' && o.idCliente === idCliente ? { ...o, dto: { ...o.dto, ...cambios } } : o,
+      ),
+    );
   }
 
   descartar(idCliente: string): void {
-    this.guardar(this.pendientes().filter((p) => p.idCliente !== idCliente));
+    this.guardar(this.operaciones().filter((o) => !(o.tipo === 'crear' && o.idCliente === idCliente)));
+  }
+
+  editar(id: number, dto: TransaccionUpdateDto): void {
+    const previa = this.operaciones().find((o) => o.tipo === 'editar' && o.id === id);
+    const fundida: EdicionPendiente = { tipo: 'editar', id, dto: { ...(previa as EdicionPendiente | undefined)?.dto, ...dto } };
+    this.guardar(previa ? this.operaciones().map((o) => (o === previa ? fundida : o)) : [...this.operaciones(), fundida]);
+  }
+
+  /** Una edición pendiente del mismo movimiento sobra: solo se envía el borrado. */
+  borrar(id: number, nombre: string): void {
+    this.guardar([...this.sinCambiosDe(id), { tipo: 'borrar', id, nombre }]);
+  }
+
+  deshacerBorrado(id: number): void {
+    this.guardar(this.sinCambiosDe(id));
   }
 
   async enviar(): Promise<void> {
-    if (this.enviando || this.pendientes().length === 0 || !navigator.onLine) return;
+    if (this.enviando || this.operaciones().length === 0 || !navigator.onLine) return;
     this.enviando = true;
-    let enviados = 0;
+    let enviadas = 0;
+    let interrumpido = false;
     try {
-      const lista = await firstValueFrom(this.store.forceReload());
-      const mayorId = lista.reduce((max, t) => Math.max(max, t.transaccionId), 0);
-      const reconocidos = new Set<number>();
-
-      for (const pendiente of this.pendientes()) {
-        if (!this.pendientes().some((p) => p.idCliente === pendiente.idCliente)) continue;
-
-        // La API no admite clave de idempotencia. Si un envío anterior quedó sin respuesta, se da
-        // por recibido cuando el servidor ya tiene un movimiento idéntico creado después de aquel intento.
-        const ultimoId = pendiente.ultimoId;
-        const recibido =
-          ultimoId !== null &&
-          lista.find(
-            (t) => t.transaccionId > ultimoId && !reconocidos.has(t.transaccionId) && mismoMovimiento(t, pendiente.dto),
-          );
-        if (recibido) {
-          reconocidos.add(recibido.transaccionId);
-          this.descartar(pendiente.idCliente);
-          enviados++;
-          continue;
-        }
-
-        // Se anota antes de enviar: si la app se cierra a mitad del envío, el siguiente intento sabrá comparar.
-        this.guardar(
-          this.pendientes().map((p) => (p.idCliente === pendiente.idCliente ? { ...p, ultimoId: mayorId } : p)),
-        );
+      for (const operacion of this.operaciones()) {
+        if (!this.operaciones().includes(operacion)) continue;
         try {
-          await firstValueFrom(this.store.create(pendiente.dto));
-          this.descartar(pendiente.idCliente);
-          enviados++;
+          await this.aplicar(operacion);
+          // Si el usuario la cambió durante el envío, la versión nueva sigue en la cola y sale en la siguiente pasada.
+          if (this.operaciones().includes(operacion)) enviadas++;
         } catch (error) {
-          if (!rechazado(error as { status?: number })) break;
-          this.descartar(pendiente.idCliente);
-          this.toast.error(
-            `El servidor no aceptó «${pendiente.dto.nombre}» y se quitó de los pendientes. Regístralo de nuevo si hace falta.`,
-            'Movimiento rechazado',
-          );
+          const estado = (error as { status?: number })?.status ?? 0;
+          if (!rechazado(estado)) {
+            interrumpido = true;
+            break;
+          }
+          this.avisarDescarte(operacion, estado);
         }
+        this.guardar(this.operaciones().filter((o) => o !== operacion));
       }
-    } catch {
-      // Sin red o sin servidor: los pendientes siguen en la cola para el próximo intento.
     } finally {
       this.enviando = false;
     }
-    if (enviados > 0) {
-      this.toast.success(enviados === 1 ? 'Se envió 1 movimiento pendiente' : `Se enviaron ${enviados} movimientos pendientes`);
+    if (enviadas > 0) {
+      this.toast.success(enviadas === 1 ? 'Se envió 1 cambio pendiente' : `Se enviaron ${enviadas} cambios pendientes`);
+    }
+    if (!interrumpido) void this.enviar();
+  }
+
+  private async aplicar(operacion: OperacionPendiente): Promise<void> {
+    if (operacion.tipo === 'editar') {
+      await firstValueFrom(this.store.update(operacion.id, operacion.dto));
+    } else if (operacion.tipo === 'borrar') {
+      await firstValueFrom(this.store.remove(operacion.id));
+    } else {
+      const { nombre, monto, tipo, fecha, categoria } = operacion.dto;
+      const creado = await firstValueFrom(this.store.create({ ...operacion.dto, claveIdempotencia: operacion.idCliente }));
+      // Un envío anterior pudo llegar sin que se recibiera la respuesta y el usuario cambiar después el pendiente:
+      // la API devuelve entonces el movimiento con los valores viejos y hay que corregirlo.
+      if (!mismoMovimiento(creado, operacion.dto)) {
+        await firstValueFrom(this.store.update(creado.transaccionId, { nombre, monto, tipo, fecha, categoria }));
+      }
     }
   }
 
-  private guardar(pendientes: MovimientoPendiente[]): void {
-    this.pendientes.set(pendientes);
-    this.almacen.setItem(CLAVE_MOVIMIENTOS_PENDIENTES, pendientes);
+  private avisarDescarte(operacion: OperacionPendiente, estado: number): void {
+    const nombre = `«${operacion.tipo === 'borrar' ? operacion.nombre : operacion.dto.nombre}»`;
+    if (operacion.tipo === 'crear') {
+      this.toast.error(
+        `El servidor no aceptó ${nombre} y se quitó de los pendientes. Regístralo de nuevo si hace falta.`,
+        'Movimiento rechazado',
+      );
+    } else if (estado !== 404) {
+      this.toast.error(`El servidor no aceptó el cambio pendiente de ${nombre} y se descartó.`, 'Cambio rechazado');
+    } else if (operacion.tipo === 'editar') {
+      this.toast.warning(`${nombre} ya no existe en el servidor. El cambio pendiente se descartó.`, 'Movimiento eliminado');
+    } else {
+      this.toast.info(`${nombre} ya estaba eliminado en el servidor.`);
+    }
+  }
+
+  private sinCambiosDe(id: number): OperacionPendiente[] {
+    return this.operaciones().filter((o) => o.tipo === 'crear' || o.id !== id);
+  }
+
+  /** Los pendientes guardados por versiones anteriores no llevaban `tipo`: eran todos altas. */
+  private leer(): OperacionPendiente[] {
+    const guardadas = this.almacen.getItem<(OperacionPendiente | Omit<CreacionPendiente, 'tipo'>)[]>(CLAVE_MOVIMIENTOS_PENDIENTES) ?? [];
+    return guardadas.map((o) => ('tipo' in o ? o : { tipo: 'crear', idCliente: o.idCliente, dto: o.dto }));
+  }
+
+  private guardar(operaciones: OperacionPendiente[]): void {
+    this.operaciones.set(operaciones);
+    this.almacen.setItem(CLAVE_MOVIMIENTOS_PENDIENTES, operaciones);
   }
 }

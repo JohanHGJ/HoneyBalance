@@ -47,12 +47,12 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
       background: var(--hb-warning);
     }
 
-    /* En teléfono el menú es una barra fija abajo y el panel tiene un selector flotante a la derecha:
-       la franja queda encima de la barra, a la izquierda y solo con el título para no tapar la lista. */
+    /* En teléfono el menú es una barra fija abajo: la franja queda encima de la barra,
+       a la izquierda y solo con el título para no tapar la lista. */
     @media (max-width: 768px) {
       .aviso {
         left: 12px;
-        bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(16px + var(--hb-barra-inferior, 64px) + env(safe-area-inset-bottom, 0px));
         transform: none;
         padding: 6px 12px;
         font-size: 12px;

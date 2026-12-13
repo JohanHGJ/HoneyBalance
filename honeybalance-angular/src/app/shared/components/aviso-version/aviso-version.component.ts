@@ -58,7 +58,7 @@ import { SwUpdate } from '@angular/service-worker';
     @media (max-width: 768px) {
       .aviso {
         left: 12px;
-        bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(16px + var(--hb-barra-inferior, 64px) + env(safe-area-inset-bottom, 0px));
         transform: none;
         min-height: 40px;
       }
