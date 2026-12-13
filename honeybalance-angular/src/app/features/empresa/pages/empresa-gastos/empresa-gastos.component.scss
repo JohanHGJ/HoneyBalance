@@ -114,4 +114,52 @@
     .egastos__modal-actions { display:flex; gap:10px; margin-top:4px; }
     .egastos__btn-sec { flex:1; background:transparent; border:1px solid var(--hb-e-card-border-action); border-radius:12px; padding:11px; cursor:pointer; color:var(--hb-e-text); font-size:14px; font-weight:600; font-family:'Inter',sans-serif; }
     .egastos__btn-danger-solid { flex:2; background:var(--hb-e-danger-dim); border:1px solid rgba(244,63,94,0.30); border-radius:12px; padding:11px; cursor:pointer; color:var(--hb-e-danger); font-size:14px; font-weight:600; font-family:'Inter',sans-serif; }
-  
+
+    @media (max-width: 768px) {
+      .egastos { gap: 20px; }
+      .egastos__title { font-size: 22px; }
+      .egastos__add-btn { min-height: 44px; }
+      .egastos__icon-btn {
+        width: 44px; height: 44px; padding: 0; border-radius: 10px;
+        svg { width: 16px; height: 16px; }
+      }
+
+      .egastos__backdrop { padding: 12px; }
+      .egastos__modal { max-height: calc(100dvh - 24px); display: flex; flex-direction: column; overflow: hidden; }
+      .egastos__modal-header { padding: 12px 12px 12px 18px; flex-shrink: 0; }
+      .egastos__modal-close { width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0; }
+      .egastos__modal-body { padding: 18px 18px 0; overflow-y: auto; overscroll-behavior: contain; }
+      .egastos__input { min-height: 44px; }
+      /* Las acciones quedan pegadas al borde inferior del modal mientras se recorre el formulario. */
+      .egastos__modal-actions {
+        position: sticky; bottom: 0; z-index: 1; flex-shrink: 0;
+        margin: 0 -18px; padding: 12px 18px 16px;
+        background: var(--hb-e-modal-bg); border-top: 1px solid var(--hb-e-border);
+      }
+      .egastos__btn-sec, .egastos__btn-danger-solid { min-height: 44px; }
+
+      [slot='action'] { width: 100%; }
+      .egastos__filters { width: 100%; }
+      .egastos__search-wrap { flex: 1 1 150px; }
+      .egastos__search { width: 100%; min-height: 44px; box-sizing: border-box; padding-left: 32px; }
+      .egastos__select { flex: 1 1 150px; min-width: 0; min-height: 44px; }
+
+      .egastos__table-head { display: none; }
+      .egastos__table-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: 'nombre monto' 'concepto etiqueta' 'fecha acciones';
+        gap: 4px 10px; padding: 14px 16px;
+      }
+      .egastos__table-proveedor { grid-area: nombre; overflow-wrap: anywhere; }
+      .egastos__table-monto { grid-area: monto; text-align: right; white-space: nowrap; }
+      .egastos__table-concepto { grid-area: concepto; overflow-wrap: anywhere; }
+      .egastos__table-date { grid-area: fecha; align-self: center; }
+      .egastos__table-row > div:nth-child(4) { grid-area: etiqueta; align-self: start; justify-self: end; }
+      .egastos__table-btns { grid-area: acciones; gap: 12px; margin-top: 6px; }
+
+      /* minmax(0, 1fr): con 1fr a secas el lienzo de la gráfica ensancha la columna más que la pantalla. */
+      .egastos__charts-grid { grid-template-columns: minmax(0, 1fr); }
+      .egastos__cat-row { padding: 12px 16px; }
+      .egastos__cat-top { gap: 10px; }
+      .egastos__cat-left { min-width: 0; flex-wrap: wrap; }
+    }

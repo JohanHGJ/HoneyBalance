@@ -138,39 +138,48 @@
 
           @for (item of items(); track $index; let i = $index) {
             <div class="cot-item-row">
-              <div class="cot-field" style="flex:1">
-                <input class="cot-input" [(ngModel)]="item.descripcion" placeholder="Descripción" />
+              <div class="cot-field cot-item__desc">
+                <span class="cot-item-label" aria-hidden="true">Descripción</span>
+                <input class="cot-input" [(ngModel)]="item.descripcion" placeholder="Descripción" aria-label="Descripción" />
               </div>
-              <div class="cot-field" style="width:70px">
+              <div class="cot-field cot-item__cant">
+                <span class="cot-item-label" aria-hidden="true">Cantidad</span>
                 <input
                   class="cot-input"
+                  aria-label="Cantidad"
                   [(ngModel)]="item.cantidad"
                   type="number"
+                  inputmode="decimal"
                   min="1"
                   style="text-align:right"
                 />
               </div>
-              <div class="cot-field" style="width:120px">
+              <div class="cot-field cot-item__precio">
+                <span class="cot-item-label" aria-hidden="true">Precio unitario</span>
                 <input
                   class="cot-input"
+                  aria-label="Precio unitario"
                   [(ngModel)]="item.precioUnitario"
-                  type="number"
-                  min="0"
+                  type="text"
+                  appMontoEmpresa
                   style="text-align:right"
                 />
               </div>
-              <div class="cot-field" style="width:80px">
+              <div class="cot-field cot-item__pct">
+                <span class="cot-item-label" aria-hidden="true">Descuento %</span>
                 <input
                   class="cot-input"
+                  aria-label="Descuento en porcentaje"
                   [(ngModel)]="item.descuento"
                   type="number"
+                  inputmode="decimal"
                   min="0"
                   max="100"
                   placeholder="0"
                   style="text-align:right"
                 />
               </div>
-              <button class="cot-btn-del" (click)="eliminarItem(i)">
+              <button class="cot-btn-del" (click)="eliminarItem(i)" aria-label="Eliminar ítem">
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -181,6 +190,7 @@
                 >
                   <path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" />
                 </svg>
+                <span class="cot-btn-del__texto">Eliminar ítem</span>
               </button>
             </div>
           }
@@ -189,7 +199,7 @@
           <div class="cot-row-2" style="max-width:400px">
             <div class="cot-field">
               <label class="cot-label">IVA global (%)</label>
-              <input class="cot-input" [(ngModel)]="iva" type="number" min="0" placeholder="19" />
+              <input class="cot-input" [(ngModel)]="iva" type="number" inputmode="decimal" min="0" placeholder="19" />
             </div>
           </div>
 
@@ -269,11 +279,11 @@
             <tbody>
               @for (item of items(); track $index) {
                 <tr>
-                  <td>{{ item.descripcion || '—' }}</td>
-                  <td>{{ item.cantidad }}</td>
-                  <td>{{ item.precioUnitario | currency: '$' : 'symbol' : '1.0-0' }}</td>
-                  <td>{{ item.descuento > 0 ? item.descuento + '%' : '—' }}</td>
-                  <td>{{ itemTotal(item) | currency: '$' : 'symbol' : '1.0-0' }}</td>
+                  <td data-label="Descripción">{{ item.descripcion || '—' }}</td>
+                  <td data-label="Cantidad">{{ item.cantidad }}</td>
+                  <td data-label="Precio unitario">{{ item.precioUnitario | currency: '$' : 'symbol' : '1.0-0' }}</td>
+                  <td data-label="Descuento">{{ item.descuento > 0 ? item.descuento + '%' : '—' }}</td>
+                  <td data-label="Total">{{ itemTotal(item) | currency: '$' : 'symbol' : '1.0-0' }}</td>
                 </tr>
               }
             </tbody>

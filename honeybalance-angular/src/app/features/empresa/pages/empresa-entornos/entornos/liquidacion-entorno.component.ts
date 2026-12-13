@@ -8,6 +8,7 @@ import { EmpresaConfigService } from '../../../services/empresa-config.service';
 import { HistorialPanelComponent } from '../../../../entornos-personales/components/historial-panel/historial-panel.component';
 import { RegistroGuardado } from '../../../../entornos-personales/models/registro-guardado.model';
 import { COLOMBIA_LABORAL } from '../../../../../core/constants/colombia-laboral';
+import { MontoEmpresaDirective } from '../../../directives/monto-empresa.directive';
 
 interface LiqInp {
   nombre: string;
@@ -37,7 +38,7 @@ interface LiqResultado {
   selector: 'app-liquidacion-entorno',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, HistorialPanelComponent],
+  imports: [CommonModule, FormsModule, HistorialPanelComponent, MontoEmpresaDirective],
   templateUrl: './liquidacion-entorno.component.html',
   styleUrl: './liquidacion-entorno.component.scss',
 })

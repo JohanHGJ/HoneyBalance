@@ -426,4 +426,158 @@
           flex-direction: column;
         }
       }
-    
+
+      .cot-item__desc {
+        flex: 1;
+      }
+      .cot-item__cant {
+        width: 70px;
+      }
+      .cot-item__precio {
+        width: 120px;
+      }
+      .cot-item__pct {
+        width: 80px;
+      }
+      .cot-item-label,
+      .cot-btn-del__texto {
+        display: none;
+      }
+
+      @media (max-width: 768px) {
+        .cot-page {
+          gap: 16px;
+          padding: 4px 0 16px;
+        }
+        .cot-module-title {
+          font-size: 19px;
+        }
+        .cot-btn-calc,
+        .cot-btn-back,
+        .cot-btn-save,
+        .cot-btn-pdf {
+          min-height: 44px;
+        }
+        .cot-tabs {
+          width: 100%;
+        }
+        .cot-tab {
+          flex: 1;
+          min-height: 44px;
+        }
+        .cot-form-body {
+          padding: 16px;
+        }
+        .cot-btn-add-item {
+          min-height: 44px;
+          padding: 0 14px;
+        }
+
+        .cot-items-head {
+          display: none;
+        }
+        .cot-item-row {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          gap: 10px;
+          padding: 12px;
+          border: 1px solid var(--hb-e-border);
+          border-radius: 12px;
+        }
+        .cot-item__desc {
+          grid-column: 1 / -1;
+        }
+        .cot-item__cant,
+        .cot-item__precio,
+        .cot-item__pct {
+          width: auto;
+        }
+        .cot-item-label {
+          display: block;
+          font-size: 12px;
+          font-weight: 500;
+          color: var(--hb-e-text-muted);
+        }
+        .cot-btn-del {
+          justify-content: center;
+          gap: 6px;
+          min-height: 46px;
+          font-size: 13px;
+          font-family: 'Inter', sans-serif;
+        }
+        .cot-btn-del__texto {
+          display: inline;
+        }
+
+        .cot-preview-doc {
+          padding: 18px 16px;
+          gap: 16px;
+        }
+        .cot-doc-header {
+          gap: 12px;
+        }
+        .cot-doc-empresa {
+          font-size: 17px;
+          overflow-wrap: anywhere;
+        }
+        .cot-tot-row {
+          gap: 12px;
+        }
+        .cot-btn-back {
+          width: 100%;
+          justify-content: center;
+        }
+
+        .cot-doc-table {
+          display: block;
+
+          thead {
+            display: none;
+          }
+          tbody {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+          }
+          tr {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 12px;
+            padding: 12px 14px;
+            border: 1px solid var(--hb-e-card-border);
+            border-radius: 12px;
+            background: var(--hb-e-bg);
+          }
+          td,
+          td:first-child {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+            padding: 0;
+            border: none;
+            background: transparent;
+            text-align: left;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+          }
+          td::before {
+            content: attr(data-label);
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--hb-e-text-muted);
+          }
+          td:first-child {
+            grid-column: 1 / -1;
+            flex-direction: row;
+            gap: 6px;
+            font-weight: 600;
+            color: var(--hb-e-text);
+          }
+          td:first-child::before {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--hb-e-text);
+          }
+        }
+      }

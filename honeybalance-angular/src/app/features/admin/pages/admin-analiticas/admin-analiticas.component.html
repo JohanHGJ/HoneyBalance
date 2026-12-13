@@ -28,6 +28,8 @@
                   class="adm-threshold-btn"
                   [class.adm-threshold-btn--active]="inactivityDays() === opt"
                   (click)="onUmbralChange(opt)"
+                  [attr.aria-pressed]="inactivityDays() === opt"
+                  [attr.aria-label]="'Sin actividad en ' + opt + ' días'"
                 >{{ opt }}d</button>
               }
             </div>
@@ -94,15 +96,15 @@
           <tbody>
             @for (u of churnedUsers(); track u.user_id) {
               <tr>
-                <td>{{ u.nombre }}</td>
+                <td class="adm-table__nombre">{{ u.nombre }}</td>
                 <td class="adm-table__email">{{ u.email }}</td>
-                <td>{{ u.ultima_actividad ? (u.ultima_actividad | date:'dd MMM yyyy') : 'Nunca' }}</td>
-                <td>
+                <td data-label="Último acceso">{{ u.ultima_actividad ? (u.ultima_actividad | date:'dd MMM yyyy') : 'Nunca' }}</td>
+                <td data-label="Inactivo">
                   <span class="adm-churn-days" [class.adm-churn-days--high]="u.dias_inactivo > 60">
                     {{ u.dias_inactivo }} días
                   </span>
                 </td>
-                <td class="adm-table__criterio">{{ u.criterio }}</td>
+                <td class="adm-table__criterio" data-label="Criterio">{{ u.criterio }}</td>
               </tr>
             }
           </tbody>

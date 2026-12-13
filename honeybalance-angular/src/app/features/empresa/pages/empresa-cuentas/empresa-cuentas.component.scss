@@ -109,4 +109,33 @@
       border-radius:12px; padding:11px; cursor:pointer; color:var(--hb-e-danger);
       font-size:14px; font-weight:600; font-family:'Inter',sans-serif;
     }
-  
+
+    @media (max-width: 768px) {
+      .ecuentas { gap: 20px; }
+      .ecuentas__title { font-size: 22px; }
+      .ecuentas__add-btn { min-height: 44px; }
+      .ecuentas__icon-btn {
+        width: 44px; height: 44px; padding: 0; border-radius: 10px;
+        svg { width: 16px; height: 16px; }
+      }
+
+      .ecuentas__backdrop { padding: 12px; }
+      .ecuentas__modal { max-height: calc(100dvh - 24px); display: flex; flex-direction: column; overflow: hidden; }
+      .ecuentas__modal-header { padding: 12px 12px 12px 18px; flex-shrink: 0; }
+      .ecuentas__modal-close { width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0; }
+      .ecuentas__modal-body { padding: 18px 18px 0; overflow-y: auto; overscroll-behavior: contain; }
+      .ecuentas__input { min-height: 44px; }
+      /* Las acciones quedan pegadas al borde inferior del modal mientras se recorre el formulario. */
+      .ecuentas__modal-actions {
+        position: sticky; bottom: 0; z-index: 1; flex-shrink: 0;
+        margin: 0 -18px; padding: 12px 18px 16px;
+        background: var(--hb-e-modal-bg); border-top: 1px solid var(--hb-e-border);
+      }
+      .ecuentas__btn-sec, .ecuentas__btn-primary, .ecuentas__btn-danger { min-height: 44px; }
+
+      .ecuentas__kpi-row { max-width: none; }
+      .ecuentas__card { padding: 18px; }
+      .ecuentas__card-actions { gap: 12px; }
+      .ecuentas__card-saldo { font-size: 24px; overflow-wrap: anywhere; }
+      .ecuentas__empty { padding: 32px 16px; }
+    }

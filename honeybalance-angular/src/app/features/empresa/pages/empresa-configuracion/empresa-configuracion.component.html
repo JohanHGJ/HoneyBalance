@@ -45,7 +45,7 @@
               <div class="cfg-grid-2">
                 <div class="cfg-field">
                   <label>Nombre del negocio</label>
-                  <input [(ngModel)]="negocio.nombre" placeholder="Mi Empresa S.A." />
+                  <input [(ngModel)]="negocio.nombre" placeholder="Mi Empresa S.A." autocomplete="organization" />
                 </div>
                 <div class="cfg-field">
                   <label>Tipo de empresa</label>
@@ -71,15 +71,15 @@
                 </div>
                 <div class="cfg-field">
                   <label>Teléfono</label>
-                  <input [(ngModel)]="negocio.tel" placeholder="+57 300 000 0000" />
+                  <input [(ngModel)]="negocio.tel" placeholder="+57 300 000 0000" inputmode="tel" autocomplete="tel" />
                 </div>
                 <div class="cfg-field">
                   <label>Sitio web</label>
-                  <input [(ngModel)]="negocio.web" placeholder="www.miempresa.com" />
+                  <input [(ngModel)]="negocio.web" placeholder="www.miempresa.com" inputmode="url" autocomplete="url" autocapitalize="none" />
                 </div>
                 <div class="cfg-field">
                   <label>Correo</label>
-                  <input [(ngModel)]="negocio.correo" placeholder="hola@miempresa.com" />
+                  <input [(ngModel)]="negocio.correo" placeholder="hola@miempresa.com" inputmode="email" autocomplete="email" autocapitalize="none" />
                 </div>
               </div>
 
@@ -166,11 +166,11 @@
                 </div>
                 <div class="cfg-field">
                   <label for="cfg-ica">Tarifa de ICA, por mil</label>
-                  <input id="cfg-ica" type="number" min="0" max="100" step="0.01" [(ngModel)]="negocio.tarifaIcaPorMil" />
+                  <input id="cfg-ica" type="number" inputmode="decimal" min="0" max="100" step="0.01" [(ngModel)]="negocio.tarifaIcaPorMil" />
                 </div>
                 <div class="cfg-field">
                   <label for="cfg-plazo">Plazo de pago de las facturas, en días</label>
-                  <input id="cfg-plazo" type="number" min="1" max="365" [(ngModel)]="negocio.plazoPagoDias" />
+                  <input id="cfg-plazo" type="number" inputmode="numeric" min="1" max="365" [(ngModel)]="negocio.plazoPagoDias" />
                 </div>
               </div>
               <p class="cfg-note">
@@ -266,6 +266,9 @@
                   </div>
                   <button
                     class="cfg-toggle-btn"
+                    role="switch"
+                    aria-label="Mostrar centavos"
+                    [attr.aria-checked]="showCents"
                     [class.cfg-toggle-btn--on]="showCents"
                     (click)="showCents = !showCents"
                   >
@@ -279,6 +282,9 @@
                   </div>
                   <button
                     class="cfg-toggle-btn"
+                    role="switch"
+                    aria-label="Mostrar símbolo de moneda"
+                    [attr.aria-checked]="showSymbol"
                     [class.cfg-toggle-btn--on]="showSymbol"
                     (click)="showSymbol = !showSymbol"
                   >

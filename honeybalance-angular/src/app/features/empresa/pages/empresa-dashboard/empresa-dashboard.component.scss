@@ -273,4 +273,21 @@
       text-align: center;
     }
     .emp-dash__empty-chart-text { color: var(--hb-e-text-sec); font-size: 13px; font-family: 'Inter', sans-serif; }
-  
+
+    @media (max-width: 768px) {
+      .emp-dash { gap: 20px; }
+      .emp-dash__title { font-size: 22px; }
+      .emp-dash__cta-btn, .emp-dash__empty-btn { min-height: 44px; box-sizing: border-box; }
+      .emp-dash__empty { padding: 40px 16px; }
+      .emp-dash__kpi-grid { gap: 12px; }
+      .emp-dash__utilidad-card { padding: 20px; }
+      .emp-dash__utilidad-value { font-size: 26px; overflow-wrap: anywhere; }
+      /* minmax(0, 1fr): con 1fr a secas el lienzo de la gráfica ensancha la columna más que la pantalla. */
+      .emp-dash__charts-grid, .emp-dash__bottom-grid { grid-template-columns: minmax(0, 1fr); }
+      .emp-dash__chart-wrap { height: 220px; padding: 16px 10px 8px; }
+      .emp-dash__cat-row { padding: 10px 16px; }
+      .emp-dash__tx-row { padding: 12px 16px; gap: 12px; }
+      .emp-dash__ver-todos { display: inline-flex; align-items: center; min-height: 44px; }
+      .emp-dash__alert-row { padding: 14px 16px; }
+      .emp-dash__empty-chart { padding: 28px 16px; }
+    }

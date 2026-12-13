@@ -100,12 +100,13 @@
                 <div class="relative">
                   <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">$</span>
                   <input
-                    type="number"
-                    [value]="presupuestoIngreso()"
-                    (input)="onPresupuestoIngresoChange($any($event.target).value)"
+                    type="text"
+                    inputmode="numeric"
+                    appCurrencyInput
+                    [ngModel]="presupuestoIngreso()"
+                    (ngModelChange)="presupuestoIngreso.set($event)"
                     class="w-full bg-[#111] border border-white/10 rounded-lg pl-7 pr-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#f6c667]/50"
-                    placeholder="3500000"
-                    min="0"
+                    placeholder="3.500.000"
                   />
                 </div>
               </div>
@@ -216,14 +217,14 @@
                     <label class="block text-gray-400 text-xs mb-1.5">Meta de ahorro</label>
                     <div class="relative">
                       <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs">$</span>
-                      <input type="number" [ngModel]="ahorroMeta()" (ngModelChange)="ahorroMeta.set($event)" class="input-field pl-6" placeholder="2500000"/>
+                      <input type="text" inputmode="numeric" appCurrencyInput [ngModel]="ahorroMeta()" (ngModelChange)="ahorroMeta.set($event)" class="input-field pl-6" placeholder="2.500.000"/>
                     </div>
                   </div>
                   <div>
                     <label class="block text-gray-400 text-xs mb-1.5">Ya tengo ahorrado</label>
                     <div class="relative">
                       <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs">$</span>
-                      <input type="number" [ngModel]="ahorroActual()" (ngModelChange)="ahorroActual.set($event)" class="input-field pl-6" placeholder="500000"/>
+                      <input type="text" inputmode="numeric" appCurrencyInput [ngModel]="ahorroActual()" (ngModelChange)="ahorroActual.set($event)" class="input-field pl-6" placeholder="500.000"/>
                     </div>
                   </div>
                   <div>
@@ -313,7 +314,7 @@
                       <label class="block text-gray-400 text-xs mb-1.5">Saldo pendiente</label>
                       <div class="relative">
                         <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs">$</span>
-                        <input type="number" [ngModel]="deudaSaldo()" (ngModelChange)="deudaSaldo.set($event)" class="input-field pl-6"/>
+                        <input type="text" inputmode="numeric" appCurrencyInput [ngModel]="deudaSaldo()" (ngModelChange)="deudaSaldo.set($event)" class="input-field pl-6"/>
                       </div>
                     </div>
                     <div>
@@ -327,7 +328,7 @@
                       <label class="block text-gray-400 text-xs mb-1.5">Pago mensual que puedes hacer</label>
                       <div class="relative">
                         <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs">$</span>
-                        <input type="number" [ngModel]="deudaPagoMensual()" (ngModelChange)="deudaPagoMensual.set($event)" class="input-field pl-6"/>
+                        <input type="text" inputmode="numeric" appCurrencyInput [ngModel]="deudaPagoMensual()" (ngModelChange)="deudaPagoMensual.set($event)" class="input-field pl-6"/>
                       </div>
                     </div>
                   </div>
@@ -555,7 +556,7 @@
                   <label class="block text-gray-400 text-xs mb-1.5">Gastos mensuales esenciales</label>
                   <div class="relative">
                     <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs">$</span>
-                    <input type="number" [ngModel]="fondoGastosMensuales()" (ngModelChange)="fondoGastosMensuales.set($event)" class="input-field pl-6" placeholder="2000000"/>
+                    <input type="text" inputmode="numeric" appCurrencyInput [ngModel]="fondoGastosMensuales()" (ngModelChange)="fondoGastosMensuales.set($event)" class="input-field pl-6" placeholder="2.000.000"/>
                   </div>
                 </div>
               </div>

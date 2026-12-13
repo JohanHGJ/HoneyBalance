@@ -39,7 +39,7 @@ describe('formularios de ingresos, gastos y facturas', () => {
       providers: [
         provideRouter([]),
         { provide: EmpresaStoreService, useValue: store },
-        { provide: EmpresaConfigService, useValue: { formatMonto: (n: number) => String(n) } },
+        { provide: EmpresaConfigService, useValue: { formatMonto: (n: number) => String(n), moneda: () => ({ monedaSel: 'COP', localeSel: 'es-CO', showCents: false, showSymbol: true }) } },
       ],
     });
   });

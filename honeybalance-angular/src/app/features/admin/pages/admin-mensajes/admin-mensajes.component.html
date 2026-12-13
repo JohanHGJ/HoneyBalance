@@ -142,7 +142,7 @@
               <p class="adm-detail__email">{{ msg.email }}</p>
             </div>
           </div>
-          <button class="adm-detail__close" (click)="closeDetalle()" title="Cerrar">
+          <button class="adm-detail__close" (click)="closeDetalle()" title="Cerrar" aria-label="Volver a la lista de mensajes">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
               <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -215,6 +215,8 @@
             <input
               type="text"
               class="adm-reply-form__input"
+              autocomplete="off"
+              aria-label="Asunto de la respuesta"
               [ngModel]="replyAsunto()"
               (ngModelChange)="replyAsunto.set($event)"
               placeholder="Asunto del email"
@@ -225,6 +227,7 @@
             <label class="adm-reply-form__label">Mensaje</label>
             <textarea
               class="adm-reply-form__textarea"
+              aria-label="Mensaje de la respuesta"
               rows="5"
               [ngModel]="replyCuerpo()"
               (ngModelChange)="replyCuerpo.set($event)"

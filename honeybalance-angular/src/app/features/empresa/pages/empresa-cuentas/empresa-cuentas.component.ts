@@ -1,6 +1,7 @@
 import { Component, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { MontoEmpresaDirective } from '../../directives/monto-empresa.directive';
 import { EmpresaStoreService } from '../../services/empresa-store.service';
 import { EmpresaConfigService } from '../../services/empresa-config.service';
 import { EmpresaSectionCardComponent } from '../../components/empresa-section-card/empresa-section-card.component';
@@ -15,7 +16,7 @@ const ICON_WALLET = 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a
 @Component({
   selector: 'app-empresa-cuentas',
   standalone: true,
-  imports: [CommonModule, FormsModule, EmpresaSectionCardComponent, EmpresaStatCardComponent],
+  imports: [CommonModule, FormsModule, MontoEmpresaDirective, EmpresaSectionCardComponent, EmpresaStatCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './empresa-cuentas.component.html',
   styleUrl: './empresa-cuentas.component.scss',

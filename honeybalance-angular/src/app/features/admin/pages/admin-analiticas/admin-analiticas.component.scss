@@ -308,3 +308,63 @@
     color: #F43F5E;
   }
 }
+
+// Móvil: la tabla de churn pasa a tarjetas y el selector de umbral crece a 44px
+
+@media (max-width: 768px) {
+  .adm-card,
+  .adm-churn-card {
+    padding: 16px;
+  }
+
+  .adm-card__header {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .adm-threshold-group {
+    gap: 8px;
+  }
+
+  .adm-threshold-btn {
+    min-width: 48px;
+    min-height: 44px;
+    font-size: 13px;
+  }
+
+  .adm-table {
+    display: block;
+
+    thead {
+      display: none;
+    }
+
+    tbody {
+      display: block;
+    }
+
+    tbody tr {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px 14px;
+    }
+
+    td {
+      display: block;
+      padding: 0;
+      max-width: none;
+      overflow-wrap: anywhere;
+    }
+
+    td[data-label]::before {
+      content: attr(data-label) ': ';
+      color: var(--hb-text-muted);
+    }
+  }
+
+  .adm-table__nombre {
+    font-weight: 600;
+    color: var(--hb-text) !important;
+  }
+}

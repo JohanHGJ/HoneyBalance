@@ -213,4 +213,54 @@
           border-color: transparent;
         }
       }
-    
+
+      .empresa-sidebar__fondo {
+        display: none;
+      }
+
+      @media (max-width: 768px) {
+        .empresa-sidebar {
+          width: min(17rem, 86vw);
+          height: calc(100dvh - 64px);
+          transform: translateX(-100%);
+          visibility: hidden;
+          transition: transform 240ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 240ms;
+
+          &--abierto {
+            transform: none;
+            visibility: visible;
+            transition: transform 240ms cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 12px 0 32px rgba(0, 0, 0, 0.35);
+          }
+        }
+
+        .empresa-sidebar__fondo {
+          display: block;
+          position: fixed;
+          inset: 64px 0 0 0;
+          z-index: 99;
+          background: rgba(0, 0, 0, 0.55);
+        }
+
+        .empresa-toggle-btn {
+          display: none;
+        }
+
+        .empresa-nav-item,
+        .empresa-sidebar__switch-link {
+          min-height: 44px;
+        }
+
+        .empresa-nav-item:focus-visible,
+        .empresa-sidebar__switch-link:focus-visible {
+          outline: 2px solid rgba(var(--hb-e-primary-rgb, 245 158 11), 0.5);
+          outline-offset: -2px;
+        }
+      }
+
+      @media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+        .empresa-sidebar,
+        .empresa-sidebar--abierto {
+          transition: none;
+        }
+      }

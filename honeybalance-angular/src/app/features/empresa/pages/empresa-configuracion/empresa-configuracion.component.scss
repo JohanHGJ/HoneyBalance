@@ -346,3 +346,28 @@
           cursor: not-allowed;
         }
       }
+
+      @media (max-width: 768px) {
+        .cfg-header { margin-bottom: 18px; }
+        .cfg-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+        .cfg-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+        .cfg-nav-item { min-height: 44px; border-color: var(--hb-e-border); }
+        .cfg-nav-item--active { border-color: rgba(var(--hb-e-primary-rgb), 0.25); }
+        .cfg-content { padding: 16px; min-height: 0; min-width: 0; }
+        .cfg-grid-2 { grid-template-columns: minmax(0, 1fr); }
+        .cfg-field {
+          min-width: 0;
+          input, select, textarea { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; }
+        }
+        .cfg-toggle-row { gap: 12px; flex-wrap: wrap; }
+        /* El interruptor mide 24px de alto: la zona pulsable se amplía sin cambiar su dibujo. */
+        .cfg-toggle-btn::after { content: ''; position: absolute; inset: -10px -4px; }
+        .cfg-preview-money { flex-wrap: wrap; gap: 6px 12px; }
+        .cfg-btn-save { min-height: 44px; }
+        .cfg-actions .cfg-btn-save { width: 100%; }
+        .cfg-emp-actions { flex: 1 1 100%; justify-content: flex-start; gap: 10px; }
+        .cfg-emp-confirm { flex: 1 1 100%; }
+        .cfg-btn-link { min-height: 44px; padding: 6px 14px; font-size: 13px; }
+        .cfg-btn-link--danger { margin-left: auto; }
+        .cfg-emp-nueva { flex-direction: column; align-items: stretch; }
+      }

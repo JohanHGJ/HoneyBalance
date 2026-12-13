@@ -79,4 +79,8 @@
       &--positive { color: var(--hb-e-success); }
       &--negative { color: var(--hb-e-danger); }
     }
-  
+
+    @media (max-width: 768px) {
+      .estat-card { padding: 20px; gap: 12px; }
+      .estat-card__value { font-size: 26px; overflow-wrap: anywhere; }
+    }

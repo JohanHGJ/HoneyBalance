@@ -1191,3 +1191,20 @@ html[data-theme="light"] .driver-popover.hb-popover.driver-popover-placement-rig
   border-right-color: #FFFFFF;
 }
 
+@media (max-width: 768px) {
+  // Espacio para la barra inferior de navegación
+  .dashboard-main,
+  .mg-main {
+    min-width: 0;
+    padding-bottom: 72px;
+  }
+}
+
+@media (max-width: 1024px) {
+  // Por debajo de 16px iOS amplía la página al enfocar un campo
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

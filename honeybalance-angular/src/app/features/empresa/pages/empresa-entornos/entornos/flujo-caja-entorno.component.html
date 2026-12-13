@@ -52,7 +52,9 @@
               <input
                 class="fc-input fc-input--prefixed"
                 [(ngModel)]="saldoInicial"
-                type="number"
+                type="text"
+                appMontoEmpresa
+                permiteNegativo
                 placeholder="0"
               />
             </div>
@@ -79,6 +81,7 @@
               class="fc-input"
               [(ngModel)]="anioBase"
               type="number"
+              inputmode="numeric"
               min="2020"
               max="2099"
               placeholder="2026"
@@ -116,20 +119,25 @@
                 class="fc-input fc-cat-name"
                 [(ngModel)]="cat.nombre"
                 placeholder="Categoría"
+                aria-label="Nombre de la categoría"
               />
               @for (v of cat.valores; track $index; let vi = $index) {
-                <input
-                  class="fc-input fc-month-val"
-                  [(ngModel)]="cat.valores[vi]"
-                  type="number"
-                  min="0"
-                  placeholder="0"
-                />
+                <label class="fc-month-cell">
+                  <span class="fc-month-cell__label">{{ colLabels()[vi] }}</span>
+                  <input
+                    class="fc-input fc-month-val"
+                    [(ngModel)]="cat.valores[vi]"
+                    type="text"
+                    appMontoEmpresa
+                    placeholder="0"
+                  />
+                </label>
               }
               <button
                 class="fc-btn-del-cat"
                 (click)="eliminarCategoria('ingresos', ci)"
                 title="Eliminar"
+                aria-label="Eliminar categoría"
               >
                 ×
               </button>
@@ -160,20 +168,25 @@
                 class="fc-input fc-cat-name"
                 [(ngModel)]="cat.nombre"
                 placeholder="Categoría"
+                aria-label="Nombre de la categoría"
               />
               @for (v of cat.valores; track $index; let vi = $index) {
-                <input
-                  class="fc-input fc-month-val"
-                  [(ngModel)]="cat.valores[vi]"
-                  type="number"
-                  min="0"
-                  placeholder="0"
-                />
+                <label class="fc-month-cell">
+                  <span class="fc-month-cell__label">{{ colLabels()[vi] }}</span>
+                  <input
+                    class="fc-input fc-month-val"
+                    [(ngModel)]="cat.valores[vi]"
+                    type="text"
+                    appMontoEmpresa
+                    placeholder="0"
+                  />
+                </label>
               }
               <button
                 class="fc-btn-del-cat"
                 (click)="eliminarCategoria('egresos', ci)"
                 title="Eliminar"
+                aria-label="Eliminar categoría"
               >
                 ×
               </button>
@@ -248,13 +261,13 @@
               <tbody>
                 @for (fila of filas(); track fila.label) {
                   <tr [class.fc-row-neg]="fila.neto < 0">
-                    <td class="fc-td-mes">{{ fila.label }}</td>
-                    <td class="fc-td-ing">{{ formatMoney(fila.ingresos) }}</td>
-                    <td class="fc-td-eg">{{ formatMoney(fila.egresos) }}</td>
-                    <td [class.fc-td-pos]="fila.neto >= 0" [class.fc-td-neg]="fila.neto < 0">
+                    <td class="fc-td-mes" data-label="Mes">{{ fila.label }}</td>
+                    <td class="fc-td-ing" data-label="Ingresos">{{ formatMoney(fila.ingresos) }}</td>
+                    <td class="fc-td-eg" data-label="Egresos">{{ formatMoney(fila.egresos) }}</td>
+                    <td data-label="Neto" [class.fc-td-pos]="fila.neto >= 0" [class.fc-td-neg]="fila.neto < 0">
                       {{ (fila.neto >= 0 ? '+' : '') + formatMoney(fila.neto) }}
                     </td>
-                    <td [class.fc-td-neg]="fila.saldo < 0">{{ formatMoney(fila.saldo) }}</td>
+                    <td data-label="Saldo acumulado" [class.fc-td-neg]="fila.saldo < 0">{{ formatMoney(fila.saldo) }}</td>
                   </tr>
                 }
               </tbody>

@@ -40,3 +40,14 @@
   margin: 0; padding-top: 12px; border-top: 1px solid var(--hb-e-border);
   color: var(--hb-e-text-muted); font-size: 12px; line-height: 1.45;
 }
+
+@media (max-width: 768px) {
+  .eimp__toggle { min-height: 44px; }
+  .eimp__input { min-height: 44px; }
+  .eimp__check { min-height: 44px; }
+  .eimp__hint a { display: inline-block; padding: 6px 0; }
+}
+
+@media (max-width: 480px) {
+  .eimp__row { grid-template-columns: 1fr; }
+}

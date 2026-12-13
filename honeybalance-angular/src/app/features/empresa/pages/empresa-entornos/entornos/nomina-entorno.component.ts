@@ -8,6 +8,7 @@ import { EmpresaConfigService } from '../../../services/empresa-config.service';
 import { HistorialPanelComponent } from '../../../../entornos-personales/components/historial-panel/historial-panel.component';
 import { RegistroGuardado } from '../../../../entornos-personales/models/registro-guardado.model';
 import { COLOMBIA_LABORAL, TOPE_AUXILIO_TRANSPORTE } from '../../../../../core/constants/colombia-laboral';
+import { MontoEmpresaDirective } from '../../../directives/monto-empresa.directive';
 
 interface NominaInput {
   nombre: string;
@@ -46,7 +47,7 @@ const AUX_TRANSPORTE = COLOMBIA_LABORAL.auxilioTransporte;
   selector: 'app-nomina-entorno',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, HistorialPanelComponent],
+  imports: [CommonModule, FormsModule, HistorialPanelComponent, MontoEmpresaDirective],
   templateUrl: './nomina-entorno.component.html',
   styleUrl: './nomina-entorno.component.scss',
 })

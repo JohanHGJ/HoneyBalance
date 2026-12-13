@@ -7,6 +7,7 @@ import { FormatoReporte, ReportesService } from '../../../../../core/services/re
 import { EmpresaConfigService } from '../../../services/empresa-config.service';
 import { HistorialPanelComponent } from '../../../../entornos-personales/components/historial-panel/historial-panel.component';
 import { RegistroGuardado } from '../../../../entornos-personales/models/registro-guardado.model';
+import { MontoEmpresaDirective } from '../../../directives/monto-empresa.directive';
 
 type TipoTasa = 'mensual_efectiva' | 'anual_nominal' | 'anual_efectiva'; // ponytail: mensual_efectiva = usuario ingresa tasa mensual directa, sin conversión
 
@@ -37,7 +38,7 @@ function tasaMensual(tasa: number, tipo: TipoTasa): number {
   selector: 'app-credito-entorno',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, HistorialPanelComponent],
+  imports: [CommonModule, FormsModule, HistorialPanelComponent, MontoEmpresaDirective],
   templateUrl: './credito-entorno.component.html',
   styleUrl: './credito-entorno.component.scss',
 })

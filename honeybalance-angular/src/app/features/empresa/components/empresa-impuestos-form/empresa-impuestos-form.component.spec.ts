@@ -48,7 +48,7 @@ describe('bloque de impuestos', () => {
       providers: [
         provideRouter([]),
         { provide: EmpresaStoreService, useValue: store },
-        { provide: EmpresaConfigService, useValue: { formatMonto: (n: number) => '$' + n } },
+        { provide: EmpresaConfigService, useValue: { formatMonto: (n: number) => '$' + n, moneda: () => ({ monedaSel: 'COP', localeSel: 'es-CO', showCents: false, showSymbol: true }) } },
       ],
     });
     fixture = TestBed.createComponent(AnfitrionComponent);

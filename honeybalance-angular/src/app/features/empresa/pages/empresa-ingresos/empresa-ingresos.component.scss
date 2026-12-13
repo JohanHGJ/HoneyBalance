@@ -82,4 +82,46 @@
     .eingresos__btn-sec     { flex:1; background:transparent; border:1px solid var(--hb-e-card-border-action); border-radius:12px; padding:11px; cursor:pointer; color:var(--hb-e-text); font-size:14px; font-weight:600; font-family:'Inter',sans-serif; }
     .eingresos__btn-success { flex:2; background:var(--hb-e-success-dim); border:1px solid rgba(16,185,129,0.30); border-radius:12px; padding:11px; cursor:pointer; color:var(--hb-e-success); font-size:14px; font-weight:600; font-family:'Inter',sans-serif; }
     .eingresos__btn-danger  { flex:2; background:var(--hb-e-danger-dim); border:1px solid rgba(244,63,94,0.30); border-radius:12px; padding:11px; cursor:pointer; color:var(--hb-e-danger); font-size:14px; font-weight:600; font-family:'Inter',sans-serif; }
-  
+
+    @media (max-width: 768px) {
+      .eingresos { gap: 20px; }
+      .eingresos__title { font-size: 22px; }
+      .eingresos__add-btn { min-height: 44px; }
+      .eingresos__icon-btn {
+        width: 44px; height: 44px; padding: 0; border-radius: 10px;
+        svg { width: 16px; height: 16px; }
+      }
+
+      .eingresos__backdrop { padding: 12px; }
+      .eingresos__modal { max-height: calc(100dvh - 24px); display: flex; flex-direction: column; overflow: hidden; }
+      .eingresos__modal-header { padding: 12px 12px 12px 18px; flex-shrink: 0; }
+      .eingresos__modal-close { width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0; }
+      .eingresos__modal-body { padding: 18px 18px 0; overflow-y: auto; overscroll-behavior: contain; }
+      .eingresos__input { min-height: 44px; }
+      /* Las acciones quedan pegadas al borde inferior del modal mientras se recorre el formulario. */
+      .eingresos__modal-actions {
+        position: sticky; bottom: 0; z-index: 1; flex-shrink: 0;
+        margin: 0 -18px; padding: 12px 18px 16px;
+        background: var(--hb-e-modal-bg); border-top: 1px solid var(--hb-e-border);
+      }
+      .eingresos__btn-sec, .eingresos__btn-success, .eingresos__btn-danger { min-height: 44px; }
+
+      [slot='action'] { width: 100%; }
+      .eingresos__filters { width: 100%; }
+      .eingresos__search-wrap { flex: 1 1 150px; }
+      .eingresos__search { width: 100%; min-height: 44px; box-sizing: border-box; padding-left: 32px; }
+      .eingresos__select { flex: 1 1 150px; min-width: 0; min-height: 44px; }
+
+      .eingresos__table-head { display: none; }
+      .eingresos__table-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: 'nombre monto' 'concepto etiqueta' 'fecha acciones';
+        gap: 4px 10px; padding: 14px 16px;
+      }
+      .eingresos__table-cliente { grid-area: nombre; overflow-wrap: anywhere; }
+      .eingresos__table-monto { grid-area: monto; text-align: right; white-space: nowrap; }
+      .eingresos__table-concepto { grid-area: concepto; overflow-wrap: anywhere; }
+      .eingresos__table-date { grid-area: fecha; align-self: center; }
+      .eingresos__table-row > div:nth-child(5) { grid-area: etiqueta; align-self: start; justify-self: end; }
+      .eingresos__table-btns { grid-area: acciones; gap: 12px; margin-top: 6px; }
+    }

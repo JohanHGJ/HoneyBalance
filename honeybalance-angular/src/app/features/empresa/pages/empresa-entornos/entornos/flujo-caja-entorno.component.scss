@@ -403,4 +403,145 @@
           flex: 0 0 110px;
         }
       }
-    
+
+      .fc-month-cell {
+        display: contents;
+      }
+      .fc-month-cell__label {
+        display: none;
+      }
+
+      @media (max-width: 768px) {
+        .fc-page {
+          gap: 16px;
+          padding: 4px 0 16px;
+        }
+        .fc-module-title {
+          font-size: 19px;
+        }
+        .fc-btn-calc,
+        .fc-btn-back,
+        .fc-btn-save,
+        .fc-btn-pdf {
+          min-height: 44px;
+        }
+        .fc-params-card,
+        .fc-cat-section {
+          padding: 14px;
+        }
+        .fc-btn-add-cat {
+          min-height: 44px;
+          padding: 0 14px;
+        }
+
+        .fc-matrix-head {
+          display: none;
+        }
+        .fc-matrix-row {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          gap: 10px;
+          align-items: end;
+          position: relative;
+          padding: 12px;
+          border: 1px solid var(--hb-e-border);
+          border-radius: 12px;
+        }
+        .fc-cat-name {
+          grid-column: 1 / -1;
+          width: auto;
+          min-height: 44px;
+          margin-right: 48px;
+        }
+        .fc-month-cell {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          min-width: 0;
+        }
+        .fc-month-cell__label {
+          display: block;
+          font-size: 12px;
+          font-weight: 500;
+          color: var(--hb-e-text-muted);
+        }
+        .fc-month-val {
+          min-height: 44px;
+          padding: 10px 12px;
+        }
+        .fc-btn-del-cat {
+          position: absolute;
+          top: 12px;
+          right: 6px;
+          width: 44px;
+          height: 44px;
+          font-size: 22px;
+        }
+
+        .fc-row-neg td {
+          background: transparent !important;
+        }
+
+        .fc-res-actions .fc-btn-back {
+          width: 100%;
+          justify-content: center;
+        }
+
+        .fc-table-wrap {
+          border: none;
+          border-radius: 0;
+          overflow: visible;
+        }
+        .fc-table {
+          display: block;
+
+          thead {
+            display: none;
+          }
+          tbody {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+          }
+          tr {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 12px;
+            padding: 12px 14px;
+            border: 1px solid var(--hb-e-card-border);
+            border-radius: 12px;
+            background: var(--hb-e-bg);
+          }
+          td,
+          td:first-child {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+            padding: 0;
+            border: none;
+            background: transparent;
+            text-align: left;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+          }
+          td::before {
+            content: attr(data-label);
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--hb-e-text-muted);
+          }
+          td:first-child {
+            grid-column: 1 / -1;
+            flex-direction: row;
+            gap: 6px;
+            font-weight: 600;
+            color: var(--hb-e-text);
+          }
+          td:first-child::before {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--hb-e-text);
+          }
+        }
+      }

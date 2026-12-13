@@ -113,3 +113,46 @@
   border-radius: 12px; padding: 11px; cursor: pointer; color: var(--hb-e-danger);
   font-size: 14px; font-weight: 600; font-family: 'Inter', sans-serif;
 }
+
+@media (max-width: 768px) {
+  .eter { gap: 20px; }
+  .eter__title { font-size: 22px; }
+  .eter__add-btn { min-height: 44px; }
+  .eter__icon-btn {
+    width: 44px; height: 44px; padding: 0; border-radius: 10px;
+    svg { width: 16px; height: 16px; }
+  }
+
+  .eter__backdrop { padding: 12px; }
+  .eter__modal { max-height: calc(100dvh - 24px); display: flex; flex-direction: column; overflow: hidden; }
+  .eter__modal-header { padding: 12px 12px 12px 18px; flex-shrink: 0; }
+  .eter__modal-close { width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0; }
+  .eter__modal-body { padding: 18px 18px 0; overflow-y: auto; overscroll-behavior: contain; }
+  .eter__input { min-height: 44px; }
+  /* Las acciones quedan pegadas al borde inferior del modal mientras se recorre el formulario. */
+  .eter__modal-actions {
+    position: sticky; bottom: 0; z-index: 1; flex-shrink: 0;
+    margin: 0 -18px; padding: 12px 18px 16px;
+    background: var(--hb-e-modal-bg); border-top: 1px solid var(--hb-e-border);
+  }
+  .eter__btn-sec, .eter__btn-primary, .eter__btn-danger { min-height: 44px; }
+
+  .eter__table-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'nombre nombre' 'documento rol' 'calidades calidades' 'contacto acciones';
+    gap: 6px 12px; padding: 14px 16px;
+  }
+  .eter__nombre { grid-area: nombre; }
+  .eter__doc { grid-area: documento; align-self: center; }
+  .eter__table-row > div:nth-child(3) { grid-area: rol; }
+  .eter__table-row > div:nth-child(4) { grid-area: calidades; }
+  .eter__table-row > div:nth-child(5) { grid-area: contacto; }
+  .eter__btns { grid-area: acciones; gap: 12px; align-self: end; }
+  .eter__empty { padding: 32px 16px; }
+  .eter__check { min-height: 44px; }
+  .eter__checks { gap: 0 10px; }
+}
+
+@media (max-width: 480px) {
+  .eter__grid, .eter__checks { grid-template-columns: 1fr; }
+}

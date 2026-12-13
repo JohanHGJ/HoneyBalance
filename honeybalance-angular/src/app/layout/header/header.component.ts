@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, DestroyRef, signal, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, DestroyRef, signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { trigger, transition, style, animate } from '@angular/animations';
@@ -30,7 +30,7 @@ import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
     ]),
   ],
 })
-export class HeaderComponent implements OnInit, OnDestroy {
+export class HeaderComponent implements OnInit {
   // Servicios inyectados
   private modalService = inject(ModalService);
   private scrollService = inject(ScrollService);
@@ -43,10 +43,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
   isMobileMenuOpen = signal(false);
   isAuthenticated = signal(false);
   userName = signal<string>('');
-  mobileOnlyNotice = signal(false);
-
-  private mobileNoticeTimer?: ReturnType<typeof setTimeout>;
-
   ngOnInit(): void {
     // Suscribirse al estado de autenticación (tipado explícito)
     this.authService.state$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(
@@ -59,17 +55,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
         }
       },
     );
-  }
-
-  ngOnDestroy(): void {
-    if (this.mobileNoticeTimer) clearTimeout(this.mobileNoticeTimer);
-  }
-
-  private showMobileNotice(): void {
-    this.isMobileMenuOpen.set(false);
-    this.mobileOnlyNotice.set(true);
-    if (this.mobileNoticeTimer) clearTimeout(this.mobileNoticeTimer);
-    this.mobileNoticeTimer = setTimeout(() => this.mobileOnlyNotice.set(false), 3500);
   }
 
   scrollToSection(id: string): void {
@@ -92,13 +77,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   async onLoginClick(): Promise<void> {
-    if (window.innerWidth < 1024) { this.showMobileNotice(); return; }
+    this.isMobileMenuOpen.set(false);
     const { LoginModalComponent } = await import('../modals/login-modal/login-modal.component');
     this.modalService.openLogin(LoginModalComponent);
   }
 
   async onRegisterClick(): Promise<void> {
-    if (window.innerWidth < 1024) { this.showMobileNotice(); return; }
+    this.isMobileMenuOpen.set(false);
     const { RegisterModalComponent } = await import('../modals/register-modal/register-modal.component');
     this.modalService.openRegister(RegisterModalComponent);
   }

@@ -1,6 +1,7 @@
 import { Component, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { MontoEmpresaDirective } from '../../directives/monto-empresa.directive';
 import { EmpresaStoreService } from '../../services/empresa-store.service';
 import { EmpresaConfigService } from '../../services/empresa-config.service';
 import { EmpresaSectionCardComponent } from '../../components/empresa-section-card/empresa-section-card.component';
@@ -25,7 +26,7 @@ function badgeVariant(estado: EstadoIngreso): BadgeVariant {
 @Component({
   selector: 'app-empresa-ingresos',
   standalone: true,
-  imports: [CommonModule, FormsModule, EmpresaSectionCardComponent, EmpresaBadgeComponent, EmpresaImpuestosFormComponent, EmpresaImpuestosDetalleComponent],
+  imports: [CommonModule, FormsModule, MontoEmpresaDirective, EmpresaSectionCardComponent, EmpresaBadgeComponent, EmpresaImpuestosFormComponent, EmpresaImpuestosDetalleComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './empresa-ingresos.component.html',
   styleUrl: './empresa-ingresos.component.scss',

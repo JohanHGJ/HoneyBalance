@@ -87,9 +87,9 @@
               <input
                 class="nom-input"
                 [(ngModel)]="inp.salario"
-                type="number"
-                min="0"
-                placeholder="{{ SMMLV }}"
+                type="text"
+                appMontoEmpresa
+                [placeholder]="cfg.formatMonto(SMMLV)"
               />
             </div>
             <div class="nom-field">
@@ -98,6 +98,7 @@
                 class="nom-input"
                 [(ngModel)]="inp.dias"
                 type="number"
+                inputmode="numeric"
                 min="0"
                 max="30"
                 placeholder="30"
@@ -114,6 +115,7 @@
                 class="nom-input"
                 [(ngModel)]="inp.ausenciasJustificadas"
                 type="number"
+                inputmode="numeric"
                 min="0"
                 placeholder="0"
               />
@@ -124,6 +126,7 @@
                 class="nom-input"
                 [(ngModel)]="inp.ausenciasInjustificadas"
                 type="number"
+                inputmode="numeric"
                 min="0"
                 placeholder="0"
               />
@@ -139,6 +142,7 @@
                 class="nom-input"
                 [(ngModel)]="inp.heExtra"
                 type="number"
+                inputmode="decimal"
                 min="0"
                 placeholder="0"
               />
@@ -149,6 +153,7 @@
                 class="nom-input"
                 [(ngModel)]="inp.heNocturnas"
                 type="number"
+                inputmode="decimal"
                 min="0"
                 placeholder="0"
               />
@@ -159,6 +164,7 @@
                 class="nom-input"
                 [(ngModel)]="inp.heFestivas"
                 type="number"
+                inputmode="decimal"
                 min="0"
                 placeholder="0"
               />
@@ -173,8 +179,8 @@
               <input
                 class="nom-input"
                 [(ngModel)]="inp.bonos"
-                type="number"
-                min="0"
+                type="text"
+                appMontoEmpresa
                 placeholder="0"
               />
             </div>
@@ -183,8 +189,8 @@
               <input
                 class="nom-input"
                 [(ngModel)]="inp.comisiones"
-                type="number"
-                min="0"
+                type="text"
+                appMontoEmpresa
                 placeholder="0"
               />
             </div>
@@ -198,8 +204,8 @@
               <input
                 class="nom-input"
                 [(ngModel)]="inp.embargo"
-                type="number"
-                min="0"
+                type="text"
+                appMontoEmpresa
                 placeholder="0"
               />
             </div>
@@ -208,8 +214,8 @@
               <input
                 class="nom-input"
                 [(ngModel)]="inp.prestamo"
-                type="number"
-                min="0"
+                type="text"
+                appMontoEmpresa
                 placeholder="0"
               />
             </div>
@@ -218,8 +224,8 @@
               <input
                 class="nom-input"
                 [(ngModel)]="inp.anticipos"
-                type="number"
-                min="0"
+                type="text"
+                appMontoEmpresa
                 placeholder="0"
               />
             </div>

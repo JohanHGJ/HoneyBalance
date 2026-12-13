@@ -8,6 +8,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { InViewportDirective } from '../../../../../shared/directives/in-viewport.directive';
+import { CurrencyInputDirective } from '../../../../entornos-personales/directives/currency-input.directive';
 import { ModalService } from '../../../../../core/services/modal.service';
 import { RegisterModalComponent } from '../../../../../layout/modals/register-modal/register-modal.component';
 
@@ -40,7 +41,7 @@ interface SuscripcionPreset {
 @Component({
   selector: 'app-entornos-content',
   standalone: true,
-  imports: [CommonModule, FormsModule, InViewportDirective],
+  imports: [CommonModule, FormsModule, InViewportDirective, CurrencyInputDirective],
   templateUrl: './entornos-content.component.html',
   styleUrls: ['./entornos-content.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -156,11 +157,6 @@ export class EntornosContentComponent {
 
   setPresupuestoCategoria(cat: 'necesidades' | 'deseos' | 'ahorro'): void {
     this.presupuestoCategoria.set(cat);
-  }
-
-  onPresupuestoIngresoChange(val: string): void {
-    const n = Number(val.replace(/\D/g, ''));
-    if (!isNaN(n)) this.presupuestoIngreso.set(n);
   }
 
   // Calculadora de Ahorro

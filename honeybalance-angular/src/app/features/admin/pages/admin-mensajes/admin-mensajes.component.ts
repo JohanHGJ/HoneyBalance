@@ -167,6 +167,10 @@ export class AdminMensajesComponent implements OnInit {
     this.sendError.set('');
     this.markError.set('');
     this.markingRead.set(false);
+    // En móvil el detalle ocupa el lugar de la lista: se muestra desde su inicio.
+    if (typeof matchMedia === 'function' && matchMedia('(max-width: 768px)').matches) {
+      window.scrollTo({ top: 0 });
+    }
   }
 
   confirmarLeido(leido: boolean): void {

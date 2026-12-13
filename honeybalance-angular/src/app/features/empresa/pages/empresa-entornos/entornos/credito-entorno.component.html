@@ -54,8 +54,8 @@
             <input
               class="cred-input"
               [(ngModel)]="inp.capital"
-              type="number"
-              min="0"
+              type="text"
+              appMontoEmpresa
               placeholder="0"
             />
           </div>
@@ -67,6 +67,7 @@
                 class="cred-input"
                 [(ngModel)]="inp.tasa"
                 type="number"
+                inputmode="decimal"
                 min="0"
                 step="0.01"
                 placeholder="0.00"
@@ -89,6 +90,7 @@
                 class="cred-input"
                 [(ngModel)]="inp.plazo"
                 type="number"
+                inputmode="numeric"
                 min="1"
                 placeholder="12"
               />
@@ -168,13 +170,13 @@
                 <tbody>
                   @for (row of resultado()!.tabla.slice(0, 12); track row.mes) {
                     <tr>
-                      <td>{{ row.mes }}</td>
-                      <td>{{ row.cuota | currency: '$' : 'symbol' : '1.0-0' }}</td>
-                      <td>{{ row.capital | currency: '$' : 'symbol' : '1.0-0' }}</td>
-                      <td class="cred-td-int">
+                      <td data-label="Mes">{{ row.mes }}</td>
+                      <td data-label="Cuota">{{ row.cuota | currency: '$' : 'symbol' : '1.0-0' }}</td>
+                      <td data-label="Capital">{{ row.capital | currency: '$' : 'symbol' : '1.0-0' }}</td>
+                      <td class="cred-td-int" data-label="Interés">
                         {{ row.interes | currency: '$' : 'symbol' : '1.0-0' }}
                       </td>
-                      <td>{{ row.saldo | currency: '$' : 'symbol' : '1.0-0' }}</td>
+                      <td data-label="Saldo">{{ row.saldo | currency: '$' : 'symbol' : '1.0-0' }}</td>
                     </tr>
                   }
                 </tbody>

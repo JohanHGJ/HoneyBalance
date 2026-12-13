@@ -299,4 +299,39 @@
           flex-direction: column;
         }
       }
-    
+
+      @media (max-width: 768px) {
+        .liq-page {
+          gap: 16px;
+          padding: 4px 0 16px;
+        }
+        .liq-module-title {
+          font-size: 19px;
+        }
+        .liq-btn-calc,
+        .liq-btn-back,
+        .liq-btn-save,
+        .liq-btn-pdf {
+          min-height: 44px;
+        }
+        .liq-form-card {
+          padding: 16px;
+        }
+        .liq-resultado {
+          padding: 16px;
+        }
+        .liq-res-row,
+        .liq-res-total,
+        .liq-res-neto-final {
+          gap: 12px;
+
+          span:last-child {
+            text-align: right;
+            white-space: nowrap;
+          }
+        }
+        .liq-res-meta {
+          flex-wrap: wrap;
+          gap: 4px 12px;
+        }
+      }

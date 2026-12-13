@@ -117,4 +117,57 @@
 
     /* Empty */
     .rep-empty { padding: 40px; text-align: center; color: var(--hb-e-text-muted); font-size: 14px; }
-  
+
+    @media (max-width: 768px) {
+      .rep-title { font-size: 22px; }
+      .rep-period-toggle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; box-sizing: border-box; }
+      .rep-period-btn { min-height: 44px; padding: 7px 10px; }
+
+      .rep-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .rep-kpi { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; }
+      .rep-kpi__icon { width: 36px; height: 36px; border-radius: 10px; }
+      .rep-kpi__value { font-size: 16px; overflow-wrap: anywhere; }
+
+      .rep-card__head { padding: 16px 16px 12px; }
+      .rep-highlights { flex-direction: column; align-items: stretch; padding: 16px; }
+      .rep-hl-sep { width: auto; height: 1px; margin: 14px 0; }
+      .rep-mid-grid { grid-template-columns: minmax(0, 1fr); }
+
+      /* Las tablas pasan a una ficha por fila; cada cifra lleva su rótulo porque la cabecera deja de verse. */
+      .rep-table {
+        display: block;
+        thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        tbody { display: block; }
+        tr {
+          display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px;
+          padding: 14px 16px; border-bottom: 1px solid var(--hb-e-border);
+        }
+        tr:last-child { border-bottom: none; }
+        tr td { display: block; padding: 0; border: none; text-align: left; }
+      }
+      .rep-table-wrap .rep-table {
+        tr { grid-template-areas: 'mes parte' 'ingresos gastos' 'neto neto'; }
+        td:nth-child(1) { grid-area: mes; font-size: 14px; }
+        td:nth-child(2) { grid-area: ingresos; }
+        td:nth-child(3) { grid-area: gastos; }
+        td:nth-child(4) { grid-area: neto; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+        td:nth-child(5) { grid-area: parte; align-self: center; }
+        td:nth-child(2)::before, td:nth-child(3)::before, td:nth-child(4)::before {
+          display: block; font-size: 11px; font-weight: 500; color: var(--hb-e-text-muted);
+        }
+        td:nth-child(2)::before { content: 'Ingresos'; }
+        td:nth-child(3)::before { content: 'Gastos'; }
+        td:nth-child(4)::before { content: 'Neto'; }
+      }
+      .rep-cat-table-wrap .rep-table {
+        tr { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'categoria monto' 'parte parte'; }
+        td:nth-child(1) { grid-area: categoria; color: var(--hb-e-text); overflow-wrap: anywhere; }
+        td:nth-child(2) { grid-area: monto; white-space: nowrap; }
+        td:nth-child(3) { grid-area: parte; }
+        .rep-part-bar { flex: 1; width: auto; }
+      }
+
+      .rep-cliente-row { padding: 12px 16px; gap: 12px; }
+      .rep-cliente-nombre { overflow-wrap: anywhere; }
+      .rep-empty { padding: 28px 16px; }
+    }

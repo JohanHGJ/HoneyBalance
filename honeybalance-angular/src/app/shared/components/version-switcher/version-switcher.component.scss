@@ -233,3 +233,10 @@
         color: var(--hb-text-secondary);
       }
     
+
+      @media (max-width: 768px) {
+        .vs-wrapper {
+          right: 12px;
+          bottom: 80px;
+        }
+      }

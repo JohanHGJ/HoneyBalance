@@ -7,6 +7,7 @@ import { FormatoReporte, ReportesService } from '../../../../../core/services/re
 import { EmpresaConfigService } from '../../../services/empresa-config.service';
 import { HistorialPanelComponent } from '../../../../entornos-personales/components/historial-panel/historial-panel.component';
 import { RegistroGuardado } from '../../../../entornos-personales/models/registro-guardado.model';
+import { MontoEmpresaDirective } from '../../../directives/monto-empresa.directive';
 
 interface ItemCotizacion {
   descripcion: string;
@@ -22,7 +23,7 @@ type CotTab = 'formulario' | 'preview';
   selector: 'app-cotizacion-entorno',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, HistorialPanelComponent],
+  imports: [CommonModule, FormsModule, HistorialPanelComponent, MontoEmpresaDirective],
   templateUrl: './cotizacion-entorno.component.html',
   styleUrl: './cotizacion-entorno.component.scss',
 })

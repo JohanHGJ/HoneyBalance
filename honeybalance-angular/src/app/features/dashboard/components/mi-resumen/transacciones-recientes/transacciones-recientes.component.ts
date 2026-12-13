@@ -1,9 +1,10 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Transaccion } from '../../../services/dashboard-personal.service';
 import { getCategoryIcon } from '../../../utils/category-icons';
 import { HbIconComponent } from '../../../../../shared/components/icon/hb-icon.component';
+import { UserPreferencesService } from '../../../../../core/services/user-preferences.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -14,6 +15,8 @@ import { HbIconComponent } from '../../../../../shared/components/icon/hb-icon.c
   styleUrl: './transacciones-recientes.component.scss',
 })
 export class TransaccionesRecientesComponent {
+  private prefs = inject(UserPreferencesService);
+
   @Input() transacciones: Transaccion[] = [];
 
   getCategoryIcon = getCategoryIcon;
@@ -23,13 +26,8 @@ export class TransaccionesRecientesComponent {
   }
 
   formatMonto(t: Transaccion): string {
-    const abs = new Intl.NumberFormat('es-MX', {
-      style: 'currency',
-      currency: 'MXN',
-      maximumFractionDigits: 0,
-    }).format(Math.abs(t.monto));
-
-    return t.monto > 0 ? `+${abs}` : `-${abs.replace('-', '')}`;
+    const abs = this.prefs.formatCurrency(Math.abs(t.monto));
+    return t.monto > 0 ? `+${abs}` : `-${abs}`;
   }
 
   iconBg(t: Transaccion): string {

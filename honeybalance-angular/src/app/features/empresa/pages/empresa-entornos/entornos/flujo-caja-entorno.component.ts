@@ -2,6 +2,7 @@ import { Component, signal, computed, ChangeDetectionStrategy, inject } from '@a
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { EmpresaConfigService } from '../../../services/empresa-config.service';
+import { MontoEmpresaDirective } from '../../../directives/monto-empresa.directive';
 
 interface CategoriaFlujo {
   nombre: string;
@@ -28,7 +29,7 @@ const PERIODOS_OPS = [3, 6, 9, 12];
   selector: 'app-flujo-caja-entorno',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MontoEmpresaDirective],
   templateUrl: './flujo-caja-entorno.component.html',
   styleUrl: './flujo-caja-entorno.component.scss',
 })

@@ -5,6 +5,7 @@ import { ClaseIva } from '../../models/empresa.models';
 import { EmpresaConfigService } from '../../services/empresa-config.service';
 import { EmpresaStoreService } from '../../services/empresa-store.service';
 import { ImpuestosForm, documentoDe } from '../../utils/impuestos';
+import { MontoEmpresaDirective } from '../../directives/monto-empresa.directive';
 
 const CLASES_IVA: { valor: ClaseIva; nombre: string }[] = [
   { valor: 'no_aplica', nombre: 'No aplica' },
@@ -18,7 +19,7 @@ const CLASES_IVA: { valor: ClaseIva; nombre: string }[] = [
   selector: 'app-empresa-impuestos-form',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, MontoEmpresaDirective],
   templateUrl: './empresa-impuestos-form.component.html',
   styleUrl: './empresa-impuestos-form.component.scss',
 })

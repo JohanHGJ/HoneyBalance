@@ -42,6 +42,10 @@
         </svg>
         <input
           type="text"
+          inputmode="search"
+          enterkeyhint="search"
+          autocomplete="off"
+          aria-label="Buscar usuarios por nombre o email"
           class="adm-search-input"
           placeholder="Buscar por nombre o email..."
           [ngModel]="searchQuery()"
@@ -50,6 +54,7 @@
       </div>
       <select
         class="ui-select adm-filter-select"
+        aria-label="Filtrar por estado"
         [ngModel]="statusFilter()"
         (ngModelChange)="onStatusChange($event)"
       >
@@ -94,7 +99,7 @@
                   </div>
                 </td>
                 <td class="adm-table__email">{{ user.email }}</td>
-                <td class="adm-table__date">{{ user.registeredDate }}</td>
+                <td class="adm-table__date" data-label="Registro">{{ user.registeredDate }}</td>
                 <td>
                   <span
                     class="adm-role-badge"
@@ -288,7 +293,7 @@
     <div class="adm-modal" (click)="$event.stopPropagation()">
       <div class="adm-modal__header">
         <h3 class="adm-modal__title">Cambiar Rol</h3>
-        <button class="adm-modal__close" (click)="closeRoleModal()">
+        <button class="adm-modal__close" aria-label="Cerrar" (click)="closeRoleModal()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
             <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
@@ -328,6 +333,7 @@
           <label class="adm-modal__label">Contraseña de SuperAdmin para confirmar</label>
           <input
             type="password"
+            autocomplete="current-password"
             class="adm-modal__input"
             [ngModel]="modalPassword()"
             (ngModelChange)="modalPassword.set($event)"

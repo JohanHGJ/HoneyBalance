@@ -300,4 +300,87 @@
           flex-direction: column;
         }
       }
-    
+
+      @media (max-width: 768px) {
+        .cred-page {
+          gap: 16px;
+          padding: 4px 0 16px;
+        }
+        .cred-module-title {
+          font-size: 19px;
+        }
+        .cred-btn-calc,
+        .cred-btn-back,
+        .cred-btn-save,
+        .cred-btn-pdf {
+          min-height: 44px;
+        }
+        .cred-form-card {
+          padding: 16px;
+        }
+        .cred-layout,
+        .cred-resultado {
+          min-width: 0;
+        }
+        .cred-layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .cred-table-wrap {
+          border: none;
+          border-radius: 0;
+          overflow: visible;
+        }
+        .cred-table {
+          display: block;
+
+          thead {
+            display: none;
+          }
+          tbody {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+          }
+          tr {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 12px;
+            padding: 12px 14px;
+            border: 1px solid var(--hb-e-card-border);
+            border-radius: 12px;
+            background: var(--hb-e-bg);
+          }
+          td,
+          td:first-child {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+            padding: 0;
+            border: none;
+            background: transparent;
+            text-align: left;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+          }
+          td::before {
+            content: attr(data-label);
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--hb-e-text-muted);
+          }
+          td:first-child {
+            grid-column: 1 / -1;
+            flex-direction: row;
+            gap: 6px;
+            font-weight: 600;
+            color: var(--hb-e-text);
+          }
+          td:first-child::before {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--hb-e-text);
+          }
+        }
+      }

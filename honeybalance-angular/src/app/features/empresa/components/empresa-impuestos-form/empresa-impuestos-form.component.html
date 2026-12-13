@@ -30,8 +30,8 @@
         <label for="eimp-base">Base, antes de impuestos</label>
         <input
           id="eimp-base"
-          type="number"
-          min="0"
+          type="text"
+          appMontoEmpresa
           placeholder="0"
           class="eimp__input"
           [ngModel]="form().base"
@@ -96,6 +96,7 @@
         <input
           id="eimp-ica"
           type="number"
+          inputmode="decimal"
           min="0"
           max="100"
           step="0.01"

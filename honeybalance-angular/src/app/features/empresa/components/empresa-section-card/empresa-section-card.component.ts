@@ -52,6 +52,14 @@ import { CommonModule } from '@angular/common';
       margin-top: 2px;
       font-family: 'Inter', sans-serif;
     }
+
+    @media (max-width: 768px) {
+      .esection-card__header {
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 16px;
+      }
+    }
   `],
 })
 export class EmpresaSectionCardComponent {

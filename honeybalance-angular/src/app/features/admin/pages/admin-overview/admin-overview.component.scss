@@ -340,3 +340,18 @@
   text-align: center;
   line-height: 1.3;
 }
+
+@media (max-width: 768px) {
+  .adm-card__header {
+    gap: 12px;
+  }
+
+  .adm-card__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 10px;
+    margin: -12px -10px -12px 0;
+    flex-shrink: 0;
+  }
+}

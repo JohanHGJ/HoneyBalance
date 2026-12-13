@@ -89,9 +89,9 @@
             <input
               class="liq-input"
               [(ngModel)]="inp.salario"
-              type="number"
-              min="0"
-              [placeholder]="laboral.smmlv"
+              type="text"
+              appMontoEmpresa
+              [placeholder]="cfg.formatMonto(laboral.smmlv)"
             />
           </div>
 
@@ -102,6 +102,7 @@
                 class="liq-input"
                 [(ngModel)]="inp.hePromedio"
                 type="number"
+                inputmode="decimal"
                 min="0"
                 placeholder="0"
               />
@@ -112,6 +113,7 @@
                 class="liq-input"
                 [(ngModel)]="inp.vacacionesDisfrutadas"
                 type="number"
+                inputmode="numeric"
                 min="0"
                 placeholder="0"
               />
@@ -121,8 +123,8 @@
               <input
                 class="liq-input"
                 [(ngModel)]="inp.primaPagada"
-                type="number"
-                min="0"
+                type="text"
+                appMontoEmpresa
                 placeholder="0"
               />
             </div>

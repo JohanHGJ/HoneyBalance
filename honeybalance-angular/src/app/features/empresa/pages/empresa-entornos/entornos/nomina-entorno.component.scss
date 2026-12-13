@@ -334,4 +334,38 @@
           flex-direction: column;
         }
       }
-    
+
+      @media (max-width: 768px) {
+        .nom-page {
+          gap: 16px;
+          padding: 4px 0 16px;
+        }
+        .nom-module-title {
+          font-size: 19px;
+        }
+        .nom-btn-calc,
+        .nom-btn-back,
+        .nom-btn-save,
+        .nom-btn-pdf {
+          min-height: 44px;
+        }
+        .nom-form-card {
+          padding: 16px;
+        }
+        .nom-resultado {
+          padding: 16px;
+        }
+        .nom-res-row,
+        .nom-res-total,
+        .nom-res-neto-final {
+          gap: 12px;
+
+          span:last-child {
+            text-align: right;
+            white-space: nowrap;
+          }
+        }
+        .nom-res-header {
+          gap: 12px;
+        }
+      }

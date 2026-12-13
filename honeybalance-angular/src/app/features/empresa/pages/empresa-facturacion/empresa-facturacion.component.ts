@@ -3,6 +3,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { MontoEmpresaDirective } from '../../directives/monto-empresa.directive';
 import { EmpresaStoreService } from '../../services/empresa-store.service';
 import { EmpresaConfigService } from '../../services/empresa-config.service';
 import { EmpresaBadgeComponent, BadgeVariant } from '../../components/empresa-badge/empresa-badge.component';
@@ -17,7 +18,7 @@ type FiltroTab = 'todas' | FacturaEstado;
   selector: 'app-empresa-facturacion',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, EmpresaBadgeComponent, EmpresaImpuestosFormComponent, EmpresaImpuestosDetalleComponent],
+  imports: [CommonModule, FormsModule, MontoEmpresaDirective, EmpresaBadgeComponent, EmpresaImpuestosFormComponent, EmpresaImpuestosDetalleComponent],
   templateUrl: './empresa-facturacion.component.html',
   styleUrl: './empresa-facturacion.component.scss',
 })

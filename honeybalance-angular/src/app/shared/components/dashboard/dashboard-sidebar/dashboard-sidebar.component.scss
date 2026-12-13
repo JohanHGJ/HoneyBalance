@@ -20,7 +20,7 @@ $dur:           320ms;   /* Figma: 0.32s */
   backdrop-filter: blur(4px);
   z-index: 30;
 
-  @media (min-width: 1024px) {
+  @media (min-width: 769px) {
     display: none;
   }
 }
@@ -253,5 +253,61 @@ $dur:           320ms;   /* Figma: 0.32s */
     color: #EF4444;
     background: rgba(239, 68, 68, 0.10);
     border-color: rgba(239, 68, 68, 0.20);
+  }
+}
+
+// En teléfono el menú pasa a ser una barra inferior de pestañas
+@media (max-width: 768px) {
+  .sidebar-overlay,
+  .sidebar-toggle-btn,
+  .sidebar-section-label,
+  .sidebar-footer,
+  .sidebar-item .sidebar-item-dot,
+  .sidebar-item-badge {
+    display: none;
+  }
+
+  .sidebar,
+  .sidebar.collapsed {
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    height: auto;
+    border-right: 0;
+    border-top: 1px solid var(--hb-sidebar-border, rgba(255, 216, 169, 0.18));
+    transition: none;
+  }
+
+  .sidebar-nav {
+    padding: 6px 4px;
+    overflow: visible;
+  }
+
+  .items-container,
+  .items-container--collapsed {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .sidebar-item,
+  .sidebar-item--collapsed {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    height: auto;
+    min-height: 52px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 0;
+    margin: 0;
+  }
+
+  .sidebar-item-label {
+    flex: none;
+    max-width: 100%;
+    font-size: 0.6875rem;
+    letter-spacing: -0.01em;
   }
 }

@@ -761,3 +761,166 @@
   font-size: 0.8125rem;
   user-select: none;
 }
+
+// Móvil: la tabla pasa a tarjetas y los controles crecen a 44px
+
+@media (max-width: 768px) {
+  .adm-tabs {
+    width: 100%;
+  }
+
+  .adm-tab {
+    flex: 1;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 10px;
+  }
+
+  .adm-filters {
+    flex-direction: column;
+  }
+
+  .adm-search-wrapper {
+    flex: none;
+    min-width: 0;
+  }
+
+  .adm-search-input,
+  .adm-modal__input {
+    min-height: 44px;
+  }
+
+  .adm-filter-select {
+    width: 100%;
+    max-width: none;
+    min-height: 44px;
+  }
+
+  .adm-table {
+    display: block;
+
+    thead {
+      display: none;
+    }
+
+    tbody {
+      display: block;
+    }
+
+    tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px 12px;
+      padding: 14px 16px;
+    }
+
+    td {
+      display: block;
+      padding: 0;
+      min-width: 0;
+    }
+
+    td:nth-child(1) { grid-area: 1 / 1; }
+    td:nth-child(6) { grid-area: 1 / 2; }
+    td:nth-child(2),
+    td:nth-child(3) { grid-column: 1 / -1; }
+    td:nth-child(4) { grid-column: 1; }
+    td:nth-child(5) { grid-column: 2; justify-self: end; }
+
+    td[data-label]::before {
+      content: attr(data-label) ': ';
+    }
+
+    td.adm-table__empty {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .adm-table__email {
+    overflow-wrap: anywhere;
+  }
+
+  .adm-table__empty .adm-btn-secondary {
+    min-height: 44px;
+    margin: 12px 0 0 !important;
+  }
+
+  .adm-user-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .adm-row-actions {
+    gap: 8px;
+  }
+
+  .adm-icon-btn,
+  .adm-modal__close {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+
+  .adm-card {
+    padding: 16px;
+  }
+
+  .adm-modal {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 32px);
+  }
+
+  .adm-modal__header {
+    padding: 14px 16px 0;
+  }
+
+  .adm-modal__body {
+    padding: 16px;
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .adm-modal__user-info > div:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .adm-modal__role-options {
+    flex-wrap: wrap;
+  }
+
+  .adm-role-option {
+    min-height: 44px;
+    min-width: 120px;
+  }
+
+  .adm-modal__footer {
+    padding: 12px 16px 16px;
+    flex-shrink: 0;
+
+    .adm-btn-secondary,
+    .adm-btn-primary {
+      flex: 1;
+      justify-content: center;
+      min-height: 44px;
+    }
+  }
+
+  .pagination-inner {
+    justify-content: center;
+  }
+
+  .pagination-controls,
+  .pagination-numbers {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .pagination-arrow,
+  .pagination-page {
+    min-width: 44px;
+    height: 44px;
+  }
+}

@@ -651,3 +651,117 @@
   svg { opacity: 0.4; }
   p { margin: 0; font-size: 13px; }
 }
+
+// Móvil: una sola columna; con un mensaje abierto el detalle sustituye a la lista
+
+@media (max-width: 768px) {
+  .adm-mensajes__layout,
+  .adm-mensajes__layout--with-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .adm-mensajes__list-col {
+    min-width: 0;
+  }
+
+  .adm-mensajes__layout--with-detail .adm-mensajes__list-col,
+  .adm-mensajes__no-selection {
+    display: none;
+  }
+
+  .adm-page-subtitle {
+    flex-wrap: wrap;
+  }
+
+  .adm-mensajes__filters {
+    gap: 8px;
+  }
+
+  .adm-filter-chip {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 13px;
+  }
+
+  .adm-mensaje-item {
+    padding: 14px;
+  }
+
+  .adm-mensaje-item__top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .adm-mensaje-item__name {
+    max-width: 100%;
+  }
+
+  .adm-mensajes__empty .adm-btn-secondary {
+    min-height: 44px;
+    padding: 0 18px;
+  }
+
+  .adm-mensajes__detail-col {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding: 16px;
+    min-width: 0;
+  }
+
+  .adm-detail__sender {
+    min-width: 0;
+
+    > div:last-child {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .adm-detail__close {
+    width: 44px;
+    height: 44px;
+  }
+
+  .adm-detail__subject,
+  .adm-detail__body,
+  .adm-detail__prev-reply-body {
+    overflow-wrap: anywhere;
+  }
+
+  .adm-detail__badges {
+    gap: 8px;
+  }
+
+  .adm-badge-action {
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 12px;
+  }
+
+  .adm-reply-form__input {
+    min-height: 44px;
+  }
+
+  .adm-reply-form__submit {
+    align-self: stretch;
+    min-height: 44px;
+  }
+
+  .pagination-inner {
+    justify-content: center;
+  }
+
+  .pagination-controls,
+  .pagination-numbers {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .pagination-arrow,
+  .pagination-page {
+    min-width: 44px;
+    height: 44px;
+  }
+}

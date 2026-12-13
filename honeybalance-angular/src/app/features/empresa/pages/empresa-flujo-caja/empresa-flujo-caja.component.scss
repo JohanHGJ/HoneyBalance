@@ -119,4 +119,32 @@
 
     /* Empty state small */
     .fc-empty-sm { padding: 32px; display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--hb-e-text-muted); font-size: 13px; text-align: center; }
-  
+
+    @media (max-width: 768px) {
+      .fc-title { font-size: 22px; }
+      .fc-hero { flex-direction: column; gap: 18px; padding: 20px 18px; }
+      .fc-hero__balance { font-size: 30px; overflow-wrap: anywhere; }
+      .fc-hero__proj { flex-wrap: wrap; }
+      .fc-metrics { grid-template-columns: 1fr; gap: 10px; }
+      .fc-metric { padding: 14px 16px; }
+      .fc-mid-grid { grid-template-columns: minmax(0, 1fr); }
+      .fc-card__head { padding: 16px 16px 12px; }
+      .fc-chart-body { padding: 16px; }
+      .fc-bar-row { grid-template-columns: 30px minmax(0, 1fr) 58px; }
+      /* Las cifras de cada barra van a su derecha: se les reserva sitio para que no pisen el neto. */
+      .fc-bar-tracks { padding-right: 40px; }
+      .fc-cobro-item { padding: 12px 16px; gap: 12px; }
+      .fc-cobro-info { min-width: 0; }
+      .fc-cobro-cliente { overflow-wrap: anywhere; }
+      .fc-cobros-total { padding: 14px 16px; }
+      .fc-dist-grid { padding: 16px; }
+      .fc-dist-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: 'nombre valores' 'barra barra';
+        gap: 6px 12px;
+      }
+      .fc-dist-left { grid-area: nombre; min-width: 0; }
+      .fc-dist-bar-wrap { grid-area: barra; }
+      .fc-dist-right { grid-area: valores; }
+      .fc-empty-sm { padding: 24px 16px; }
+    }

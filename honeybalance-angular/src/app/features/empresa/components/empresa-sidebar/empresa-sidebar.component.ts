@@ -71,6 +71,7 @@ const CONFIG_ITEM: NavItem = {
   selector: 'app-empresa-sidebar',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown.escape)': 'alEscape()' },
   imports: [CommonModule, RouterLink, RouterLinkActive],
   templateUrl: './empresa-sidebar.component.html',
   styleUrl: './empresa-sidebar.component.scss',
@@ -78,6 +79,9 @@ const CONFIG_ITEM: NavItem = {
 export class EmpresaSidebarComponent {
   collapsed = input<boolean>(false);
   onToggle = output<boolean>();
+  /** En móvil la barra es un panel que se abre sobre el contenido. */
+  abiertoMovil = input<boolean>(false);
+  cerrarMovil = output<void>();
 
   navPrincipal = NAV_PRINCIPAL;
   navGestion = NAV_GESTION;
@@ -85,5 +89,14 @@ export class EmpresaSidebarComponent {
 
   toggleCollapse(): void {
     this.onToggle.emit(!this.collapsed());
+  }
+
+  /** Elegir un destino cierra el panel; pulsar en un hueco de la barra, no. */
+  alPulsar(evento: Event): void {
+    if ((evento.target as HTMLElement).closest('a')) this.cerrarMovil.emit();
+  }
+
+  alEscape(): void {
+    if (this.abiertoMovil()) this.cerrarMovil.emit();
   }
 }

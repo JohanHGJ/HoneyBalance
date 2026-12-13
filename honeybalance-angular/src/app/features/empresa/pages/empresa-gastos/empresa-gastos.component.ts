@@ -4,6 +4,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { MontoEmpresaDirective } from '../../directives/monto-empresa.directive';
 import { Chart, registerables } from 'chart.js';
 import { EmpresaStoreService } from '../../services/empresa-store.service';
 import { EmpresaConfigService } from '../../services/empresa-config.service';
@@ -26,7 +27,7 @@ function formatDate(iso: string): string {
 @Component({
   selector: 'app-empresa-gastos',
   standalone: true,
-  imports: [CommonModule, FormsModule, EmpresaSectionCardComponent, EmpresaImpuestosFormComponent, EmpresaImpuestosDetalleComponent],
+  imports: [CommonModule, FormsModule, MontoEmpresaDirective, EmpresaSectionCardComponent, EmpresaImpuestosFormComponent, EmpresaImpuestosDetalleComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './empresa-gastos.component.html',
   styleUrl: './empresa-gastos.component.scss',

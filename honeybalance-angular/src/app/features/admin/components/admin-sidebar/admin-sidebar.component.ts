@@ -39,6 +39,7 @@ const NAV_SISTEMA: NavItem[] = [
   selector: 'app-admin-sidebar',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown.escape)': 'alEscape()' },
   imports: [CommonModule, RouterLink, RouterLinkActive],
   templateUrl: './admin-sidebar.component.html',
   styleUrl: './admin-sidebar.component.scss',
@@ -46,6 +47,9 @@ const NAV_SISTEMA: NavItem[] = [
 export class AdminSidebarComponent {
   collapsed = input<boolean>(false);
   onToggle = output<boolean>();
+  /** En móvil la barra es un panel que se abre sobre el contenido. */
+  abiertoMovil = input<boolean>(false);
+  cerrarMovil = output<void>();
 
   navPrincipal = NAV_PRINCIPAL;
   navSistema = NAV_SISTEMA;
@@ -53,5 +57,14 @@ export class AdminSidebarComponent {
 
   toggleCollapse(): void {
     this.onToggle.emit(!this.collapsed());
+  }
+
+  /** Elegir un destino cierra el panel; pulsar en un hueco de la barra, no. */
+  alPulsar(evento: Event): void {
+    if ((evento.target as HTMLElement).closest('a')) this.cerrarMovil.emit();
+  }
+
+  alEscape(): void {
+    if (this.abiertoMovil()) this.cerrarMovil.emit();
   }
 }

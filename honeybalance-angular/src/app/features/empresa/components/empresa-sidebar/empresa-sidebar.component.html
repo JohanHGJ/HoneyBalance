@@ -1,5 +1,14 @@
 
-    <aside [class.collapsed]="collapsed()" class="empresa-sidebar">
+    @if (abiertoMovil()) {
+      <div class="empresa-sidebar__fondo" (click)="cerrarMovil.emit()"></div>
+    }
+    <aside
+      id="empresa-sidebar"
+      [class.collapsed]="collapsed()"
+      [class.empresa-sidebar--abierto]="abiertoMovil()"
+      class="empresa-sidebar"
+      (click)="alPulsar($event)"
+    >
       <!-- Botón toggle -->
       <button
         class="empresa-toggle-btn"

@@ -1014,8 +1014,13 @@
     flex-direction: column;
   }
 
+  .settings-content {
+    width: 100%;
+  }
+
   .settings-sidebar {
     width: 100%;
+    max-width: none;
     border-right: none;
     border-bottom: 1px solid rgba(var(--hb-primary-rgb, 255 216 169), 0.10);
   }
@@ -1043,6 +1048,14 @@
     &.sidebar-collapsed {
       margin-left: 0;
     }
+  }
+
+  .settings-page-header {
+    padding: 16px 16px 4px;
+  }
+
+  .settings-content {
+    padding: 1rem;
   }
 
   .profile-avatar-section {
