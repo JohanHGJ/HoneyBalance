@@ -33,7 +33,65 @@ const CASOS: [string, Esperado][] = [
   ['gimnasio 90 barras', { monto: 90000, nombre: 'Gimnasio', categoria: 'Salud', dudas: [] }],
 ];
 
+// Frases tal como las entrega el dictado: comas intercaladas, "pesos", fechas completas y la categoría dicha en voz alta.
+const DICTADAS: [string, Esperado][] = [
+  [
+    'cómprate la suscripción de Claude, 80,000 pesos, el día 10 de diciembre de 2026, pertenece a la categoría entretenimiento o suscripciones',
+    { tipo: 'gasto', monto: 80000, nombre: 'Suscripción de Claude', fecha: '2026-12-10', categoria: 'Suscripciones', dudas: [] },
+  ],
+  ['pagué el internet de Claro 95,000 pesos el 3 de diciembre categoría casa', { tipo: 'gasto', monto: 95000, nombre: 'Internet de Claro', fecha: '2026-12-03', categoria: 'Casa / Renta', dudas: [] }],
+  ['me gasté 45 mil en el cine ayer, categoría entretenimiento', { tipo: 'gasto', monto: 45000, nombre: 'Cine', fecha: AYER, categoria: 'Entretenimiento', dudas: [] }],
+  ['compre unos zapatos, 189.900 pesos, ropa', { tipo: 'gasto', monto: 189900, nombre: 'Zapatos', fecha: HOY, categoria: 'Ropa', dudas: [] }],
+  ['la mensualidad del gimnasio fueron 90 mil pesos', { tipo: 'gasto', monto: 90000, nombre: 'Mensualidad del gimnasio', categoria: 'Salud', dudas: [] }],
+  ['me costó 12.500 el parqueadero el día 2 de diciembre del 2026', { tipo: 'gasto', monto: 12500, nombre: 'Parqueadero', fecha: '2026-12-02', categoria: 'Transporte', dudas: [] }],
+  ['recibí el pago de la quincena, un millón ochocientos mil pesos, categoría nómina', { tipo: 'ingreso', monto: 1800000, nombre: 'Quincena', fecha: HOY, categoria: 'Nómina', dudas: [] }],
+  ['Spotify 16.900', { tipo: 'gasto', monto: 16900, nombre: 'Spotify', categoria: 'Suscripciones', dudas: [] }],
+  // "Servicios" no es una categoría del formulario: la cláusula se quita y la categoría sale por las palabras clave.
+  ['pago de la luz 87.340 pesos pertenece a la categoría servicios', { tipo: 'gasto', monto: 87340, nombre: 'Luz', categoria: 'Casa / Renta', dudas: [] }],
+  ['Compré la suscripción de Claude. 80 000 pesos. El 10 de diciembre.', { monto: 80000, nombre: 'Suscripción de Claude', fecha: '2026-12-10', categoria: 'Suscripciones', dudas: [] }],
+  ['gasté 32.000 en un taxi al aeropuerto, ponlo en transporte', { monto: 32000, nombre: 'Taxi al aeropuerto', categoria: 'Transporte', dudas: [] }],
+  ['el mercado del Éxito salió en 235,400 pesos, es de alimentación', { monto: 235400, nombre: 'Mercado del Éxito', categoria: 'Alimentación', dudas: [] }],
+  ['membresía de Smart Fit 89.900 en la categoría salud', { monto: 89900, nombre: 'Membresía de Smart Fit', categoria: 'Salud', dudas: [] }],
+  ['pagué ChatGPT, 99.000 pesos', { monto: 99000, nombre: 'ChatGPT', categoria: 'Suscripciones', dudas: [] }],
+  ['me costó 250 mil la boleta del concierto, de la categoría entretenimientos', { monto: 250000, nombre: 'Boleta del concierto', categoria: 'Entretenimiento', dudas: [] }],
+  ['compré un regalo para mi mamá 120.000 pesos categoría regalos', { monto: 120000, nombre: 'Regalo para mi mamá', categoria: '', dudas: [] }],
+  ['el arriendo de diciembre, 1.200.000 pesos, el 5 de diciembre de 2026, categoría renta', { monto: 1200000, nombre: 'Arriendo de diciembre', fecha: '2026-12-05', categoria: 'Casa / Renta', dudas: [] }],
+  ['pagué la cuota del carro 850 mil el 30 de noviembre del 2026 categoría deuda', { monto: 850000, nombre: 'Cuota del carro', fecha: '2026-11-30', categoria: 'Deudas', dudas: [] }],
+  ['almuerzo 25 el día 10 de diciembre de 2026', { monto: 25000, montoAlternativo: 25, nombre: 'Almuerzo', fecha: '2026-12-10', dudas: [] }],
+  ['cómprate el plan mensual de Canva 35.000 pesos el 20 de diciembre de 2026', { monto: 35000, nombre: 'Plan mensual de Canva', fecha: HOY, categoria: 'Suscripciones', dudas: ['fecha-futura'] }],
+  ['la suscripción de diciembre de 2026 80 mil', { monto: 80000, nombre: 'Suscripción de diciembre de 2026', fecha: HOY, categoria: 'Suscripciones', dudas: [] }],
+  ['regalo de cumpleaños 60 mil categoría ropa o entretenimiento', { monto: 60000, nombre: 'Regalo de cumpleaños', categoria: 'Ropa', dudas: [] }],
+  ['la torta es de chocolate 40 mil', { monto: 40000, nombre: 'Torta es de chocolate', categoria: '', dudas: [] }],
+  ['el taxi me salió en 18 mil pesos anoche', { monto: 18000, nombre: 'Taxi', fecha: AYER, categoria: 'Transporte', dudas: [] }],
+];
+
 describe('interpretarFrase', () => {
+  for (const [frase, esperado] of DICTADAS) {
+    it(`dictada: "${frase}"`, () => {
+      const leido = interpretarFrase(frase, HOY);
+      expect(leido).toEqual(jasmine.objectContaining(esperado));
+      if (!('montoAlternativo' in esperado)) expect(leido.montoAlternativo).toBeUndefined();
+    });
+  }
+
+  it('la categoría dicha en la frase gana sobre el historial y las palabras clave', () => {
+    const historial = [{ nombre: 'Internet de Claro', categoria: 'Suscripciones' }];
+    expect(interpretarFrase('internet de Claro 95 mil categoría casa', HOY, historial).categoria).toBe('Casa / Renta');
+    expect(interpretarFrase('internet de Claro 95 mil', HOY, historial).categoria).toBe('Suscripciones');
+    expect(interpretarFrase('ropa 50 mil', HOY)).toEqual(jasmine.objectContaining({ nombre: 'Ropa', categoria: 'Ropa' }));
+  });
+
+  it('reconoce suscripciones y servicios digitales comunes', () => {
+    const frases = [
+      'suscripción 30 mil', 'suscripciones 30 mil', 'membresía 50 mil', 'plan mensual 40 mil', 'Claude 80 mil', 'ChatGPT 99 mil',
+      'Netflix 26.900', 'YouTube Premium 20.900', 'Disney 30 mil', 'HBO 25 mil', 'Max 25 mil', 'Prime 20 mil', 'iCloud 4.900',
+      'Google One 8 mil', 'Canva 30 mil', 'Microsoft 365 30 mil', 'Crunchyroll 15 mil', 'Duolingo 30 mil', 'Xbox Game Pass 40 mil',
+      'PlayStation Plus 40 mil',
+    ];
+    for (const frase of frases) expect(interpretarFrase(frase, HOY).categoria).withContext(frase).toBe('Suscripciones');
+    expect(interpretarFrase('Microsoft 365 30 mil', HOY)).toEqual(jasmine.objectContaining({ monto: 30000, nombre: 'Microsoft 365' }));
+  });
+
   for (const [frase, esperado] of CASOS) {
     it(`"${frase}"`, () => {
       expect(interpretarFrase(frase, HOY)).toEqual(jasmine.objectContaining(esperado));

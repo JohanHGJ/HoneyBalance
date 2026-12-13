@@ -33,6 +33,12 @@
   align-items: center;
 }
 
+/* El melocotón del logotipo no se ve sobre la cabecera crema del tema claro. --hb-primary se queda en 2,9:1
+   contra #F5F4EF; su variante oscura da 4:1. */
+:host-context(html[data-theme="light"]) .logo-wrapper {
+  --hb-logo: var(--hb-primary-hover);
+}
+
 .logo-text-wrapper {
   display: flex;
   flex-direction: column;

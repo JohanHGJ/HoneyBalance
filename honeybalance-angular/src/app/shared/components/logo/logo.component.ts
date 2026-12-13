@@ -24,9 +24,9 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
     </svg>
   `,
   styles: [`
-    /* Mismo tono que daba el filtro CSS aplicado antes sobre la imagen. */
+    /* Mismo tono que daba el filtro CSS aplicado antes sobre la imagen. Quien lo aloja sobre un fondo claro define --hb-logo. */
     .logo-marca {
-      color: #ffdbba;
+      color: var(--hb-logo, #ffdbba);
     }
   `],
 })
