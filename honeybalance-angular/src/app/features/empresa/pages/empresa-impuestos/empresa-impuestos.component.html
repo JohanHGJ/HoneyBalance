@@ -35,7 +35,7 @@
       </div>
       <div class="eimpu__kpi">
         <div class="eimpu__kpi-label">{{ r.saldoIva >= 0 ? 'Saldo de IVA a pagar' : 'Saldo de IVA a favor' }}</div>
-        <div class="eimpu__kpi-value eimpu__kpi-value--pri">{{ cfg.formatMonto(r.saldoIva) }}</div>
+        <div class="eimpu__kpi-value eimpu__kpi-value--pri">{{ cfg.formatSaldo(r.saldoIva) }}</div>
         <div class="eimpu__kpi-hint">Generado menos descontable</div>
       </div>
     </div>

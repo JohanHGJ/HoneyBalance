@@ -30,6 +30,13 @@ describe('EmpresaConfigService', () => {
 
   afterEach(() => servidor.verify());
 
+  it('un saldo negativo conserva el signo', () => {
+    config.aplicar({ negocio: config.negocio(), moneda });
+
+    expect(config.formatSaldo(-6118400).replace(/\s/g, ' ')).toBe('-$ 6.118.400');
+    expect(config.formatSaldo(5000000).replace(/\s/g, ' ')).toBe('$ 5.000.000');
+  });
+
   it('una configuración sin perfil tributario no inventa valores que luego pisarían los del servidor', async () => {
     config.aplicar({ negocio: { ...config.negocio(), nombre: 'Mi SAS' }, moneda });
 

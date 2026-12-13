@@ -14,7 +14,7 @@
         <div class="fc-hero__left">
           <div class="fc-hero__eyebrow">Saldo disponible</div>
           <div class="fc-hero__balance" [class.fc-hero__balance--neg]="store.totalDisponible() < 0">
-            {{ cfg.formatMonto(store.totalDisponible()) }}
+            {{ cfg.formatSaldo(store.totalDisponible()) }}
           </div>
           <div class="fc-hero__proj">
             <span class="fc-hero__proj-label">Proyección 30 días</span>

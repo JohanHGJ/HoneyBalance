@@ -16,7 +16,7 @@
       <div class="ecuentas__kpi-row">
         <app-empresa-stat-card
           label="Saldo Total Disponible"
-          [value]="cfg.formatMonto(store.totalDisponible())"
+          [value]="cfg.formatSaldo(store.totalDisponible())"
           [iconPath]="ICON_WALLET"
           [change]="store.cuentas().length + ' cuenta' + (store.cuentas().length !== 1 ? 's' : '') + ' registrada' + (store.cuentas().length !== 1 ? 's' : '')"
           [positive]="true"
@@ -43,7 +43,7 @@
               </div>
               <div class="ecuentas__card-nombre">{{ cuenta.nombre }}</div>
               <div class="ecuentas__card-banco">{{ cuenta.banco }}</div>
-              <div class="ecuentas__card-saldo" [class.ecuentas__card-saldo--neg]="cuenta.saldo < 0">{{ cfg.formatMonto(cuenta.saldo) }}</div>
+              <div class="ecuentas__card-saldo" [class.ecuentas__card-saldo--neg]="cuenta.saldo < 0">{{ cfg.formatSaldo(cuenta.saldo) }}</div>
               <div class="ecuentas__card-tipo">{{ cuenta.tipo }}</div>
             </div>
           }

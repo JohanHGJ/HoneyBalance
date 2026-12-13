@@ -41,7 +41,7 @@ describe('EmpresaImpuestosComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: EmpresaStoreService, useValue: store },
-        { provide: EmpresaConfigService, useValue: { formatMonto: (n: number) => `$${n}` } },
+        { provide: EmpresaConfigService, useValue: { formatMonto: (n: number) => `$${n}`, formatSaldo: (n: number) => `$${n}` } },
       ],
     });
   });

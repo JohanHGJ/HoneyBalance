@@ -35,7 +35,7 @@
         <div class="emp-dash__kpi-grid">
           <app-empresa-stat-card
             label="Saldo Total Disponible"
-            [value]="cfg.formatMonto(store.totalDisponible())"
+            [value]="cfg.formatSaldo(store.totalDisponible())"
             [iconPath]="ICON_WALLET"
             [change]="store.cuentas().length + ' cuenta' + (store.cuentas().length !== 1 ? 's' : '') + ' activa' + (store.cuentas().length !== 1 ? 's' : '')"
             [positive]="true"

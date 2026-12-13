@@ -166,6 +166,11 @@ export class EmpresaConfigService {
     }).format(Math.abs(n));
   }
 
+  /** formatMonto quita el signo: un saldo puede ser negativo y debe verse. */
+  formatSaldo(n: number): string {
+    return (n < 0 ? '-' : '') + this.formatMonto(n);
+  }
+
   /** Muestra la última configuración conocida del usuario actual mientras responde el servidor. */
   cargarCopiaLocal(): void {
     const cfg = this.storage.getItem<Partial<ConfiguracionEmpresa>>(KEY_CONFIG) ?? this.configuracionAnterior();
