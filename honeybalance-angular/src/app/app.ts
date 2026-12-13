@@ -8,12 +8,13 @@ import { filter } from 'rxjs';
 import { AuthService } from './core/services/auth.service';
 import { ThemeService } from './core/services/theme.service';
 import { AvisoSinConexionComponent } from './shared/components/aviso-sin-conexion/aviso-sin-conexion.component';
+import { AvisoVersionComponent } from './shared/components/aviso-version/aviso-version.component';
 import { ColaMovimientosService } from './features/transacciones/services/cola-movimientos.service';
 
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, HeaderComponent, MatDialogModule, AvisoSinConexionComponent],
+  imports: [RouterOutlet, HeaderComponent, MatDialogModule, AvisoSinConexionComponent, AvisoVersionComponent],
   templateUrl: './app.html',
 })
 export class App implements OnInit {
