@@ -527,6 +527,19 @@ describe('interpretarTexto con la disposición real de los comprobantes', () => 
     expect(nombreDelGasto(r)).toBe('Inmobiliaria El Poblado S.A.');
   });
 
+  it('la leyenda VIGILADO del pie no se pega al concepto', () => {
+    const r = interpretarTexto(
+      [
+        'Transferencia a productos Bancolombia', 'Transacción exitosa', 'Comprobante No. 5510', 'Valor\tCosto', 'COP $ 1.718.000,00\tCOP $ 0,00',
+        'Información de referencia', 'Nomina Mayo 2025', 'VIGILADO\tDirección IP 177.93.39.6',
+      ].join('\n'),
+      HOY,
+    );
+
+    expect(r.concepto).toBe('Nomina Mayo 2025');
+    expect(r.total).toBe(1718000);
+  });
+
   it('cuando solo hay banco de destino lo dice como transferencia, y el motivo corto pasa a ser el nombre del gasto', () => {
     const r = interpretarTexto(
       [

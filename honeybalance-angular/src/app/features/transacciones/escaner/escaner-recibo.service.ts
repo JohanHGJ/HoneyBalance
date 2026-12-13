@@ -1,13 +1,16 @@
 import { Injectable } from '@angular/core';
 import { completar, interpretarQr, interpretarTexto, leFalta, LineaOcr, ReciboLeido } from './interpretar-recibo';
+import { admiteLectorPrincipal } from './lector-ppocr';
 
-/** Carpeta del sitio con el motor de OCR, el idioma y el lector de QR: nada se pide a terceros. */
+/** Carpeta del sitio con el lector de respaldo, su idioma y el lector de QR: nada se pide a terceros. */
 const RUTA = '/ocr';
 const LADO_MAXIMO = 2000;
 /** Una captura más pequeña que esto es una miniatura, como las reenviadas por chat: se amplía para que la letra tenga cuerpo. */
 const LADO_PEQUENO = 1000;
 const AMPLIACION = 3;
 const ESPERA_MS = 90_000;
+/** Lo que se espera al lector principal antes de pasar al de respaldo; en un teléfono lento tarda unos diez segundos. */
+const ESPERA_PRINCIPAL_MS = 40_000;
 const ESPERA_QR_MS = 10_000;
 /** Confianza media por debajo de la cual lo leído es ruido: una foto acostada, movida o sin texto. */
 const CONFIANZA_MINIMA = 60;
@@ -109,8 +112,31 @@ export class EscanerReciboService {
     return null;
   }
 
-  // ponytail: un worker por foto; crearlo con el motor ya descargado cuesta menos de medio segundo y así no retiene memoria en el teléfono.
   private async leerTexto(lienzo: HTMLCanvasElement, miniatura: boolean): Promise<ReciboLeido> {
+    // Si el lector principal no es para este dispositivo, no arranca o se demora, lee el de respaldo sin avisar.
+    const lineas = admiteLectorPrincipal() ? await this.leerConPrincipal(lienzo).catch(() => null) : null;
+    return lineas ? interpretarTexto(lineas.map(l => l.text).join('\n'), this.hoy(), lineas) : this.leerConRespaldo(lienzo, miniatura);
+  }
+
+  /** PP-OCRv5 sobre ONNX Runtime: lee la foto en color, sin realce, y devuelve los renglones con la caja de cada trozo. */
+  private async leerConPrincipal(lienzo: HTMLCanvasElement): Promise<LineaOcr[]> {
+    const foto = await createImageBitmap(lienzo);
+    const worker = new Worker(new URL('./lector-ppocr.worker', import.meta.url), { type: 'module' });
+    try {
+      const respuesta = new Promise<LineaOcr[]>((listo, falla) => {
+        worker.onmessage = ({ data }: MessageEvent<{ lineas?: LineaOcr[]; error?: string }>) => (data.lineas ? listo(data.lineas) : falla(new Error(data.error)));
+        worker.onerror = falla;
+      });
+      worker.postMessage(foto, [foto]);
+      return await conLimite(respuesta, ESPERA_PRINCIPAL_MS);
+    } finally {
+      // Un worker por foto: al terminarlo el teléfono recupera la memoria de los modelos.
+      worker.terminate();
+    }
+  }
+
+  // ponytail: un worker por foto; crearlo con el motor ya descargado cuesta menos de medio segundo y así no retiene memoria en el teléfono.
+  private async leerConRespaldo(lienzo: HTMLCanvasElement, miniatura: boolean): Promise<ReciboLeido> {
     const worker = await this.crearWorker().catch(causa => {
       throw new ErrorEscaner('motor', causa);
     });

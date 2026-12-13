@@ -1,0 +1,4 @@
+Modelos PP-OCRv5 de PaddleOCR (deteccion movil y reconocimiento latino movil), (c) PaddlePaddle Authors.
+Licencia Apache 2.0: https://github.com/PaddlePaddle/PaddleOCR/blob/main/LICENSE
+Convertidos a ONNX por RapidOCR v3.4.0 (Apache 2.0): https://github.com/RapidAI/RapidOCR
+Se distribuyen sin modificaciones: ppocrv5-det.onnx, ppocrv5-latin-rec.onnx y su diccionario ppocrv5-latin.txt.

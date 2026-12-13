@@ -51,8 +51,8 @@ const E_CONCEPTO = /^(?:descripcion(?: del pago| del)?|informacion de referencia
 const E_TELEFONO = /^(?:numero (?:nequi|daviplata|de celular|celular)|n[°ºo*]\.? de celular|celular|cel)(?![\p{L}\d])\s*:?\s*(.*)$/u;
 const E_LLAVE = /^(?:llave(?: destino| bre-?b)?|a la llave)(?![\p{L}\d])\s*:?\s*(.*)$/u;
 const E_BANCO = /^(?:banco(?: destino)?|entidad(?: destino)?)(?![\p{L}\d])\s*:?\s*(.*)$/u;
-// Etiquetas que nunca traen el nombre: sirven para saber dónde termina el valor de la etiqueta anterior.
-const E_OTRA = /^(?:fecha|hora|referencia|numero|n[°ºo*]\.? ?de|tipo|estado|costo|saldo|codigo|cus\b|comprobante|de donde|producto|cuenta|origen|total|canal|factura|secuencia|operacion|direccion|terminal|aprobacion|autorizacion|id\b|algun problema|datos de|informacion|su numero|propina|identificacion|documento)(?![\p{L}\d])/u;
+// Etiquetas que nunca traen el nombre, y la leyenda VIGILADO del pie: sirven para saber dónde termina el valor de la etiqueta anterior.
+const E_OTRA = /^(?:fecha|hora|referencia|numero|n[°ºo*]\.? ?de|tipo|estado|costo|saldo|codigo|cus\b|comprobante|de donde|producto|cuenta|origen|total|canal|factura|secuencia|operacion|direccion|terminal|aprobacion|autorizacion|id\b|algun problema|datos de|informacion|su numero|propina|identificacion|documento|vigilado)(?![\p{L}\d])/u;
 const E_ORIGEN = /^(?:origen|(?:producto|cuenta)(?: de)? origen|de|desde|usuario|informacion personal|datos del (?:cliente|remitente|pagador))\s*:?$/;
 const PRODUCTO = /^(?:cuenta|ahorros?|corriente|deposito|tarjeta|alfanumerico|banco|bancolombia|davivienda|daviplata|nequi|nu|nubank|bbva)\b/;
 const BANCOS = ['Bancolombia', 'Davivienda', 'Daviplata', 'Nequi', 'Banco de Bogotá', 'Banco de Occidente', 'Banco Popular', 'Banco Caja Social', 'Banco Agrario', 'BBVA', 'AV Villas', 'Colpatria', 'Itaú', 'Falabella', 'Nu', 'Lulo', 'Movii', 'Ualá', 'Dale'];

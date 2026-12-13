@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { admiteLectorPrincipal } from '../escaner/lector-ppocr';
 
 const RUTA = '/ocr';
 const CABECERA_WASM = [0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10];
@@ -8,10 +9,18 @@ const admite = (instrucciones: number[]): boolean => WebAssembly.validate(new Ui
  * Variante del motor que tesseract.js pedirá en este navegador. Repite la detección que hace su worker
  * (wasm-feature-detect: SIMD relajado, SIMD o ninguno) para descargar una sola de las tres.
  */
-export function motorDeEsteNavegador(): string {
+function motorDeRespaldo(): string {
   if (admite([15, 1, 13, 0, 65, 1, 253, 15, 65, 2, 253, 15, 253, 128, 2, 11])) return 'tesseract-core-relaxedsimd-lstm.wasm.js';
   if (admite([10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])) return 'tesseract-core-simd-lstm.wasm.js';
   return 'tesseract-core-lstm.wasm.js';
+}
+
+/** Archivos del lector que leerá en este dispositivo (el principal o, donde no se admite, el de respaldo) y del lector de QR. */
+export function archivosDelEscaner(): string[] {
+  const lector = admiteLectorPrincipal()
+    ? ['ort-wasm-simd-threaded.wasm', 'ppocrv5-det.onnx', 'ppocrv5-latin-rec.onnx', 'ppocrv5-latin.txt']
+    : ['worker.min.js', motorDeRespaldo(), 'spa.traineddata.gz'];
+  return [...lector, 'zxing_reader.wasm'];
 }
 
 /** Deja guardado el lector de comprobantes para poder escanear sin conexión sin haberlo usado antes. */
@@ -35,7 +44,7 @@ export class PrecargaEscanerService {
     this.hecha = true;
     const cuandoOcioso = window.requestIdleCallback ?? ((tarea: () => void) => setTimeout(tarea, 2000));
     cuandoOcioso(async () => {
-      for (const archivo of ['worker.min.js', motorDeEsteNavegador(), 'spa.traineddata.gz', 'zxing_reader.wasm']) {
+      for (const archivo of archivosDelEscaner()) {
         // El contenido no hace falta aquí: se suelta para no retenerlo en memoria.
         await fetch(`${RUTA}/${archivo}`).then((respuesta) => respuesta.body?.cancel(), () => undefined);
       }

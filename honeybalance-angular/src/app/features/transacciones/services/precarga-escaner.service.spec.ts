@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { motorDeEsteNavegador, PrecargaEscanerService } from './precarga-escaner.service';
+import { PrecargaEscanerService } from './precarga-escaner.service';
 
 describe('PrecargaEscanerService', () => {
   let precarga: PrecargaEscanerService;
@@ -19,16 +19,40 @@ describe('PrecargaEscanerService', () => {
     controlador = spyOnProperty(navigator.serviceWorker, 'controller').and.returnValue({} as ServiceWorker);
     enLinea = spyOnProperty(navigator, 'onLine').and.returnValue(true);
     Object.defineProperty(navigator, 'connection', { value: conexion, configurable: true });
+    Object.defineProperty(navigator, 'deviceMemory', { value: 8, configurable: true });
     precarga = TestBed.inject(PrecargaEscanerService);
   });
 
   const terminar = () => new Promise((resolver) => setTimeout(resolver, 10));
 
-  it('pide el lector, una sola variante del motor, el idioma y el lector de QR', async () => {
+  it('pide el lector principal con sus modelos y el lector de QR, y nada del de respaldo', async () => {
     precarga.precargar();
     await terminar();
 
-    expect(pedidos()).toEqual(['/ocr/worker.min.js', `/ocr/${motorDeEsteNavegador()}`, '/ocr/spa.traineddata.gz', '/ocr/zxing_reader.wasm']);
+    expect(pedidos()).toEqual([
+      '/ocr/ort-wasm-simd-threaded.wasm', '/ocr/ppocrv5-det.onnx', '/ocr/ppocrv5-latin-rec.onnx', '/ocr/ppocrv5-latin.txt', '/ocr/zxing_reader.wasm',
+    ]);
+  });
+
+  it('en un navegador sin SIMD pide el lector de respaldo en su variante básica', async () => {
+    spyOn(WebAssembly, 'validate').and.returnValue(false);
+
+    precarga.precargar();
+    await terminar();
+
+    expect(pedidos()).toEqual(['/ocr/worker.min.js', '/ocr/tesseract-core-lstm.wasm.js', '/ocr/spa.traineddata.gz', '/ocr/zxing_reader.wasm']);
+  });
+
+  it('en un teléfono con poca memoria pide el lector de respaldo, con una sola variante de su motor', async () => {
+    Object.defineProperty(navigator, 'deviceMemory', { value: 2, configurable: true });
+
+    precarga.precargar();
+    await terminar();
+
+    expect(pedidos().length).toBe(4);
+    expect(pedidos()[0]).toBe('/ocr/worker.min.js');
+    expect(pedidos()[1]).toMatch(/^\/ocr\/tesseract-core(-relaxedsimd|-simd)?-lstm\.wasm\.js$/);
+    expect(pedidos().slice(2)).toEqual(['/ocr/spa.traineddata.gz', '/ocr/zxing_reader.wasm']);
   });
 
   it('no repite la precarga en la misma sesión', async () => {
@@ -36,7 +60,7 @@ describe('PrecargaEscanerService', () => {
     precarga.precargar();
     await terminar();
 
-    expect(pedir).toHaveBeenCalledTimes(4);
+    expect(pedir).toHaveBeenCalledTimes(5);
   });
 
   it('respeta el ahorro de datos', async () => {
@@ -67,6 +91,6 @@ describe('PrecargaEscanerService', () => {
     controlador.and.returnValue({} as ServiceWorker);
     navigator.serviceWorker.dispatchEvent(new Event('controllerchange'));
     await terminar();
-    expect(pedir).toHaveBeenCalledTimes(4);
+    expect(pedir).toHaveBeenCalledTimes(5);
   });
 });

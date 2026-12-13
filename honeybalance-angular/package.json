@@ -45,6 +45,7 @@
     "iconify-icon": "^3.0.2",
     "ng2-charts": "^6.0.1",
     "ngx-toastr": "^19.1.0",
+    "onnxruntime-web": "1.31.1",
     "rxjs": "~7.8.0",
     "tesseract.js": "7.0.0",
     "tslib": "^2.3.0",

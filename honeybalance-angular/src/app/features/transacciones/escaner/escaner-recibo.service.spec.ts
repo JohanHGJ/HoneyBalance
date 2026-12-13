@@ -1,8 +1,9 @@
 import { ErrorEscaner, EscanerReciboService } from './escaner-recibo.service';
+import { LineaOcr } from './interpretar-recibo';
 
 describe('EscanerReciboService', () => {
   let servicio: EscanerReciboService;
-  let internos: jasmine.SpyObj<{ leerQr: () => Promise<null>; crearWorker: () => Promise<unknown> }>;
+  let internos: jasmine.SpyObj<{ leerQr: () => Promise<null>; leerConPrincipal: () => Promise<LineaOcr[]>; crearWorker: () => Promise<unknown> }>;
   const fallo = (archivo: Blob) => servicio.leer(archivo).then(
     () => 'sin error',
     (e: unknown) => (e instanceof ErrorEscaner ? e.fallo : 'error sin clasificar'),
@@ -18,6 +19,61 @@ describe('EscanerReciboService', () => {
     servicio = new EscanerReciboService();
     internos = servicio as unknown as typeof internos;
     spyOn(internos, 'leerQr').and.resolveTo(null);
+    // Salvo que la prueba diga otra cosa, el lector principal no arranca y lee el de respaldo.
+    spyOn(internos, 'leerConPrincipal').and.rejectWith(new Error('sin SIMD'));
+    Object.defineProperty(navigator, 'deviceMemory', { value: 8, configurable: true });
+  });
+
+  describe('con el lector principal', () => {
+    const trozo = (text: string, x0: number, x1: number, y0: number) => ({ text, bbox: { x0, x1, y0, y1: y0 + 30 } });
+    const linea = (...words: ReturnType<typeof trozo>[]): LineaOcr => ({ text: words.map(w => w.text).join(' '), words });
+
+    it('interpreta sus renglones con las cajas y no arranca el de respaldo', async () => {
+      internos.leerConPrincipal.and.resolveTo([
+        linea(trozo('¡Envío exitoso!', 300, 700, 100)),
+        linea(trozo('Para', 50, 130, 300), trozo('Ana Ruiz', 700, 950, 300)),
+        linea(trozo('¿Cuánto?', 50, 220, 400), trozo('$ 20.000,00', 700, 950, 400)),
+      ]);
+      const respaldo = spyOn(internos, 'crearWorker');
+
+      const leido = await servicio.leer(await foto(1200));
+
+      expect(leido.comercio).toBe('Ana Ruiz');
+      expect(leido.total).toBe(20000);
+      expect(respaldo).not.toHaveBeenCalled();
+    });
+
+    it('una foto sin texto no arranca el de respaldo ni inventa datos', async () => {
+      internos.leerConPrincipal.and.resolveTo([]);
+      const respaldo = spyOn(internos, 'crearWorker');
+
+      const leido = await servicio.leer(await foto(1200));
+
+      expect(leido.total).toBeUndefined();
+      expect(leido.comercio).toBeUndefined();
+      expect(respaldo).not.toHaveBeenCalled();
+    });
+
+    it('en un teléfono con poca memoria ni lo intenta: lee el de respaldo', async () => {
+      Object.defineProperty(navigator, 'deviceMemory', { value: 2, configurable: true });
+      const worker = { recognize: () => Promise.resolve({ data: { text: 'TIENDA DON PEPE\nTOTAL $ 3.500', confidence: 90 } }), terminate: () => Promise.resolve() };
+      spyOn(internos, 'crearWorker').and.resolveTo(worker);
+
+      const leido = await servicio.leer(await foto());
+
+      expect(internos.leerConPrincipal).not.toHaveBeenCalled();
+      expect(leido.total).toBe(3500);
+    });
+
+    it('si no arranca en este navegador lee el de respaldo sin avisar', async () => {
+      const worker = { recognize: () => Promise.resolve({ data: { text: 'TIENDA DON PEPE\nTOTAL $ 3.500', confidence: 90 } }), terminate: () => Promise.resolve() };
+      spyOn(internos, 'crearWorker').and.resolveTo(worker);
+
+      const leido = await servicio.leer(await foto());
+
+      expect(internos.leerConPrincipal).toHaveBeenCalled();
+      expect(leido.total).toBe(3500);
+    });
   });
 
   it('avisa que el archivo no es una foto cuando no se puede abrir', async () => {
