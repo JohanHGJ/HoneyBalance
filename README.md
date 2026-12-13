@@ -9,7 +9,7 @@ Sitio: https://honeybalance.online
 **Finanzas personales**
 
 - Transacciones: registro de ingresos y gastos con categoría y fecha, filtros y resumen del mes.
-- Escanear factura: desde Mis Gastos se toma una foto de la factura o el tiquete y el formulario se abre con comercio, total, fecha y categoría sugerida para confirmar. La foto se lee en el propio dispositivo: no se envía a ningún servidor ni se guarda.
+- Escanear factura: desde Mis Gastos se toma una foto de la factura o el tiquete, o se elige la captura de un comprobante de billetera, banco o datáfono, y el formulario se abre con comercio o destinatario, monto, fecha y categoría sugerida para confirmar. La foto se lee en el propio dispositivo: no se envía a ningún servidor ni se guarda.
 - Metas de ahorro: objetivo, fecha límite y seguimiento del avance.
 - Entornos personales: calculadoras de presupuesto, ahorro por meta, deudas, gastos hormiga, fondo de emergencia y suscripciones, con historial y exportación a PDF.
 - Panel personal con el resumen del mes y el flujo de dinero.
@@ -17,7 +17,15 @@ Sitio: https://honeybalance.online
 
 **Aplicación instalable**
 
-El sitio es una PWA: se puede instalar en el teléfono desde el navegador y abre sin conexión. Sin conexión no se cargan ni se guardan datos; el escáner sí funciona una vez usado con conexión.
+El sitio es una PWA: se puede instalar en el teléfono desde el navegador y abre sin conexión.
+
+- Instalar en Android (Chrome): menú de tres puntos, "Instalar aplicación".
+- Instalar en iPhone (Safari): botón de compartir, "Agregar a inicio".
+- Sin conexión se muestran los últimos datos del área personal que se cargaron con conexión (movimientos, metas, entornos y configuración), con una antigüedad máxima de siete días.
+- Un gasto creado sin conexión queda como pendiente en el dispositivo y se envía solo al volver la conexión. Editar y eliminar requieren conexión.
+- El escáner funciona sin conexión una vez usado con conexión.
+- Tras una actualización, la versión nueva aparece al abrir la aplicación por segunda vez.
+- Empresa y Administración requieren conexión.
 
 **Empresa**
 
