@@ -181,8 +181,8 @@ export class LoginModalComponent implements AfterViewInit, OnDestroy {
       this.dialogRef.close();
       this.dialog.open(ForgotPasswordModalComponent, {
         panelClass: 'custom-dialog-container',
-        width: '100%',
-        maxWidth: '500px',
+        width: '450px',
+        maxWidth: '95vw',
         enterAnimationDuration: '600ms',
         exitAnimationDuration: '600ms',
       });

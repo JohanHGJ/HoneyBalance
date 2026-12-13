@@ -89,6 +89,7 @@ export class HeaderComponent implements OnInit {
   }
 
   async onContactClick(): Promise<void> {
+    this.isMobileMenuOpen.set(false);
     const { ContactModalComponent } = await import('../modals/contact-modal/contact-modal.component');
     this.modalService.openContact(ContactModalComponent);
   }

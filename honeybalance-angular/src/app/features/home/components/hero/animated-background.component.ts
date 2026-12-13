@@ -52,7 +52,12 @@ interface DataLine {
       :host {
         display: block;
         position: fixed;
-        inset: 0;
+        top: 0;
+        left: 0;
+        width: 100%;
+        /* Alto del viewport grande: al esconderse la barra del navegador el lienzo no se estira ni se reinicia. */
+        height: 100vh;
+        height: 100lvh;
         z-index: 0;
         pointer-events: none;
       }
@@ -91,7 +96,6 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
 
   private readonly COLORS = ['#F6C667', '#FFD8A9', '#EBA94E', '#FFF0DC'];
   private readonly MAX_DPR = 1.5;
-  private frameToggle = false;
   private gridCache: Map<string, Particle[]> = new Map();
   // Adaptive counts — mobile check happens before init
   private PARTICLE_COUNT = 70;
@@ -132,6 +136,8 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
   }
 
   private handleResize = (): void => {
+    // En el teléfono, esconder la barra del navegador cambia el alto sin cambiar el ancho: reasignar el lienzo lo borra.
+    if (this.isMobile && this.canvasRef.nativeElement.clientWidth === this.vpWidth) return;
     this.resizeCanvas();
   };
 
@@ -142,9 +148,9 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
 
   private resizeCanvas(): void {
     const canvas = this.canvasRef.nativeElement;
-    this.dpr = Math.min(window.devicePixelRatio || 1, this.isMobile ? 1.0 : this.MAX_DPR);
-    this.vpWidth = window.innerWidth;
-    this.vpHeight = window.innerHeight;
+    this.dpr = Math.min(window.devicePixelRatio || 1, this.isMobile ? 2 : this.MAX_DPR);
+    this.vpWidth = canvas.clientWidth || window.innerWidth;
+    this.vpHeight = canvas.clientHeight || window.innerHeight;
     canvas.width = Math.max(1, Math.floor(this.vpWidth * this.dpr));
     canvas.height = Math.max(1, Math.floor(this.vpHeight * this.dpr));
     if (this.ctx) {
@@ -178,7 +184,8 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
         y,
         vx: 0,
         vy: 0,
-        size: Math.random() * 4.2 + 1.5,
+        // En el teléfono los puntos pasan por detrás del texto: más pequeños estorban menos la lectura.
+        size: (Math.random() * 4.2 + 1.5) * (this.isMobile ? 0.7 : 1),
         speedX: (Math.random() - 0.5) * 1.6,
         speedY: (Math.random() - 0.5) * 1.6,
         opacity: Math.random() * 0.35 + 0.18,
@@ -206,11 +213,8 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  // Calidad adaptativa
-  private frameCounter = 0;
   private lastFrameTime = performance.now();
-  private avgFrameMs = 16.6;
-  private quality = { maxLinks: 8, lineGradient: true };
+  private readonly quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /** Returns 0–1 envelope for smooth connection pulse (2.5s cycle). */
   private connectionWave(phase: number): number {
@@ -218,16 +222,6 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
     if (phase < 0.55) return 1.0;                  // hold     ~0.5s
     if (phase < 0.80) return 1.0 - (phase - 0.55) / 0.25; // fade out ~0.625s
     return 0.0;                                    // dark     ~0.5s
-  }
-
-  private adjustQuality(): void {
-    if (this.avgFrameMs > 26) {
-      this.quality.maxLinks = Math.max(4, this.quality.maxLinks - 1);
-      if (this.avgFrameMs > 40) this.quality.lineGradient = false;
-    } else if (this.avgFrameMs < 18) {
-      this.quality.maxLinks = Math.min(10, this.quality.maxLinks + 1);
-      this.quality.lineGradient = true;
-    }
   }
 
   // Visibilidad (solo pestaña: el elemento fijo siempre está en el viewport)
@@ -272,44 +266,34 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
     const height = this.vpHeight;
 
     const now = performance.now();
-    const dt = now - this.lastFrameTime;
+    // Todo avanza según el tiempo real, en cuadros de 60 Hz: la velocidad es la misma a 60, 90 o 120 Hz.
+    const paso = Math.min(now - this.lastFrameTime, 50) / (1000 / 60);
     this.lastFrameTime = now;
-    this.avgFrameMs = this.avgFrameMs * 0.9 + dt * 0.1;
-    this.adjustQuality();
-    this.time += 0.016;
+    this.time += 0.016 * paso;
 
     this.ctx.fillStyle = this.BG_COLOR;
     this.ctx.fillRect(0, 0, width, height);
 
-    this.frameCounter++;
-    const skipHeavy = this.frameCounter % 2 === 0;
-
-    // Líneas de datos (un frame sí y otro no)
-    if (!skipHeavy) {
+    // El lienzo se borra en cada cuadro, así que todo se dibuja en cada cuadro: dibujar a cuadros alternos parpadea.
+    {
       this.dataLines.forEach((line) => {
-        line.x += Math.cos(line.angle) * line.speed;
-        line.y += Math.sin(line.angle) * line.speed;
+        line.x += Math.cos(line.angle) * line.speed * paso;
+        line.y += Math.sin(line.angle) * line.speed * paso;
 
         if (line.x > width + line.length) line.x = -line.length;
         if (line.x < -line.length) line.x = width + line.length;
         if (line.y > height + line.length) line.y = -line.length;
         if (line.y < -line.length) line.y = height + line.length;
 
-        let strokeStyle: CanvasGradient | string;
-        if (this.quality.lineGradient) {
-          const gradient = this.ctx!.createLinearGradient(
-            line.x,
-            line.y,
-            line.x + Math.cos(line.angle) * line.length,
-            line.y + Math.sin(line.angle) * line.length,
-          );
-          gradient.addColorStop(0, 'rgba(246, 198, 103, 0)');
-          gradient.addColorStop(0.5, `rgba(246, 198, 103, ${line.opacity})`);
-          gradient.addColorStop(1, 'rgba(246, 198, 103, 0)');
-          strokeStyle = gradient;
-        } else {
-          strokeStyle = `rgba(246,198,103,${line.opacity})`;
-        }
+        const strokeStyle = this.ctx!.createLinearGradient(
+          line.x,
+          line.y,
+          line.x + Math.cos(line.angle) * line.length,
+          line.y + Math.sin(line.angle) * line.length,
+        );
+        strokeStyle.addColorStop(0, 'rgba(246, 198, 103, 0)');
+        strokeStyle.addColorStop(0.5, `rgba(246, 198, 103, ${line.opacity})`);
+        strokeStyle.addColorStop(1, 'rgba(246, 198, 103, 0)');
         this.ctx!.beginPath();
         this.ctx!.moveTo(line.x, line.y);
         this.ctx!.lineTo(
@@ -322,9 +306,8 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
       });
     }
 
-    // Grid espacial (frames alternos)
     const cellSize = 200;
-    if (this.frameToggle) {
+    {
       this.gridCache = new Map();
       for (const p of this.particles) {
         const cx = Math.floor(p.x / cellSize);
@@ -334,7 +317,6 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
         this.gridCache.get(key)!.push(p);
       }
     }
-    this.frameToggle = !this.frameToggle;
 
     const isMobile = this.isMobile;
     const mx = this.mouseX;
@@ -362,8 +344,8 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
 
         // Decay and clamp cursor influence
         if (Math.abs(particle.vx) > eps || Math.abs(particle.vy) > eps) {
-          particle.vx *= decay;
-          particle.vy *= decay;
+          particle.vx *= decay ** paso;
+          particle.vy *= decay ** paso;
           if (Math.abs(particle.vx) < eps) particle.vx = 0;
           if (Math.abs(particle.vy) < eps) particle.vy = 0;
           if (particle.vx > maxSpd) particle.vx = maxSpd;
@@ -378,16 +360,16 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
         const totalSpd2 = totalDx * totalDx + totalDy * totalDy;
         if (totalSpd2 > maxTotalSq) {
           const scale = maxTotal / Math.sqrt(totalSpd2);
-          particle.x += totalDx * scale;
-          particle.y += totalDy * scale;
+          particle.x += totalDx * scale * paso;
+          particle.y += totalDy * scale * paso;
         } else {
-          particle.x += totalDx;
-          particle.y += totalDy;
+          particle.x += totalDx * paso;
+          particle.y += totalDy * paso;
         }
       } else {
         // Mobile: autonomous movement only, no cursor or speed cap
-        particle.x += particle.speedX;
-        particle.y += particle.speedY;
+        particle.x += particle.speedX * paso;
+        particle.y += particle.speedY * paso;
       }
 
       // Wrap around viewport
@@ -397,7 +379,7 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
       if (particle.y < 0) particle.y = height;
 
       // Advance connection phase: full cycle ~2.5s at 60fps
-      particle.connPhase = (particle.connPhase + 0.0064) % 1;
+      particle.connPhase = (particle.connPhase + 0.0064 * paso) % 1;
 
       const pulseOpacity =
         particle.opacity + Math.sin(this.time * particle.pulseSpeed + particle.pulseOffset) * 0.1;
@@ -431,11 +413,10 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
       this.ctx!.globalAlpha = pulseOpacity;
       this.ctx!.fill();
 
-      // Connections (every other frame)
-      if (!skipHeavy) {
+      {
         const cx = Math.floor(particle.x / cellSize);
         const cy = Math.floor(particle.y / cellSize);
-        const maxLinks = this.quality.maxLinks;
+        const maxLinks = isMobile ? 5 : 8;
         let links = 0;
         outerCells: for (let gx = cx - 1; gx <= cx + 1; gx++) {
           for (let gy = cy - 1; gy <= cy + 1; gy++) {
@@ -473,7 +454,8 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
     });
 
     this.ctx!.globalAlpha = 1;
-    if (!this.isAnimating) return;
+    // Con "reducir movimiento" queda el primer cuadro, quieto.
+    if (!this.isAnimating || this.quieto) return;
     this.animationFrameId = requestAnimationFrame(this.animate);
   };
 }
