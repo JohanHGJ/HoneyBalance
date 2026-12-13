@@ -136,19 +136,19 @@
                   inp.tipo === 'frances' ? 'Cuota fija' : 'Primera cuota'
                 }}</span>
                 <span class="cred-kpi-val">{{
-                  resultado()!.cuota | currency: '$' : 'symbol' : '1.0-0'
+                  cfg.formatMonto(resultado()!.cuota)
                 }}</span>
               </div>
               <div class="cred-kpi">
                 <span class="cred-kpi-label">Interés total</span>
                 <span class="cred-kpi-val cred-kpi-val--neg">{{
-                  resultado()!.interesTotal | currency: '$' : 'symbol' : '1.0-0'
+                  cfg.formatMonto(resultado()!.interesTotal)
                 }}</span>
               </div>
               <div class="cred-kpi">
                 <span class="cred-kpi-label">Total a pagar</span>
                 <span class="cred-kpi-val">{{
-                  resultado()!.montoTotal | currency: '$' : 'symbol' : '1.0-0'
+                  cfg.formatMonto(resultado()!.montoTotal)
                 }}</span>
               </div>
             </div>
@@ -171,12 +171,12 @@
                   @for (row of resultado()!.tabla.slice(0, 12); track row.mes) {
                     <tr>
                       <td data-label="Mes">{{ row.mes }}</td>
-                      <td data-label="Cuota">{{ row.cuota | currency: '$' : 'symbol' : '1.0-0' }}</td>
-                      <td data-label="Capital">{{ row.capital | currency: '$' : 'symbol' : '1.0-0' }}</td>
+                      <td data-label="Cuota">{{ cfg.formatMonto(row.cuota) }}</td>
+                      <td data-label="Capital">{{ cfg.formatMonto(row.capital) }}</td>
                       <td class="cred-td-int" data-label="Interés">
-                        {{ row.interes | currency: '$' : 'symbol' : '1.0-0' }}
+                        {{ cfg.formatMonto(row.interes) }}
                       </td>
-                      <td data-label="Saldo">{{ row.saldo | currency: '$' : 'symbol' : '1.0-0' }}</td>
+                      <td data-label="Saldo">{{ cfg.formatMonto(row.saldo) }}</td>
                     </tr>
                   }
                 </tbody>

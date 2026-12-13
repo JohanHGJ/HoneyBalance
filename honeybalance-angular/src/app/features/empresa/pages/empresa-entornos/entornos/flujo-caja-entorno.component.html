@@ -243,7 +243,7 @@
               [class.fc-res-kpi--neg]="saldoFinal() < 0"
             >
               <span>Saldo final</span>
-              <strong>{{ formatMoney(saldoFinal()) }}</strong>
+              <strong>{{ formatSaldo(saldoFinal()) }}</strong>
             </div>
           </div>
 
@@ -265,9 +265,9 @@
                     <td class="fc-td-ing" data-label="Ingresos">{{ formatMoney(fila.ingresos) }}</td>
                     <td class="fc-td-eg" data-label="Egresos">{{ formatMoney(fila.egresos) }}</td>
                     <td data-label="Neto" [class.fc-td-pos]="fila.neto >= 0" [class.fc-td-neg]="fila.neto < 0">
-                      {{ (fila.neto >= 0 ? '+' : '') + formatMoney(fila.neto) }}
+                      {{ (fila.neto >= 0 ? '+' : '-') + formatMoney(fila.neto) }}
                     </td>
-                    <td data-label="Saldo acumulado" [class.fc-td-neg]="fila.saldo < 0">{{ formatMoney(fila.saldo) }}</td>
+                    <td data-label="Saldo acumulado" [class.fc-td-neg]="fila.saldo < 0">{{ formatSaldo(fila.saldo) }}</td>
                   </tr>
                 }
               </tbody>

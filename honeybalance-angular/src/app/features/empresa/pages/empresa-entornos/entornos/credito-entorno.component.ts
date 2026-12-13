@@ -73,7 +73,7 @@ export class CreditoEntornoComponent {
     this.resultado.set(null);
   }
 
-  private cfg = inject(EmpresaConfigService);
+  protected cfg = inject(EmpresaConfigService);
   private fmtC(n: number) { return this.cfg.formatMonto(n); }
 
   guardar(): void {

@@ -88,7 +88,7 @@
               <div>
                 <div class="rep-hl-label">Mejor mes</div>
                 <div class="rep-hl-val rep-hl-val--pos">{{ mejorMes().mes | titlecase }}</div>
-                <div class="rep-hl-sub">+{{ cfg.formatMonto(mejorMes().ingresos - mejorMes().gastos) }} neto</div>
+                <div class="rep-hl-sub">{{ mejorMes().ingresos - mejorMes().gastos >= 0 ? '+' : '-' }}{{ cfg.formatMonto(mejorMes().ingresos - mejorMes().gastos) }} neto</div>
               </div>
             </div>
             <div class="rep-hl-sep"></div>
@@ -147,7 +147,7 @@
                       <td class="rep-td-r rep-td-ing">{{ cfg.formatMonto(m.ingresos) }}</td>
                       <td class="rep-td-r rep-td-gas">{{ cfg.formatMonto(m.gastos) }}</td>
                       <td class="rep-td-r" [class.rep-td-ing]="m.ingresos - m.gastos >= 0" [class.rep-td-gas]="m.ingresos - m.gastos < 0">
-                        {{ m.ingresos - m.gastos >= 0 ? '+' : '' }}{{ cfg.formatMonto(m.ingresos - m.gastos) }}
+                        {{ m.ingresos - m.gastos >= 0 ? '+' : '-' }}{{ cfg.formatMonto(m.ingresos - m.gastos) }}
                       </td>
                       <td class="rep-td-r rep-td-part">
                         <div class="rep-part-wrap">
@@ -217,7 +217,7 @@
                         <span class="rep-cat-dot" [style.background]="cat.color"></span>
                         {{ cat.name }}
                         @if (cat.value > 30) {
-                          <span class="rep-cat-warn">⚠ Alto</span>
+                          <span class="rep-cat-warn">Alto</span>
                         }
                       </div>
                     </td>

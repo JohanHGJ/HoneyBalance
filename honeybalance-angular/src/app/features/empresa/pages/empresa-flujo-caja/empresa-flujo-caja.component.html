@@ -20,7 +20,7 @@
             <span class="fc-hero__proj-label">Proyección 30 días</span>
             <span class="fc-hero__proj-val" [class.fc-hero__proj-val--pos]="proyeccion() >= 0"
                   [class.fc-hero__proj-val--neg]="proyeccion() < 0">
-              {{ proyeccion() >= 0 ? '+' : '' }}{{ cfg.formatMonto(proyeccion()) }}
+              {{ proyeccion() >= 0 ? '+' : '-' }}{{ cfg.formatMonto(proyeccion()) }}
             </span>
           </div>
         </div>
@@ -170,7 +170,7 @@
                   <span class="fc-dist-dot" [style.background]="cat.color"></span>
                   <span class="fc-dist-name">{{ cat.name }}</span>
                   @if (cat.value > 30) {
-                    <span class="fc-dist-warn">⚠</span>
+                    <span class="fc-dist-warn">Alto</span>
                   }
                 </div>
                 <div class="fc-dist-bar-wrap">

@@ -30,7 +30,7 @@ type CotTab = 'formulario' | 'preview';
 export class CotizacionEntornoComponent {
   private entornoStorage = inject(EntornoStorageService);
   protected readonly reportes = inject(ReportesService);
-  private cfg = inject(EmpresaConfigService);
+  protected cfg = inject(EmpresaConfigService);
 
   tab = signal<CotTab>('formulario');
   registros = signal<RegistroGuardado[]>([]);

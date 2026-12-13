@@ -111,4 +111,5 @@ export class FlujoCajaEntornoComponent {
 
   private cfg = inject(EmpresaConfigService);
   formatMoney(n: number): string { return this.cfg.formatMonto(n); }
+  formatSaldo(n: number): string { return this.cfg.formatSaldo(n); }
 }

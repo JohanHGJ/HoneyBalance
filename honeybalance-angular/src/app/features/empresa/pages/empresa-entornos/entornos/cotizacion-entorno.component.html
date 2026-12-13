@@ -281,9 +281,9 @@
                 <tr>
                   <td data-label="Descripción">{{ item.descripcion || '—' }}</td>
                   <td data-label="Cantidad">{{ item.cantidad }}</td>
-                  <td data-label="Precio unitario">{{ item.precioUnitario | currency: '$' : 'symbol' : '1.0-0' }}</td>
+                  <td data-label="Precio unitario">{{ cfg.formatMonto(item.precioUnitario) }}</td>
                   <td data-label="Descuento">{{ item.descuento > 0 ? item.descuento + '%' : '—' }}</td>
-                  <td data-label="Total">{{ itemTotal(item) | currency: '$' : 'symbol' : '1.0-0' }}</td>
+                  <td data-label="Total">{{ cfg.formatMonto(itemTotal(item)) }}</td>
                 </tr>
               }
             </tbody>
@@ -293,25 +293,25 @@
           <div class="cot-doc-totales">
             <div class="cot-tot-row">
               <span>Subtotal</span
-              ><span>{{ subtotal() | currency: '$' : 'symbol' : '1.0-2' }}</span>
+              ><span>{{ cfg.formatMonto(subtotal()) }}</span>
             </div>
             @if (totalDescuento() > 0) {
               <div class="cot-tot-row cot-tot-row--neg">
                 <span>Descuentos</span
-                ><span>− {{ totalDescuento() | currency: '$' : 'symbol' : '1.0-2' }}</span>
+                ><span>− {{ cfg.formatMonto(totalDescuento()) }}</span>
               </div>
             }
             <div class="cot-tot-row">
-              <span>Base IVA</span><span>{{ baseIva() | currency: '$' : 'symbol' : '1.0-2' }}</span>
+              <span>Base IVA</span><span>{{ cfg.formatMonto(baseIva()) }}</span>
             </div>
             @if (+iva > 0) {
               <div class="cot-tot-row">
                 <span>IVA ({{ iva }}%)</span
-                ><span>{{ montoIva() | currency: '$' : 'symbol' : '1.0-2' }}</span>
+                ><span>{{ cfg.formatMonto(montoIva()) }}</span>
               </div>
             }
             <div class="cot-tot-row cot-tot-row--total">
-              <span>Total</span><span>{{ total() | currency: '$' : 'symbol' : '1.0-2' }}</span>
+              <span>Total</span><span>{{ cfg.formatMonto(total()) }}</span>
             </div>
           </div>
 

@@ -8,8 +8,8 @@ import { EmpresaSectionCardComponent } from '../../components/empresa-section-ca
 import { EmpresaStatCardComponent } from '../../components/empresa-stat-card/empresa-stat-card.component';
 import { Cuenta, TipoCuenta } from '../../models/empresa.models';
 
-type CuentaForm = { nombre: string; banco: string; saldo: string; tipo: TipoCuenta };
-const EMPTY_FORM: CuentaForm = { nombre: '', banco: '', saldo: '', tipo: 'corriente' };
+type CuentaForm = { nombre: string; banco: string; saldo: number | null; tipo: TipoCuenta };
+const EMPTY_FORM: CuentaForm = { nombre: '', banco: '', saldo: null, tipo: 'corriente' };
 const TIPOS: TipoCuenta[] = ['corriente', 'ahorro', 'efectivo', 'otro'];
 const ICON_WALLET = 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z';
 
@@ -39,7 +39,7 @@ export class EmpresaCuentasComponent {
 
   openEdit(c: Cuenta): void {
     this.editId.set(c.id);
-    this.form.set({ nombre: c.nombre, banco: c.banco, saldo: String(c.saldo), tipo: c.tipo });
+    this.form.set({ nombre: c.nombre, banco: c.banco, saldo: c.saldo, tipo: c.tipo });
     this.showModal.set(true);
   }
 
@@ -47,8 +47,8 @@ export class EmpresaCuentasComponent {
 
   save(): void {
     const f = this.form();
-    if (!f.nombre.trim() || !f.banco.trim() || !f.saldo) return;
-    const data = { nombre: f.nombre, banco: f.banco, saldo: parseFloat(f.saldo), tipo: f.tipo };
+    if (!f.nombre.trim() || !f.banco.trim() || f.saldo == null) return;
+    const data = { nombre: f.nombre, banco: f.banco, saldo: Number(f.saldo), tipo: f.tipo };
     if (this.editId()) {
       this.store.updateCuenta(this.editId()!, data);
     } else {
