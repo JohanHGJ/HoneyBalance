@@ -11,6 +11,8 @@ export interface MovimientoInterpretado {
   fecha: string;
   categoria: string;
   dudas: Duda[];
+  /** Datos extra que la vista previa muestra tal cual (en Empresa: el tercero y el IVA). */
+  etiquetas?: string[];
 }
 
 export interface MovimientoPrevio {

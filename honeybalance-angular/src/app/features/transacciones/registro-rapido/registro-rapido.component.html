@@ -8,7 +8,7 @@
     autocomplete="off"
     maxlength="300"
     aria-label="Registro rápido: escribe o dicta un movimiento"
-    placeholder='Escribe o dicta: "almuerzo 25 mil ayer"'
+    placeholder='Escribe o dicta: "{{ ejemplo() }}"'
     [value]="texto()"
     (input)="escribir(campo.value)"
     (keydown.enter)="enviar()"
@@ -55,6 +55,7 @@
   @let m = leido();
   <div class="rr-vista">
     <ul class="rr-fichas" aria-label="Así se entendió la frase">
+      @if (!interprete()) {
       <li>
         <button
           type="button"
@@ -68,6 +69,7 @@
           <hb-icon name="arrow-left-right" [size]="12"></hb-icon>
         </button>
       </li>
+      }
 
       @if (m.monto !== null && m.montoAlternativo !== undefined) {
         <li class="rr-eleccion" role="group" [attr.aria-label]="'¿' + m.montoAlternativo + ' mil o ' + m.montoAlternativo + ' pesos?'">
@@ -99,6 +101,9 @@
         <li class="rr-ficha">{{ m.categoria }}</li>
       }
       <li class="rr-ficha">{{ fechaVisible() }}</li>
+      @for (etiqueta of m.etiquetas; track etiqueta) {
+        <li class="rr-ficha">{{ etiqueta }}</li>
+      }
     </ul>
 
     <button type="button" class="hb-accion hb-accion--principal rr-revisar" (click)="enviar()">Revisar y guardar</button>

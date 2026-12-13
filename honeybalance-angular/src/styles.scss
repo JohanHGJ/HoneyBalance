@@ -1352,3 +1352,18 @@ html[data-theme="light"] .driver-popover.hb-popover.driver-popover-placement-rig
 body:not(:has(app-dashboard-sidebar)) {
   --hb-barra-inferior: 0px;
 }
+
+// El registro rápido se dibuja con las variables del tema personal: en Empresa toman las de su tema.
+.hb-rapido-empresa {
+  display: block;
+  margin-bottom: 20px;
+  --hb-text: var(--hb-e-text);
+  --hb-text-secondary: var(--hb-e-text-sec);
+  --hb-border: var(--hb-e-border);
+  --hb-input-border: var(--hb-e-card-border);
+  --hb-input-bg: var(--hb-e-surface);
+  --hb-primary: var(--hb-e-primary);
+  --hb-primary-dim: rgba(var(--hb-e-primary-rgb), 0.12);
+  --hb-danger: var(--hb-e-danger);
+  --hb-success: var(--hb-e-success);
+}

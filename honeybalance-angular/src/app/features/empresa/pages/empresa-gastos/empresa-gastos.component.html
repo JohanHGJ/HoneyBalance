@@ -12,6 +12,8 @@
         </button>
       </div>
 
+      <app-registro-rapido class="hb-rapido-empresa" [interprete]="leerFrase" [formato]="formatoMonto" [total]="store.gastos().length" ejemplo="arriendo 2 millones con IVA" (revisar)="abrirRapido($event)" />
+
       <!-- Summary cards -->
       <div class="egastos__summary-grid">
         @for (card of summaryCards(); track card.label; let i = $index) {

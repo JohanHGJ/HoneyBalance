@@ -7,6 +7,8 @@ import {
   effect,
   ElementRef,
   inject,
+  Injector,
+  input,
   linkedSignal,
   output,
   signal,
@@ -70,13 +72,28 @@ function fechaLocal(diasAtras = 0): string {
   styleUrl: './registro-rapido.component.scss',
 })
 export class RegistroRapidoComponent {
-  private store = inject(TransaccionesStoreService);
-  private cola = inject(ColaMovimientosService);
-  private prefs = inject(UserPreferencesService);
+  private injector = inject(Injector);
+  // Se piden al usarlos: con `interprete` (Empresa) el componente no toca los datos personales.
+  private get store() {
+    return this.injector.get(TransaccionesStoreService);
+  }
+  private get cola() {
+    return this.injector.get(ColaMovimientosService);
+  }
+  private get prefs() {
+    return this.injector.get(UserPreferencesService);
+  }
   private campo = viewChild.required<ElementRef<HTMLInputElement>>('campo');
 
   /** El movimiento entendido, con el tipo y el monto que el usuario dejó elegidos, para confirmarlo en el formulario. */
   readonly revisar = output<MovimientoInterpretado>();
+
+  /** Otra pantalla (Empresa) lee la frase a su manera: sin historial personal, sin frecuentes y con el tipo fijo. */
+  readonly interprete = input<((texto: string, hoy: string) => MovimientoInterpretado) | null>(null);
+  /** Cuántos registros tiene esa pantalla: cuando sube tras "Revisar", la frase ya se guardó. */
+  readonly total = input<number | null>(null);
+  readonly ejemplo = input('almuerzo 25 mil ayer');
+  readonly formato = input<((valor: number) => string) | null>(null);
 
   private readonly Reconocedor: ConstructorReconocimiento | undefined =
     (window as unknown as Record<string, ConstructorReconocimiento | undefined>)['SpeechRecognition'] ??
@@ -94,7 +111,7 @@ export class RegistroRapidoComponent {
   readonly escuchando = signal(false);
   readonly aviso = signal('');
 
-  readonly leido = computed(() => interpretarFrase(this.texto(), fechaLocal(), this.store.transacciones()));
+  readonly leido = computed(() => this.interprete()?.(this.texto(), fechaLocal()) ?? interpretarFrase(this.texto(), fechaLocal(), this.store.transacciones()));
   private readonly tipoLeido = computed(() => this.leido().tipo);
   private readonly montoLeido = computed(() => this.leido().monto);
   // Lo que el usuario elige a mano se conserva mientras siga escribiendo y solo se descarta si la lectura cambia.
@@ -113,10 +130,10 @@ export class RegistroRapidoComponent {
     return new Intl.DateTimeFormat('es-CO', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(fecha));
   });
 
-  readonly frecuentes = computed(() => gastosFrecuentes(this.store.transacciones()));
+  readonly frecuentes = computed(() => (this.interprete() ? [] : gastosFrecuentes(this.store.transacciones())));
 
   private readonly guardados = computed(
-    () => this.store.transacciones().length + this.cola.operaciones().filter((o) => o.tipo === 'crear').length,
+    () => this.total() ?? this.store.transacciones().length + this.cola.operaciones().filter((o) => o.tipo === 'crear').length,
   );
   private enRevision: number | null = null;
 
@@ -146,7 +163,7 @@ export class RegistroRapidoComponent {
   }
 
   dinero(valor: number): string {
-    return this.prefs.formatCurrency(valor);
+    return this.formato()?.(valor) ?? this.prefs.formatCurrency(valor);
   }
 
   alternarTipo(): void {

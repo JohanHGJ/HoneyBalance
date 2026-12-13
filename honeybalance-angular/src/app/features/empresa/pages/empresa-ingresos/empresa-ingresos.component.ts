@@ -9,6 +9,9 @@ import { EmpresaBadgeComponent, BadgeVariant } from '../../components/empresa-ba
 import { Ingreso, EstadoIngreso } from '../../models/empresa.models';
 import { EmpresaImpuestosFormComponent } from '../../components/empresa-impuestos-form/empresa-impuestos-form.component';
 import { EmpresaImpuestosDetalleComponent } from '../../components/empresa-impuestos-detalle.component';
+import { RegistroRapidoComponent } from '../../../transacciones/registro-rapido/registro-rapido.component';
+import { interpretarFraseEmpresa, MovimientoEmpresa } from '../../utils/interpretar-frase-empresa';
+import { MovimientoInterpretado } from '../../../transacciones/registro-rapido/interpretar-frase';
 import { IMPUESTOS_VACIO, ImpuestosForm, camposTributarios, formularioDe } from '../../utils/impuestos';
 
 type IngresoForm = { fecha: string; cliente: string; concepto: string; monto: string; estado: EstadoIngreso; cuentaId: string };
@@ -26,7 +29,7 @@ function badgeVariant(estado: EstadoIngreso): BadgeVariant {
 @Component({
   selector: 'app-empresa-ingresos',
   standalone: true,
-  imports: [CommonModule, FormsModule, MontoEmpresaDirective, EmpresaSectionCardComponent, EmpresaBadgeComponent, EmpresaImpuestosFormComponent, EmpresaImpuestosDetalleComponent],
+  imports: [CommonModule, FormsModule, MontoEmpresaDirective, EmpresaSectionCardComponent, EmpresaBadgeComponent, EmpresaImpuestosFormComponent, EmpresaImpuestosDetalleComponent, RegistroRapidoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './empresa-ingresos.component.html',
   styleUrl: './empresa-ingresos.component.scss',
@@ -68,6 +71,22 @@ export class EmpresaIngresosComponent {
   });
 
   openModal(): void { this.editId.set(null); this.form.set({ ...EMPTY_FORM }); this.impuestos.set({ ...IMPUESTOS_VACIO }); this.showModal.set(true); }
+
+  readonly formatoMonto = (valor: number) => this.cfg.formatMonto(valor);
+  readonly leerFrase = (texto: string, hoy: string) => interpretarFraseEmpresa(texto, hoy, 'ingreso', this.store.terceros());
+
+  /** Abre el formulario con lo entendido de la frase. Con IVA, el monto dictado es la base y el servidor suma el impuesto. */
+  abrirRapido(leido: MovimientoInterpretado): void {
+    const m = leido as MovimientoEmpresa;
+    const conIva = m.tarifaIva !== null && m.monto !== null;
+    this.openModal();
+    this.form.update(f => ({ ...f, fecha: m.fecha, cliente: m.tercero, concepto: m.nombre, monto: m.monto === null ? '' : String(m.monto) }));
+    if (conIva || m.terceroId) {
+      this.impuestos.set({ ...IMPUESTOS_VACIO, abierto: true, terceroId: m.terceroId, ...(conIva ? { base: m.monto, claseIva: 'gravado' as const, tarifaIva: m.tarifaIva! } : {}) });
+    }
+    // El formulario no guarda sin tercero: si la frase no lo trajo, el cursor queda en ese campo.
+    if (!m.tercero) setTimeout(() => document.querySelector<HTMLInputElement>('.eingresos__modal input')?.focus());
+  }
 
   openEdit(i: Ingreso): void {
     this.editId.set(i.id);
