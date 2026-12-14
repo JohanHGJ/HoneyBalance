@@ -142,6 +142,7 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
   };
 
   private handleMouseMove = (e: MouseEvent): void => {
+    if (this.calmado) return;
     this.mouseX = e.clientX;
     this.mouseY = e.clientY;
   };
@@ -214,7 +215,8 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
   }
 
   private lastFrameTime = performance.now();
-  private readonly quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Con "reducir movimiento" el fondo sigue vivo, pero más pausado y sin seguir al ratón.
+  private readonly calmado = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /** Returns 0–1 envelope for smooth connection pulse (2.5s cycle). */
   private connectionWave(phase: number): number {
@@ -267,7 +269,7 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
 
     const now = performance.now();
     // Todo avanza según el tiempo real, en cuadros de 60 Hz: la velocidad es la misma a 60, 90 o 120 Hz.
-    const paso = Math.min(now - this.lastFrameTime, 50) / (1000 / 60);
+    const paso = (Math.min(now - this.lastFrameTime, 50) / (1000 / 60)) * (this.calmado ? 0.75 : 1);
     this.lastFrameTime = now;
     this.time += 0.016 * paso;
 
@@ -454,8 +456,7 @@ export class AnimatedBackgroundComponent implements AfterViewInit, OnDestroy {
     });
 
     this.ctx!.globalAlpha = 1;
-    // Con "reducir movimiento" queda el primer cuadro, quieto.
-    if (!this.isAnimating || this.quieto) return;
+    if (!this.isAnimating) return;
     this.animationFrameId = requestAnimationFrame(this.animate);
   };
 }
