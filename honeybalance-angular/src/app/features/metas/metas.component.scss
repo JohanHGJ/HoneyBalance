@@ -102,9 +102,10 @@
   font-weight: 700;
   color: var(--hb-text, #e8e8f0);
 
-  &.green { color: #4ade80; }
+  &.green { color: var(--hb-success, #4ade80); }
   &.amber { color: var(--hb-primary, #ffd8a9); }
   &.cyan  { color: #22d3ee; }
+  :host-context(html[data-theme='light']) &.cyan { color: #0e7490; }
 }
 
 // Progreso Global

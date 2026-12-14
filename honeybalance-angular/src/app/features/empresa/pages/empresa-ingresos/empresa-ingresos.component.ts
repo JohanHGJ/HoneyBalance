@@ -55,7 +55,7 @@ export class EmpresaIngresosComponent {
     const clientesUnicos = new Set(all.map(i => i.cliente.trim().toLowerCase())).size;
     return [
       { label: 'Total cobrado',   value: this.cfg.formatMonto(cobradosMonto),   color: 'var(--hb-e-success)', iconBg: 'rgba(16,185,129,0.12)' },
-      { label: 'Por cobrar',      value: this.cfg.formatMonto(pendientesMonto), color: '#f59e0b',              iconBg: 'rgba(245,158,11,0.12)' },
+      { label: 'Por cobrar',      value: this.cfg.formatMonto(pendientesMonto), color: 'var(--hb-e-warning)',              iconBg: 'rgba(245,158,11,0.12)' },
       { label: 'Clientes únicos', value: String(clientesUnicos),          color: 'var(--hb-e-primary)',  iconBg: 'rgba(var(--hb-e-primary-rgb),0.12)' },
       { label: 'Transacciones',   value: String(all.length),              color: '#a855f7',              iconBg: 'rgba(168,85,247,0.12)' },
     ];

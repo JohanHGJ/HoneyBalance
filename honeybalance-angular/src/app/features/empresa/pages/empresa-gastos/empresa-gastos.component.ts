@@ -58,7 +58,7 @@ export class EmpresaGastosComponent implements AfterViewInit, OnDestroy {
     const max    = gastos.length ? Math.max(...gastos.map(g => g.monto)) : 0;
     return [
       { label: 'Total gastado',  value: this.cfg.formatMonto(total), color: 'var(--hb-e-danger)',   iconBg: 'rgba(244,63,94,0.12)' },
-      { label: 'Mayor gasto',    value: this.cfg.formatMonto(max),   color: '#f59e0b',               iconBg: 'rgba(245,158,11,0.12)' },
+      { label: 'Mayor gasto',    value: this.cfg.formatMonto(max),   color: 'var(--hb-e-warning)',               iconBg: 'rgba(245,158,11,0.12)' },
       { label: 'Categorías',     value: String(this.store.gastosCategoriasEsteMes().length), color: 'var(--hb-e-primary)', iconBg: 'rgba(var(--hb-e-primary-rgb),0.12)' },
       { label: 'Transacciones',  value: String(gastos.length), color: '#a855f7',               iconBg: 'rgba(168,85,247,0.12)' },
     ];

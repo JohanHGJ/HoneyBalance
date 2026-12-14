@@ -378,6 +378,13 @@
     line-height: 1.2;
     cursor: pointer;
 
+    // El texto mide 13 px de alto: la zona táctil se agranda sin mover el título.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -16px -12px;
+    }
+
     /* Zona táctil: cubre también el título, sin cambiar el tamaño visible del botón. */
     &::after {
       content: '';

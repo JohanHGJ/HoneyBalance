@@ -305,7 +305,7 @@ p {
   --hb-e-purple-dim:         rgba(139, 92, 246, 0.15);
   --hb-e-text:               #F5F5F5;
   --hb-e-text-sec:           #A1A1B5;
-  --hb-e-text-muted:         #707085;
+  --hb-e-text-muted:         #8E8EA3;
   --hb-e-chart-grid:         rgba(255, 255, 255, 0.04);
   --hb-e-sidebar-bg:         radial-gradient(ellipse 120% 40% at top center, rgba(255, 216, 169, 0.06) 0%, transparent 40%),
                              linear-gradient(180deg, #0A0A0A 0%, #000000 100%);
@@ -632,8 +632,10 @@ input[type='number']::-webkit-inner-spin-button {
 
   .ngx-toastr .toast-close-button {
     position: absolute !important;
-    top: 6px !important;
-    right: 8px !important;
+    top: 0 !important;
+    right: 0 !important;
+    width: 44px;
+    height: 44px;
     color: var(--hb-text-muted, rgba(255, 255, 255, 0.4)) !important;
     font-size: 16px !important;
     font-weight: 400 !important;
@@ -730,7 +732,7 @@ html[data-theme="dark"] {
   /* Texto */
   --hb-text:           #F5F5F5;
   --hb-text-secondary: #A1A1B5;
-  --hb-text-muted:     #707085;
+  --hb-text-muted:     #8E8EA3;
 
   /* Misc */
   --hb-notif-dot-border: #000000;
@@ -790,13 +792,13 @@ html[data-theme="light"] {
 
   /* Acento primario (oro oscuro sobre claro) */
   --hb-primary-rgb:   184, 136, 42;
-  --hb-primary:       #B8882A;
-  --hb-primary-hover: #9A700F;
+  --hb-primary:       #8F670C;
+  --hb-primary-hover: #7A5608;
 
   /* Texto */
   --hb-text:           #0D0D0D;
   --hb-text-secondary: #3D3D52;
-  --hb-text-muted:     #8A8A9A;
+  --hb-text-muted:     #686878;
 
   /* Misc */
   --hb-notif-dot-border: #F5F4EF;
@@ -817,13 +819,13 @@ html[data-theme="light"] {
   --hb-text-ultra-faint:   rgba(0, 0, 0, 0.20);
   --hb-text-on-primary:    #FFFFFF;
   /* Semánticos */
-  --hb-danger:             #DC2626;
+  --hb-danger:             #B91C1C;
   --hb-danger-dim:         rgba(220, 38, 38, 0.10);
   --hb-danger-dim-hover:   rgba(220, 38, 38, 0.18);
   --hb-danger-border:      rgba(220, 38, 38, 0.28);
-  --hb-success:            #059669;
+  --hb-success:            #047857;
   --hb-success-dim:        rgba(5, 150, 105, 0.10);
-  --hb-warning:            #D97706;
+  --hb-warning:            #B45309;
   --hb-warning-dim:        rgba(217, 119, 6, 0.10);
   /* Input / Formularios */
   --hb-input-border:       rgba(0, 0, 0, 0.15);
@@ -844,19 +846,19 @@ html[data-theme="light"] {
   --hb-e-card-border-action: rgba(184, 136, 42, 0.25);
   --hb-e-border:            rgba(0, 0, 0, 0.06);
   --hb-e-border-strong:     rgba(0, 0, 0, 0.12);
-  --hb-e-primary:           #B8882A;
+  --hb-e-primary:           #8F670C;
   --hb-e-primary-rgb:       184, 136, 42;
   --hb-e-primary-dim:       rgba(184, 136, 42, 0.10);
   --hb-e-primary-dim-hover: rgba(184, 136, 42, 0.07);
-  --hb-e-success:           #059669;
+  --hb-e-success:           #047857;
   --hb-e-success-dim:       rgba(5, 150, 105, 0.10);
-  --hb-e-danger:            #DC2626;
+  --hb-e-danger:            #B91C1C;
   --hb-e-danger-dim:        rgba(220, 38, 38, 0.10);
-  --hb-e-warning:           #D97706;
+  --hb-e-warning:           #B45309;
   --hb-e-warning-dim:       rgba(217, 119, 6, 0.10);
   --hb-e-text:              #0D0D0D;
   --hb-e-text-sec:          #3D3D52;
-  --hb-e-text-muted:        #8A8A9A;
+  --hb-e-text-muted:        #686878;
   --hb-e-chart-grid:        rgba(0, 0, 0, 0.04);
   --hb-e-sidebar-bg:        radial-gradient(ellipse 120% 40% at top center, rgba(184, 136, 42, 0.06) 0%, transparent 40%),
                             linear-gradient(180deg, #FAFAF8 0%, #F5F4EF 100%);

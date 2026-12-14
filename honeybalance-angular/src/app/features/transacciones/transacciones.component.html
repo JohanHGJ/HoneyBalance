@@ -101,7 +101,7 @@
           </div>
           <div>
             <span class="msc-label">Total gastos</span>
-            <span class="msc-value" style="color: #f43f5e">{{
+            <span class="msc-value" style="color: var(--hb-danger, #f43f5e)">{{
               formatCurrency(totalGastos())
             }}</span>
           </div>
@@ -114,7 +114,7 @@
           </div>
           <div>
             <span class="msc-label">Total ingresos</span>
-            <span class="msc-value" style="color: #10b981">{{
+            <span class="msc-value" style="color: var(--hb-success, #10b981)">{{
               formatCurrency(totalIngresos())
             }}</span>
           </div>
@@ -127,13 +127,13 @@
             [style.background]="
               diferencia() >= 0 ? 'rgba(16,185,129,0.15)' : 'rgba(244,63,94,0.15)'
             "
-            [style.color]="diferencia() >= 0 ? '#10B981' : '#F43F5E'"
+            [style.color]="diferencia() >= 0 ? 'var(--hb-success, #10B981)' : 'var(--hb-danger, #F43F5E)'"
           >
             <hb-icon name="arrow-left-right" [size]="16"></hb-icon>
           </div>
           <div>
             <span class="msc-label">Diferencia</span>
-            <span class="msc-value" [style.color]="diferencia() >= 0 ? '#10B981' : '#F43F5E'">
+            <span class="msc-value" [style.color]="diferencia() >= 0 ? 'var(--hb-success, #10B981)' : 'var(--hb-danger, #F43F5E)'">
               {{ diferencia() > 0 ? '+' : diferencia() < 0 ? '-' : '' }}{{ formatCurrency(diferencia()) }}
             </span>
           </div>
@@ -146,7 +146,7 @@
           </div>
           <div>
             <span class="msc-label">Movimientos</span>
-            <span class="msc-value" style="color: #ffd8a9">{{ filtered().length }}</span>
+            <span class="msc-value" style="color: var(--hb-primary, #ffd8a9)">{{ filtered().length }}</span>
           </div>
         </div>
       </div>
@@ -276,7 +276,7 @@
                   [style.background]="
                     t.tipo === 'gasto' ? 'rgba(244,63,94,0.15)' : 'rgba(16,185,129,0.15)'
                   "
-                  [style.color]="t.tipo === 'gasto' ? '#F43F5E' : '#10B981'"
+                  [style.color]="t.tipo === 'gasto' ? 'var(--hb-danger, #F43F5E)' : 'var(--hb-success, #10B981)'"
                 >
                   <hb-icon [name]="getCatIcon(t.categoria)" [size]="16"></hb-icon>
                 </div>
@@ -299,7 +299,7 @@
                         [style.background]="
                           t.tipo === 'gasto' ? 'rgba(244,63,94,0.15)' : 'rgba(16,185,129,0.15)'
                         "
-                        [style.color]="t.tipo === 'gasto' ? '#F43F5E' : '#10B981'"
+                        [style.color]="t.tipo === 'gasto' ? 'var(--hb-danger, #F43F5E)' : 'var(--hb-success, #10B981)'"
                         >{{ t.categoria }}</span
                       >
                     }
@@ -309,7 +309,7 @@
                 <!-- C) Monto -->
                 <span
                   class="mg-row-monto"
-                  [style.color]="t.tipo === 'gasto' ? '#F43F5E' : '#10B981'"
+                  [style.color]="t.tipo === 'gasto' ? 'var(--hb-danger, #F43F5E)' : 'var(--hb-success, #10B981)'"
                   >{{ formatMontoDisplay(t) }}</span
                 >
 
