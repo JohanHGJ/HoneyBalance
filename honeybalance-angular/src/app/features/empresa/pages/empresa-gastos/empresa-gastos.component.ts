@@ -155,11 +155,15 @@ export class EmpresaGastosComponent implements AfterViewInit, OnDestroy {
     try {
       const f = await leerArchivoFactura(archivo);
       const tercero = this.store.terceros().find(t => t.numeroDocumento === f.nit);
+      const proveedor = tercero?.nombre ?? f.emisor;
+      const concepto = `Factura ${f.numero}`;
+      const repetida = this.store.gastos().some(g => g.concepto === concepto && g.proveedor === proveedor);
       this.openModal();
-      this.form.update(v => ({ ...v, fecha: f.fecha, proveedor: tercero?.nombre ?? f.emisor, concepto: `Factura ${f.numero}`, monto: String(f.monto), categoria: 'Proveedor' }));
+      this.form.update(v => ({ ...v, fecha: f.fecha, proveedor, concepto, monto: String(f.monto), categoria: 'Proveedor' }));
       if (f.tarifaIva !== null || tercero) {
         this.impuestos.set({ ...IMPUESTOS_VACIO, abierto: true, terceroId: tercero?.id ?? '', ...(f.tarifaIva !== null ? { base: f.monto, claseIva: 'gravado' as const, tarifaIva: f.tarifaIva } : {}) });
       }
+      if (repetida) toast.warning('Ya hay un gasto registrado con esta factura de este proveedor. Guárdalo solo si no es el mismo.', 'Posible duplicado');
       for (const aviso of f.avisos) toast.warning(REVISAR[aviso], 'Revisa la factura');
     } catch (error) {
       toast.error(NO_LEIDA[error instanceof ErrorFactura ? error.motivo : 'ilegible'], 'Factura no importada');
