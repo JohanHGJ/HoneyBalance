@@ -1,7 +1,6 @@
 import {
   Component, inject, signal, computed, ViewChild, ElementRef,
-  AfterViewInit, OnDestroy, ChangeDetectionStrategy,
-} from '@angular/core';
+  AfterViewInit, OnDestroy, ChangeDetectionStrategy, Injector } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MontoEmpresaDirective } from '../../directives/monto-empresa.directive';
@@ -15,9 +14,23 @@ import { EmpresaImpuestosDetalleComponent } from '../../components/empresa-impue
 import { RegistroRapidoComponent } from '../../../transacciones/registro-rapido/registro-rapido.component';
 import { interpretarFraseEmpresa, MovimientoEmpresa } from '../../utils/interpretar-frase-empresa';
 import { MovimientoInterpretado } from '../../../transacciones/registro-rapido/interpretar-frase';
+import { ToastService } from '../../../../core/services/toast.service';
+import { AvisoFactura, ErrorFactura, leerArchivoFactura, MotivoFactura } from '../../utils/leer-factura';
 import { IMPUESTOS_VACIO, ImpuestosForm, camposTributarios, formularioDe } from '../../utils/impuestos';
 
 Chart.register(...registerables);
+
+const NO_LEIDA: Record<MotivoFactura, string> = {
+  ilegible: 'No se pudo leer el archivo. Usa el XML o el ZIP que llegó con la factura.',
+  'no-factura': 'El archivo no es una factura electrónica de la DIAN.',
+  'nota-credito': 'El archivo es una nota crédito, no una factura. Regístrala a mano.',
+  'zip-sin-xml': 'El ZIP no trae el XML de la factura.',
+  'muy-grande': 'El archivo pesa demasiado para ser una factura electrónica.',
+};
+const REVISAR: Record<AvisoFactura, string> = {
+  'impuestos-mixtos': 'La factura tiene varias tarifas o partes sin IVA: se puso el total a pagar, sin desglosar el impuesto.',
+  'otra-moneda': 'La factura no está en pesos: revisa el monto antes de guardar.',
+};
 
 type GastoForm = { fecha: string; proveedor: string; concepto: string; monto: string; categoria: CategoriaGasto; cuentaId: string };
 const EMPTY_FORM: GastoForm = { fecha: '', proveedor: '', concepto: '', monto: '', categoria: 'Personal', cuentaId: '' };
@@ -40,6 +53,7 @@ export class EmpresaGastosComponent implements AfterViewInit, OnDestroy {
 
   store       = inject(EmpresaStoreService);
   cfg         = inject(EmpresaConfigService);
+  private injector = inject(Injector);
   showModal   = signal(false);
   editId      = signal<string | null>(null);
   deleteTarget = signal<string | null>(null);
@@ -129,6 +143,27 @@ export class EmpresaGastosComponent implements AfterViewInit, OnDestroy {
     }
     // El formulario no guarda sin tercero: si la frase no lo trajo, el cursor queda en ese campo.
     if (!m.tercero) setTimeout(() => document.querySelector<HTMLInputElement>('.egastos__modal input')?.focus());
+  }
+
+  /** Llena el formulario con la factura electrónica (XML o ZIP) elegida. El archivo no sale del dispositivo. */
+  async importarFactura(evento: Event): Promise<void> {
+    const entrada = evento.target as HTMLInputElement;
+    const archivo = entrada.files?.[0];
+    entrada.value = '';
+    if (!archivo) return;
+    const toast = this.injector.get(ToastService);
+    try {
+      const f = await leerArchivoFactura(archivo);
+      const tercero = this.store.terceros().find(t => t.numeroDocumento === f.nit);
+      this.openModal();
+      this.form.update(v => ({ ...v, fecha: f.fecha, proveedor: tercero?.nombre ?? f.emisor, concepto: `Factura ${f.numero}`, monto: String(f.monto), categoria: 'Proveedor' }));
+      if (f.tarifaIva !== null || tercero) {
+        this.impuestos.set({ ...IMPUESTOS_VACIO, abierto: true, terceroId: tercero?.id ?? '', ...(f.tarifaIva !== null ? { base: f.monto, claseIva: 'gravado' as const, tarifaIva: f.tarifaIva } : {}) });
+      }
+      for (const aviso of f.avisos) toast.warning(REVISAR[aviso], 'Revisa la factura');
+    } catch (error) {
+      toast.error(NO_LEIDA[error instanceof ErrorFactura ? error.motivo : 'ilegible'], 'Factura no importada');
+    }
   }
 
   openEdit(g: Gasto): void {

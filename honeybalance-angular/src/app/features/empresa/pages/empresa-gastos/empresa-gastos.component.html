@@ -6,10 +6,17 @@
           <h1 class="egastos__title">Gastos</h1>
           <p class="egastos__sub">Controla en qué está gastando tu dinero</p>
         </div>
+        <div class="egastos__acciones">
+        <label class="egastos__importar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Importar factura
+          <input type="file" class="egastos__archivo" accept=".xml,.zip,text/xml,application/xml,application/zip" (change)="importarFactura($event)" />
+        </label>
         <button class="egastos__add-btn" (click)="openModal()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Agregar Gasto
         </button>
+        </div>
       </div>
 
       <app-registro-rapido class="hb-rapido-empresa" [interprete]="leerFrase" [formato]="formatoMonto" [total]="store.gastos().length" ejemplo="arriendo 2 millones con IVA" (revisar)="abrirRapido($event)" />
