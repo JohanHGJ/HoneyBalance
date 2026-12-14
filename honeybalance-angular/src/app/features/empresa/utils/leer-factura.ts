@@ -13,6 +13,8 @@ export interface FacturaLeida {
   fecha: string;
   emisor: string;
   nit: string;
+  cliente: string;
+  nitCliente: string;
   moneda: string;
   /** Lo que se registra: la base cuando `tarifaIva` no es null, o el total a pagar cuando la factura no cabe en una sola tarifa. */
   monto: number;
@@ -20,6 +22,18 @@ export interface FacturaLeida {
   total: number;
   avisos: AvisoFactura[];
 }
+
+export const NO_LEIDA: Record<MotivoFactura, string> = {
+  ilegible: 'No se pudo leer el archivo. Usa el XML o el ZIP que llegó con la factura.',
+  'no-factura': 'El archivo no es una factura electrónica de la DIAN.',
+  'nota-credito': 'El archivo es una nota crédito, no una factura. Regístrala a mano.',
+  'zip-sin-xml': 'El ZIP no trae el XML de la factura.',
+  'muy-grande': 'El archivo pesa demasiado para ser una factura electrónica.',
+};
+export const REVISAR: Record<AvisoFactura, string> = {
+  'impuestos-mixtos': 'La factura tiene varias tarifas o partes sin IVA: se puso el total a pagar, sin desglosar el impuesto.',
+  'otra-moneda': 'La factura no está en pesos: revisa el monto antes de guardar.',
+};
 
 const PESO_MAXIMO = 5 * 1024 * 1024;
 const IVA = '01';
@@ -63,6 +77,7 @@ export function leerFacturaXml(xml: string): FacturaLeida {
   if (raiz.localName !== 'Invoice') throw new ErrorFactura('no-factura');
 
   const emisor = nodo(raiz, 'AccountingSupplierParty', 'Party');
+  const cliente = nodo(raiz, 'AccountingCustomerParty', 'Party');
   const totales = nodo(raiz, 'LegalMonetaryTotal');
   const total = numero(totales, 'PayableAmount');
   const numeroFactura = texto(raiz, 'ID');
@@ -88,6 +103,8 @@ export function leerFacturaXml(xml: string): FacturaLeida {
     fecha: texto(raiz, 'IssueDate'),
     emisor: texto(emisor, 'PartyTaxScheme', 'RegistrationName') || texto(emisor, 'PartyName', 'Name'),
     nit: texto(emisor, 'PartyTaxScheme', 'CompanyID'),
+    cliente: texto(cliente, 'PartyTaxScheme', 'RegistrationName') || texto(cliente, 'PartyName', 'Name'),
+    nitCliente: texto(cliente, 'PartyTaxScheme', 'CompanyID'),
     moneda,
     monto: cuadra ? base : total,
     tarifaIva: cuadra ? tarifas[0] : null,

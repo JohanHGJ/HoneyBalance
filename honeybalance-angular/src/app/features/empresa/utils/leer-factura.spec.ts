@@ -14,6 +14,9 @@ function factura(impuestos: string, base: number, total: number, moneda = 'COP')
     <cac:PartyName><cbc:Name>La Tienda</cbc:Name></cac:PartyName>
     <cac:PartyTaxScheme><cbc:RegistrationName>Papelería Ficticia S.A.S.</cbc:RegistrationName><cbc:CompanyID schemeID="1" schemeName="31">900000001</cbc:CompanyID></cac:PartyTaxScheme>
   </cac:Party></cac:AccountingSupplierParty>
+  <cac:AccountingCustomerParty><cac:Party>
+    <cac:PartyTaxScheme><cbc:RegistrationName>Cliente Ficticio Ltda.</cbc:RegistrationName><cbc:CompanyID schemeID="3" schemeName="31">900000002</cbc:CompanyID></cac:PartyTaxScheme>
+  </cac:Party></cac:AccountingCustomerParty>
   ${impuestos}
   <cac:LegalMonetaryTotal><cbc:LineExtensionAmount currencyID="COP">${base}</cbc:LineExtensionAmount><cbc:PayableAmount currencyID="COP">${total}</cbc:PayableAmount></cac:LegalMonetaryTotal>
 </Invoice>`;
@@ -57,7 +60,7 @@ const motivo = (accion: () => unknown) => {
 describe('leerFacturaXml', () => {
   it('con una sola tarifa que cuadra con el total registra la base y el IVA', () => {
     expect(leerFacturaXml(SIMPLE)).toEqual({
-      numero: 'FE1001', fecha: '2026-11-20', emisor: 'Papelería Ficticia S.A.S.', nit: '900000001', moneda: 'COP',
+      numero: 'FE1001', fecha: '2026-11-20', emisor: 'Papelería Ficticia S.A.S.', nit: '900000001', cliente: 'Cliente Ficticio Ltda.', nitCliente: '900000002', moneda: 'COP',
       monto: 100000, tarifaIva: 19, total: 119000, avisos: [],
     });
   });

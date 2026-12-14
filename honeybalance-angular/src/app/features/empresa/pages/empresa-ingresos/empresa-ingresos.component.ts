@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal, computed, ChangeDetectionStrategy, Injector } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MontoEmpresaDirective } from '../../directives/monto-empresa.directive';
@@ -12,6 +12,8 @@ import { EmpresaImpuestosDetalleComponent } from '../../components/empresa-impue
 import { RegistroRapidoComponent } from '../../../transacciones/registro-rapido/registro-rapido.component';
 import { interpretarFraseEmpresa, MovimientoEmpresa } from '../../utils/interpretar-frase-empresa';
 import { MovimientoInterpretado } from '../../../transacciones/registro-rapido/interpretar-frase';
+import { ToastService } from '../../../../core/services/toast.service';
+import { ErrorFactura, leerArchivoFactura, NO_LEIDA, REVISAR } from '../../utils/leer-factura';
 import { IMPUESTOS_VACIO, ImpuestosForm, camposTributarios, formularioDe } from '../../utils/impuestos';
 
 type IngresoForm = { fecha: string; cliente: string; concepto: string; monto: string; estado: EstadoIngreso; cuentaId: string };
@@ -37,6 +39,7 @@ function badgeVariant(estado: EstadoIngreso): BadgeVariant {
 export class EmpresaIngresosComponent {
   store        = inject(EmpresaStoreService);
   cfg          = inject(EmpresaConfigService);
+  private injector = inject(Injector);
   showModal    = signal(false);
   editId       = signal<string | null>(null);
   deleteTarget = signal<string | null>(null);
@@ -76,6 +79,31 @@ export class EmpresaIngresosComponent {
   readonly leerFrase = (texto: string, hoy: string) => interpretarFraseEmpresa(texto, hoy, 'ingreso', this.store.terceros());
 
   /** Abre el formulario con lo entendido de la frase. Con IVA, el monto dictado es la base y el servidor suma el impuesto. */
+  /** Llena el formulario con una factura electrónica emitida (XML o ZIP). El archivo no sale del dispositivo. */
+  async importarFactura(evento: Event): Promise<void> {
+    const entrada = evento.target as HTMLInputElement;
+    const archivo = entrada.files?.[0];
+    entrada.value = '';
+    if (!archivo) return;
+    const toast = this.injector.get(ToastService);
+    try {
+      const f = await leerArchivoFactura(archivo);
+      const tercero = this.store.terceros().find(t => t.numeroDocumento === f.nitCliente);
+      const cliente = tercero?.nombre ?? f.cliente;
+      const concepto = `Factura ${f.numero}`;
+      const repetida = this.store.ingresos().some(i => i.concepto === concepto && i.cliente === cliente);
+      this.openModal();
+      this.form.update(v => ({ ...v, fecha: f.fecha, cliente, concepto, monto: String(f.monto) }));
+      if (f.tarifaIva !== null || tercero) {
+        this.impuestos.set({ ...IMPUESTOS_VACIO, abierto: true, terceroId: tercero?.id ?? '', ...(f.tarifaIva !== null ? { base: f.monto, claseIva: 'gravado' as const, tarifaIva: f.tarifaIva } : {}) });
+      }
+      if (repetida) toast.warning('Ya hay un ingreso registrado con esta factura de este cliente. Guárdalo solo si no es el mismo.', 'Posible duplicado');
+      for (const aviso of f.avisos) toast.warning(REVISAR[aviso], 'Revisa la factura');
+    } catch (error) {
+      toast.error(NO_LEIDA[error instanceof ErrorFactura ? error.motivo : 'ilegible'], 'Factura no importada');
+    }
+  }
+
   abrirRapido(leido: MovimientoInterpretado): void {
     const m = leido as MovimientoEmpresa;
     const conIva = m.tarifaIva !== null && m.monto !== null;

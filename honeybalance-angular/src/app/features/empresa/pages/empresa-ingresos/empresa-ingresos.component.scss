@@ -4,6 +4,16 @@
     .eingresos__title  { color:var(--hb-e-text); font-size:26px; font-weight:700; margin:0; letter-spacing:-0.02em; }
     .eingresos__sub    { color:var(--hb-e-text-sec); font-size:14px; margin:4px 0 0; }
 
+    .eingresos__acciones { display:flex; flex-wrap:wrap; gap:10px; }
+    .eingresos__importar {
+      display:inline-flex; align-items:center; gap:8px; min-height:44px;
+      background:var(--hb-e-surface); border:1px solid var(--hb-e-card-border);
+      border-radius:12px; padding:11px 18px; cursor:pointer;
+      color:var(--hb-e-text); font-size:14px; font-weight:600; font-family:'Inter',sans-serif;
+      &:focus-within { outline:2px solid var(--hb-e-primary); outline-offset:2px; }
+    }
+    .eingresos__archivo { position:absolute; width:1px; height:1px; opacity:0; }
+
     .eingresos__add-btn {
       display:inline-flex; align-items:center; gap:8px;
       background:rgba(245,158,11,0.10); border:1px solid rgba(245,158,11,0.30);

@@ -15,22 +15,10 @@ import { RegistroRapidoComponent } from '../../../transacciones/registro-rapido/
 import { interpretarFraseEmpresa, MovimientoEmpresa } from '../../utils/interpretar-frase-empresa';
 import { MovimientoInterpretado } from '../../../transacciones/registro-rapido/interpretar-frase';
 import { ToastService } from '../../../../core/services/toast.service';
-import { AvisoFactura, ErrorFactura, leerArchivoFactura, MotivoFactura } from '../../utils/leer-factura';
+import { ErrorFactura, leerArchivoFactura, NO_LEIDA, REVISAR } from '../../utils/leer-factura';
 import { IMPUESTOS_VACIO, ImpuestosForm, camposTributarios, formularioDe } from '../../utils/impuestos';
 
 Chart.register(...registerables);
-
-const NO_LEIDA: Record<MotivoFactura, string> = {
-  ilegible: 'No se pudo leer el archivo. Usa el XML o el ZIP que llegó con la factura.',
-  'no-factura': 'El archivo no es una factura electrónica de la DIAN.',
-  'nota-credito': 'El archivo es una nota crédito, no una factura. Regístrala a mano.',
-  'zip-sin-xml': 'El ZIP no trae el XML de la factura.',
-  'muy-grande': 'El archivo pesa demasiado para ser una factura electrónica.',
-};
-const REVISAR: Record<AvisoFactura, string> = {
-  'impuestos-mixtos': 'La factura tiene varias tarifas o partes sin IVA: se puso el total a pagar, sin desglosar el impuesto.',
-  'otra-moneda': 'La factura no está en pesos: revisa el monto antes de guardar.',
-};
 
 type GastoForm = { fecha: string; proveedor: string; concepto: string; monto: string; categoria: CategoriaGasto; cuentaId: string };
 const EMPTY_FORM: GastoForm = { fecha: '', proveedor: '', concepto: '', monto: '', categoria: 'Personal', cuentaId: '' };
